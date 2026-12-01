@@ -16,6 +16,7 @@ from markdown_format import (read_md, md_bytes, nav_name, resource_name, analysi
                              capture_status, render_page, render_source, render_web, SLUG)
 from visual_elements import derived_paths
 from design_knowledge import knowledge_names, validate_source
+from scroll_capture import valid_role, validate_geometry, coverage, resource_status, status_for
 
 DOMAINS = ("web", "game", "graphics", "video")
 ROLES = {"desktop", "mobile", "desktop-full"}
@@ -173,6 +174,22 @@ def validate(root):
             for path, review in reviews.items():
                 require(path in registered, "visual review refers to an unregistered image")
                 validate_capture_review(review, registered[path], d["source_url"])
+            geometry = d.get("capture_geometry", {})
+            require(isinstance(geometry, dict), "invalid capture geometry metadata")
+            by_path = {a["path"]: a for a in assets}
+            for path, record in geometry.items():
+                require(path in by_path, "geometry refers to unregistered image")
+                asset = by_path[path]
+                with Image.open(folder/path) as im:
+                    validate_geometry(asset["role"],asset["viewport"],record,im.size)
+            if "latest_capture" in d:
+                latest = d["latest_capture"]
+                require(string_list(latest) and len(latest)==len(set(latest))
+                        and set(latest)<=set(geometry) and set(latest)<=set(reviews),
+                        "invalid latest capture references")
+                batch = [by_path[path] for path in latest]
+                require(len({a["role"] for a in batch})==len(batch), "duplicate latest capture role")
+                require(d.get("scroll_coverage")==coverage(batch,geometry), "scroll coverage mismatch")
             expected.update(derived_paths(folder, d))
         ad = folder / "assets"
         if ad.exists() or ad.is_symlink():
@@ -184,8 +201,8 @@ def validate(root):
         if (folder / analysis_name(folder, kind)).exists() or (folder / analysis_name(folder, kind)).is_symlink():
             regular(folder / analysis_name(folder, kind))
         if web_origin:
-            require(d.get("capture_status") == capture_status(assets), f"capture_status: {folder}")
-            require(assets or d.get("capture_notes"), f"URL-only reason missing: {folder}")
+            require(d.get("capture_status") == resource_status(d), f"capture_status: {folder}")
+            require(d.get("capture_status") != "URL_ONLY" or d.get("capture_notes"), f"URL-only reason missing: {folder}")
         return d
 
     def group(parent, domain):
@@ -298,9 +315,10 @@ def register(root, manifest, apply=False, allow_url_only=False):
     writes = {}
     new = reused = 0
     roles = set()
+    latest = []
     duplicates = []
     for a in assets:
-        require(isinstance(a, dict) and a.get("role") in ROLES, "invalid capture role")
+        require(isinstance(a, dict) and valid_role(a.get("role")), "invalid capture role")
         role = a["role"]
         require(role not in roles, f"duplicate role: {role}")
         roles.add(role)
@@ -312,6 +330,7 @@ def register(root, manifest, apply=False, allow_url_only=False):
         require(0 < src.stat().st_size <= MAX_IMAGE, f"image too large/empty: {name}")
         with Image.open(src) as im:
             require(im.format == "PNG" and im.width > 0 and im.height > 0, f"invalid PNG: {name}")
+            size = im.size
             im.verify()
         data = src.read_bytes()
         digest = sha(data)
@@ -324,10 +343,18 @@ def register(root, manifest, apply=False, allow_url_only=False):
         require(viewport is None or (isinstance(viewport, dict)
                 and all(type(viewport.get(k)) is int and viewport[k] > 0 for k in ("width", "height"))),
                 "invalid viewport")
+        geometry = a.get("scroll")
+        validate_geometry(role,viewport,geometry,size)
         if digest in by_hash:
             previous = by_hash[digest]
             require(previous["role"] == role, "same image bytes registered under a different role")
+            require(previous["viewport"] == viewport, "same image has conflicting or unknown viewport")
+            stored = d.setdefault("capture_geometry", {})
+            require(previous["path"] not in stored or stored[previous["path"]]==geometry,
+                    "same image has conflicting scroll geometry")
+            stored[previous["path"]] = geometry
             d.setdefault("capture_reviews", {}).setdefault(previous["path"], review)
+            latest.append(previous["path"])
             reused += 1
             continue
         path = f"assets/{role}.png"
@@ -337,12 +364,19 @@ def register(root, manifest, apply=False, allow_url_only=False):
         entry = {"path": path, "sha256": digest, "captured_at": captured, "role": role, "viewport": viewport}
         d["assets"].append(entry)
         d.setdefault("capture_reviews", {})[path] = review
+        d.setdefault("capture_geometry", {})[path] = geometry
+        latest.append(path)
         by_hash[digest] = entry
         writes[page / path] = data
         new += 1
         if digest in state["hashes"]:
             duplicates.append({"sha256": digest, "existing": state["hashes"][digest]})
-    d["capture_status"] = capture_status(d["assets"])
+    d.setdefault("capture_geometry", {})
+    d["latest_capture"] = latest
+    batch = [a for a in d["assets"] if a["path"] in latest]
+    report = coverage(batch,d["capture_geometry"])
+    d["scroll_coverage"] = report
+    d["capture_status"] = status_for(batch,report)
     pages = [(p, read_md(p / resource_name(p))[0]) for p in state["pages"].values()
              if p.parent == source and p != page] + [(page, d)]
     sources = [(p, read_md(p / nav_name(p))[0],
@@ -352,7 +386,7 @@ def register(root, manifest, apply=False, allow_url_only=False):
     writes[page / resource_name(page)] = md_bytes(d, render_page(d, page, body))
     writes[web / nav_name(web)] = render_web(sources).encode("utf-8")
     writes = {p: data for p, data in writes.items() if not p.exists() or p.read_bytes() != data}
-    status = "CAPTURED" if {"desktop", "mobile"} <= roles else ("PARTIAL" if roles else "URL_ONLY")
+    status = d["capture_status"]
     if apply and writes:
         originals = {p: p.read_bytes() if p.exists() else None for p in writes}
         created_dirs = set()
@@ -378,7 +412,7 @@ def register(root, manifest, apply=False, allow_url_only=False):
     return {"status": status, "applied": apply, "changed": [p.relative_to(root).as_posix() for p in writes],
             "url": url, "resource_id": d["id"], "path": page.relative_to(root).as_posix(),
             "roles": sorted(roles), "new_assets": new, "reused_assets": reused,
-            "cross_resource_duplicates": duplicates, "errors": errors}
+            "cross_resource_duplicates": duplicates, "errors": errors, "scroll_coverage": report}
 
 
 def main():

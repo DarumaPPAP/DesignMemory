@@ -222,8 +222,9 @@ class RegistrationTest(unittest.TestCase):
         path = folder / resource_name(folder)
         d, body = read_md(path)
         original_assets = d["assets"]
-        d.pop("capture_reviews")
-        path.write_bytes(md_bytes(d, body))
+        for key in ("capture_reviews","capture_geometry","latest_capture","scroll_coverage"):
+            d.pop(key)
+        path.write_bytes(md_bytes(d,body))
         validate(self.root)
         reused = self.run_register()
         self.assertEqual(reused["new_assets"], 0)
@@ -236,6 +237,53 @@ class RegistrationTest(unittest.TestCase):
         path.write_bytes(md_bytes(updated, body))
         with self.assertRaisesRegex(ValueError, "approved normal"):
             validate(self.root)
+
+    def test_scroll_coverage_and_reuse(self):
+        self.data["assets"][0]["scroll"]["document_height"]=26
+        for n,y in enumerate((8,16),1):
+            name=f"desktop-scroll-{n:03d}.png"
+            Image.new("RGB",(20,10),(10*n,20,30)).save(self.capture/name)
+            self.data["assets"].append({"path":name,"role":name[:-4],
+                                        "scroll":{"y":y,"document_height":26}})
+        approve_fixture(self.data,self.capture)
+        result=self.run_register()
+        self.assertEqual(result["status"],"CAPTURED")
+        self.assertEqual(result["scroll_coverage"]["desktop"]["ranges"],[[0,26]])
+        self.assertEqual(self.run_register()["changed"],[])
+        folder=self.root/result["path"]
+        self.data["assets"].pop(2)
+        self.data["errors"]=["desktop: middle frame obstructed"]
+        result=self.run_register()
+        self.assertEqual(result["status"],"PARTIAL")
+        self.assertEqual(result["scroll_coverage"]["desktop"]["ranges"],[[0,10],[16,26]])
+        d,body=read_md(folder/resource_name(folder))
+        self.assertEqual(d["capture_status"],"PARTIAL")
+        self.assertIn("過去の取得画像",body)
+        self.assertEqual(len(d["assets"]),4)
+        self.assertEqual(validate(self.root)["entries"],2)
+
+    def test_top_only_long_page_is_partial(self):
+        self.data["assets"][0]["scroll"]["document_height"]=100
+        self.data["assets"][1]["scroll"]["document_height"]=200
+        result=self.run_register()
+        self.assertEqual(result["status"],"PARTIAL")
+        self.assertEqual(result["scroll_coverage"]["mobile"]["state"],"partial")
+
+    def test_missing_or_invalid_scroll_geometry(self):
+        asset=self.data["assets"][0]
+        g=asset.pop("scroll")
+        with self.assertRaisesRegex(ValueError,"scroll geometry"):
+            self.run_register()
+        asset["scroll"]=g
+        g["y"]=1
+        g["document_height"]=100
+        with self.assertRaisesRegex(ValueError,"document top"):
+            self.run_register()
+        g["y"]=0
+        asset["viewport"]["width"]=21
+        with self.assertRaisesRegex(ValueError,"PNG size"):
+            self.run_register()
+        self.assertEqual(validate(self.root)["entries"],0)
 
     def test_reject_private_or_credential_url(self):
         for url in ("http://127.0.0.1/", "http://localhost/", "https://x.test/",

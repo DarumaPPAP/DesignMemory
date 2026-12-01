@@ -2,6 +2,7 @@
 import html
 import json
 import re
+from scroll_capture import resource_status, base_role
 
 MARKER = "<details>\n<summary>Metadata / 登録情報</summary>\n\n"
 HEADER = "| 項目 | 値 |\n|---|---|\n"
@@ -116,19 +117,45 @@ def render_page(d, folder, previous=""):
         lines += ["## プレビュー", ""]
         labels = {"desktop": "Desktop", "mobile": "Mobile", "desktop-full": "Full Page"}
         reviews = d.get("capture_reviews", {})
-        # Reviewed normal captures are shown before historical/unreviewed captures.
-        for a in sorted(d["assets"], key=lambda a: a["path"] not in reviews):
-            label = labels.get(a.get("role"), a.get("role") or "Asset")
-            lines += ["### " + visible(label), ""]
-            if a["path"] in reviews:
-                lines += ["通常画面の目視確認済み。", ""]
-            else:
-                lines += ["旧取得画像（通常画面の確認記録なし）。", ""]
-            lines += [f"![{visible(label)}]({a['path']})", ""]
+        geometry = d.get("capture_geometry", {})
+        latest = set(d.get("latest_capture", [a["path"] for a in d["assets"]]))
+        def label_for(a):
+            role=a["role"]
+            if "-scroll-" in role:
+                return base_role(role).title()+" — Scroll "+role.rsplit("-",1)[1]
+            return labels.get(role,"Mobile Full Page" if role=="mobile-full" else role)
+        def order(a):
+            return (base_role(a["role"])!="desktop",a["role"].endswith("-full"),
+                    geometry.get(a["path"],{}).get("y",0),a["role"])
+        def preview(a):
+            label=label_for(a)
+            lines.extend(["### "+visible(label),""])
+            lines.extend(["通常画面の目視確認済み。" if a["path"] in reviews else
+                          "旧取得画像（通常画面の確認記録なし）。",""])
+            if a["path"] in geometry:
+                g=geometry[a["path"]]
+                end=g["document_height"] if a["role"].endswith("-full") else g["y"]+a["viewport"]["height"]
+                lines.extend([f"縦方向の取得範囲：{g['y']}–{end} / {g['document_height']} CSS px",""])
+            lines.extend([f"![{visible(label)}]({a['path']})",""])
+        for a in sorted([a for a in d["assets"] if a["path"] in latest],key=order):
+            preview(a)
+        historical=[a for a in d["assets"] if a["path"] not in latest]
+        if historical:
+            lines += ["<details>","<summary>過去の取得画像（証拠保持）</summary>",""]
+            for a in historical:
+                preview(a)
+            lines += ["</details>",""]
     lines += ["## 取得情報", "", "| 項目 | 内容 |", "|---|---|",
               f"| ページ | {visible(d['page_label'])} |",
               "| 種別 | Webリファレンス |",
-              f"| 取得状態 | {capture_status(d['assets'])} |"]
+              f"| 取得状態 | {resource_status(d)} |"]
+    if "scroll_coverage" in d:
+        for role, item in d["scroll_coverage"].items():
+            ranges = ", ".join(f"{a}–{b}" for a,b in item["ranges"]) or "—"
+            height = item["document_height"] or "—"
+            lines.append(f"| {role.title()} 縦方向 | {item['state']} · {item['frames']}枚 · {ranges} / {height} CSS px |")
+    else:
+        lines.append("| 通常画面・縦方向 | 旧取得（範囲確認記録なし） |")
     if d.get("categories"):
         lines.append("| カテゴリ | " + visible(", ".join(d["categories"])) + " |")
     if d.get("tags"):
@@ -150,9 +177,11 @@ def render_source(sd, folder, pages, previous=""):
              "|---|:---:|:---:|---|"]
     for path, d in sorted(pages, key=lambda pair: (pair[0].name != "home", pair[0].name)):
         roles = {a.get("role") for a in d["assets"]}
+        desktop = d.get("scroll_coverage",{}).get("desktop",{}).get("state","旧取得" if "desktop" in roles else "—")
+        mobile = d.get("scroll_coverage",{}).get("mobile",{}).get("state","旧取得" if "mobile" in roles else "—")
         lines.append(f"| [{visible(d['page_label'])}]({path.name}/{resource_name(path)}) | "
-                     f"{'あり' if 'desktop' in roles else '—'} | "
-                     f"{'あり' if 'mobile' in roles else '—'} | {capture_status(d['assets'])} |")
+                     f"{desktop} | "
+                     f"{mobile} | {resource_status(d)} |")
     for section in custom_sections(previous, {"登録ページ一覧"}):
         lines += ["", section]
     return "\n".join(lines).rstrip() + "\n"

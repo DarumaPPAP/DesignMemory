@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from designmemory import now, origin, public_url, sha
+from scroll_capture import traverse, settle, measure, MAX_FRAMES
 
 
 def public_network(url):
@@ -19,7 +20,7 @@ def public_network(url):
     return normalized
 
 
-def capture(url, output):
+def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=False):
     from playwright.sync_api import sync_playwright
 
     requested = public_network(url)
@@ -27,7 +28,7 @@ def capture(url, output):
     manifest = {"requested_url": requested, "url": requested, "site_title": None,
                 "page_title": None, "assets": [], "errors": [], "candidates": []}
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(headless=not interactive)
         try:
             for role, width, height in (("desktop", 1440, 900), ("mobile", 390, 844)):
                 context = browser.new_context(viewport={"width": width, "height": height},
@@ -53,33 +54,43 @@ def capture(url, output):
                     if response is None or not response.ok:
                         raise ValueError(f"navigation failed: {response.status if response else 'no response'}")
                     page.wait_for_timeout(800)
+                    if interactive:
+                        print(f"{role}: Cookie/初回告知を正規UIで解消し、対象ページを確認してください。", file=sys.stderr)
+                        input("通常画面を表示した状態でEnter（画像の最終承認は別途必要）: ")
                     final = public_network(page.url)
                     if manifest["assets"] and final != manifest["url"]:
                         raise ValueError("viewport redirected to a different URL; not merged")
                     manifest["url"] = final
                     manifest["site_title"] = urlsplit(final).netloc
                     manifest["page_title"] = page.title() or final
-                    def screenshot(kind, full=False):
+                    def screenshot(kind, measured, full=False):
                         name = kind + ".png"
-                        page.screenshot(path=str(output / name), full_page=full, timeout=15000)
-                        if public_url(page.url) != final:
+                        page.screenshot(path=str(output / name), full_page=full, scale="css", timeout=15000)
+                        if public_url(page.url) != final or measure(page) != measured:
                             (output / name).unlink(missing_ok=True)
-                            raise ValueError("page navigated during capture")
+                            raise ValueError("page URL or geometry changed during capture")
                         manifest["assets"].append({"path": name, "role": kind, "captured_at": now(),
-                                                   "viewport": {"width": width, "height": height},
+                                                   "viewport": {"width": measured["width"], "height": measured["height"]},
+                                                   "scroll": {"y": measured["y"], "document_height": measured["document_height"]},
                                                    "visual_review": {"state": "pending",
                                                        "sha256": sha((output / name).read_bytes()),
                                                        "url": final, "cookie": "unknown",
                                                        "overlay": "unknown", "note": ""}})
-                    screenshot(role)
-                    if role == "desktop":
+                    try:
+                        traverse(page,role,screenshot,max_frames=max_frames)
+                    except Exception as e:
+                        manifest["errors"].append(role+" scroll: "+str(e)[:300])
+                    if full_page:
                         try:
-                            if page.evaluate("document.documentElement.scrollHeight") <= 12000:
-                                screenshot("desktop-full", True)
+                            page.evaluate("window.scrollTo({top: 0, left: 0, behavior: 'instant'})")
+                            measured=settle(page)
+                            if measured["y"]==0 and measured["document_height"]<=12000:
+                                screenshot(role+"-full",measured,True)
                             else:
-                                manifest["errors"].append("desktop-full: page exceeds 12000 CSS px")
+                                manifest["errors"].append(role+"-full: exceeds safe height or top unreachable")
                         except Exception as e:
-                            manifest["errors"].append("desktop-full: " + str(e)[:300])
+                            manifest["errors"].append(role+"-full: "+str(e)[:300])
+                    if role == "desktop":
                         try:
                             links = page.locator("a[href]").evaluate_all("(as) => as.map(a => a.href).slice(0, 100)")
                             for link in links:
@@ -108,9 +119,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("url")
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--interactive", action="store_true")
+    parser.add_argument("--max-frames", type=int, choices=range(1,MAX_FRAMES+1), default=MAX_FRAMES, metavar="1-40")
+    parser.add_argument("--full-page", action="store_true")
     args = parser.parse_args()
     try:
-        print(capture(args.url, args.output))
+        print(capture(args.url,args.output,args.interactive,args.max_frames,args.full_page))
     except Exception as e:
         print(f"Capture failed: {e}", file=sys.stderr)
         sys.exit(1)
