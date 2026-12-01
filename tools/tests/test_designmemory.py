@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from designmemory import register, validate, read_md, public_url
 from markdown_format import resource_name, analysis_name
 from analyze import append, validate_all
+from capture_fixture import approve_fixture
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -34,6 +35,7 @@ class RegistrationTest(unittest.TestCase):
         self.data = {"requested_url": self.url, "url": self.url, "page_title": "Example",
                      "assets": [{"path": r + ".png", "role": r} for r in ("desktop", "mobile")],
                      "errors": []}
+        approve_fixture(self.data, self.capture)
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -83,6 +85,7 @@ class RegistrationTest(unittest.TestCase):
         images_before = {p: p.read_bytes() for p in (folder / "assets").iterdir()}
         del self.data["favorite"]
         Image.new("RGB", (20, 10), "green").save(self.capture / "desktop.png")
+        approve_fixture(self.data, self.capture)
         update = self.run_register()
         d, _ = read_md(folder / resource_name(folder))
         self.assertEqual(update["resource_id"], result["resource_id"])
@@ -137,6 +140,7 @@ class RegistrationTest(unittest.TestCase):
         first = self.run_register()
         self.assertEqual(first["status"], "PARTIAL")
         self.data["url"] = self.url + "?tab=pricing"
+        approve_fixture(self.data, self.capture)
         second = self.run_register()
         self.assertNotEqual(first["resource_id"], second["resource_id"])
         self.assertNotEqual(first["path"], second["path"])
@@ -159,6 +163,79 @@ class RegistrationTest(unittest.TestCase):
         self.assertEqual(d["tags"], ["a|b", "<test>"])
         self.assertEqual(d["capture_status"], "CAPTURED")
         self.assertEqual(self.run_register()["changed"], [])
+
+    def test_review_required_before_dry_run_or_write(self):
+        review = self.data["assets"][0].pop("visual_review")
+        for apply in (False, True):
+            with self.assertRaisesRegex(ValueError, "visual_review"):
+                self.run_register(apply)
+        self.assertEqual(validate(self.root)["entries"], 0)
+        self.data["assets"][0]["visual_review"] = review
+        review["state"] = "pending"
+        with self.assertRaisesRegex(ValueError, "approved normal"):
+            self.run_register()
+        review["state"] = "blocked"
+        with self.assertRaisesRegex(ValueError, "approved normal"):
+            self.run_register()
+        self.assertEqual(validate(self.root)["entries"], 0)
+
+    def test_cookie_and_overlay_gate_per_viewport(self):
+        mobile = self.data["assets"][1]["visual_review"]
+        mobile["cookie"] = "unresolved"
+        with self.assertRaisesRegex(ValueError, "cookie notice unresolved"):
+            self.run_register()
+        mobile["cookie"] = "rejected"
+        mobile["overlay"] = "visible"
+        with self.assertRaisesRegex(ValueError, "initial overlay unresolved"):
+            self.run_register()
+        self.assertEqual(validate(self.root)["entries"], 0)
+        self.data["assets"] = self.data["assets"][:1]
+        self.data["errors"] = ["mobile: Cookie notice or promotion blocks target"]
+        result = self.run_register()
+        self.assertEqual(result["status"], "PARTIAL")
+        folder = self.root / result["path"]
+        d, body = read_md(folder / resource_name(folder))
+        self.assertEqual(set(d["capture_reviews"]), {"assets/desktop.png"})
+        self.assertIn("通常画面の目視確認済み", body)
+        self.assertFalse((folder / "assets/mobile.png").exists())
+
+    def test_review_bound_to_bytes_and_url(self):
+        review = self.data["assets"][0]["visual_review"]
+        digest = review["sha256"]
+        review["sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "review image hash"):
+            self.run_register()
+        review["sha256"] = digest
+        review["url"] = self.url + "other"
+        with self.assertRaisesRegex(ValueError, "review target URL"):
+            self.run_register()
+        review["url"] = self.url
+        review["note"] = ""
+        with self.assertRaisesRegex(ValueError, "concrete observation"):
+            self.run_register()
+        self.assertEqual(validate(self.root)["entries"], 0)
+
+    def test_legacy_capture_preserved_and_reviewed_on_reuse(self):
+        from markdown_format import md_bytes
+        result = self.run_register()
+        folder = self.root / result["path"]
+        path = folder / resource_name(folder)
+        d, body = read_md(path)
+        original_assets = d["assets"]
+        d.pop("capture_reviews")
+        path.write_bytes(md_bytes(d, body))
+        validate(self.root)
+        reused = self.run_register()
+        self.assertEqual(reused["new_assets"], 0)
+        self.assertEqual(reused["reused_assets"], 2)
+        updated, _ = read_md(path)
+        self.assertEqual(updated["assets"], original_assets)
+        self.assertEqual(len(updated["capture_reviews"]), 2)
+        self.assertEqual(self.run_register()["changed"], [])
+        updated["capture_reviews"]["assets/desktop.png"]["state"] = "pending"
+        path.write_bytes(md_bytes(updated, body))
+        with self.assertRaisesRegex(ValueError, "approved normal"):
+            validate(self.root)
 
     def test_reject_private_or_credential_url(self):
         for url in ("http://127.0.0.1/", "http://localhost/", "https://x.test/",

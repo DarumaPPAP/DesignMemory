@@ -115,9 +115,16 @@ def render_page(d, folder, previous=""):
     if d["assets"]:
         lines += ["## プレビュー", ""]
         labels = {"desktop": "Desktop", "mobile": "Mobile", "desktop-full": "Full Page"}
-        for a in d["assets"]:
+        reviews = d.get("capture_reviews", {})
+        # Reviewed normal captures are shown before historical/unreviewed captures.
+        for a in sorted(d["assets"], key=lambda a: a["path"] not in reviews):
             label = labels.get(a.get("role"), a.get("role") or "Asset")
-            lines += ["### " + visible(label), "", f"![{visible(label)}]({a['path']})", ""]
+            lines += ["### " + visible(label), ""]
+            if a["path"] in reviews:
+                lines += ["通常画面の目視確認済み。", ""]
+            else:
+                lines += ["旧取得画像（通常画面の確認記録なし）。", ""]
+            lines += [f"![{visible(label)}]({a['path']})", ""]
     lines += ["## 取得情報", "", "| 項目 | 内容 |", "|---|---|",
               f"| ページ | {visible(d['page_label'])} |",
               "| 種別 | Webリファレンス |",

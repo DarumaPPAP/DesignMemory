@@ -41,3 +41,7 @@ python tools/analyze.py validate
 ## タイトル別デザイン知識
 
 [designmemory-distill](../.agents/skills/designmemory-distill/SKILL.md) に従い知識資料を手動編集する。登録Validator（designmemory.py validate）がジャンル資料の所属・技法ID・根拠Run・画像Hash・相対リンクを検証し、分析Validatorが元の分析Runを検証する。専用生成CLI・意味的重複判定は未実装。
+
+## 通常画面の取得確認
+
+capture_web.pyの出力画像は visual_review.state=pending。登録前に[通常画面の取得Gate](../.agents/skills/designmemory-register-web/references/normal-page-gate.md)に従い、正規UIでCookie案内・初回告知を解消して再撮影し、最終PNGごとに目視確認、実SHA-256、最終URL、cookie/overlayの状態、具体的なnoteを記録する。CLIは承認記録なし・pending・未解消・Hash/URL不一致を拒否する。意味判定はAgentが行う。実画像を開けない場合は承認しない。

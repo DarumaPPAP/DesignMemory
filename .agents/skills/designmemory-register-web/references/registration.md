@@ -26,14 +26,22 @@ capture_web.py が生成するJSONを使用するか、実際のブラウザ取�
       "path": "desktop.png",
       "role": "desktop",
       "captured_at": "2026-12-01T00:00:00Z",
-      "viewport": {"width": 1440, "height": 900}
+      "viewport": {"width": 1440, "height": 900},
+      "visual_review": {
+        "state": "normal",
+        "sha256": "<実際のPNGのSHA-256>",
+        "url": "https://example.com/",
+        "cookie": "absent",
+        "overlay": "absent",
+        "note": "<実際に確認した主コンテンツ・遮蔽のない状態>"
+      }
     }
   ],
   "errors": []
 }
 ```
 
-これは形式例であり実登録データではない。PNGはmanifest.jsonのディレクトリ直下に置く。roleは desktop / mobile / desktop-full。captured_at、viewportが確認できない場合はnull。categories/tagsは確認できた情報だけを任意で設定。favoriteは本人が明示した場合にのみ指定する。
+これは形式例であり実登録データではない。visual_reviewは各画像に必須。stateは実際に通常画面を確認した場合だけnormal。cookieは absent / rejected / necessary-only / closed、overlayは absent / dismissed。noteは具体的な目視内容と実施した操作。sha256は最終PNGの実バイト列Hash、urlは正規化済み最終URL。pending、blocked、unknown、未記入、Hash/URL不一致はCLIが拒否する。目視できなかった画像はassetsから除外しerrorsへ理由を記載する。登録後はcapture_reviewsに保存する。PNGはmanifest.jsonのディレクトリ直下に置く。roleは desktop / mobile / desktop-full。captured_at、viewportが確認できない場合はnull。categories/tagsは確認できた情報だけを任意で設定。favoriteは本人が明示した場合にのみ指定する。
 
 ```sh
 python tools/designmemory.py register-web --manifest .cache/web-capture/run-001/manifest.json

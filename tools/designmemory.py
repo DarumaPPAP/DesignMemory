@@ -92,6 +92,21 @@ def children(path, fixed):
     require({x.name for x in path.iterdir()} == set(fixed), f"unexpected/missing entries: {path}")
 
 
+def validate_capture_review(review, digest, url):
+    """Check a visual review attestation, not the meaning of pixels."""
+    require(isinstance(review, dict) and set(review) == {
+        "state", "sha256", "url", "cookie", "overlay", "note"},
+        "capture requires per-image visual_review")
+    require(review["state"] == "normal", "capture is not an approved normal page")
+    require(review["sha256"] == digest, "visual review image hash mismatch")
+    require(review["url"] == url, "visual review target URL mismatch")
+    require(review["cookie"] in ("absent", "rejected", "necessary-only", "closed"),
+            "cookie notice unresolved")
+    require(review["overlay"] in ("absent", "dismissed"), "initial overlay unresolved")
+    require(isinstance(review["note"], str) and review["note"].strip(),
+            "visual review requires concrete observation")
+
+
 def validate(root):
     lib = root / "library"
     children(lib, ("library_index.md", "references", "creations", "knowledge"))
@@ -152,6 +167,12 @@ def validate(root):
                 timestamp(a["captured_at"])
             hashes.setdefault(digest, []).append(target.relative_to(root).as_posix())
         if web_origin:
+            reviews = d.get("capture_reviews", {})
+            require(isinstance(reviews, dict), "invalid capture_reviews")
+            registered = {a["path"]: a["sha256"] for a in assets}
+            for path, review in reviews.items():
+                require(path in registered, "visual review refers to an unregistered image")
+                validate_capture_review(review, registered[path], d["source_url"])
             expected.update(derived_paths(folder, d))
         ad = folder / "assets"
         if ad.exists() or ad.is_symlink():
@@ -294,6 +315,8 @@ def register(root, manifest, apply=False, allow_url_only=False):
             im.verify()
         data = src.read_bytes()
         digest = sha(data)
+        review = a.get("visual_review")
+        validate_capture_review(review, digest, url)
         captured = a.get("captured_at")
         if captured is not None:
             timestamp(captured)
@@ -302,6 +325,9 @@ def register(root, manifest, apply=False, allow_url_only=False):
                 and all(type(viewport.get(k)) is int and viewport[k] > 0 for k in ("width", "height"))),
                 "invalid viewport")
         if digest in by_hash:
+            previous = by_hash[digest]
+            require(previous["role"] == role, "same image bytes registered under a different role")
+            d.setdefault("capture_reviews", {}).setdefault(previous["path"], review)
             reused += 1
             continue
         path = f"assets/{role}.png"
@@ -310,6 +336,7 @@ def register(root, manifest, apply=False, allow_url_only=False):
         require(not (page / path).exists() and (page / path) not in writes, "asset filename collision")
         entry = {"path": path, "sha256": digest, "captured_at": captured, "role": role, "viewport": viewport}
         d["assets"].append(entry)
+        d.setdefault("capture_reviews", {})[path] = review
         by_hash[digest] = entry
         writes[page / path] = data
         new += 1

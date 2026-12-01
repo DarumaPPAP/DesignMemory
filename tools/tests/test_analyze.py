@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from designmemory import register, sha, validate
 from markdown_format import read_md, resource_name, analysis_name
 from analyze import append, validate_all
+from capture_fixture import approve_fixture
 
 
 class AnalysisTest(unittest.TestCase):
@@ -27,11 +28,11 @@ class AnalysisTest(unittest.TestCase):
         self.capture.mkdir()
         Image.new("RGB", (20, 10), "blue").save(self.capture / "desktop.png")
         manifest = self.capture / "manifest.json"
-        manifest.write_text(json.dumps({"requested_url": "https://example.com/",
+        manifest.write_text(json.dumps(approve_fixture({"requested_url": "https://example.com/",
                                        "url": "https://example.com/",
                                        "site_title": "Example", "page_label": "Home",
                                        "assets": [{"path": "desktop.png", "role": "desktop"}],
-                                       "errors": []}), encoding="utf-8")
+                                       "errors": []}, self.capture)), encoding="utf-8")
         result = register(self.root, manifest, True)
         self.folder = self.root / result["path"]
         self.resource_path = self.folder / resource_name(self.folder)

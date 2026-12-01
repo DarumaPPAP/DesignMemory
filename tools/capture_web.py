@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from designmemory import now, origin, public_url
+from designmemory import now, origin, public_url, sha
 
 
 def public_network(url):
@@ -66,7 +66,11 @@ def capture(url, output):
                             (output / name).unlink(missing_ok=True)
                             raise ValueError("page navigated during capture")
                         manifest["assets"].append({"path": name, "role": kind, "captured_at": now(),
-                                                   "viewport": {"width": width, "height": height}})
+                                                   "viewport": {"width": width, "height": height},
+                                                   "visual_review": {"state": "pending",
+                                                       "sha256": sha((output / name).read_bytes()),
+                                                       "url": final, "cookie": "unknown",
+                                                       "overlay": "unknown", "note": ""}})
                     screenshot(role)
                     if role == "desktop":
                         try:

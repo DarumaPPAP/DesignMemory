@@ -104,3 +104,7 @@ Assetsのpathは当該資料からの相対パス assets/<filename> のみ。sha
 ## タイトル別デザイン知識（Webのみ）
 
 [知識統合規約](design-knowledge.md) に従い、タイトル直下の `<source>_<genre>.md`（layout / ui-design / texture-material / visual-identity / visual-effects）を許可する。ページ資料・分析・assetsは案3を維持する。知識資料は kind:design-knowledge の補助資料で登録エントリ数に含めない。実物・ページ別分析のRunへの参照を必須とし、画像を重複保存しない。タイトルIndexに存在するジャンルだけを案内する。
+
+## Web通常画面の確認記録
+
+新規Web画像の登録には、各最終PNGに対する visual_review（state:normal / sha256 / url / cookie / overlay / note）が必要。登録後は個別Metadataの capture_reviews に登録画像相対pathをキーとして保存する。旧資料に存在しない場合は通常画面未確認として扱い、既存ID・画像・分析は維持する。capture_statusは画像のroleの存在を表す従来フィールドで、旧資料の通常画面承認を保証しない。詳細は[通常画面の取得Gate](../.agents/skills/designmemory-register-web/references/normal-page-gate.md)。
