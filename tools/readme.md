@@ -23,3 +23,15 @@ Skill: [designmemory-register-web](../.agents/skills/designmemory-register-web/S
 validate は library/ の構造、命名、末尾Metadata v2、ID、親子関係、assetパス・実バイト列Hashを検証する。登録はWebのみ。--applyなしは計画で、新規IDは仮の値（実登録時に確定）。URLのみ登録には --allow-url-only とManifestのerrorsが必要。
 
 Playwrightは取得の補助であり、Workのブラウザで実ファイルを取得してManifestを作る方法でも登録可能。実際に表示された画面か、保存可否、本人の嗜好、関連性はAI/人間が確認する。SkillがPR作成・報告を担当し、CLIはGitHubに書き込まない。ブラウザのDNS検査はネットワーク隔離の代替ではない。ネットワーク実行は隔離環境で行う。
+
+## 視覚分析
+
+[分析Skill](../.agents/skills/designmemory-analyze/SKILL.md) の手順で実画像を観測してManifestを作成する。
+
+```sh
+python tools/analyze.py append --manifest .cache/analysis/run-001.json
+python tools/analyze.py append --manifest .cache/analysis/run-001.json --apply
+python tools/analyze.py validate
+```
+
+分析CLIはWebの登録済みPNGのみ対応。既存Run・素材・登録Metadataを維持する。CLIはEvidenceの整合性を検証するが、観測文章の正しさは実画像と照合する。

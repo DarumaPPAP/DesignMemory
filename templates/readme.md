@@ -13,3 +13,5 @@
 Metadata v2は文書末尾の折りたたみ表のみ。値はインラインJSONで型を保持します。実登録時は実データのある節のみを生成します。テンプレート内の画像・リンク・仮値は説明用です。
 
 [登録規約](../docs/library-structure.md)
+
+分析テンプレートはレイアウトの説明用。実際のWeb分析は tools/analyze.py が観測Manifestから生成し、仮値を残さない。詳しくは [分析規約](../docs/visual-analysis.md)。

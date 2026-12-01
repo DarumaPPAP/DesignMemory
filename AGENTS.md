@@ -9,7 +9,7 @@
 - 元データを意図せず変更・削除しない。差分とリンクを確認する。
 - 外部素材の保存・利用条件を確認し、公開や再配布の許可を推測しない。秘密情報や認証情報を登録しない。
 - 変更はPRで提示し、ユーザーの承認なしにMergeしない。
-- Web登録は [.agents/skills/designmemory-register-web/SKILL.md](.agents/skills/designmemory-register-web/SKILL.md) と tools/designmemory.py を使い、validateを通す。CLIを実行できない場合は独自手順で登録済みとせず、制約を報告する。他の登録Skill、検索・分析・活用は後続作業。
+- Web登録は [.agents/skills/designmemory-register-web/SKILL.md](.agents/skills/designmemory-register-web/SKILL.md) と tools/designmemory.py を使い、validateを通す。CLIを実行できない場合は独自手順で登録済みとせず、制約を報告する。他の登録Skill、検索・活用は後続作業。
 
 ## 命名と資料品質（必須）
 
@@ -17,3 +17,5 @@
 - Hashは末尾Metadataで管理し、名前には原則含めない。実際に名前が衝突する場合だけ安定した接尾辞を許可する。画像の更新時は旧素材を維持する。
 - Markdownは人間が読む資料。プレビューを先に置き、空見出し・テンプレートの指示コメント・捏造した評価を生成しない。Metadataは文末の初期状態が閉じた `<details>` 内の表を正本とし、先頭YAML Front Matterは禁止。
 - サイトIndexはページ一覧、個別資料は実物・取得状態・制約・任意の評価を担う。URLのみの場合も理由を残す。全リンクと画像の存在、ID・SHA-256を検証する。
+
+- 登録済みWebの視覚分析は [.agents/skills/designmemory-analyze/SKILL.md](.agents/skills/designmemory-analyze/SKILL.md) と tools/analyze.py を使う。実画像を確認できない場合は分析しない。観測・解釈・技法を分離し、本人評価と登録Metadataは変更しない。分析は対象の *_analysis.md に追記する。
