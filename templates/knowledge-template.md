@@ -17,6 +17,8 @@ related_ids: []
 
 <!-- id は UUID v4、registered_at は ISO 8601。URLがない原典は出典欄で特定する。 -->
 
+<!-- 配置先は library/knowledge/<document>/index.md のみ。原典ファイルは assets/ 直下、AI分析は同じ資料直下の analysis.md に限定する。 -->
+
 ## 出典
 
 <!-- 著者、資料名、URL、公開日、ページ番号・動画時間など、確認できた情報を記載。 -->

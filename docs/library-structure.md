@@ -1,6 +1,8 @@
 # ファイル構造・登録規約
 
-## 物理構造
+## 物理構造（必須）
+
+Source & Page First（案3）を唯一の正式な保存構造とする。以下は例示的な推奨ではなく、登録先の必須規約である。
 
 ```text
 library/
@@ -13,7 +15,7 @@ library/
 └── knowledge/<document>/
 ```
 
-出典・プロジェクトと個別リソースには index.md を置く。個別リソースは以下の構造を基本とする。
+出典・プロジェクトの直下には index.md と個別リソースフォルダのみを置く。個別リソースの index.md は必須。knowledge は資料自体が個別リソースであるため、資料フォルダに直接 index.md を置く（別の保存方式ではない）。個別リソース直下で許可する構造は以下のみとする。
 
 ```text
 <resource>/
@@ -22,7 +24,33 @@ library/
 └── analysis.md   # 分析が存在するとき
 ```
 
-カテゴリ（Layout、UI Design、Motionなど）は物理フォルダではなく metadata に記録する。同じ元データをカテゴリ別に複製しない。
+assets/ 内の素材は同一リソースに所属させる。URLのみの登録では assets/ を作成しない。分析がない場合は analysis.md を作成しない。画像・動画・部分参照・実装サンプル等の保存対象ファイルは assets/ に格納する。現段階では assets/ の直下にファイルを配置し、個別リソースの直下に追加フォルダや別の分析ファイルを作成しない。
+
+### 許可する登録先
+
+| 種別 | 唯一の登録先 |
+| --- | --- |
+| Web | library/references/web/<source>/<page>/ |
+| Game | library/references/game/<source>/<screen-or-scene>/ |
+| Graphics | library/references/graphics/<source>/<work>/ |
+| Video | library/references/video/<source>/<work-or-scene>/ |
+| Creation | library/creations/<project>/<creation>/ |
+| Knowledge | library/knowledge/<document>/ |
+
+Web・Game・Graphics・Video・Creation は出典またはプロジェクトの index.md と個別リソースの index.md を分離する。上位の分類用 index.md はナビゲーション専用であり、個別資産の正本ではない。
+
+### 禁止する保存構造
+
+- 案1（Category First）：web/Image/<source>/<page> など、カテゴリ起点で実物と分析を分散する方式。
+- 案2（Source First）：web/<source>/Image/<page> や web/<source>/Layout/<page> など、出典直下でカテゴリ別にページを分散する方式。
+- 案4（Resource First）：resources/<resource-id>/ など、IDを主階層として出典・ページの構造を失う方式。
+- 上記との混在、別の登録ルート、規約にない階層、カテゴリごとの元データの複製。
+
+カテゴリ（Layout、UI Design、Motionなど）は Metadata と参照専用Indexでのみ管理する。UUID は識別子であり、保存階層の代替ではない。indexes/、templates/、docs/、schemas/、skills/、tools/ 等の管理用フォルダはリソースの登録先ではない。
+
+### 例外・構造変更
+
+AI Agent や登録処理が独自に例外を設けてはならない。新規ルート、階層、分析ファイルの分割、assets 内のサブフォルダ等が必要な場合は、登録を中止してユーザーの明示承認を得た上で規約を先に変更する。承認を得るまで現行の案3のみを適用する。
 
 ## 登録単位・命名
 
@@ -62,7 +90,7 @@ assets:
     captured_at: null
 ```
 
-path は当該 index.md からの相対パス。外部の絶対パスや親フォルダへの移動参照は不可。sha256 は実ファイルのバイト列から算出する。captured_at は既知の場合 ISO 8601、未知なら null。GitのオブジェクトIDとは別に管理する。Resource ID はハッシュとは独立させる。
+path は当該 index.md からの相対パスで、必ず assets/<filename> とする。外部の絶対パス、親フォルダへの移動参照、別リソースの素材パスは不可。sha256 は実ファイルのバイト列から算出する。captured_at は既知の場合 ISO 8601、未知なら null。GitのオブジェクトIDとは別に管理する。Resource ID はハッシュとは独立させる。
 
 - SHA-256一致は同一バイト列の検出に用いる。類似画像・再圧縮画像の判定はしない。同一ファイルの検出だけで異なる出典を削除・統合しない。
 - 元の素材を再取得できない場合に備えて保存可能な原本を保持する。更新時は古い版と紐付けた評価・分析を失わないようにする。
@@ -82,4 +110,4 @@ path は当該 index.md からの相対パス。外部の絶対パスや親フ�
 
 ## 変更時の確認
 
-必須項目、IDの一意性、相対リンク、実ファイルのハッシュ、テンプレート混入、ファイル容量を確認する。テンプレート内の null 等は未入力の指示であり、実登録時の必須値として許容する意味ではない。
+必須項目、IDの一意性、相対リンク、実ファイルのハッシュ、テンプレート混入、ファイル容量、および許可された登録先・階層・ファイル配置への適合を確認する。構造違反は登録失敗とし、修正するまで完了・Mergeの対象にしない。将来的な登録CLI・CIでも同じ規約を強制する（現時点では未実装）。テンプレート内の null 等は未入力の指示であり、実登録時の必須値として許容する意味ではない。

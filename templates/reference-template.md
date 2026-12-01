@@ -17,6 +17,8 @@ related_ids: []
 
 <!-- id は UUID v4、source_id は親の UUID、registered_at は ISO 8601。source_url は対象ページ等の出典。 -->
 
+<!-- 配置先は library/references/<domain>/<source>/<resource>/index.md のみ。domain は web/game/graphics/video。実物は assets/ 直下、分析は同じリソース直下の analysis.md に限定する。カテゴリで保存先を分けない。 -->
+
 ## 実物・参照先
 
 <!-- URLのみでも登録可能。保存した画像は相対リンクまたは画像埋め込みで参照する。assets の要素は登録規約に従う。 -->

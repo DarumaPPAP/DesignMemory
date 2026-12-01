@@ -18,6 +18,8 @@ related_ids: []
 
 <!-- id は UUID v4、source_id は親プロジェクトの UUID、registered_at は ISO 8601。version は任意。 -->
 
+<!-- 配置先は library/creations/<project>/<creation>/index.md のみ。実物・コードは assets/ 直下、分析は同じリソース直下の analysis.md に限定する。 -->
+
 ## 成果物
 
 <!-- 画像・動画・動作サンプル・自分のソースコードへの参照。外部の秘密情報を含めない。 -->
