@@ -1,0 +1,122 @@
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from PIL import Image
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from designmemory import register, validate, read_md, public_url
+
+REPO = Path(__file__).resolve().parents[2]
+
+
+class RegistrationTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name) / "repo"
+        self.root.mkdir()
+        for folder in ("library", "templates"):
+            shutil.copytree(REPO / folder, self.root / folder)
+        self.capture = Path(self.tmp.name) / "capture"
+        self.capture.mkdir()
+        self.manifest = self.capture / "manifest.json"
+        self.url = "https://example.com/"
+        for role, size, color in (("desktop", (20, 10), "blue"), ("mobile", (10, 20), "red")):
+            Image.new("RGB", size, color).save(self.capture / (role + ".png"))
+        self.data = {"requested_url": self.url, "url": self.url, "page_title": "Example",
+                     "assets": [{"path": r + ".png", "role": r} for r in ("desktop", "mobile")],
+                     "errors": []}
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_register(self, apply=True, allow=False):
+        self.manifest.write_text(json.dumps(self.data), encoding="utf-8")
+        return register(self.root, self.manifest, apply, allow)
+
+    def test_plan_and_register_and_idempotency(self):
+        plan = self.run_register(False)
+        self.assertEqual(validate(self.root)["entries"], 0)
+        self.assertEqual(plan["status"], "CAPTURED")
+        result = self.run_register()
+        self.assertEqual(result["new_assets"], 2)
+        self.assertEqual(validate(self.root)["entries"], 2)
+        again = self.run_register()
+        self.assertEqual(again["resource_id"], result["resource_id"])
+        self.assertEqual(again["reused_assets"], 2)
+        self.assertEqual(again["changed"], [])
+
+    def test_update_preserves_id_favorite_analysis_and_assets(self):
+        self.data["favorite"] = True
+        result = self.run_register()
+        folder = self.root / result["path"]
+        (folder / "analysis.md").write_text("existing analysis", encoding="utf-8")
+        del self.data["favorite"]
+        Image.new("RGB", (20, 10), "green").save(self.capture / "desktop.png")
+        update = self.run_register()
+        d, _ = read_md(folder / "index.md")
+        self.assertEqual(update["resource_id"], result["resource_id"])
+        self.assertTrue(d["favorite"])
+        self.assertEqual(len(d["assets"]), 3)
+        self.assertEqual((folder / "analysis.md").read_text(), "existing analysis")
+
+    def test_url_only_requires_explicit_fallback(self):
+        self.data["assets"] = []
+        self.data["errors"] = ["capture unavailable"]
+        with self.assertRaises(ValueError):
+            self.run_register()
+        result = self.run_register(allow=True)
+        self.assertEqual(result["status"], "URL_ONLY")
+        self.assertFalse((self.root / result["path"] / "assets").exists())
+
+    def test_invalid_hash_and_layout(self):
+        result = self.run_register()
+        folder = self.root / result["path"]
+        (folder / "Layout").mkdir()
+        with self.assertRaises(ValueError):
+            validate(self.root)
+        (folder / "Layout").rmdir()
+        next((folder / "assets").iterdir()).write_bytes(b"changed")
+        with self.assertRaises(ValueError):
+            validate(self.root)
+
+    def test_reject_category_first(self):
+        (self.root / "library/references/web/Image").mkdir()
+        with self.assertRaises(ValueError):
+            validate(self.root)
+
+    def test_reject_id_root(self):
+        (self.root / "library/resources").mkdir()
+        with self.assertRaises(ValueError):
+            validate(self.root)
+
+    def test_reject_fake_png_and_escape(self):
+        (self.capture / "desktop.png").write_bytes(b"not png")
+        with self.assertRaises(Exception):
+            self.run_register()
+        self.assertEqual(validate(self.root)["entries"], 0)
+        self.data["assets"][0]["path"] = "../desktop.png"
+        with self.assertRaises(ValueError):
+            self.run_register()
+
+    def test_distinct_query_urls_and_partial(self):
+        self.data["assets"] = self.data["assets"][:1]
+        first = self.run_register()
+        self.assertEqual(first["status"], "PARTIAL")
+        self.data["url"] = self.url + "?tab=pricing"
+        second = self.run_register()
+        self.assertNotEqual(first["resource_id"], second["resource_id"])
+        self.assertNotEqual(first["path"], second["path"])
+        self.assertEqual(len(second["cross_resource_duplicates"]), 1)
+
+    def test_reject_private_or_credential_url(self):
+        for url in ("http://127.0.0.1/", "http://localhost/", "https://x.test/",
+                    "https://user:password@example.com/", "https://example.com/?token=secret"):
+            with self.assertRaises(ValueError):
+                public_url(url)
+
+
+if __name__ == "__main__":
+    unittest.main()

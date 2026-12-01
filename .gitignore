@@ -27,3 +27,8 @@ node_modules/
 /indexes/generated/
 
 # Keep library assets, Markdown, analysis and preference data tracked.
+
+# Python local artifacts
+__pycache__/
+*.py[cod]
+/.venv/

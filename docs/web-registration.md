@@ -1,0 +1,21 @@
+# Web登録Skill v1
+
+## 決定
+
+- Web専用登録Skillを .agents/skills/designmemory-register-web/ に置く。Agent Skills標準のname/descriptionと参照ファイルを使用する。Codex以外では自動認識を前提とせず、WorkではSKILL.mdを明示して実行する。
+- 指定URL単位。関連ページの候補提示は行ってよいが自動登録しない。
+- Desktop/Mobile PNGを優先。Desktop full-pageは高さ制限付きの追加取得。動画自動取得・HTML/CSS/JS一括保存は延期。
+- capture_web.py はPlaywrightによる取得補助。実画像を渡せる別のブラウザでも可。
+- designmemory.py は共通検証、Web登録、UUID・SHA-256・重複検出。AIは意味判断と目視、PR、報告を担当する。
+- 取得エラーは隠さず、画像がない場合はURL_ONLYを明示する。
+- 実データの保存構造は案3だけ。Web以外の登録Skillは追加しない。
+
+## 操作
+
+[Skill本体](../.agents/skills/designmemory-register-web/SKILL.md) / [CLIの使い方](../tools/README.md)
+
+## 検証
+
+合成PNGによるユニットテストを用意する。実際のURL取得・WorkでのSkill認識・画像ファイル取得・GitHubへのバイナリ反映は次段階のE2Eとする。実物確認なしに成功としない。
+
+公式参照: [Agent Skills Specification](https://agentskills.io/specification)、[OpenAI CLI installation / Skill path](https://developers.openai.com/api/reference/cli)、[Playwright screenshots](https://playwright.dev/python/docs/screenshots)。

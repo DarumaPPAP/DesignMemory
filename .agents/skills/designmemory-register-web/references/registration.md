@@ -1,0 +1,48 @@
+# 登録
+
+## 配置
+
+正式な規約は docs/library-structure.md。Webは library/references/web/<source>/<page>/index.md と同じページ直下の assets/ のみ。カテゴリはMetadata。画像を別フォルダに分散させない。
+
+サイトは観測した最終URLのoriginで識別し、ページは最終URLの正規化値で識別する。既存ID・評価・分析・画像を保持する。リダイレクト、query、fragmentを勝手に同一ページと仮定しない。CLIはHTTP(S)のscheme/hostの表記を正規化し、query・fragmentを保持する。
+
+## Manifest
+
+capture_web.py が生成するJSONを使用するか、実際のブラウザ取得結果から同等のJSONを作る。
+
+```json
+{
+  "requested_url": "https://example.com/",
+  "url": "https://example.com/",
+  "site_title": "Example",
+  "page_title": "Example Home",
+  "assets": [
+    {
+      "path": "desktop.png",
+      "role": "desktop",
+      "captured_at": "2026-12-01T00:00:00Z",
+      "viewport": {"width": 1440, "height": 900}
+    }
+  ],
+  "errors": []
+}
+```
+
+これは形式例であり実登録データではない。PNGはmanifest.jsonのディレクトリ直下に置く。roleは desktop / mobile / desktop-full。captured_at、viewportが確認できない場合はnull。categories/tagsは確認できた情報だけを任意で設定。favoriteは本人が明示した場合にのみ指定する。
+
+```sh
+python tools/designmemory.py register-web --manifest .cache/web-capture/run-001/manifest.json
+python tools/designmemory.py register-web --manifest .cache/web-capture/run-001/manifest.json --apply
+python tools/designmemory.py validate
+```
+
+最初は計画のみ。--applyで実ファイルを作成・更新する。URLのみを保存する場合は、取得不能の理由をManifestのerrorsに記録し、--allow-url-only を明示する。画像なしを正常な画像取得として扱わない。
+
+## 更新・重複
+
+- URL一致は既存Resource IDを再利用する。名前変更や画像の追加によってIDを変更しない。
+- 同じリソースの同一バイト列は再保存しない。異なる画像はハッシュ付きファイル名で追加し、過去の素材と評価を保持する。
+- 別ページの同一バイト列は重複候補として報告するが、出典を失う自動統合は行わない。
+- 同一origin内でページ名が衝突しても別URLを上書きしない。
+- 原本の取得に失敗した理由を報告する。元の成果物や人間の評価を上書きしない。
+- 一つの作業ブランチで排他的に実行する。同時書き込みはサポートしない。

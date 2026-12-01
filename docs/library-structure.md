@@ -46,7 +46,7 @@ Web・Game・Graphics・Video・Creation は出典またはプロジェクトの
 - 案4（Resource First）：resources/<resource-id>/ など、IDを主階層として出典・ページの構造を失う方式。
 - 上記との混在、別の登録ルート、規約にない階層、カテゴリごとの元データの複製。
 
-カテゴリ（Layout、UI Design、Motionなど）は Metadata と参照専用Indexでのみ管理する。UUID は識別子であり、保存階層の代替ではない。indexes/、templates/、docs/、schemas/、skills/、tools/ 等の管理用フォルダはリソースの登録先ではない。
+カテゴリ（Layout、UI Design、Motionなど）は Metadata と参照専用Indexでのみ管理する。UUID は識別子であり、保存階層の代替ではない。indexes/、templates/、docs/、schemas/、.agents/skills/、tools/ 等の管理用フォルダはリソースの登録先ではない。
 
 ### 例外・構造変更
 
@@ -79,7 +79,7 @@ AI Agent や登録処理が独自に例外を設けてはならない。新規�
 | related_ids | 任意の関連 Resource ID 配列 |
 | version / author | creation / knowledge の任意情報 |
 
-上記はテンプレートを使うための初期契約であり、自動検証は未実装。
+上記はテンプレートを使うための初期契約であり、tools/designmemory.py validate が配置・ID・Hashなどを検証する。意味・出典・本人の評価は別途確認する。
 
 assets の例（説明用。実登録では実ファイルから算出する）：
 
@@ -90,7 +90,7 @@ assets:
     captured_at: null
 ```
 
-path は当該 index.md からの相対パスで、必ず assets/<filename> とする。外部の絶対パス、親フォルダへの移動参照、別リソースの素材パスは不可。sha256 は実ファイルのバイト列から算出する。captured_at は既知の場合 ISO 8601、未知なら null。GitのオブジェクトIDとは別に管理する。Resource ID はハッシュとは独立させる。
+path は当該 index.md からの相対パスで、必ず assets/<filename> とする。外部の絶対パス、親フォルダへの移動参照、別リソースの素材パスは不可。sha256 は実ファイルのバイト列から算出する。captured_at は既知の場合 ISO 8601、未知なら null。Web画像の任意補助フィールド role（desktop/mobile/desktop-full）、viewport（width/height、または null）を許可する。GitのオブジェクトIDとは別に管理する。Resource ID はハッシュとは独立させる。
 
 - SHA-256一致は同一バイト列の検出に用いる。類似画像・再圧縮画像の判定はしない。同一ファイルの検出だけで異なる出典を削除・統合しない。
 - 元の素材を再取得できない場合に備えて保存可能な原本を保持する。更新時は古い版と紐付けた評価・分析を失わないようにする。
@@ -110,4 +110,4 @@ path は当該 index.md からの相対パスで、必ず assets/<filename> と�
 
 ## 変更時の確認
 
-必須項目、IDの一意性、相対リンク、実ファイルのハッシュ、テンプレート混入、ファイル容量、および許可された登録先・階層・ファイル配置への適合を確認する。構造違反は登録失敗とし、修正するまで完了・Mergeの対象にしない。将来的な登録CLI・CIでも同じ規約を強制する（現時点では未実装）。テンプレート内の null 等は未入力の指示であり、実登録時の必須値として許容する意味ではない。
+必須項目、IDの一意性、相対リンク、実ファイルのハッシュ、テンプレート混入、ファイル容量、および許可された登録先・階層・ファイル配置への適合を確認する。構造違反は登録失敗とし、修正するまで完了・Mergeの対象にしない。Web登録CLIとvalidateで配置・ID・Hashを検証する。CIの実行結果は別途確認する。テンプレート内の null 等は未入力の指示であり、実登録時の必須値として許容する意味ではない。
