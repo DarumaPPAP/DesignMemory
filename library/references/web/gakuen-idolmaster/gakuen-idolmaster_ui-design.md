@@ -2,9 +2,7 @@
 
 [タイトル一覧](gakuen-idolmaster_index.md)
 
-確認範囲：Home（告知表示中）・System（保存されたDesktop/Mobile）。既存v3分析に基づくAIの知識整理。通常Homeや未分析ページの共通仕様は断定しない。
-
-[関連：Texture & Material](gakuen-idolmaster_texture-material.md)
+確認範囲は学園アイドルマスター公式サイト5ページの通常状態と、本文で明示した過去の初回告知。技法ごとの適用範囲は根拠に示す。
 
 ## 段差と星を持つ共通カードフレーム
 
@@ -30,6 +28,8 @@ Systemのカード外枠は上辺の一部がせり上がり、中央に四方�
 
 - [Systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r03-03-card-frame-e1.png)
 - [Systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r03-03-card-frame-e2.png)
+- [systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r04-03-four-frames-e1.png)
+- [systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r04-03-four-frames-e3.png)
 
 ## 対角だけを丸める短文帯
 
@@ -54,6 +54,8 @@ Systemの橙の横長帯は左上・右下だけが丸く、反対の角は直�
 **根拠**
 
 - [Systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r03-02-orange-benefit-strip-e1.png)
+- [systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r04-02-lead-ribbon-e3.png)
+- [road-to-a-plusの分析](road-to-a-plus/gakuen-idolmaster_road-to-a-plus_analysis.md) / [根拠画像](road-to-a-plus/assets/analysis-r01-06-accordion-e2.png)
 
 ## 告知内の行動と枠外の閉じる操作
 
@@ -61,7 +63,7 @@ Systemの橙の横長帯は左上・右下だけが丸く、反対の角は直�
 
 **観測した特徴**
 
-Home告知の右半面に暗緑のカプセル形の案内がある。Mobileでは枠外のCLOSEと細線の×が横に並び、囲う塗り面はない。
+旧Homeの初回告知の右半面に暗緑のカプセル形の案内がある。Mobileでは枠外のCLOSEと細線の×が横に並び、囲う塗り面はない。
 
 **抽出した技法（解釈）**
 
@@ -105,6 +107,58 @@ Systemの右下の橙色の円には白い内周線と上向き三角がある�
 - [Systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r03-10-triangle-roundel-e1.png)
 - [Systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r03-10-triangle-roundel-e2.png)
 
+## 章カードの形を保ち面で現在地を示す
+
+![章カードの形を保ち面で現在地を示す](home/assets/analysis-r06-02-section-nav-e2.png)
+
+**観測した特徴**
+
+Homeでは橙の章カードを並べる。Idol・Media・Road to A+では、該当する和文ラベルを残して現在地だけが暗い写真面になる。Desktopの2列はMobileで1列となる。
+
+**抽出した技法（解釈）**
+
+外形と和文の位置を共通にして、写真の明暗を状態差に使うと、一覧内の位置を保ちながら現在地を示せる。
+
+**応用方法**
+
+サイト内ハブではカード色だけでなく、馴染みのある短い名前、同じ外枠、明暗差を合わせて現在地を表す。
+
+**適用上の注意**
+
+選択状態のコントラストは写真によって変わる。現在地の意味を色でしか伝えない設計は避ける。
+
+**根拠**
+
+- [homeの分析](home/gakuen-idolmaster_home_analysis.md) / [根拠画像](home/assets/analysis-r06-02-section-nav-e2.png)
+- [idolの分析](idol/gakuen-idolmaster_idol_analysis.md) / [根拠画像](idol/assets/analysis-r02-03-section-nav-e3.png)
+- [mediaの分析](media/gakuen-idolmaster_media_analysis.md) / [根拠画像](media/assets/analysis-r03-03-section-nav-e2.png)
+- [road-to-a-plusの分析](road-to-a-plus/gakuen-idolmaster_road-to-a-plus_analysis.md) / [根拠画像](road-to-a-plus/assets/analysis-r01-07-section-nav-e3.png)
+
+## 映像カードの中央操作と脚注を分ける
+
+![映像カードの中央操作と脚注を分ける](media/assets/analysis-r01-03-media-grid-e1.png)
+
+**観測した特徴**
+
+Mediaの章動画・360度動画・PVは画像中央に淡い円と橙の三角を置き、絵の外に小さな灰色の脚注が並ぶ。
+
+**抽出した技法（解釈）**
+
+絵、操作、説明を別の面に固定すると、内容も列数も異なる動画を共通の単位で読める。
+
+**応用方法**
+
+サムネイルの明暗から切り離した円形操作を中央に置き、画像の下で回次や種類を左揃えにする。
+
+**適用上の注意**
+
+MediaのMovie初期状態が根拠。動画の再生と画像上の文字との衝突は別途確認する。
+
+**根拠**
+
+- [mediaの分析](media/gakuen-idolmaster_media_analysis.md) / [根拠画像](media/assets/analysis-r01-03-media-grid-e1.png)
+- [mediaの分析](media/gakuen-idolmaster_media_analysis.md) / [根拠画像](media/assets/analysis-r02-03-play-glyph-e2.png)
+
 ---
 
 <details>
@@ -117,6 +171,6 @@ Systemの右下の橙色の円には白い内周線と上向き三角がある�
 | source_id | `"ae416716-c8a8-4227-989e-82b9692487ec"` |
 | genre | `"ui-design"` |
 | title | `"学園アイドルマスター — UI Design"` |
-| items | `[{"id":"framed-pictorial-card","name":"段差と星を持つ共通カードフレーム","scope":"page","evidence":[{"page":"system","resource_id":"ef21d5ec-f4c6-4195-b25c-92f9d2bd66e5","run_id":"1c1da573-0378-482f-bef9-d100c90db1de","path":"assets/analysis-r03-03-card-frame-e1.png","sha256":"6b9efb13a1df241543ab65588b671069aaa771c786d302ad9bff45504cee45e4"},{"page":"system","resource_id":"ef21d5ec-f4c6-4195-b25c-92f9d2bd66e5","run_id":"1c1da573-0378-482f-bef9-d100c90db1de","path":"assets/analysis-r03-03-card-frame-e2.png","sha256":"33d80dffa707360cb7b9c95ee54cb7146d08fc40fc3c9363da408cb9b6ba3cd0"}]},{"id":"diagonal-corner-banner","name":"対角だけを丸める短文帯","scope":"page","evidence":[{"page":"system","resource_id":"ef21d5ec-f4c6-4195-b25c-92f9d2bd66e5","run_id":"1c1da573-0378-482f-bef9-d100c90db1de","path":"assets/analysis-r03-02-orange-benefit-strip-e1.png","sha256":"180a12be5eae595e3b4e6e963f184dfef1c216b97d8ccb7762808c03f841519c"}]},{"id":"in-frame-action-outside-dismiss","name":"告知内の行動と枠外の閉じる操作","scope":"page","evidence":[{"page":"home","resource_id":"d5aeb09c-7fc9-492d-af4b-1af972f43cf4","run_id":"3092bf67-fb1c-44f4-8a19-fc928cb8b476","path":"assets/analysis-r03-05-diamond-cta-e1.png","sha256":"255bcecf350554035701f696afdf63104076bdf7bc72456de524f3a23093f4a4"},{"page":"home","resource_id":"d5aeb09c-7fc9-492d-af4b-1af972f43cf4","run_id":"3092bf67-fb1c-44f4-8a19-fc928cb8b476","path":"assets/analysis-r03-06-close-cross-e2.png","sha256":"e476d904146202b8556faae565929bde60e0631a9bf2214e6b26b4b351d78d5f"}]},{"id":"roundel-over-image","name":"画像上でも境界を読める円形補助操作","scope":"page","evidence":[{"page":"system","resource_id":"ef21d5ec-f4c6-4195-b25c-92f9d2bd66e5","run_id":"1c1da573-0378-482f-bef9-d100c90db1de","path":"assets/analysis-r03-10-triangle-roundel-e1.png","sha256":"df989e47686cc2a8f4fdaadb59d00a63fe1687b687cc7c492e98af42b199a1af"},{"page":"system","resource_id":"ef21d5ec-f4c6-4195-b25c-92f9d2bd66e5","run_id":"1c1da573-0378-482f-bef9-d100c90db1de","path":"assets/analysis-r03-10-triangle-roundel-e2.png","sha256":"6278397c3717d319cef359046fdee74e42c777c22ff78984f3df17ba471e44ba"}]}]` |
+| items | `[{"id":"framed-pictorial-card","name":"段差と星を持つ共通カードフレーム","scope":"page","evidence":[{"page":"system","resource_id":"ef21d5ec-f4c6-4195-b25c-92f9d2bd66e5","run_id":"1c1da573-0378-482f-bef9-d100c90db1de","path":"assets/analysis-r03-03-card-frame-e1.png","sha256":"6b9efb13a1df241543ab65588b671069aaa771c786d302ad9bff45504cee45e4"},{"page":"system","resource_id":"ef21d5ec-f4c6-4195-b25c-92f9d2bd66e5","run_id":"1c1da573-0378-482f-bef9-d100c90db1de","path":"assets/analysis-r03-03-card-frame-e2.png","sha256":"33d80dffa707360cb7b9c95ee54cb7146d08fc40fc3c9363da408cb9b6ba3cd0"},{"page":"system","resource_id":"ef21d5ec-f4c6-4195-b25c-92f9d2bd66e5","run_id":"81d248f3-8372-40a7-aa06-f13e08987747","path":"assets/analysis-r04-03-four-frames-e1.png","sha256":"34f26ce04be435cc32e8338d7d626daa454f4b596e4482a9ab4f5c98d0175a48"},{"page":"system","resource_id":"ef21d5ec-f4c6-4195-b25c-92f9d2bd66e5","run_id":"81d248f3-8372-40a7-aa06-f13e08987747","path":"assets/analysis-r04-03-four-frames-e3.png","sha256":"744aa7314bcbe9f1c7b8174d04a7f3c31f4da7a626d37151ff58ef7eac9fe618"}]},{"id":"diagonal-corner-banner","name":"対角だけを丸める短文帯","scope":"cross-page","evidence":[{"page":"system","resource_id":"ef21d5ec-f4c6-4195-b25c-92f9d2bd66e5","run_id":"1c1da573-0378-482f-bef9-d100c90db1de","path":"assets/analysis-r03-02-orange-benefit-strip-e1.png","sha256":"180a12be5eae595e3b4e6e963f184dfef1c216b97d8ccb7762808c03f841519c"},{"page":"system","resource_id":"ef21d5ec-f4c6-4195-b25c-92f9d2bd66e5","run_id":"81d248f3-8372-40a7-aa06-f13e08987747","path":"assets/analysis-r04-02-lead-ribbon-e3.png","sha256":"98fe2e768a52a6cab06d54321b077d9b7487925209ba044c6a0505900a9304ee"},{"page":"road-to-a-plus","resource_id":"98231942-4023-4c9e-a8fa-e3c56cb10c2d","run_id":"e26ac6d0-c2c4-4734-8b23-16d440bce294","path":"assets/analysis-r01-06-accordion-e2.png","sha256":"a44d79838e1ac421ef5549e197de906a33d71e15e9c73b2245d2522b405a40f1"}]},{"id":"in-frame-action-outside-dismiss","name":"告知内の行動と枠外の閉じる操作","scope":"page","evidence":[{"page":"home","resource_id":"d5aeb09c-7fc9-492d-af4b-1af972f43cf4","run_id":"3092bf67-fb1c-44f4-8a19-fc928cb8b476","path":"assets/analysis-r03-05-diamond-cta-e1.png","sha256":"255bcecf350554035701f696afdf63104076bdf7bc72456de524f3a23093f4a4"},{"page":"home","resource_id":"d5aeb09c-7fc9-492d-af4b-1af972f43cf4","run_id":"3092bf67-fb1c-44f4-8a19-fc928cb8b476","path":"assets/analysis-r03-06-close-cross-e2.png","sha256":"e476d904146202b8556faae565929bde60e0631a9bf2214e6b26b4b351d78d5f"}]},{"id":"roundel-over-image","name":"画像上でも境界を読める円形補助操作","scope":"page","evidence":[{"page":"system","resource_id":"ef21d5ec-f4c6-4195-b25c-92f9d2bd66e5","run_id":"1c1da573-0378-482f-bef9-d100c90db1de","path":"assets/analysis-r03-10-triangle-roundel-e1.png","sha256":"df989e47686cc2a8f4fdaadb59d00a63fe1687b687cc7c492e98af42b199a1af"},{"page":"system","resource_id":"ef21d5ec-f4c6-4195-b25c-92f9d2bd66e5","run_id":"1c1da573-0378-482f-bef9-d100c90db1de","path":"assets/analysis-r03-10-triangle-roundel-e2.png","sha256":"6278397c3717d319cef359046fdee74e42c777c22ff78984f3df17ba471e44ba"}]},{"id":"section-card-current-state","name":"章カードの形を保ち面で現在地を示す","scope":"cross-page","evidence":[{"page":"home","resource_id":"d5aeb09c-7fc9-492d-af4b-1af972f43cf4","run_id":"887747fb-03ed-46cb-b705-04f1820f3de0","path":"assets/analysis-r06-02-section-nav-e2.png","sha256":"73319d0ce9b3a6d1d3fa8fe651e5b74358799362e71a3d384cb0151cf1c76a4a"},{"page":"idol","resource_id":"556064eb-9a1a-42ff-988b-bf63cf3445ac","run_id":"581f2e79-3b69-4129-8236-6b8dd488332b","path":"assets/analysis-r02-03-section-nav-e3.png","sha256":"5929b6b3782a3bf2a8c4804dcf0ab9c661c9009efe9ae79790e5b29acf0a9777"},{"page":"media","resource_id":"d3c8fadd-01e7-4e97-b153-a61ddb83f469","run_id":"a81e65e9-dfae-4e6d-8535-1fe46f49aa1a","path":"assets/analysis-r03-03-section-nav-e2.png","sha256":"bac05c492d6422e0a4d8ca6dc7eacdf32f60d29bce4b95970e86742e461f1777"},{"page":"road-to-a-plus","resource_id":"98231942-4023-4c9e-a8fa-e3c56cb10c2d","run_id":"e26ac6d0-c2c4-4734-8b23-16d440bce294","path":"assets/analysis-r01-07-section-nav-e3.png","sha256":"1d3cc7e2b4e86f1a99f0e23c489cee12eb74d58566cb6e9d28dd107cacc2ac5a"}]},{"id":"media-posters-with-center-play","name":"映像カードの中央操作と脚注を分ける","scope":"page","evidence":[{"page":"media","resource_id":"d3c8fadd-01e7-4e97-b153-a61ddb83f469","run_id":"3d126546-daa6-4acf-8e74-781263e55d50","path":"assets/analysis-r01-03-media-grid-e1.png","sha256":"c558ee4463f779736ff33d80ee33b2455d38cbfe6071b1ef7c0b941bb4165a5f"},{"page":"media","resource_id":"d3c8fadd-01e7-4e97-b153-a61ddb83f469","run_id":"cf953778-c151-4ff1-b3e1-e24ea6887eef","path":"assets/analysis-r02-03-play-glyph-e2.png","sha256":"f11df672419987c3eeda42566390e4ba61de2af526f11a767cb2ec540dbb35ad"}]}]` |
 
 </details>
