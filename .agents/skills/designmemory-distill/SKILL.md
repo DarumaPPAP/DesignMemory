@@ -25,3 +25,5 @@ description: Consolidate verified page-level DesignMemory visual analyses into r
 - 元分析は証拠であり、DistillはAIの知識整理。実行履歴の正本はページ別分析のRun。新規Runが追加されても旧根拠を自動で差し替えない。
 
 初期版では意味の重複判定と統合編集をAgentが担当する。CLIは構造と根拠を検証し、分析の妥当性や意味的な重複を自動判定しない。
+
+長いページでは最新の通常画面とセクション別の全分析Runを確認する。旧告知表示中の分析は別状態の根拠として扱い、通常Homeの知識へ無条件に統合しない。未観測区間は明記する。

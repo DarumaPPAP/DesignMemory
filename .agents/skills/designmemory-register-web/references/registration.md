@@ -27,6 +27,7 @@ capture_web.py が生成するJSONを使用するか、実際のブラウザ取�
       "role": "desktop",
       "captured_at": "2026-12-01T00:00:00Z",
       "viewport": {"width": 1440, "height": 900},
+      "scroll": {"y": 0, "document_height": 2700},
       "visual_review": {
         "state": "normal",
         "sha256": "<実際のPNGのSHA-256>",
@@ -41,7 +42,7 @@ capture_web.py が生成するJSONを使用するか、実際のブラウザ取�
 }
 ```
 
-これは形式例であり実登録データではない。visual_reviewは各画像に必須。stateは実際に通常画面を確認した場合だけnormal。cookieは absent / rejected / necessary-only / closed、overlayは absent / dismissed。noteは具体的な目視内容と実施した操作。sha256は最終PNGの実バイト列Hash、urlは正規化済み最終URL。pending、blocked、unknown、未記入、Hash/URL不一致はCLIが拒否する。目視できなかった画像はassetsから除外しerrorsへ理由を記載する。登録後はcapture_reviewsに保存する。PNGはmanifest.jsonのディレクトリ直下に置く。roleは desktop / mobile / desktop-full。captured_at、viewportが確認できない場合はnull。categories/tagsは確認できた情報だけを任意で設定。favoriteは本人が明示した場合にのみ指定する。
+これは形式例であり実登録データではない。visual_reviewは各画像に必須。stateは実際に通常画面を確認した場合だけnormal。cookieは absent / rejected / necessary-only / closed、overlayは absent / dismissed。noteは具体的な目視内容と実施した操作。sha256は最終PNGの実バイト列Hash、urlは正規化済み最終URL。pending、blocked、unknown、未記入、Hash/URL不一致はCLIが拒否する。目視できなかった画像はassetsから除外しerrorsへ理由を記載する。登録後はcapture_reviewsに保存する。PNGはmanifest.jsonのディレクトリ直下に置く。roleは desktop / mobile / desktop-scroll-001等 / mobile-scroll-001等 / desktop-full / mobile-full。captured_atは不明ならnull、viewportとscroll（y/document_height）は実測必須。PNGはCSSスケールで寸法一致。先頭/Full Pageはy=0、途中はy>0。例は先頭だけなのでPARTIAL。categories/tagsは確認できた情報だけを任意で設定。favoriteは本人が明示した場合にのみ指定する。
 
 ```sh
 python tools/designmemory.py register-web --manifest .cache/web-capture/run-001/manifest.json
@@ -63,3 +64,5 @@ python tools/designmemory.py validate
 ## 資料品質
 
 source_slug/page_slugは意味のある小文字名、page_labelは短い表示名。既存URLの保存先は維持する。original_titleは取得タイトル。カテゴリ・タグは確認した分類のみ。取得失敗の理由をerrorsに記録し、個別資料にも保持する。末尾の閉じたMetadata v2を使用し、空見出しや作業コメントを生成しない。
+
+最新の一式のpathをlatest_capture、実測座標をcapture_geometry、Viewport別連続範囲をscroll_coverageへ保存する。過去画像で欠落を補わない。

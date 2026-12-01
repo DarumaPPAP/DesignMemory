@@ -107,4 +107,8 @@ Assetsのpathは当該資料からの相対パス assets/<filename> のみ。sha
 
 ## Web通常画面の確認記録
 
-新規Web画像の登録には、各最終PNGに対する visual_review（state:normal / sha256 / url / cookie / overlay / note）が必要。登録後は個別Metadataの capture_reviews に登録画像相対pathをキーとして保存する。旧資料に存在しない場合は通常画面未確認として扱い、既存ID・画像・分析は維持する。capture_statusは画像のroleの存在を表す従来フィールドで、旧資料の通常画面承認を保証しない。詳細は[通常画面の取得Gate](../.agents/skills/designmemory-register-web/references/normal-page-gate.md)。
+新規Web画像の登録には、各最終PNGに対する visual_review（state:normal / sha256 / url / cookie / overlay / note）が必要。登録後は個別Metadataの capture_reviews に登録画像相対pathをキーとして保存する。旧資料に存在しない場合は通常画面未確認として扱い、既存ID・画像・分析は維持する。旧資料のcapture_statusはroleの存在を表すだけで、通常画面承認を保証しない。詳細は[通常画面の取得Gate](../.agents/skills/designmemory-register-web/references/normal-page-gate.md)。
+
+## Webスクロール画像
+
+assets/直下に desktop-scroll-001.png / mobile-scroll-001.png 等、任意のdesktop-full/mobile-fullを許可。capture_geometry（path→実測y/document_height）、latest_capture（最新の一式）、scroll_coverage（Viewport別連続範囲）を個別Metadataに記録する。新規のcapture_statusは最新一式のみで算出。両Viewportの連続範囲が末尾まで揃う場合CAPTURED。旧素材は証拠として保持する。

@@ -45,3 +45,7 @@ python tools/analyze.py validate
 ## 通常画面の取得確認
 
 capture_web.pyの出力画像は visual_review.state=pending。登録前に[通常画面の取得Gate](../.agents/skills/designmemory-register-web/references/normal-page-gate.md)に従い、正規UIでCookie案内・初回告知を解消して再撮影し、最終PNGごとに目視確認、実SHA-256、最終URL、cookie/overlayの状態、具体的なnoteを記録する。CLIは承認記録なし・pending・未解消・Hash/URL不一致を拒否する。意味判定はAgentが行う。実画像を開けない場合は承認しない。
+
+## 縦長ページ
+
+capture_web.pyは両Viewportで約20%重複のスクロール撮影を実行。--interactiveは通常UI操作後に同一コンテキストで撮影。--max-frames 1〜40、--full-pageは任意。各PNGにscroll/viewportを記録し、CLIが最新一式の連続範囲を検証する。全PNGはpendingのため目視承認必須。

@@ -23,3 +23,5 @@
 
 - 知識統合は [designmemory-distill](.agents/skills/designmemory-distill/SKILL.md) を使う。ページ分析・素材・登録Metadataを維持し、タイトル×ジャンルの技法を重複なく整理する。既存分析Runへの根拠参照と実画像を必須とし、本人評価は変更しない。
 - 新規Web画像は[通常画面の取得Gate](.agents/skills/designmemory-register-web/references/normal-page-gate.md)必須。Cookie案内・初回告知等で対象画面が遮蔽されたPNGを通常ページとして登録しない。各最終画像を目視し、visual_reviewをHash・最終URLに紐付ける。未解消画像は除外し、取得できたroleだけを報告する。旧画像に確認記録がない場合は通常画面承認済みと扱わない。
+
+- Web取得では[スクロール取得規約](.agents/skills/designmemory-register-web/references/scroll-capture.md)必須。両Viewportの先頭から末尾まで観測し、長いページの先頭のみをCAPTUREDとしない。固定UIを残し未取得範囲を明記する。

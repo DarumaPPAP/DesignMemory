@@ -6,10 +6,12 @@
 
 ## 初期取得条件
 
+[縦長ページの取得](scroll-capture.md)は必須。先頭だけで全ページ取得としない。
+
 | 種別 | 条件 |
 | --- | --- |
-| Desktop | 1440×900 CSS px、上部から。高さ12000px以下ならfull-pageも取得候補 |
-| Mobile | 390×844 CSS px、モバイル相当のviewport |
+| Desktop | 1440×900 CSS pxを基準に上部〜最下部を分割取得 |
+| Mobile | 390×844 CSS pxを基準に上部〜最下部を分割取得 |
 | 実物 | PNGの実バイト列。生成画像・ダミー・外部サムネイルで代用しない |
 | 記録 | requested URL、最終URL、ページ名、取得時刻、role、viewport |
 | 動的表現 | 今回は静止画。Motionが必要な場合は観測できない点を明示 |
@@ -19,7 +21,7 @@ Playwrightを利用できる隔離された実行環境では、Repositoryルー
 ```sh
 python -m pip install -r tools/requirements.txt
 python -m playwright install chromium
-python tools/capture_web.py "https://example.com/" --output .cache/web-capture/run-001
+python tools/capture_web.py "https://example.com/" --output .cache/web-capture/run-001 --interactive
 ```
 
 取得先は新規の一時ディレクトリを使用する。capture_web.py は公開URLの取得を試み、manifest.jsonと取得できたPNGを出力する。ページの表示や内容が適切かは人間/Agentによる目視が必要。ネットワーク・ブラウザ・依存導入の権限がなければ実行を強行しない。
