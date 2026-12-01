@@ -20,6 +20,6 @@ python tools/designmemory.py validate
 
 Skill: [designmemory-register-web](../.agents/skills/designmemory-register-web/SKILL.md)。
 
-validate は library/ の構造、ID、親子関係、assetパス・実バイト列Hashを検証する。登録はWebのみ。--applyなしは計画で、新規IDは仮の値（実登録時に確定）。URLのみ登録には --allow-url-only とManifestのerrorsが必要。
+validate は library/ の構造、命名、末尾Metadata v2、ID、親子関係、assetパス・実バイト列Hashを検証する。登録はWebのみ。--applyなしは計画で、新規IDは仮の値（実登録時に確定）。URLのみ登録には --allow-url-only とManifestのerrorsが必要。
 
 Playwrightは取得の補助であり、Workのブラウザで実ファイルを取得してManifestを作る方法でも登録可能。実際に表示された画面か、保存可否、本人の嗜好、関連性はAI/人間が確認する。SkillがPR作成・報告を担当し、CLIはGitHubに書き込まない。ブラウザのDNS検査はネットワーク隔離の代替ではない。ネットワーク実行は隔離環境で行う。

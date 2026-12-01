@@ -3,10 +3,17 @@
 - 作業前に [基本方針](docs/design-principles.md) と [登録規約](docs/library-structure.md) を読む。
 - [登録規約](docs/library-structure.md#物理構造必須) の Source & Page First（案3）だけを正式な保存構造とする。案1・案2・案4・混在方式は禁止。カテゴリは Metadata と参照専用Indexに限る。
 - 出典・プロジェクトと個別リソースの所定階層、ファイル名、配置を厳守する。AI Agent は独自の保存ルート、カテゴリフォルダ、ID起点フォルダ、分析分割などの例外を作らない。規約に収まらない場合は登録を中止し、ユーザーの明示承認による規約変更を先に行う。
-- 登録は [templates](templates/README.md) を使う。テンプレート自体は登録・検索対象に含めない。
+- 登録は [templates](templates/readme.md) をレイアウト契約として参照する。WebはCLIの生成処理を使用する。テンプレート自体は登録・検索対象に含めない。
 - Resource ID は固定 UUID v4。実ファイルの内容ハッシュは SHA-256（64桁小文字16進数）。GitのオブジェクトIDとは区別する。
 - 本人の嗜好、観測事実、AIの解釈、制作者本人の主張を混同しない。不明情報は捏造しない。
 - 元データを意図せず変更・削除しない。差分とリンクを確認する。
 - 外部素材の保存・利用条件を確認し、公開や再配布の許可を推測しない。秘密情報や認証情報を登録しない。
 - 変更はPRで提示し、ユーザーの承認なしにMergeしない。
 - Web登録は [.agents/skills/designmemory-register-web/SKILL.md](.agents/skills/designmemory-register-web/SKILL.md) と tools/designmemory.py を使い、validateを通す。CLIを実行できない場合は独自手順で登録済みとせず、制約を報告する。他の登録Skill、検索・分析・活用は後続作業。
+
+## 命名と資料品質（必須）
+
+- AGENTS.md と SKILL.md 以外のファイル名、全フォルダ名は小文字。フォルダは意味のある英数字・ハイフン。サイト・プロジェクト・分類一覧は `<folder>_index.md`、個別資料は `<source>_<page>.md`（knowledge は `<document>.md`）、分析は対応する `_analysis.md`。ルートの `index.md` は全体ナビゲーション専用。
+- Hashは末尾Metadataで管理し、名前には原則含めない。実際に名前が衝突する場合だけ安定した接尾辞を許可する。画像の更新時は旧素材を維持する。
+- Markdownは人間が読む資料。プレビューを先に置き、空見出し・テンプレートの指示コメント・捏造した評価を生成しない。Metadataは文末の初期状態が閉じた `<details>` 内の表を正本とし、先頭YAML Front Matterは禁止。
+- サイトIndexはページ一覧、個別資料は実物・取得状態・制約・任意の評価を担う。URLのみの場合も理由を残す。全リンクと画像の存在、ID・SHA-256を検証する。

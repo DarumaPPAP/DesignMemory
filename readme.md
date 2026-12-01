@@ -13,12 +13,12 @@
 
 ## 利用入口
 
-- [ライブラリ](library/index.md)
-- [横断検索用インデックス](indexes/README.md)
-- [登録テンプレート](templates/README.md)
+- [ライブラリ](library/library_index.md)
+- [横断検索用インデックス](indexes/readme.md)
+- [登録テンプレート](templates/readme.md)
 - [ファイル構造・登録規約](docs/library-structure.md)
 - [プロダクトの基本方針](docs/design-principles.md)
 
-Web登録Skillと登録・検証CLIを用意しています。[Web登録の使い方](tools/README.md)。実URLを使ったWorkでのE2Eは未実施です。検索・分析・活用Skill、Web Portal、自動分析は未実装です。
+Web登録Skillと登録・検証CLIを用意しています。[Web登録の使い方](tools/readme.md)。実URLを使ったWorkでのE2Eは未実施です。検索・分析・活用Skill、Web Portal、自動分析は未実装です。
 
 このリポジトリは非公開の個人用資産基盤です。第三者の素材・文章・コードには元の権利と利用条件が適用されます。リポジトリ全体に共通の再配布ライセンスは設定しません。

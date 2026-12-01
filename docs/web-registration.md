@@ -1,4 +1,4 @@
-# Web登録Skill v1
+# Web登録Skill
 
 ## 決定
 
@@ -8,11 +8,11 @@
 - capture_web.py はPlaywrightによる取得補助。実画像を渡せる別のブラウザでも可。
 - designmemory.py は共通検証、Web登録、UUID・SHA-256・重複検出。AIは意味判断と目視、PR、報告を担当する。
 - 取得エラーは隠さず、画像がない場合はURL_ONLYを明示する。
-- 実データの保存構造は案3だけ。Web以外の登録Skillは追加しない。
+- 実データの保存構造は案3だけ。小文字の命名と末尾Metadata v2を使用する。Web以外の登録Skillは追加しない。
 
 ## 操作
 
-[Skill本体](../.agents/skills/designmemory-register-web/SKILL.md) / [CLIの使い方](../tools/README.md)
+[Skill本体](../.agents/skills/designmemory-register-web/SKILL.md) / [CLIの使い方](../tools/readme.md)
 
 ## 検証
 
