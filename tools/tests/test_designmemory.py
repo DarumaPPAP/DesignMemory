@@ -56,16 +56,20 @@ class RegistrationTest(unittest.TestCase):
 
     def test_update_preserves_id_favorite_analysis_and_assets(self):
         self.data["favorite"] = True
+        self.data["assets"] = self.data["assets"][:1]
         result = self.run_register()
         folder = self.root / result["path"]
         resource, _ = read_md(folder / resource_name(folder))
         original = resource["assets"][0]
         manifest = self.capture / "analysis.json"
         manifest.write_text(json.dumps({
-            "analysis_version": 2, "resource_id": resource["id"],
+            "analysis_version": 3, "resource_id": resource["id"],
             "source_commit": "a" * 64, "analyst": "fixture", "model": None,
             "evidence": [{"id": "e1", "path": original["path"], "sha256": original["sha256"]}],
             "overview": "synthetic fixture",
+            "layout": {"views":[{"evidence_id":"e1", "regions":[{"id":"panel","name":"Panel","kind":"content","box":[1,1,15,8]}],
+                         "observations":[{"aspect":"structure","statement":"Panel","regions":["panel"]}],
+                         "interpretation":"fixture","application":"fixture","constraints":"fixture","limitations":[]}], "groups":[]},
             "elements": [{"id": "panel", "name": "Panel", "scope": "web-ui",
                           "regions": [{"evidence_id": "e1", "box": [1, 1, 15, 8]}],
                           "features": [{"aspect": "surface", "statement": "flat blue"}],
@@ -83,7 +87,7 @@ class RegistrationTest(unittest.TestCase):
         d, _ = read_md(folder / resource_name(folder))
         self.assertEqual(update["resource_id"], result["resource_id"])
         self.assertTrue(d["favorite"])
-        self.assertEqual(len(d["assets"]), 3)
+        self.assertEqual(len(d["assets"]), 2)
         self.assertEqual(analysis_path.read_bytes(), analysis_before)
         self.assertTrue(all(p.read_bytes() == b for p, b in images_before.items()))
         self.assertEqual(validate_all(self.root)["runs"], 1)

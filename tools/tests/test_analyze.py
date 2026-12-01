@@ -40,10 +40,21 @@ class AnalysisTest(unittest.TestCase):
         self.image = self.folder / asset["path"]
         self.analysis_path = self.folder / analysis_name(self.folder)
         self.manifest = self.capture / "analysis.json"
-        self.data = {"analysis_version": 2, "resource_id": self.resource["id"], "source_commit": "a" * 64,
+        self.data = {"analysis_version": 3, "resource_id": self.resource["id"], "source_commit": "a" * 64,
                      "analyst": "synthetic test", "model": None,
                      "evidence": [{"id": "e1", "path": asset["path"], "sha256": asset["sha256"]}],
                      "overview": "blue fixture",
+                     "layout": {"views":[{"evidence_id":"e1",
+                        "regions":[{"id":"panel","name":"Panel","kind":"content","box":[1,1,15,8]},
+                                   {"id":"space","name":"Space","kind":"space","box":[15,1,20,8]}],
+                        "observations":[{"aspect":"structure","statement":"Panel and margin",
+                                         "regions":["panel","space"]}],
+                        "interpretation":"fixture inference","application":"fixture use",
+                        "constraints":"fixture only","limitations":[]}],
+                        "groups":[{"id":"row","name":"Row","members":[{"evidence_id":"e1","region_id":"panel"},
+                                  {"evidence_id":"e1","region_id":"space"}],"element_ids":["panel"],
+                                  "observation":"Adjacent","interpretation":"fixture",
+                                  "application":"fixture","constraints":"fixture only"}]},
                      "elements": [{"id":"panel","name":"Panel","scope":"web-ui",
                                    "regions":[{"evidence_id":"e1","box":[1,1,15,8]}],
                                    "features":[{"aspect":"surface","statement":"flat blue"}],
@@ -77,6 +88,10 @@ class AnalysisTest(unittest.TestCase):
         self.assertEqual(d["runs"][0]["run_id"], a["run_id"])
         self.assertTrue(all((self.folder / x["path"]).exists() for x in a["derived"]))
         self.assertEqual(validate_all(self.root)["runs"], 2)
+        self.assertIn("全体Layout分析（Macro）", body)
+        self.assertIn("グループ・セクション分析（Meso）", body)
+        self.assertIn("個別デザイン要素の分析（Micro）", body)
+        self.assertLess(body.index("全体Layout分析"), body.index("個別デザイン要素の分析（Micro）"))
 
     def test_reject_wrong_hash_and_unregistered_evidence(self):
         self.data["evidence"][0]["sha256"] = "0" * 64
@@ -146,6 +161,89 @@ class AnalysisTest(unittest.TestCase):
         self.assertIn("旧形式の分析記録（比較用）",body)
         self.assertIn("旧分析本文。",body)
         self.assertLess(body.index("要素別分析"),body.index("旧形式の分析記録"))
+        self.assertEqual(validate_all(self.root)["runs"],2)
+
+    def test_layout_required_and_bounds(self):
+        layout=self.data.pop("layout")
+        with self.assertRaises(ValueError):
+            self.run_append()
+        self.data["layout"]=layout
+        view=layout["views"][0]
+        view["regions"][0]["box"]=[0,0,21,10]
+        with self.assertRaises(ValueError):
+            self.run_append()
+        view["regions"][0]["box"]=[1,1,15,8]
+        view["observations"][0]["regions"]=["unknown"]
+        with self.assertRaises(ValueError):
+            self.run_append()
+        view["observations"][0]["regions"]=["panel","space"]
+        layout["groups"][0]["members"][0]["region_id"]="unknown"
+        with self.assertRaises(ValueError):
+            self.run_append()
+        self.assertFalse(self.analysis_path.exists())
+
+    def test_layout_map_and_wireframe_integrity(self):
+        result=self.run_append()
+        records={x["kind"]:x for x in result["derived"]}
+        self.assertIn("layout-map",records)
+        self.assertIn("wireframe",records)
+        for kind in ("layout-map","wireframe"):
+            with Image.open(self.folder/records[kind]["path"]) as im:
+                self.assertGreater(im.width,20)
+                self.assertGreaterEqual(im.height,10)
+        self.assertEqual(records["layout-map"]["regions"],self.data["layout"]["views"][0]["regions"])
+        self.assertEqual(self.run_append()["status"],"UNCHANGED")
+        validate_all(self.root)
+        # A changed PNG with a matching updated hash still fails recipe/pixel validation.
+        from markdown_format import md_bytes
+        d,body=read_md(self.analysis_path)
+        record=next(r for r in d["runs"][0]["derived"] if r["kind"]=="wireframe")
+        path=self.folder/record["path"]
+        with Image.open(path) as im:
+            changed=im.copy()
+        changed.putpixel((0,0),(255,0,255))
+        changed.save(path)
+        record["sha256"]=sha(path.read_bytes())
+        self.analysis_path.write_bytes(md_bytes(d,body))
+        with self.assertRaisesRegex(ValueError,"pixels differ"):
+            validate_all(self.root)
+
+    def test_v2_new_write_rejected(self):
+        self.data["analysis_version"]=2
+        self.data.pop("layout")
+        with self.assertRaisesRegex(ValueError,"version 3"):
+            self.run_append()
+
+    def test_v2_history_readable_and_preserved(self):
+        import copy, uuid
+        from analyze import manifest_digest
+        from visual_elements import validate_manifest, generate, render_document
+        from markdown_format import md_bytes
+        old=copy.deepcopy(self.data)
+        old["analysis_version"]=2
+        old.pop("layout")
+        pictures, data=generate(old,validate_manifest(self.folder,self.resource,old),1)
+        for name,content in data.items():
+            (self.folder/name).write_bytes(content)
+        run={"run_id":str(uuid.uuid4()),"analyzed_at":"2026-12-01T00:00:00Z",
+             "analyst":old["analyst"],"model":None,"source_commit":old["source_commit"],
+             "coverage":"static-image","evidence":old["evidence"],"input_sha256":manifest_digest(old),
+             "analysis_version":2,"recipe_version":1,"element_manifest":old,"derived":pictures}
+        title=self.resource["title"]+"：デザイン分析"
+        meta={"schema_version":2,"kind":"analysis","resource_id":self.resource["id"],"title":title,"runs":[run]}
+        body=render_document(title,self.resource_path.name,[run],"")
+        self.analysis_path.write_bytes(md_bytes(meta,body))
+        raw=self.resource_path.read_text(encoding="utf-8")
+        marker="\n---\n\n<details>\n<summary>Metadata / 登録情報</summary>"
+        self.resource_path.write_text(raw.replace(marker,"\n## 分析\n\n[詳細分析]("+self.analysis_path.name+")\n"+marker,1),encoding="utf-8")
+        validate_all(self.root)
+        self.manifest.write_text(json.dumps(old),encoding="utf-8")
+        self.assertEqual(append(self.root,self.manifest,True)["status"],"UNCHANGED")
+        self.run_append()
+        d,body=read_md(self.analysis_path)
+        self.assertEqual(d["runs"][0],run)
+        self.assertIn("過去の要素別分析",body)
+        self.assertTrue(all((self.folder/k).read_bytes()==v for k,v in data.items()))
         self.assertEqual(validate_all(self.root)["runs"],2)
 
     def test_url_only_rejected(self):

@@ -19,4 +19,4 @@
 - サイトIndexはページ一覧、個別資料は実物・取得状態・制約・任意の評価を担う。URLのみの場合も理由を残す。全リンクと画像の存在、ID・SHA-256を検証する。
 
 - 登録済みWebの視覚分析は [.agents/skills/designmemory-analyze/SKILL.md](.agents/skills/designmemory-analyze/SKILL.md) と tools/analyze.py を使う。実画像を確認できない場合は分析しない。観測・解釈・技法を分離し、本人評価と登録Metadataは変更しない。分析は対象の *_analysis.md に追記する。
-- 新規Web分析は要素別方式（analysis_version:2）を使用。元画像を変更せず、CLIによる番号付きマップ・Cropのみ assets/ 直下に追加できる。派生画像は分析Metadataのrunsで管理し、登録Assets・本人評価と混同しない。詳細は[分析規約](docs/visual-analysis.md)。
+- 新規Web分析は全体Layout・領域間の関係・個別要素の3層方式（analysis_version:3）を使用。元画像を変更せず、CLIによるLayout Map・Wireframe・番号付き要素マップ・Cropのみ assets/ 直下に追加できる。派生画像は分析Metadataのrunsで管理し、登録Assets・本人評価と混同しない。詳細は[分析規約](docs/visual-analysis.md)。

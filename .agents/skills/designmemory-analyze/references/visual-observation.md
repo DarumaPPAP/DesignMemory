@@ -1,4 +1,6 @@
-# 要素別の視覚分析
+# 個別要素（Micro）の視覚分析
+
+先に[全体Layout・セクション分析](layout-observation.md)を行う。ここでは従来のElement Firstの具体的な形・質感・装飾の観測を維持する。
 
 ## 視覚ファースト
 

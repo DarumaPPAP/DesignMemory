@@ -77,9 +77,10 @@ def check_document(folder, resource):
                 and isinstance(run.get("source_commit"), str) and COMMIT.fullmatch(run["source_commit"])
                 and run.get("coverage") == "static-image", "invalid run provenance")
         validate_evidence(folder, resource, run.get("evidence"))
-        if run.get("analysis_version") == 2:
+        if run.get("analysis_version") in (2, 3):
             m = run.get("element_manifest")
-            require(isinstance(m,dict) and manifest_digest(m)==digest
+            require(isinstance(m,dict) and m.get("analysis_version")==run["analysis_version"]
+                    and manifest_digest(m)==digest
                     and m.get("evidence")==run["evidence"]
                     and m.get("source_commit")==run["source_commit"]
                     and m.get("analyst")==run["analyst"] and m.get("model")==run.get("model"),
@@ -91,7 +92,7 @@ def check_document(folder, resource):
     headings = re.findall(r"(?m)^## 分析記録 — ([0-9a-f-]+)$", legacy)
     require(headings == [r["run_id"] for r in runs if r.get("analysis_version") is None],
             "legacy run/body mismatch")
-    if any(r.get("analysis_version")==2 for r in runs):
+    if any(r.get("analysis_version") in (2,3) for r in runs):
         require(body==render_document(d["title"],resource_name(folder),runs,legacy),
                 "element analysis body differs from manifest")
     resource_body = read_md(folder / resource_name(folder))[1]
@@ -147,6 +148,11 @@ def append(root, manifest, apply=False):
              "title": title, "runs": []}
         legacy = ""
         require(f"]({dest.name})" not in resource_body, "stale analysis link")
+    require(m.get("analysis_version") == 3, "new analysis requires version 3 layout; v2 is read-only")
+    roles = {v[2] for v in images.values()}
+    available = {x.get("role") for x in resource["assets"]}
+    require(not ({"desktop", "mobile"} <= available) or {"desktop", "mobile"} <= roles,
+            "both registered Desktop and Mobile evidence required")
     uid = str(uuid.uuid4())
     derived, pictures = generate(m,images,len(d["runs"])+1)
     writes = {}
@@ -157,7 +163,7 @@ def append(root, manifest, apply=False):
     d["runs"].append({"run_id": uid, "analyzed_at": now(), "analyst": m["analyst"],
                       "model": m.get("model"), "source_commit": m["source_commit"],
                       "coverage": "static-image", "evidence": m["evidence"],
-                      "input_sha256": digest, "analysis_version": 2, "recipe_version": 1,
+                      "input_sha256": digest, "analysis_version": 3, "recipe_version": 2,
                       "element_manifest": m, "derived": derived})
     writes[dest] = md_bytes(d,render_document(d["title"],path.name,d["runs"],legacy))
     if not previous:

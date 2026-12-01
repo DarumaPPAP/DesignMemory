@@ -5,6 +5,7 @@ import re
 from PIL import Image, ImageChops, ImageDraw
 
 from markdown_format import analysis_name, read_md, visible
+from visual_layout import validate_layout, layout_recipes, render_layout, render_groups
 
 ASPECTS = {"layout", "ui", "shape", "color", "texture", "surface", "typography",
            "decoration", "depth", "lighting", "imagery", "composition", "identity"}
@@ -66,10 +67,10 @@ def source_images(folder, resource, evidence):
 
 
 def validate_manifest(folder, resource, manifest):
-    require(isinstance(manifest, dict) and manifest.get("analysis_version") == 2,
-            "element analysis_version 2 required")
+    require(isinstance(manifest, dict) and manifest.get("analysis_version") in (2, 3),
+            "analysis_version 2 or 3 required")
     require(set(manifest) <= {"analysis_version", "resource_id", "source_commit", "analyst",
-            "model", "evidence", "overview", "elements", "responsive", "keywords", "limitations"},
+            "model", "evidence", "overview", "elements", "responsive", "keywords", "limitations", "layout"},
             "unknown element analysis fields")
     require(manifest.get("resource_id") == resource["id"], "resource mismatch")
     require(isinstance(manifest.get("source_commit"), str)
@@ -121,6 +122,13 @@ def validate_manifest(folder, resource, manifest):
             require(isinstance(f, dict) and set(f) == {"aspect", "statement"}
                     and f["aspect"] in ASPECTS and text(f["statement"]), "invalid visual feature")
     require(used == set(images), "unreferenced evidence image")
+    if manifest["analysis_version"] == 3:
+        validate_layout(manifest.get("layout"), images, elements)
+        roles = {v[2] for v in images.values()}
+        require(not ({"desktop", "mobile"} <= roles) or text(manifest.get("responsive")),
+                "Desktop/Mobile layout comparison required")
+    else:
+        require("layout" not in manifest, "legacy v2 cannot contain layout")
     return images
 
 
@@ -183,6 +191,8 @@ def recipes(manifest, images, run_number):
                        "source_path":e["path"],"source_sha256":e["sha256"],"box":region["box"]}, source.crop(tuple(region["box"]))
         yield {"kind":"map","path":prefix+eid+"-map.png","evidence_id":eid,
                "source_path":e["path"],"source_sha256":e["sha256"]}, annotated
+    if manifest["analysis_version"] == 3:
+        yield from layout_recipes(manifest, images, run_number)
 
 
 def generate(manifest, images, run_number):
@@ -213,7 +223,7 @@ def derived_paths(folder, resource):
         if run.get("analysis_version") is None:
             require("derived" not in run and "element_manifest" not in run, "legacy run has derived data")
             continue
-        require(run.get("analysis_version")==2 and run.get("recipe_version")==1,
+        require((run.get("analysis_version"), run.get("recipe_version")) in ((2,1),(3,2)),
                 "unknown analysis/recipe version")
         records = run.get("derived")
         require(isinstance(records,list) and records, "missing derived assets")
@@ -248,18 +258,32 @@ def verify_run(folder, resource, run, number):
 def render_element_run(run, number):
     m=run["element_manifest"]
     records=run["derived"]
-    lines=[f"## 要素別分析（第{number}回）","","### 全体プレビュー・分析マップ",""]
+    if m["analysis_version"] == 3:
+        lines=[f"## 全体・要素別分析（第{number}回）",""]
+        layout_lines, refs = render_layout(m, records)
+        lines += layout_lines + ["### デザインの全体的な特徴（Visual Identity）","",visible(m["overview"]),""]
+        lines += ["### 個別デザイン要素の分析マップ",""]
+    else:
+        lines=[f"## 要素別分析（第{number}回）","","### 全体プレビュー・分析マップ",""]
     for e in m["evidence"]:
         record=next(d for d in records if d["kind"]=="map" and d["evidence_id"]==e["id"])
         lines += [f"**{visible(e['path'].split('/')[-1])}** · [元画像]({e['path']})","",
                   f"![番号付き分析マップ]({record['path']})",""]
-    lines += ["番号は下の要素見出しと対応します。","", "### デザインの全体的な特徴","",
-              visible(m["overview"]),""]
+    if m["analysis_version"] == 3:
+        lines += ["番号は下の個別要素見出しと対応します。",""]
+        lines += render_groups(m, refs)
+        lines += ["### 個別デザイン要素の分析（Micro）",""]
+    else:
+        lines += ["番号は下の要素見出しと対応します。","", "### デザインの全体的な特徴","",
+                  visible(m["overview"]),""]
     for n,el in enumerate(m["elements"],1):
-        lines += [f"### {n:02d}. {visible(el['name'])}","",SCOPE_LABELS[el["scope"]],""]
+        level = "####" if m["analysis_version"] == 3 else "###"
+        lines += [f"{level} {n:02d}. {visible(el['name'])}","",SCOPE_LABELS[el["scope"]],""]
         for r in el["regions"]:
             d=next(d for d in records if d["kind"]=="crop" and d["element_id"]==el["id"]
                    and d["evidence_id"]==r["evidence_id"])
+            if m["analysis_version"] == 3:
+                lines += [f"**{visible(d['source_path'].split('/')[-1])}**",""]
             lines += [f"![{visible(el['name'])}・{r['evidence_id']}]({d['path']})","",
                       f"[元画像]({d['source_path']}) の切り抜き",""]
         lines += ["**観測した表現**",""]
@@ -269,7 +293,7 @@ def render_element_run(run, number):
                   "**適用上の注意**","",visible(el["constraints"]),""]
         if el.get("limitations"):
             lines += ["**未観測事項**",""]+["- "+visible(s) for s in el["limitations"]]+[""]
-    if m.get("responsive"):
+    if m["analysis_version"] == 2 and m.get("responsive"):
         lines += ["### Desktop・Mobileの違い","",visible(m["responsive"]),""]
     if m.get("keywords"):
         lines += ["### 検索語（AI分析）","",", ".join(visible(k) for k in m["keywords"]),""]
@@ -289,7 +313,7 @@ def legacy_body(body, title, registration_name, runs):
     prefix=header(title,registration_name)
     require(body.startswith(prefix), "analysis header mismatch")
     legacy=[r for r in runs if r.get("analysis_version") is None]
-    current=[r for r in runs if r.get("analysis_version")==2]
+    current=[r for r in runs if r.get("analysis_version") in (2,3)]
     if not legacy:
         require(LEGACY not in body, "unexpected legacy block")
         return ""
@@ -301,7 +325,7 @@ def legacy_body(body, title, registration_name, runs):
 
 def render_document(title, registration_name, runs, legacy):
     prefix=header(title,registration_name)
-    current=[(i,r) for i,r in enumerate(runs,1) if r.get("analysis_version")==2]
+    current=[(i,r) for i,r in enumerate(runs,1) if r.get("analysis_version") in (2,3)]
     if not current:
         return prefix.rstrip()+"\n\n"+legacy.strip()+"\n"
     i,r=current[-1]

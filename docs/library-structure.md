@@ -98,3 +98,5 @@ Assetsのpathは当該資料からの相対パス assets/<filename> のみ。sha
 ### 分析派生画像（Webのみ）
 
 案3の assets/ 直下に CLI生成の analysis-r<run番号>-*.png を許可する。登録Assets表ではなく、対応する分析Markdownのruns[].derivedを唯一の正本とする。元画像を変更・上書きせず、由来と座標・SHA-256を記録する。未登録・未所有の派生画像は禁止。登録状態や資産数に算入しない。分析用サブフォルダは作らない。
+
+分析v3では同一の assets/ 直下に Layout Map と Wireframe（analysis-r<run番号>-<evidence>-layout-map.png / -wireframe.png）も許可する。分析Runに帰属し、元画像・領域座標・描画レシピ・SHA-256を保持する。旧Runはそのまま維持する。詳細は[分析規約](visual-analysis.md)。

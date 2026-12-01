@@ -1,19 +1,19 @@
 ---
 name: designmemory-analyze
-description: Analyze registered DesignMemory Web screenshots element by element with real image crops, numbered visual maps, evidence-grounded visual characteristics, texture, nuance and transferable design techniques. Use for analysis or reanalysis of registered visual references, not registration, generic browsing, design generation or owner preference inference.
+description: Analyze registered DesignMemory Web screenshots at macro layout, meso group and micro element levels with real image crops, layout maps, wireframes, evidence-grounded texture, nuance and transferable design techniques. Use for analysis or reanalysis of registered visual references, not registration, generic browsing, design generation or owner preference inference.
 ---
 
-# デザイン分析 — Element First
+# デザイン分析 — Macro / Meso / Micro
 
-実物を言語の代替にしない。画像と説明を一対一に対応させ、デザインを構成する具体的な要素から分析する。Webの登録済みPNGのみ対応。
+実物を言語の代替にしない。まず画面全体の構成（Macro）、次に領域間の関係（Meso）、最後に具体的な要素（Micro）を分析し、画像と説明を対応させる。Webの登録済みPNGのみ対応。
 
 ## 手順
 
 1. 対象ブランチ・固定HEAD、AGENTS.md、docs/library-structure.md、docs/visual-analysis.mdを確認。未Merge資産の検証は指定ブランチを用い、作業ブランチを作る。
 2. 指定リソースの個別資料と実画像を開く。Desktop/Mobileが存在する場合は両方を観測。取得済み実物のみを使い、URL_ONLYはBLOCKED。登録・分析Validatorを実行。
-3. [観測方法](references/visual-observation.md)に従い、全体の特徴を把握して具体的な要素を選定。各要素の画像内座標を元PNGのピクセルで特定し、形状・質感・表面処理・装飾・配色・文字・レイヤーなどを観測する。分類でなく要素名を見出しにする。
-4. [保存手順](references/analysis-record.md)に従ってanalysis_version: 2 Manifestを作成。各要素内に観測、ニュアンス、応用方法、制約を揃える。tools/analyze.py append をdry-runして --apply。CLIが実PNGから番号付きマップ・切り抜きを生成する。
-5. 生成した全マップと全切り抜きを実際に開いて、番号、位置、要素の範囲、説明が一致するか確認。ずれや不足はPR提出前に隔離作業環境で修正し、確定したManifestから作り直す。旧Runは消さない。
+3. [全体Layout分析](references/layout-observation.md)に従い、Desktop/Mobile各保存画像の領域・グリッド・余白・階層・重なりを座標付きで分析し、領域間の関係を抽出する。続いて[要素の観測方法](references/visual-observation.md)に従い具体的な要素を選定。各要素の画像内座標を元PNGのピクセルで特定し、形状・質感・表面処理・装飾・配色・文字・レイヤーなどを観測する。分類でなく要素名を見出しにする。
+4. [保存手順](references/analysis-record.md)に従ってanalysis_version: 3 Manifestを作成。各要素内に観測、ニュアンス、応用方法、制約を揃える。tools/analyze.py append をdry-runして --apply。CLIが実PNGからLayout Map・Wireframe・番号付き要素マップ・切り抜きを生成する。
+5. 生成した全マップと全切り抜きを実際に開いて、番号、位置、領域凡例、前後関係、要素の範囲、説明が一致するか確認。Wireframeに未観測の画面を補完しない。ずれや不足はPR提出前に隔離作業環境で修正し、確定したManifestから作り直す。旧Runは消さない。
 6. 登録・分析Validator、同一Manifest再適用、Git差分を確認。元画像・登録Metadata・本人評価は不変。許可変更は対象分析Markdown、初回のみ登録資料への分析リンク、分析派生PNGのみ。
 7. 人間が画像と分析を容易に対応づけられるか、一般論を除いてもその資料固有の技法が残るかをレビュー。確認した根拠と限界を報告しPRを作成。Mergeしない。
 

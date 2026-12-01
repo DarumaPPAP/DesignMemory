@@ -36,4 +36,4 @@ python tools/analyze.py validate
 
 分析CLIはWebの登録済みPNGのみ対応。既存Run・素材・登録Metadataを維持する。CLIはEvidenceの整合性を検証するが、観測文章の正しさは実画像と照合する。
 
-新規分析は analysis_version:2 の要素別Manifestを使用する。番号付きマップとCropはCLIが生成する。旧分析は読み取り互換で保持し、新規分析には使用しない。派生画像は登録Assets表から分離し、分析Validatorはピクセルとレシピを照合する。
+新規分析は analysis_version:3 のMacro/Meso/Micro Manifestを使用する。Layout Map、Wireframe、番号付き要素マップとCropはCLIが生成する。v2の既存Runは変更せず検証する。旧分析は読み取り互換で保持し、新規分析には使用しない。派生画像は登録Assets表から分離し、分析Validatorはピクセルとレシピを照合する。
