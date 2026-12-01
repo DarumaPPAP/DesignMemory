@@ -2,6 +2,324 @@
 
 [登録資料](gakuen-idolmaster_system.md)
 
+## 要素別分析（第2回）
+
+### 全体プレビュー・分析マップ
+
+**desktop.png** · [元画像](assets/desktop.png)
+
+![番号付き分析マップ](assets/analysis-r02-e1-map.png)
+
+**mobile.png** · [元画像](assets/mobile.png)
+
+![番号付き分析マップ](assets/analysis-r02-e2-map.png)
+
+番号は下の要素見出しと対応します。
+
+### デザインの全体的な特徴
+
+白い誌面のような地に、橙の細い輪郭文字と小さな四つ角の星が反復する。共通のカード枠の内側には、芝の上のゲーム内HUD、白縁の写真風コラージュ、黒い斜めの舞台カット、淡い色の交流イラストが入る。外枠が同じため、内側の光・角度・密度を変えても一群に見える。
+
+### 01. 輪郭だけの英字と橙の日本語章名
+
+Web UI
+
+![輪郭だけの英字と橙の日本語章名・e1](assets/analysis-r02-01-outline-heading-e1.png)
+
+[元画像](assets/desktop.png) の切り抜き
+
+**観測した表現**
+
+- **文字表現：** 線だけの大きな『Game System』が右へ伸び、前面の小さめの日本語見出しと一部で重なる。下には細く離れた灰色の一行が付く。
+- **装飾：** 日本語見出しの左上には橙の細い斜線二本と、四つ角の小さな星がある。
+
+**ニュアンス・解釈（仮説）**
+
+同じ色でも、広い輪郭字と塗りのある日本語で目の止まる所が分かれ、章の入口が余白へ広がって見える。
+
+**応用方法**
+
+ガイドの章扉で、奥の大きな英字を細いアウトラインにし、左手前に読む章名と灰色の短文を置く。装飾の斜線は文字の左端から外へ逃がす。
+
+**適用上の注意**
+
+輪郭字が和文の横画の上を長く通ると二重に見える。重ねる面積を一部に絞り、狭幅では重なりの増加を確認する。
+
+**未観測事項**
+
+- Desktopの英字上端はCookie案内の直下にあり、一部が隠れる。Mobileの該当見出しは保存画では未観測。
+
+### 02. 対角の角だけを丸めた橙の見出し帯
+
+Web UI
+
+![対角の角だけを丸めた橙の見出し帯・e1](assets/analysis-r02-02-orange-benefit-strip-e1.png)
+
+[元画像](assets/desktop.png) の切り抜き
+
+**観測した表現**
+
+- **形状：** 横長の帯は左上と右下を丸く切り、左下と右上は直角。白い細字が中央付近を長く横断する。
+- **表面処理：** 帯は左の濃い橙から右の明るい黄橙へ連続して変わる。帯の下には白いまとまった間隔があってカード列へ続く。
+
+**ニュアンス・解釈（仮説）**
+
+角の向きと明暗の移り変わりが、水平方向に流れる一文を軽く押し出しているように見える。
+
+**応用方法**
+
+説明見出しには横長の色帯を使い、対角の二つの角だけを丸め、短文を一行で載せる。色が最も明るい側でも文字の輪郭が残るよう終点色を選ぶ。
+
+**適用上の注意**
+
+右の白文字は地が明るいほど弱くなる。長い翻訳の折り返し、白い細字の判別、角丸と字の間隔を確認する。
+
+### 03. 星と段差を持つ細い橙のカード枠
+
+Web UI
+
+![星と段差を持つ細い橙のカード枠・e1](assets/analysis-r02-03-card-frame-e1.png)
+
+[元画像](assets/desktop.png) の切り抜き
+
+![星と段差を持つ細い橙のカード枠・e2](assets/analysis-r02-03-card-frame-e2.png)
+
+[元画像](assets/mobile.png) の切り抜き
+
+**観測した表現**
+
+- **形状：** Desktopの上辺は細い長方形の罫から一段せり上がり、両端が短い曲線でつながる。中央に四つ角の星があり、絵の輪郭は内側にもう一本ある。
+- **表面処理：** 罫と絵の間に白い空きがある。Mobileでは上段左カードの底にも段差と星が見え、画面下端側の二枚のカード上辺にも同様のモチーフが見える。
+
+**ニュアンス・解釈（仮説）**
+
+浅い段差と一点の星が章の装飾をカード単位で繰り返し、絵柄が違っても同じ展示枠に見える。
+
+**応用方法**
+
+サムネイルの共通枠を作るときは、外線と画像境界の間に白い空きを取り、短い段差と小さな星を辺の中央に一つ置く。画像ごとに星色を替えず、同じ外周を共有する。
+
+**適用上の注意**
+
+小サイズで内外の線がつながると帯に見える。余白が取れないときは枠線の間隔を残し、星と段差を小さくする。
+
+### 04. 人物の上に重なる色別メーターと行動タイル
+
+掲載されたゲーム内UI
+
+![人物の上に重なる色別メーターと行動タイル・e1](assets/analysis-r02-04-lesson-hud-e1.png)
+
+[元画像](assets/desktop.png) の切り抜き
+
+![人物の上に重なる色別メーターと行動タイル・e2](assets/analysis-r02-04-lesson-hud-e2.png)
+
+[元画像](assets/mobile.png) の切り抜き
+
+**観測した表現**
+
+- **UI構造：** 左端の掲載ゲーム画像内では、人物の腰の手前に丸い色別の指標と白い数字が重なる。Mobileではその下に桃・青・黄の角丸タイルが並び、白い記号が入る。
+- **表面処理：** 指標は暗い円弧の一部に鮮やかな色があり、内側に文字、下側に数字を持つ。タイルは白い縁と色の面で分かれ、背景の服や地面から浮いて見える。
+- **構図：** Desktopでは空の近くにも回数や小さな色棒があり、中央に大きく見える人物の顔と、上下の情報帯が重ならない。
+
+**ニュアンス・解釈（仮説）**
+
+色を円と面に反復することで、数値の群れと行動の群れを見た目で追いやすい。顔を中央に残しつつ、下部で操作の密度が上がる。
+
+**応用方法**
+
+人物が中央を占める育成UIなら、顔の周りを空け、下部で指標を細い円弧、行動を色面の角丸タイルに分ける。数値・記号・色を組み合わせて同系の指標を示す。
+
+**適用上の注意**
+
+数値や記号が色だけに頼らず識別できるか、衣装や背景が変わっても白文字と外縁を読めるか確認する。
+
+**未観測事項**
+
+- Desktopの保存画は行動タイル下部が切れている。掲載されたゲーム内の入力と操作結果は未観測。
+
+### 05. 白縁の斜めカットと中央の明るい人物
+
+イラスト・映像素材
+
+![白縁の斜めカットと中央の明るい人物・e1](assets/analysis-r02-05-white-photo-collage-e1.png)
+
+[元画像](assets/desktop.png) の切り抜き
+
+![白縁の斜めカットと中央の明るい人物・e2](assets/analysis-r02-05-white-photo-collage-e2.png)
+
+[元画像](assets/mobile.png) の切り抜き
+
+**観測した表現**
+
+- **構図：** 二枚目の絵には、傾いた白縁の矩形と、その間から大きく前へ出る明るい髪の人物がある。上の小さな絵、中央の人物、手前下の色の強い絵で大きさが違う。
+- **配色：** 上は水色や屋外の色が多く、下の白縁の内側は強い黄橙が占める。白い線がその切り替えを取り囲む。
+
+**ニュアンス・解釈（仮説）**
+
+同じ人物の複数の場面を並べた写真の束のように見え、中央の大きい顔が場面の切り替えをつないでいる。
+
+**応用方法**
+
+機能紹介で同じ人物の平常時と結果を見せるなら、小カットを白縁で少し傾け、中央の人物を一部の縁より前に重ねる。最も暖かいカットを下に置き、顔は各枠の端から離す。
+
+**適用上の注意**
+
+小さい列では白縁と斜めの隙間だけが残りやすい。各カットで一つの表情か姿勢が読める縮尺を下限にする。
+
+### 06. 黒い斜帯で分けた二つの舞台カット
+
+イラスト・映像素材
+
+![黒い斜帯で分けた二つの舞台カット・e1](assets/analysis-r02-06-diagonal-stage-e1.png)
+
+[元画像](assets/desktop.png) の切り抜き
+
+![黒い斜帯で分けた二つの舞台カット・e2](assets/analysis-r02-06-diagonal-stage-e2.png)
+
+[元画像](assets/mobile.png) の切り抜き
+
+**観測した表現**
+
+- **形状：** 三枚目の絵では太い黒い斜帯が画面を切り、上に顔と手、下に後ろから見た人物と客席の光が入る。
+- **光・影：** 上のカットでは暗い服の後ろに赤紫の光と白い照明があり、下では暗紫の面に小さな発光点と人物の白い縁が並ぶ。
+
+**ニュアンス・解釈（仮説）**
+
+暗い斜帯が幕のような間を作り、寄った姿と客席まで見える引きの姿を一枚で切り替えて見せる。
+
+**応用方法**
+
+ライブ紹介の小さな絵に寄りと引きを収めるなら、二場面の暗部を斜めの黒帯につなぎ、白い逆光と遠景の光点を別カットに配分する。
+
+**適用上の注意**
+
+強い白い光が斜帯に接すると人物の輪郭より分割線が目立つ。Mobileの保存画のように下が切れても、上のカットで題材が判別できるようにする。
+
+### 07. 淡い幾何模様と温かい交流イラストの水平継ぎ
+
+イラスト・映像素材
+
+![淡い幾何模様と温かい交流イラストの水平継ぎ・e1](assets/analysis-r02-07-soft-illustration-tiles-e1.png)
+
+[元画像](assets/desktop.png) の切り抜き
+
+![淡い幾何模様と温かい交流イラストの水平継ぎ・e2](assets/analysis-r02-07-soft-illustration-tiles-e2.png)
+
+[元画像](assets/mobile.png) の切り抜き
+
+**観測した表現**
+
+- **質感：** 四枚目の絵の上部には淡橙・クリーム・青灰のぼけた面があり、円の縁や三角の境界が重なる。直下では細い線の人物イラストがはっきりする。
+- **構図：** 水平に並ぶ一段目では二人の顔と菓子が寄り、Desktopで見える次の段は室内の複数人と家具まで広く入る。
+
+**ニュアンス・解釈（仮説）**
+
+目がぼけた色面から細い輪郭へ移り、顔の近景と室内の引きを落ち着いた題材としてまとめて見せているように見える。
+
+**応用方法**
+
+交流の紹介素材を縦に組むなら、上端に後続の絵から取った淡い色を円・三角の面で敷き、その下を水平線で切って顔の寄り、場の引きへ続ける。
+
+**適用上の注意**
+
+ぼけた導入面が高すぎると内容が見える位置が下がる。狭い画面の初期範囲に、焦点となる顔や小物が少なくとも一つ入るか確認する。
+
+### 08. 画像の下部へ重なる橙の短文帯
+
+Web UI
+
+![画像の下部へ重なる橙の短文帯・e2](assets/analysis-r02-08-caption-ribbons-e2.png)
+
+[元画像](assets/mobile.png) の切り抜き
+
+**観測した表現**
+
+- **文字表現：** Mobile上段の二枚では、白い太字の短文が橙の帯の上で二行に収まる。左右で一段目と二段目の文字の大きさの配分が異なる。
+- **表面処理：** 帯には上下の細い明線と斜めの細線が見える。明るい橙の水平面が画像の途中を横切り、絵は帯の下にも続く。
+
+**ニュアンス・解釈（仮説）**
+
+同じ高さの色帯が絵の違いをそろえつつ、文字の太さで各カードの便益が先に見える。
+
+**応用方法**
+
+紹介カード内の短いコピーには、元画像を底まで伸ばしたまま、下部に色帯を一枚置く。反復する細線を端に寄せ、最も大きい一行だけを白の太字で組む。
+
+**適用上の注意**
+
+画像上に載せる場合は顔やゲーム内の文字、特に指標にかからない高さを取る。翻訳後に二行で読める大きさを確かめる。
+
+### 09. 白地に残る細線の円弧と斜めの割り付け
+
+背景
+
+![白地に残る細線の円弧と斜めの割り付け・e1](assets/analysis-r02-09-plain-geometry-e1.png)
+
+[元画像](assets/desktop.png) の切り抜き
+
+**観測した表現**
+
+- **装飾：** 見出し帯の右側に、大きな正方形の区画、円弧、斜めの対角線が輪郭だけで見える。端で図形の一部が切れる。
+- **表面処理：** 線は白地との明暗差が小さい明るい灰色で、隣の橙の帯より弱く見える。図形の内側には白い面が広く残る。
+
+**ニュアンス・解釈（仮説）**
+
+ほぼ無地の部分に大きい図形だけが透けて見え、細いカード枠の横に空きがあっても画面の面が途切れにくい。
+
+**応用方法**
+
+白い解説ページで余白に奥行きを足すなら、大きな格子の一部へ円弧と対角線を置き、右端や外周で裁つ。本文をまたぐ線は地に近い値に抑える。
+
+**適用上の注意**
+
+細い線が本文の画線やカードの罫と接すると同一レイヤーに見える。検証時は装飾の濃さだけでなく交点の位置も見る。
+
+### 10. 橙の円に浮く白い上向き三角
+
+Web UI
+
+![橙の円に浮く白い上向き三角・e1](assets/analysis-r02-10-triangle-roundel-e1.png)
+
+[元画像](assets/desktop.png) の切り抜き
+
+![橙の円に浮く白い上向き三角・e2](assets/analysis-r02-10-triangle-roundel-e2.png)
+
+[元画像](assets/mobile.png) の切り抜き
+
+**観測した表現**
+
+- **形状：** 右下の橙の円は細い白い輪を持ち、その中央に白い上向き三角が一つある。Desktopでは白地に離れて置かれる。
+- **奥行き・レイヤー：** Mobileでは円の左側が右下カードのイラストに重なり、枠と絵より手前の層として見える。
+
+**ニュアンス・解釈（仮説）**
+
+余白上でも絵の上でも円の外周に境界が残る。角の少ない形に一点の方向記号を置くため、小さい表示でも向きが残るように見える。
+
+**応用方法**
+
+画面端の補助操作を丸いボタンで示すなら、濃い面の内側に細い明線を一周させ、記号は一つに絞る。狭幅用には絵と重なる位置でも境界が読める色を選ぶ。
+
+**適用上の注意**
+
+カードに重なる表示では、顔や短文の一部を常に覆う位置を避ける。三角の意味と実際の移動先は操作確認で確かめる。
+
+### Desktop・Mobileの違い
+
+Desktopには導入の見出しと横一段の四枚が見える。MobileではCookie案内の直下に上段二枚の途中が出て、下段二枚は画面端まで続く。上段では橙の短文帯と枠の下辺が見える。Desktopでは保存画の下端で対応するカード下部が切れているため、帯の有無のデバイス差は確定できない。
+
+### 検索語（AI分析）
+
+橙の細罫, 星の縁飾り, 輪郭文字, ゲーム内HUD, 白縁コラージュ, 黒い斜帯, 淡い幾何模様
+
+### 未観測・限界
+
+- 静止画像のみ。時間変化・操作・内部実装は未観測。
+- Mobileの章見出しと導入帯、下段カードの下部、Cookie案内を閉じた状態、列が変わる幅は未観測。
+- 外側のWebカード枠・短文帯と、画像に掲載されたゲーム内の数値・行動タイルを別の層として観測した。クリック・ゲーム内操作・内部実装は未確認。
+
+<details>
+<summary>旧形式の分析記録（比較用）</summary>
+
 ## 分析記録 — b34727f1-dc4d-4ce9-8108-5ff32cfece4d
 
 ### 観測した特徴
@@ -44,6 +362,8 @@
 - カードや右下の三角の操作結果、カード内のゲーム画面で示される操作の実際の挙動、列が変わる幅や実装方法は未確認。
 - カードの理解しやすさと章見出しへの注目順は、構成から導いた仮説。閲覧者の行動は計測していない。
 
+</details>
+
 ---
 
 <details>
@@ -55,6 +375,6 @@
 | kind | `"analysis"` |
 | resource_id | `"ef21d5ec-f4c6-4195-b25c-92f9d2bd66e5"` |
 | title | `"学園アイドルマスター — プロデューサー科：デザイン分析"` |
-| runs | `[{"run_id":"b34727f1-dc4d-4ce9-8108-5ff32cfece4d","analyzed_at":"2026-12-01T08:58:52.149160+00:00","analyst":"OpenAI Codex","model":"GPT-6","source_commit":"cf13539f1c3fb6bf88693bddcb655e682b00eba072e9fbf82752b7c467ae7793","coverage":"static-image","evidence":[{"id":"e1","path":"assets/desktop.png","sha256":"edc5c0505fbcf90369408047a566e6ae3429aa7928c6764f6ecaadcdfd23548c"},{"id":"e2","path":"assets/mobile.png","sha256":"cfee812e2849b5d1019a460d66b77297bd23a9d3412b68e5f1042f240b96469b"}],"input_sha256":"0afa654b5cb4240a6dd5deb965ba9f083b0737bed7e66c9bd01190232b627f41"}]` |
+| runs | `[{"run_id":"b34727f1-dc4d-4ce9-8108-5ff32cfece4d","analyzed_at":"2026-12-01T08:58:52.149160+00:00","analyst":"OpenAI Codex","model":"GPT-6","source_commit":"cf13539f1c3fb6bf88693bddcb655e682b00eba072e9fbf82752b7c467ae7793","coverage":"static-image","evidence":[{"id":"e1","path":"assets/desktop.png","sha256":"edc5c0505fbcf90369408047a566e6ae3429aa7928c6764f6ecaadcdfd23548c"},{"id":"e2","path":"assets/mobile.png","sha256":"cfee812e2849b5d1019a460d66b77297bd23a9d3412b68e5f1042f240b96469b"}],"input_sha256":"0afa654b5cb4240a6dd5deb965ba9f083b0737bed7e66c9bd01190232b627f41"},{"run_id":"d43e878c-d4db-4d2d-b30c-6f8413fe44a7","analyzed_at":"2026-12-01T09:38:56.816069+00:00","analyst":"Codex","model":null,"source_commit":"ec8709284cdb588616934ed308cb9003e951c9faacd0eb20992497b06ac1b6da","coverage":"static-image","evidence":[{"id":"e1","path":"assets/desktop.png","sha256":"edc5c0505fbcf90369408047a566e6ae3429aa7928c6764f6ecaadcdfd23548c"},{"id":"e2","path":"assets/mobile.png","sha256":"cfee812e2849b5d1019a460d66b77297bd23a9d3412b68e5f1042f240b96469b"}],"input_sha256":"862eb9589a428392dee6fb7c830c53e261273d43f8863a8f888801dbebab5f89","analysis_version":2,"recipe_version":1,"element_manifest":{"analysis_version":2,"resource_id":"ef21d5ec-f4c6-4195-b25c-92f9d2bd66e5","source_commit":"ec8709284cdb588616934ed308cb9003e951c9faacd0eb20992497b06ac1b6da","analyst":"Codex","model":null,"evidence":[{"id":"e1","path":"assets/desktop.png","sha256":"edc5c0505fbcf90369408047a566e6ae3429aa7928c6764f6ecaadcdfd23548c"},{"id":"e2","path":"assets/mobile.png","sha256":"cfee812e2849b5d1019a460d66b77297bd23a9d3412b68e5f1042f240b96469b"}],"overview":"白い誌面のような地に、橙の細い輪郭文字と小さな四つ角の星が反復する。共通のカード枠の内側には、芝の上のゲーム内HUD、白縁の写真風コラージュ、黒い斜めの舞台カット、淡い色の交流イラストが入る。外枠が同じため、内側の光・角度・密度を変えても一群に見える。","elements":[{"id":"outline-heading","name":"輪郭だけの英字と橙の日本語章名","scope":"web-ui","regions":[{"evidence_id":"e1","box":[24,88,1440,258]}],"features":[{"aspect":"typography","statement":"線だけの大きな『Game System』が右へ伸び、前面の小さめの日本語見出しと一部で重なる。下には細く離れた灰色の一行が付く。"},{"aspect":"decoration","statement":"日本語見出しの左上には橙の細い斜線二本と、四つ角の小さな星がある。"}],"nuance":"同じ色でも、広い輪郭字と塗りのある日本語で目の止まる所が分かれ、章の入口が余白へ広がって見える。","application":"ガイドの章扉で、奥の大きな英字を細いアウトラインにし、左手前に読む章名と灰色の短文を置く。装飾の斜線は文字の左端から外へ逃がす。","constraints":"輪郭字が和文の横画の上を長く通ると二重に見える。重ねる面積を一部に絞り、狭幅では重なりの増加を確認する。","limitations":["Desktopの英字上端はCookie案内の直下にあり、一部が隠れる。Mobileの該当見出しは保存画では未観測。"]},{"id":"orange-benefit-strip","name":"対角の角だけを丸めた橙の見出し帯","scope":"web-ui","regions":[{"evidence_id":"e1","box":[238,302,1203,386]}],"features":[{"aspect":"shape","statement":"横長の帯は左上と右下を丸く切り、左下と右上は直角。白い細字が中央付近を長く横断する。"},{"aspect":"surface","statement":"帯は左の濃い橙から右の明るい黄橙へ連続して変わる。帯の下には白いまとまった間隔があってカード列へ続く。"}],"nuance":"角の向きと明暗の移り変わりが、水平方向に流れる一文を軽く押し出しているように見える。","application":"説明見出しには横長の色帯を使い、対角の二つの角だけを丸め、短文を一行で載せる。色が最も明るい側でも文字の輪郭が残るよう終点色を選ぶ。","constraints":"右の白文字は地が明るいほど弱くなる。長い翻訳の折り返し、白い細字の判別、角丸と字の間隔を確認する。"},{"id":"card-frame","name":"星と段差を持つ細い橙のカード枠","scope":"web-ui","regions":[{"evidence_id":"e1","box":[99,426,396,497]},{"evidence_id":"e2","box":[11,632,197,655]}],"features":[{"aspect":"shape","statement":"Desktopの上辺は細い長方形の罫から一段せり上がり、両端が短い曲線でつながる。中央に四つ角の星があり、絵の輪郭は内側にもう一本ある。"},{"aspect":"surface","statement":"罫と絵の間に白い空きがある。Mobileでは上段左カードの底にも段差と星が見え、画面下端側の二枚のカード上辺にも同様のモチーフが見える。"}],"nuance":"浅い段差と一点の星が章の装飾をカード単位で繰り返し、絵柄が違っても同じ展示枠に見える。","application":"サムネイルの共通枠を作るときは、外線と画像境界の間に白い空きを取り、短い段差と小さな星を辺の中央に一つ置く。画像ごとに星色を替えず、同じ外周を共有する。","constraints":"小サイズで内外の線がつながると帯に見える。余白が取れないときは枠線の間隔を残し、星と段差を小さくする。"},{"id":"lesson-hud","name":"人物の上に重なる色別メーターと行動タイル","scope":"embedded-game-ui","regions":[{"evidence_id":"e1","box":[113,484,379,900]},{"evidence_id":"e2","box":[40,464,177,580]}],"features":[{"aspect":"ui","statement":"左端の掲載ゲーム画像内では、人物の腰の手前に丸い色別の指標と白い数字が重なる。Mobileではその下に桃・青・黄の角丸タイルが並び、白い記号が入る。"},{"aspect":"surface","statement":"指標は暗い円弧の一部に鮮やかな色があり、内側に文字、下側に数字を持つ。タイルは白い縁と色の面で分かれ、背景の服や地面から浮いて見える。"},{"aspect":"composition","statement":"Desktopでは空の近くにも回数や小さな色棒があり、中央に大きく見える人物の顔と、上下の情報帯が重ならない。"}],"nuance":"色を円と面に反復することで、数値の群れと行動の群れを見た目で追いやすい。顔を中央に残しつつ、下部で操作の密度が上がる。","application":"人物が中央を占める育成UIなら、顔の周りを空け、下部で指標を細い円弧、行動を色面の角丸タイルに分ける。数値・記号・色を組み合わせて同系の指標を示す。","constraints":"数値や記号が色だけに頼らず識別できるか、衣装や背景が変わっても白文字と外縁を読めるか確認する。","limitations":["Desktopの保存画は行動タイル下部が切れている。掲載されたゲーム内の入力と操作結果は未観測。"]},{"id":"white-photo-collage","name":"白縁の斜めカットと中央の明るい人物","scope":"illustration","regions":[{"evidence_id":"e1","box":[428,455,695,900]},{"evidence_id":"e2","box":[209,327,368,581]}],"features":[{"aspect":"composition","statement":"二枚目の絵には、傾いた白縁の矩形と、その間から大きく前へ出る明るい髪の人物がある。上の小さな絵、中央の人物、手前下の色の強い絵で大きさが違う。"},{"aspect":"color","statement":"上は水色や屋外の色が多く、下の白縁の内側は強い黄橙が占める。白い線がその切り替えを取り囲む。"}],"nuance":"同じ人物の複数の場面を並べた写真の束のように見え、中央の大きい顔が場面の切り替えをつないでいる。","application":"機能紹介で同じ人物の平常時と結果を見せるなら、小カットを白縁で少し傾け、中央の人物を一部の縁より前に重ねる。最も暖かいカットを下に置き、顔は各枠の端から離す。","constraints":"小さい列では白縁と斜めの隙間だけが残りやすい。各カットで一つの表情か姿勢が読める縮尺を下限にする。"},{"id":"diagonal-stage","name":"黒い斜帯で分けた二つの舞台カット","scope":"illustration","regions":[{"evidence_id":"e1","box":[744,454,1012,900]},{"evidence_id":"e2","box":[20,676,183,844]}],"features":[{"aspect":"shape","statement":"三枚目の絵では太い黒い斜帯が画面を切り、上に顔と手、下に後ろから見た人物と客席の光が入る。"},{"aspect":"lighting","statement":"上のカットでは暗い服の後ろに赤紫の光と白い照明があり、下では暗紫の面に小さな発光点と人物の白い縁が並ぶ。"}],"nuance":"暗い斜帯が幕のような間を作り、寄った姿と客席まで見える引きの姿を一枚で切り替えて見せる。","application":"ライブ紹介の小さな絵に寄りと引きを収めるなら、二場面の暗部を斜めの黒帯につなぎ、白い逆光と遠景の光点を別カットに配分する。","constraints":"強い白い光が斜帯に接すると人物の輪郭より分割線が目立つ。Mobileの保存画のように下が切れても、上のカットで題材が判別できるようにする。"},{"id":"soft-illustration-tiles","name":"淡い幾何模様と温かい交流イラストの水平継ぎ","scope":"illustration","regions":[{"evidence_id":"e1","box":[1060,454,1328,873]},{"evidence_id":"e2","box":[209,676,371,844]}],"features":[{"aspect":"texture","statement":"四枚目の絵の上部には淡橙・クリーム・青灰のぼけた面があり、円の縁や三角の境界が重なる。直下では細い線の人物イラストがはっきりする。"},{"aspect":"composition","statement":"水平に並ぶ一段目では二人の顔と菓子が寄り、Desktopで見える次の段は室内の複数人と家具まで広く入る。"}],"nuance":"目がぼけた色面から細い輪郭へ移り、顔の近景と室内の引きを落ち着いた題材としてまとめて見せているように見える。","application":"交流の紹介素材を縦に組むなら、上端に後続の絵から取った淡い色を円・三角の面で敷き、その下を水平線で切って顔の寄り、場の引きへ続ける。","constraints":"ぼけた導入面が高すぎると内容が見える位置が下がる。狭い画面の初期範囲に、焦点となる顔や小物が少なくとも一つ入るか確認する。"},{"id":"caption-ribbons","name":"画像の下部へ重なる橙の短文帯","scope":"web-ui","regions":[{"evidence_id":"e2","box":[16,580,374,621]}],"features":[{"aspect":"typography","statement":"Mobile上段の二枚では、白い太字の短文が橙の帯の上で二行に収まる。左右で一段目と二段目の文字の大きさの配分が異なる。"},{"aspect":"surface","statement":"帯には上下の細い明線と斜めの細線が見える。明るい橙の水平面が画像の途中を横切り、絵は帯の下にも続く。"}],"nuance":"同じ高さの色帯が絵の違いをそろえつつ、文字の太さで各カードの便益が先に見える。","application":"紹介カード内の短いコピーには、元画像を底まで伸ばしたまま、下部に色帯を一枚置く。反復する細線を端に寄せ、最も大きい一行だけを白の太字で組む。","constraints":"画像上に載せる場合は顔やゲーム内の文字、特に指標にかからない高さを取る。翻訳後に二行で読める大きさを確かめる。"},{"id":"plain-geometry","name":"白地に残る細線の円弧と斜めの割り付け","scope":"background","regions":[{"evidence_id":"e1","box":[1204,263,1440,424]}],"features":[{"aspect":"decoration","statement":"見出し帯の右側に、大きな正方形の区画、円弧、斜めの対角線が輪郭だけで見える。端で図形の一部が切れる。"},{"aspect":"surface","statement":"線は白地との明暗差が小さい明るい灰色で、隣の橙の帯より弱く見える。図形の内側には白い面が広く残る。"}],"nuance":"ほぼ無地の部分に大きい図形だけが透けて見え、細いカード枠の横に空きがあっても画面の面が途切れにくい。","application":"白い解説ページで余白に奥行きを足すなら、大きな格子の一部へ円弧と対角線を置き、右端や外周で裁つ。本文をまたぐ線は地に近い値に抑える。","constraints":"細い線が本文の画線やカードの罫と接すると同一レイヤーに見える。検証時は装飾の濃さだけでなく交点の位置も見る。"},{"id":"triangle-roundel","name":"橙の円に浮く白い上向き三角","scope":"web-ui","regions":[{"evidence_id":"e1","box":[1350,810,1428,888]},{"evidence_id":"e2","box":[331,785,385,841]}],"features":[{"aspect":"shape","statement":"右下の橙の円は細い白い輪を持ち、その中央に白い上向き三角が一つある。Desktopでは白地に離れて置かれる。"},{"aspect":"depth","statement":"Mobileでは円の左側が右下カードのイラストに重なり、枠と絵より手前の層として見える。"}],"nuance":"余白上でも絵の上でも円の外周に境界が残る。角の少ない形に一点の方向記号を置くため、小さい表示でも向きが残るように見える。","application":"画面端の補助操作を丸いボタンで示すなら、濃い面の内側に細い明線を一周させ、記号は一つに絞る。狭幅用には絵と重なる位置でも境界が読める色を選ぶ。","constraints":"カードに重なる表示では、顔や短文の一部を常に覆う位置を避ける。三角の意味と実際の移動先は操作確認で確かめる。"}],"responsive":"Desktopには導入の見出しと横一段の四枚が見える。MobileではCookie案内の直下に上段二枚の途中が出て、下段二枚は画面端まで続く。上段では橙の短文帯と枠の下辺が見える。Desktopでは保存画の下端で対応するカード下部が切れているため、帯の有無のデバイス差は確定できない。","keywords":["橙の細罫","星の縁飾り","輪郭文字","ゲーム内HUD","白縁コラージュ","黒い斜帯","淡い幾何模様"],"limitations":["Mobileの章見出しと導入帯、下段カードの下部、Cookie案内を閉じた状態、列が変わる幅は未観測。","外側のWebカード枠・短文帯と、画像に掲載されたゲーム内の数値・行動タイルを別の層として観測した。クリック・ゲーム内操作・内部実装は未確認。"]},"derived":[{"kind":"crop","path":"assets/analysis-r02-01-outline-heading-e1.png","evidence_id":"e1","element_id":"outline-heading","source_path":"assets/desktop.png","source_sha256":"edc5c0505fbcf90369408047a566e6ae3429aa7928c6764f6ecaadcdfd23548c","box":[24,88,1440,258],"sha256":"c040c3c9c64c9a50810a0ac64fa4db52b284cc188e347a15848633e7ab2ee53f"},{"kind":"crop","path":"assets/analysis-r02-02-orange-benefit-strip-e1.png","evidence_id":"e1","element_id":"orange-benefit-strip","source_path":"assets/desktop.png","source_sha256":"edc5c0505fbcf90369408047a566e6ae3429aa7928c6764f6ecaadcdfd23548c","box":[238,302,1203,386],"sha256":"180a12be5eae595e3b4e6e963f184dfef1c216b97d8ccb7762808c03f841519c"},{"kind":"crop","path":"assets/analysis-r02-03-card-frame-e1.png","evidence_id":"e1","element_id":"card-frame","source_path":"assets/desktop.png","source_sha256":"edc5c0505fbcf90369408047a566e6ae3429aa7928c6764f6ecaadcdfd23548c","box":[99,426,396,497],"sha256":"6b9efb13a1df241543ab65588b671069aaa771c786d302ad9bff45504cee45e4"},{"kind":"crop","path":"assets/analysis-r02-04-lesson-hud-e1.png","evidence_id":"e1","element_id":"lesson-hud","source_path":"assets/desktop.png","source_sha256":"edc5c0505fbcf90369408047a566e6ae3429aa7928c6764f6ecaadcdfd23548c","box":[113,484,379,900],"sha256":"79a8e50a227c0c44249e800523a9f26a3e9bc9657e542b578e626221bc028422"},{"kind":"crop","path":"assets/analysis-r02-05-white-photo-collage-e1.png","evidence_id":"e1","element_id":"white-photo-collage","source_path":"assets/desktop.png","source_sha256":"edc5c0505fbcf90369408047a566e6ae3429aa7928c6764f6ecaadcdfd23548c","box":[428,455,695,900],"sha256":"00e37dc88818bd40b34169573811f5403dcf2389f481817416316f48aa49219f"},{"kind":"crop","path":"assets/analysis-r02-06-diagonal-stage-e1.png","evidence_id":"e1","element_id":"diagonal-stage","source_path":"assets/desktop.png","source_sha256":"edc5c0505fbcf90369408047a566e6ae3429aa7928c6764f6ecaadcdfd23548c","box":[744,454,1012,900],"sha256":"a452c665aa00165b4332b83f823fe0b8dcb4371937c0db0031b609ce479146b7"},{"kind":"crop","path":"assets/analysis-r02-07-soft-illustration-tiles-e1.png","evidence_id":"e1","element_id":"soft-illustration-tiles","source_path":"assets/desktop.png","source_sha256":"edc5c0505fbcf90369408047a566e6ae3429aa7928c6764f6ecaadcdfd23548c","box":[1060,454,1328,873],"sha256":"9ce3654ce39aaccc42fed92ad2874c1cd0e24f138e28bc7d2a899c0a050e2b03"},{"kind":"crop","path":"assets/analysis-r02-09-plain-geometry-e1.png","evidence_id":"e1","element_id":"plain-geometry","source_path":"assets/desktop.png","source_sha256":"edc5c0505fbcf90369408047a566e6ae3429aa7928c6764f6ecaadcdfd23548c","box":[1204,263,1440,424],"sha256":"39e08ef354d9852de0379969d647697d155398e0eef1cbe43315f6ef2144aa37"},{"kind":"crop","path":"assets/analysis-r02-10-triangle-roundel-e1.png","evidence_id":"e1","element_id":"triangle-roundel","source_path":"assets/desktop.png","source_sha256":"edc5c0505fbcf90369408047a566e6ae3429aa7928c6764f6ecaadcdfd23548c","box":[1350,810,1428,888],"sha256":"df989e47686cc2a8f4fdaadb59d00a63fe1687b687cc7c492e98af42b199a1af"},{"kind":"map","path":"assets/analysis-r02-e1-map.png","evidence_id":"e1","source_path":"assets/desktop.png","source_sha256":"edc5c0505fbcf90369408047a566e6ae3429aa7928c6764f6ecaadcdfd23548c","sha256":"ea3f8f7e2c6e1c517efa577bf7f88f111f96685c70243861c68042dd9e97c70c"},{"kind":"crop","path":"assets/analysis-r02-03-card-frame-e2.png","evidence_id":"e2","element_id":"card-frame","source_path":"assets/mobile.png","source_sha256":"cfee812e2849b5d1019a460d66b77297bd23a9d3412b68e5f1042f240b96469b","box":[11,632,197,655],"sha256":"381c015e770236fcbc9647d8e72adaaba325ff5dbe7ef1a5d63f4575a18e1ad3"},{"kind":"crop","path":"assets/analysis-r02-04-lesson-hud-e2.png","evidence_id":"e2","element_id":"lesson-hud","source_path":"assets/mobile.png","source_sha256":"cfee812e2849b5d1019a460d66b77297bd23a9d3412b68e5f1042f240b96469b","box":[40,464,177,580],"sha256":"da8378d61ce3323728b40a45805e56464f50d5e5e2d4f51b326c5379625b4036"},{"kind":"crop","path":"assets/analysis-r02-05-white-photo-collage-e2.png","evidence_id":"e2","element_id":"white-photo-collage","source_path":"assets/mobile.png","source_sha256":"cfee812e2849b5d1019a460d66b77297bd23a9d3412b68e5f1042f240b96469b","box":[209,327,368,581],"sha256":"48300a422934bede34e2a7dea6ce64ba349303bb6966610fcbbf2ccff8d2481c"},{"kind":"crop","path":"assets/analysis-r02-06-diagonal-stage-e2.png","evidence_id":"e2","element_id":"diagonal-stage","source_path":"assets/mobile.png","source_sha256":"cfee812e2849b5d1019a460d66b77297bd23a9d3412b68e5f1042f240b96469b","box":[20,676,183,844],"sha256":"41f39572653684b78ea188f07de26d4bbe33f5831d4525c36ce70dab79659eb3"},{"kind":"crop","path":"assets/analysis-r02-07-soft-illustration-tiles-e2.png","evidence_id":"e2","element_id":"soft-illustration-tiles","source_path":"assets/mobile.png","source_sha256":"cfee812e2849b5d1019a460d66b77297bd23a9d3412b68e5f1042f240b96469b","box":[209,676,371,844],"sha256":"63f0ef5896fb410227f32892faa1d7762dc85161f1a8be39149da009c5006f5d"},{"kind":"crop","path":"assets/analysis-r02-08-caption-ribbons-e2.png","evidence_id":"e2","element_id":"caption-ribbons","source_path":"assets/mobile.png","source_sha256":"cfee812e2849b5d1019a460d66b77297bd23a9d3412b68e5f1042f240b96469b","box":[16,580,374,621],"sha256":"685fcab8784d9c68e3b5c01293f6a4a9d0d85ed00e183992671823f7d99004ac"},{"kind":"crop","path":"assets/analysis-r02-10-triangle-roundel-e2.png","evidence_id":"e2","element_id":"triangle-roundel","source_path":"assets/mobile.png","source_sha256":"cfee812e2849b5d1019a460d66b77297bd23a9d3412b68e5f1042f240b96469b","box":[331,785,385,841],"sha256":"6278397c3717d319cef359046fdee74e42c777c22ff78984f3df17ba471e44ba"},{"kind":"map","path":"assets/analysis-r02-e2-map.png","evidence_id":"e2","source_path":"assets/mobile.png","source_sha256":"cfee812e2849b5d1019a460d66b77297bd23a9d3412b68e5f1042f240b96469b","sha256":"80fa75ff78f4c194d47be948fea416930e5972ed3a82b754b17830b453c18813"}]}]` |
 
 </details>
