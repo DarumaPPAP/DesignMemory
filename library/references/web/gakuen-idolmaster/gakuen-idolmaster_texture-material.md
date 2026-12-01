@@ -1,4 +1,4 @@
-# 学園アイドルマスター — Texture & Material
+# 学園アイドルマスター — Texture &amp; Material
 
 [タイトル一覧](gakuen-idolmaster_index.md)
 
