@@ -26,6 +26,10 @@
 
 - 前回のサイト単位の登録報告では、Cookie案内または初回告知が表示された状態を保持。個々の画面への該当は未再確認。
 
+## 分析
+
+[詳細分析](gakuen-idolmaster_home_analysis.md)
+
 ---
 
 <details>

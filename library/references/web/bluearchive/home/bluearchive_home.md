@@ -22,6 +22,10 @@
 | カテゴリ | web, official-website |
 | タグ | home |
 
+## 分析
+
+[詳細分析](bluearchive_home_analysis.md)
+
 ---
 
 <details>
