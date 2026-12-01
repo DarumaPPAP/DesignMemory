@@ -14,6 +14,7 @@ import ipaddress
 from PIL import Image
 from markdown_format import (read_md, md_bytes, nav_name, resource_name, analysis_name,
                              capture_status, render_page, render_source, render_web, SLUG)
+from visual_elements import derived_paths
 
 DOMAINS = ("web", "game", "graphics", "video")
 ROLES = {"desktop", "mobile", "desktop-full"}
@@ -149,6 +150,8 @@ def validate(root):
             if a.get("captured_at") is not None:
                 timestamp(a["captured_at"])
             hashes.setdefault(digest, []).append(target.relative_to(root).as_posix())
+        if web_origin:
+            expected.update(derived_paths(folder, d))
         ad = folder / "assets"
         if ad.exists() or ad.is_symlink():
             directory(ad)

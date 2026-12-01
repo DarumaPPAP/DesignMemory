@@ -7,7 +7,7 @@ import sys
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from designmemory import register, sha
+from designmemory import register, sha, validate
 from markdown_format import read_md, resource_name, analysis_name
 from analyze import append, validate_all
 
@@ -40,14 +40,15 @@ class AnalysisTest(unittest.TestCase):
         self.image = self.folder / asset["path"]
         self.analysis_path = self.folder / analysis_name(self.folder)
         self.manifest = self.capture / "analysis.json"
-        self.data = {"resource_id": self.resource["id"], "source_commit": "a" * 64,
+        self.data = {"analysis_version": 2, "resource_id": self.resource["id"], "source_commit": "a" * 64,
                      "analyst": "synthetic test", "model": None,
                      "evidence": [{"id": "e1", "path": asset["path"], "sha256": asset["sha256"]}],
-                     "observations": [{"id": "o1", "aspect": "color", "statement": "blue fixture",
-                                       "evidence": [{"id": "e1", "region": "whole image"}]}],
-                     "interpretations": [{"statement": "fixture inference", "based_on": ["o1"]}],
-                     "techniques": [{"principle": "fixture", "application": "fixture use",
-                                     "constraints": "fixture only", "based_on": ["o1"]}],
+                     "overview": "blue fixture",
+                     "elements": [{"id":"panel","name":"Panel","scope":"web-ui",
+                                   "regions":[{"evidence_id":"e1","box":[1,1,15,8]}],
+                                   "features":[{"aspect":"surface","statement":"flat blue"}],
+                                   "nuance":"fixture inference","application":"fixture use",
+                                   "constraints":"fixture only"}],
                      "limitations": ["synthetic image only"]}
 
     def run_append(self, apply=True):
@@ -71,7 +72,10 @@ class AnalysisTest(unittest.TestCase):
         self.run_append()
         d, body = read_md(self.analysis_path)
         self.assertEqual(len(d["runs"]), 2)
-        self.assertIn(a["run_id"], body)
+        self.assertIn("過去の要素別分析", body)
+        self.assertNotIn(a["run_id"], body)
+        self.assertEqual(d["runs"][0]["run_id"], a["run_id"])
+        self.assertTrue(all((self.folder / x["path"]).exists() for x in a["derived"]))
         self.assertEqual(validate_all(self.root)["runs"], 2)
 
     def test_reject_wrong_hash_and_unregistered_evidence(self):
@@ -84,18 +88,65 @@ class AnalysisTest(unittest.TestCase):
         self.assertFalse(self.analysis_path.exists())
 
     def test_reject_missing_observation_reference(self):
-        self.data["interpretations"][0]["based_on"] = ["o99"]
+        self.data["elements"][0]["regions"][0]["evidence_id"] = "e99"
         with self.assertRaises(ValueError):
             self.run_append()
 
     def test_reject_dynamic_claim_category_and_missing_limit(self):
-        self.data["observations"][0]["aspect"] = "motion"
+        self.data["elements"][0]["features"][0]["aspect"] = "motion"
         with self.assertRaises(ValueError):
             self.run_append()
-        self.data["observations"][0]["aspect"] = "color"
+        self.data["elements"][0]["features"][0]["aspect"] = "color"
         self.data["limitations"] = []
         with self.assertRaises(ValueError):
             self.run_append()
+
+    def test_out_of_bounds_and_derived_integrity(self):
+        self.data["elements"][0]["regions"][0]["box"] = [0,0,100,10]
+        with self.assertRaises(ValueError):
+            self.run_append()
+        self.data["elements"][0]["regions"][0]["box"] = [1,1,15,8]
+        result = self.run_append()
+        crop = next(a for a in result["derived"] if a["kind"]=="crop")
+        with Image.open(self.folder/crop["path"]) as im:
+            self.assertEqual(im.size,(14,7))
+            self.assertEqual(im.getpixel((0,0)),(0,0,255))
+        validate(self.root)
+        (self.folder/crop["path"]).write_bytes(b"changed")
+        with self.assertRaises(ValueError):
+            validate(self.root)
+
+    def test_unowned_derived_is_rejected(self):
+        (self.folder/"assets/analysis-r01-fake.png").write_bytes(b"x")
+        with self.assertRaises(ValueError):
+            validate(self.root)
+
+    def test_registration_metadata_bytes_and_legacy(self):
+        from markdown_format import md_bytes
+        import uuid
+        raw = self.resource_path.read_bytes()
+        marker = b"\n---\n\n<details>\n<summary>Metadata / \xe7\x99\xbb\xe9\x8c\xb2\xe6\x83\x85\xe5\xa0\xb1</summary>"
+        self.assertEqual(raw.count(marker),1)
+        old_id=str(uuid.uuid4())
+        title=self.resource["title"]+"：デザイン分析"
+        old_body="# "+title+"\n\n[登録資料]("+self.resource_path.name+")\n\n## 分析記録 — "+old_id+"\n\n旧分析本文。\n"
+        data={"schema_version":2,"kind":"analysis","resource_id":self.resource["id"],"title":title,
+              "runs":[{"run_id":old_id,"analyzed_at":"2026-12-01T00:00:00Z","analyst":"test",
+                       "model":None,"source_commit":"a"*64,"coverage":"static-image",
+                       "evidence":self.data["evidence"],"input_sha256":"b"*64}]}
+        self.analysis_path.write_bytes(md_bytes(data,old_body))
+        link=("\n## 分析\n\n[詳細分析]("+self.analysis_path.name+")\n").encode()
+        self.resource_path.write_bytes(raw.replace(marker,link+marker,1))
+        validate_all(self.root)
+        before=self.resource_path.read_bytes()
+        self.run_append()
+        self.assertEqual(self.resource_path.read_bytes(),before)
+        new,body=read_md(self.analysis_path)
+        self.assertEqual(new["runs"][0],data["runs"][0])
+        self.assertIn("旧形式の分析記録（比較用）",body)
+        self.assertIn("旧分析本文。",body)
+        self.assertLess(body.index("要素別分析"),body.index("旧形式の分析記録"))
+        self.assertEqual(validate_all(self.root)["runs"],2)
 
     def test_url_only_rejected(self):
         manifest = self.capture / "url-only.json"

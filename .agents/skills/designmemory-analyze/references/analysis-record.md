@@ -1,53 +1,59 @@
-# 分析の保存と検証
+# 要素別分析の保存・検証
 
-## Manifest
+## Manifest v2
 
-実画像を開き、観測を行った後にManifestを準備する。以下は形式例であり、実Resourceを分析した証跡ではない。source_commitは作業開始時の固定HEAD、modelは実際に分かるモデル名（不明ならnull）、analystは実際の実行主体とする。evidenceのsha256は登録Metadataの値を転記し、CLIが実ファイルと照合する。
+以下は形式例であり、登録サイトの実測値ではない。実画像の座標、実Hash、固定HEADを記録する。
 
 ```json
 {
-  "resource_id": "<登録済みResource UUID>",
-  "source_commit": "<実際の固定HEAD>",
-  "analyst": "実際のAgent名",
+  "analysis_version": 2,
+  "resource_id": "<登録済みUUID>",
+  "source_commit": "<固定HEAD>",
+  "analyst": "実際の実行主体",
   "model": null,
   "evidence": [
     {"id": "e1", "path": "assets/desktop.png", "sha256": "<実SHA-256>"}
   ],
-  "observations": [
-    {"id": "o1", "aspect": "layout", "statement": "観測した具体的な構造", "evidence": [{"id": "e1", "region": "画面上部中央"}]}
-  ],
-  "interpretations": [
-    {"statement": "考えられる印象・効果", "based_on": ["o1"]}
-  ],
-  "techniques": [
-    {"principle": "再利用可能な原則", "application": "適用する方法", "constraints": "注意点・適用条件", "based_on": ["o1"]}
+  "overview": "特徴的な要素とそれらの組合せによる視覚的な統一感",
+  "elements": [
+    {
+      "id": "card-frame",
+      "name": "装飾付きカードフレーム",
+      "scope": "web-ui",
+      "regions": [{"evidence_id": "e1", "box": [100, 400, 400, 600]}],
+      "features": [
+        {"aspect": "shape", "statement": "確認した外形"},
+        {"aspect": "surface", "statement": "確認した線と面の関係"}
+      ],
+      "nuance": "観測から考えられる印象",
+      "application": "別のUIに応用する具体的な構成",
+      "constraints": "技法の適用上の制約"
+    }
   ],
   "keywords": ["実際に観測した検索語"],
-  "limitations": ["静止画のみ。操作・時間変化・内部実装は未観測。"]
+  "limitations": ["静止画像のみ。操作・時間変化・内部実装は未観測。"]
 }
 ```
 
-evidenceは実際に開いた登録PNGのみ。観測は1件以上、限界は1件以上必須。解釈・技法・keywordsは情報がある場合だけ指定する。解釈・技法は観測IDを必須とする。別ページの画像を紐付けない。
+scope: web-ui / embedded-game-ui / illustration / background / layout / overlay。
+aspect: layout / ui / shape / color / texture / surface / typography / decoration / depth / lighting / imagery / composition / identity。
+elementsは1〜24、evidenceは1〜8。要素名と小文字slugは一意にする。各要素のregionsは画像ごとに1件。featuresは観測事実のみ。nuance/application/constraintsは必須。要素固有のlimitationsは任意。responsiveはDesktop/Mobileの両方を観測した場合のみ任意の比較文として指定する。
 
 ```sh
 python tools/designmemory.py validate
+python tools/analyze.py validate
 python tools/analyze.py append --manifest .cache/analysis/run-001.json
+python tools/analyze.py append --manifest .cache/analysis/run-001.json --apply
 python tools/analyze.py append --manifest .cache/analysis/run-001.json --apply
 python tools/analyze.py validate
 python tools/designmemory.py validate
+python -m unittest discover -s tools/tests -v
 ```
 
-Resource直下の対応する *_analysis.md に追記し、個別資料に分析リンクを追加する。Metadataの正本は既存規約どおり末尾の閉じたdetails。分析記録はRun ID、日時、主体・モデル、固定HEAD、対象Asset/Hash、観測範囲、入力Hashを保持する。同一Manifestの再実行は差分なし。
+CLIは元画像から分析マップとCropを生成する。分析Runのderivedに由来、座標、SHA-256を保存する。登録MetadataのAssets表には追加しない。旧形式のRunは履歴として保持し、新規分析には使用しない。本文は最新の要素別分析を先頭に、旧記録は閉じたdetailsに格納する。
 
-## Gate
+## 品質Gate
 
-- 実画像を開いた証拠と分析内容を照合する。CLIは意味・真偽の自動判定をしない。
-- URL_ONLY、アクセス不能、Hash不一致は分析完了にしない。
-- 分析文書のEvidence ID、観測ID、参照先、既存Resource ID、SHA-256、末尾Metadataとリンクを確認する。
-- 全ての既存Runを維持し、別のモデルによる再分析は新しいRunとして追加する。過去の事実や意見を消さない。
-- 元データのMetadata・素材と本人評価は不変。個別資料への分析リンクの追加だけを許可する。
-- 分析資料の人間向け本文には空セクション・作業コメント・未置換の仮値を残さない。
+実画像と全派生画像を開く。マップ番号と見出し、Cropと観測、要素名と応用技法を照合する。分析の視覚的品質はValidatorだけでは判定できない。一般論だけでなく、該当画像に固有の形状・表面処理・質感・装飾等を再現可能な言葉で説明する。確認できないものは記述しない。Mapの番号やCropの範囲がずれていたら提出しない。
 
-## 報告
-
-対象Resource、実際に読んだ画像・Hash、観測範囲、分析Run ID、未観測事項、CLI検証、差分、PRを報告する。分析が書けたことと、分析内容が正しいことを区別する。初期の実運用は1〜3ページで確認し、その後一括分析を検討する。
+同一ManifestはUNCHANGED。旧Runと元画像・登録Metadata・本人評価を維持する。実画像・分析資料へのリンク・派生画像のSHA-256と座標・両Validator・Git差分を確認する。初回分析リンク以外の登録資料変更は禁止。Mergeしない。

@@ -1,18 +1,10 @@
-# デザイン分析Skill
+# デザイン分析Skill — Element First
 
 ## 責務
 
-Visual Firstの原則を維持し、登録済みの実物に対するAI分析を補助資産として蓄積する。登録・検索・生成とは分離する。
+Visual Firstを維持し、実画像のデザイン要素単位で分析する。分類・観点は要素の属性であり、資料の主構造にはしない。対象は登録済みWeb PNG。Motion・操作・ソース・Knowledge・本人嗜好の推定は対象外。
 
-初期版はWebの登録済みPNGに限定する。Motion、動画、操作、ソースコード解析、Knowledgeの抽出、本人の嗜好推定、自動一括分析は対象外。
-
-| 区分 | 内容 |
-|---|---|
-| 観測事実 | 実画像に確認できる特徴。Evidenceと領域を参照 |
-| ニュアンス・解釈 | AIによる印象・効果の仮説。観測IDを参照 |
-| 応用技法 | 再利用可能な原則、適用例、制約。観測IDを参照 |
-| 未観測・限界 | 見ていない範囲、画面遮蔽、静止画の制約 |
-| 検索語 | AIによる補助語。本人評価とは別管理 |
+分析資料は全体マップ、全体的な特徴、番号・要素名・実Crop・観測・ニュアンス・応用・制約、任意のDesktop/Mobile比較、未観測事項、閉じたMetadataの順。長文の横断表を避ける。画面上のUIと掲載されたゲームUI・画像素材を分離する。
 
 ## 保存
 
@@ -21,20 +13,22 @@ library/references/web/<source>/<page>/
 ├── <source>_<page>.md
 ├── <source>_<page>_analysis.md
 └── assets/
+    ├── desktop.png
+    ├── mobile.png
+    ├── analysis-r01-e1-map.png
+    └── analysis-r01-01-card-frame-e1.png
 ```
 
-分析ファイルは1ページに1つ。Resourceの新規登録ではない。分析の主体・モデル・日時・固定HEAD・対象画像とHashをRun単位で記録する。再分析は追記し、同一入力は再追加しない。
+案3・小文字・1ページ1分析資料を維持。元画像と登録Metadata・本人評価は不変。派生PNGは分析Runに帰属し、登録Assetsとは別に管理。CLIが元画像のピクセルから生成し、source_path/source_sha256、box（Cropのみ）、evidence_id、element_id（Cropのみ）、path/sha256を記録。番号は各Run内の要素順。ファイル名はRun番号で過去画像との衝突を防ぐ。画像生成AIは使用しない。
 
-人間向け本文と文末の閉じたMetadata表を分離する。metadataのkindはanalysis、resource_idは既存Resource UUID、runsは分析記録の配列（固有run_id、日時、主体、モデル、source_commit、coverage、evidence、input_sha256）。分析ファイル自体を登録資産数やResource IDの集計に含めない。
+Metadataのkindはanalysis、resource_idは既存UUID、runsは時系列の分析記録。新規Runはanalysis_version:2、recipe_version:1、element_manifest、derivedに再現可能な情報を持つ。過去Runは削除しない。旧形式は読み取り互換のみ、最新の要素別分析を先頭に表示し、旧形式・過去の要素別分析は別の閉じたdetailsに保持。Run UUIDは新形式の見出しに出さない。
 
-個別資料への分析リンクのみ更新し、登録Metadata、画像、本人の評価を変更しない。
+## 検証
 
-## 実行方法
+登録Validatorは元画像と派生画像の所有・SHA-256・未登録ファイルを確認。分析ValidatorはManifest、要素座標、派生レシピ、実画像とのピクセル一致、Markdown本文との対応を検証する。CLIは記述の意味・目視精度を保証しない。Agentは全マップ・Crop・元画像を開き、説明と番号・位置が対応することを確認する。
 
 [Skill](../.agents/skills/designmemory-analyze/SKILL.md) / [分析テンプレート](../templates/analysis-template.md) / [CLI](../tools/readme.md)
 
-CLIは登録画像の存在・SHA-256、Resourceの対応、観測ID/Evidence参照、追記の整合性を検証する。文章の観測事実としての妥当性はAgentの実画像確認と人間のレビューで判断する。検証未実施の分析を完了扱いしない。
+## 初期検証
 
-## 最初の実運用
-
-保存済みDesktop/Mobile画像がある1〜3ページを対象とする。画像が存在しないURL_ONLYページは負例として拒否を確認する。同一Manifestの再実行と別Runの追記、元画像と登録Metadataの不変性を検証する。静止画から動的表現を推定しないことをレビューする。
+bluearchive/home、gakuen-idolmaster/home、gakuen-idolmaster/systemの既存画像で再分析し、旧Run・登録Metadata・元画像を維持する。未観測事項を明示する。同一Manifestの再適用、範囲外座標、派生ファイル改変、URL_ONLYを検証する。

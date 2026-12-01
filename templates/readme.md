@@ -15,3 +15,5 @@ Metadata v2は文書末尾の折りたたみ表のみ。値はインラインJSO
 [登録規約](../docs/library-structure.md)
 
 分析テンプレートはレイアウトの説明用。実際のWeb分析は tools/analyze.py が観測Manifestから生成し、仮値を残さない。詳しくは [分析規約](../docs/visual-analysis.md)。
+
+分析テンプレートは要素別（Element First）。マップ・切り抜きはCLI生成、旧分析は履歴として保持する。

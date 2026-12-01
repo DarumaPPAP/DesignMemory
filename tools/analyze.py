@@ -9,13 +9,12 @@ from pathlib import Path
 
 from designmemory import ROOT, require, now, timestamp, sha, uuid4, string_list, validate
 from markdown_format import read_md, md_bytes, resource_name, analysis_name, visible
+from visual_elements import (validate_manifest, generate, verify_run, legacy_body,
+                             render_document)
 
-ASPECTS = {"layout", "ui", "typography", "color", "imagery", "composition",
-           "responsive", "visual-effects", "other"}
 COMMIT = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
 DIGEST = re.compile(r"[0-9a-f]{64}")
 REF_ID = re.compile(r"[eo][1-9][0-9]*")
-STATIC_LIMIT = "静止画像のみ。時間変化・操作・内部実装は未観測。"
 
 
 def nonempty(value):
@@ -51,63 +50,6 @@ def validate_evidence(folder, resource, evidence):
     return records
 
 
-def check_manifest(folder, resource, m):
-    require(isinstance(m, dict) and m.get("resource_id") == resource["id"], "resource mismatch")
-    require(isinstance(m.get("source_commit"), str) and COMMIT.fullmatch(m["source_commit"]),
-            "full source commit required")
-    require(nonempty(m.get("analyst")), "analyst required")
-    require(m.get("model") is None or nonempty(m["model"]), "invalid model")
-    evidence = validate_evidence(folder, resource, m.get("evidence"))
-    observations = unique_records(m.get("observations"), "o")
-    used = set()
-    for o in observations.values():
-        require(o.get("aspect") in ASPECTS and nonempty(o.get("statement")), "invalid observation")
-        refs = o.get("evidence")
-        require(isinstance(refs, list) and refs, "observation evidence required")
-        for ref in refs:
-            require(isinstance(ref, dict) and ref.get("id") in evidence
-                    and nonempty(ref.get("region")), "invalid evidence/region")
-            used.add(ref["id"])
-    require(used == set(evidence), "unreferenced evidence")
-    for key, fields in (("interpretations", ("statement",)),
-                        ("techniques", ("principle", "application", "constraints"))):
-        items = m.get(key, [])
-        require(isinstance(items, list), "invalid " + key)
-        for item in items:
-            require(isinstance(item, dict) and all(nonempty(item.get(f)) for f in fields),
-                    "invalid " + key + " item")
-            refs = item.get("based_on")
-            require(string_list(refs) and refs and all(r in observations for r in refs),
-                    "observation reference required")
-    require(string_list(m.get("limitations")) and m["limitations"], "limitations required")
-    require(string_list(m.get("keywords", [])), "invalid keywords")
-    return evidence, observations
-
-
-def render_run(run_id, m, evidence, observations):
-    lines = ["## 分析記録 — " + run_id, "", "### 観測した特徴", "",
-             "| ID | 観点 | 観測事実 | 根拠・領域 |", "|---|---|---|---|"]
-    for oid, o in observations.items():
-        refs = "; ".join(f"[{ref['id']}]({evidence[ref['id']]['path']})（{visible(ref['region'])}）"
-                         for ref in o["evidence"])
-        lines.append(f"| {oid} | {o['aspect']} | {visible(o['statement'])} | {refs} |")
-    if m.get("interpretations"):
-        lines += ["", "### ニュアンス・解釈", "", "| 解釈（仮説） | 根拠 |", "|---|---|"]
-        for item in m["interpretations"]:
-            lines.append(f"| {visible(item['statement'])} | {', '.join(item['based_on'])} |")
-    if m.get("techniques"):
-        lines += ["", "### 応用できる技法", "",
-                  "| 原則 | 適用方法 | 制約・注意点 | 根拠 |", "|---|---|---|---|"]
-        for item in m["techniques"]:
-            lines.append("| " + " | ".join([visible(item[k]) for k in
-                         ("principle", "application", "constraints")] + [", ".join(item["based_on"])]) + " |")
-    if m.get("keywords"):
-        lines += ["", "### 検索語（AI分析）", "", ", ".join(visible(k) for k in m["keywords"])]
-    lines += ["", "### 未観測・限界", ""]
-    lines += ["- " + visible(s) for s in dict.fromkeys([STATIC_LIMIT, *m["limitations"]])]
-    return "\n".join(lines) + "\n"
-
-
 def check_document(folder, resource):
     path = folder / analysis_name(folder)
     if not path.exists() and not path.is_symlink():
@@ -120,7 +62,7 @@ def check_document(folder, resource):
     runs = d.get("runs")
     require(isinstance(runs, list) and runs, "analysis runs missing")
     run_ids, hashes = set(), set()
-    for run in runs:
+    for number, run in enumerate(runs, 1):
         require(isinstance(run, dict), "invalid run")
         uid = run.get("run_id")
         uuid4(uid)
@@ -135,8 +77,23 @@ def check_document(folder, resource):
                 and isinstance(run.get("source_commit"), str) and COMMIT.fullmatch(run["source_commit"])
                 and run.get("coverage") == "static-image", "invalid run provenance")
         validate_evidence(folder, resource, run.get("evidence"))
-    headings = re.findall(r"(?m)^## 分析記録 — ([0-9a-f-]+)$", body)
-    require(headings == [r["run_id"] for r in runs], "analysis run/body mismatch")
+        if run.get("analysis_version") == 2:
+            m = run.get("element_manifest")
+            require(isinstance(m,dict) and manifest_digest(m)==digest
+                    and m.get("evidence")==run["evidence"]
+                    and m.get("source_commit")==run["source_commit"]
+                    and m.get("analyst")==run["analyst"] and m.get("model")==run.get("model"),
+                    "element manifest provenance mismatch")
+            verify_run(folder,resource,run,number)
+        else:
+            require(run.get("analysis_version") is None, "unknown analysis version")
+    legacy = legacy_body(body,d["title"],resource_name(folder),runs)
+    headings = re.findall(r"(?m)^## 分析記録 — ([0-9a-f-]+)$", legacy)
+    require(headings == [r["run_id"] for r in runs if r.get("analysis_version") is None],
+            "legacy run/body mismatch")
+    if any(r.get("analysis_version")==2 for r in runs):
+        require(body==render_document(d["title"],resource_name(folder),runs,legacy),
+                "element analysis body differs from manifest")
     resource_body = read_md(folder / resource_name(folder))[1]
     require(resource_body.count(f"]({analysis_name(folder)})") == 1, "missing/duplicate analysis link")
     return d, body
@@ -154,6 +111,11 @@ def validate_all(root):
     return {"status": "PASS", "analysis_documents": count, "runs": runs}
 
 
+def manifest_digest(m):
+    return hashlib.sha256(json.dumps(m, sort_keys=True, ensure_ascii=False,
+                                      separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
 def append(root, manifest, apply=False):
     state = validate(root)
     m = json.loads(manifest.read_text(encoding="utf-8"))
@@ -168,13 +130,13 @@ def append(root, manifest, apply=False):
     require(target is not None, "registered Web resource not found")
     folder, path, resource, resource_body = target
     require(resource["assets"], "URL_ONLY: no registered image evidence")
-    evidence, observations = check_manifest(folder, resource, m)
+    images = validate_manifest(folder, resource, m)
     previous = check_document(folder, resource)
     dest = folder / analysis_name(folder)
-    digest = hashlib.sha256(json.dumps(m, sort_keys=True, ensure_ascii=False,
-                                      separators=(",", ":")).encode("utf-8")).hexdigest()
+    digest = manifest_digest(m)
     if previous:
         d, body = previous
+        legacy = legacy_body(body,d["title"],path.name,d["runs"])
         for run in d["runs"]:
             if run["input_sha256"] == digest:
                 return {"status": "UNCHANGED", "run_id": run["run_id"],
@@ -183,14 +145,21 @@ def append(root, manifest, apply=False):
         title = resource["title"] + "：デザイン分析"
         d = {"schema_version": 2, "kind": "analysis", "resource_id": resource["id"],
              "title": title, "runs": []}
-        body = "# " + visible(title) + "\n\n[登録資料](" + path.name + ")\n"
+        legacy = ""
         require(f"]({dest.name})" not in resource_body, "stale analysis link")
     uid = str(uuid.uuid4())
+    derived, pictures = generate(m,images,len(d["runs"])+1)
+    writes = {}
+    for name, data in pictures.items():
+        target = folder / name
+        require(not target.exists() and not target.is_symlink(), "derived filename collision")
+        writes[target] = data
     d["runs"].append({"run_id": uid, "analyzed_at": now(), "analyst": m["analyst"],
                       "model": m.get("model"), "source_commit": m["source_commit"],
-                      "coverage": "static-image", "evidence": list(evidence.values()),
-                      "input_sha256": digest})
-    writes = {dest: md_bytes(d, body.rstrip() + "\n\n" + render_run(uid, m, evidence, observations))}
+                      "coverage": "static-image", "evidence": m["evidence"],
+                      "input_sha256": digest, "analysis_version": 2, "recipe_version": 1,
+                      "element_manifest": m, "derived": derived})
+    writes[dest] = md_bytes(d,render_document(d["title"],path.name,d["runs"],legacy))
     if not previous:
         # Insert only a navigation link, retaining the original registered metadata bytes.
         raw = path.read_text(encoding="utf-8")
@@ -214,7 +183,8 @@ def append(root, manifest, apply=False):
             raise
     return {"status": "APPENDED" if apply else "PLAN", "run_id": uid,
             "resource_id": resource["id"], "path": dest.relative_to(root).as_posix(),
-            "evidence": list(evidence.values()), "changed": [p.relative_to(root).as_posix() for p in writes]}
+            "evidence": m["evidence"], "derived": derived,
+            "changed": [p.relative_to(root).as_posix() for p in writes]}
 
 
 def main():

@@ -94,3 +94,7 @@ Assetsのpathは当該資料からの相対パス assets/<filename> のみ。sha
 命名・構造・Metadata・ID・親子関係・assetの存在・Hash・取得状態を `python tools/designmemory.py validate` で検証する。実画像の内容、リンク、資料品質とGit差分はAgentが確認する。規約違反・未検証を成功と報告しない。
 
 登録済みWebの分析記録は [分析規約](visual-analysis.md) に従う。分析Markdownのkindはanalysis、resource_idは既存資産IDであり、新規資産ではない。文末Metadataのrunsに固定根拠と履歴を記録する。分析のために登録Metadataや画像を変更しない。分析CLIによる検証も実行する。
+
+### 分析派生画像（Webのみ）
+
+案3の assets/ 直下に CLI生成の analysis-r<run番号>-*.png を許可する。登録Assets表ではなく、対応する分析Markdownのruns[].derivedを唯一の正本とする。元画像を変更・上書きせず、由来と座標・SHA-256を記録する。未登録・未所有の派生画像は禁止。登録状態や資産数に算入しない。分析用サブフォルダは作らない。
