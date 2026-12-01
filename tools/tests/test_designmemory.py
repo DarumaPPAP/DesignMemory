@@ -9,6 +9,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from designmemory import register, validate, read_md, public_url
 from markdown_format import resource_name, analysis_name
+from analyze import append, validate_all
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -57,7 +58,25 @@ class RegistrationTest(unittest.TestCase):
         self.data["favorite"] = True
         result = self.run_register()
         folder = self.root / result["path"]
-        (folder / analysis_name(folder)).write_text("existing analysis", encoding="utf-8")
+        resource, _ = read_md(folder / resource_name(folder))
+        original = resource["assets"][0]
+        manifest = self.capture / "analysis.json"
+        manifest.write_text(json.dumps({
+            "analysis_version": 2, "resource_id": resource["id"],
+            "source_commit": "a" * 64, "analyst": "fixture", "model": None,
+            "evidence": [{"id": "e1", "path": original["path"], "sha256": original["sha256"]}],
+            "overview": "synthetic fixture",
+            "elements": [{"id": "panel", "name": "Panel", "scope": "web-ui",
+                          "regions": [{"evidence_id": "e1", "box": [1, 1, 15, 8]}],
+                          "features": [{"aspect": "surface", "statement": "flat blue"}],
+                          "nuance": "fixture inference", "application": "fixture use",
+                          "constraints": "fixture only"}],
+            "limitations": ["synthetic fixture only"]
+        }), encoding="utf-8")
+        analysis = append(self.root, manifest, True)
+        analysis_path = folder / analysis_name(folder)
+        analysis_before = analysis_path.read_bytes()
+        images_before = {p: p.read_bytes() for p in (folder / "assets").iterdir()}
         del self.data["favorite"]
         Image.new("RGB", (20, 10), "green").save(self.capture / "desktop.png")
         update = self.run_register()
@@ -65,7 +84,10 @@ class RegistrationTest(unittest.TestCase):
         self.assertEqual(update["resource_id"], result["resource_id"])
         self.assertTrue(d["favorite"])
         self.assertEqual(len(d["assets"]), 3)
-        self.assertEqual((folder / analysis_name(folder)).read_text(), "existing analysis")
+        self.assertEqual(analysis_path.read_bytes(), analysis_before)
+        self.assertTrue(all(p.read_bytes() == b for p, b in images_before.items()))
+        self.assertEqual(validate_all(self.root)["runs"], 1)
+        self.assertEqual(append(self.root, manifest, True)["status"], "UNCHANGED")
 
     def test_url_only_requires_explicit_fallback(self):
         self.data["assets"] = []
