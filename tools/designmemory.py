@@ -177,11 +177,11 @@ def validate(root):
             geometry = d.get("capture_geometry", {})
             require(isinstance(geometry, dict), "invalid capture geometry metadata")
             by_path = {a["path"]: a for a in assets}
-            for path, record in geometry.items():
+            for path, geometry_record in geometry.items():
                 require(path in by_path, "geometry refers to unregistered image")
                 asset = by_path[path]
                 with Image.open(folder/path) as im:
-                    validate_geometry(asset["role"],asset["viewport"],record,im.size)
+                    validate_geometry(asset["role"],asset["viewport"],geometry_record,im.size)
             if "latest_capture" in d:
                 latest = d["latest_capture"]
                 require(string_list(latest) and len(latest)==len(set(latest))
