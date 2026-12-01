@@ -2,6 +2,430 @@
 
 [登録資料](gakuen-idolmaster_home.md)
 
+## 全体・要素別分析（第3回）
+
+### 全体Layout分析（Macro）
+
+図は保存時に見える範囲の抽象化です。右側の番号は領域凡例と対応し、隠れた画面は補完していません。
+
+#### desktop.png — 全体構成
+
+[元画像](assets/desktop.png)
+
+**Layout Map（実画像の領域）**
+
+![Layout Map（実画像の領域）](assets/analysis-r03-e1-layout-map.png)
+
+**Wireframe（抽象化）**
+
+![Wireframe（抽象化）](assets/analysis-r03-e1-wireframe.png)
+
+| 番号 | 領域 | 役割 |
+|---|---|---|
+| 01 | 輪郭がぼけた背面のページ | 背景 |
+| 02 | 橙の二重罫で囲う告知面 | オーバーレイ |
+| 03 | 左の人物と中央の緑への移行 | コンテンツ |
+| 04 | 作品ロゴと周年数字 | 見出し |
+| 05 | 白い人物名と金色の添え書き | 見出し |
+| 06 | 深緑のカプセル型案内 | 操作・案内 |
+| 07 | Cookie案内の横帯 | オーバーレイ |
+
+**観測したLayout**
+
+- **領域分割・構成：** ぼけた背面、画面中央の告知、上端のCookie案内が見える。告知の内側は左が人物、右がロゴと文言、下がカプセル型案内のまとまり。（01. 輪郭がぼけた背面のページ / 02. 橙の二重罫で囲う告知面 / 03. 左の人物と中央の緑への移行 / 04. 作品ロゴと周年数字 / 05. 白い人物名と金色の添え書き / 06. 深緑のカプセル型案内 / 07. Cookie案内の横帯）
+- **グリッド・整列：** 外罫の左右余白は各267 px。告知の右側では人物名、周年表示を含むロゴ群、カプセルが x=925 前後を中心とする上下三段。灰色のCookie帯は説明を左、設定・二つの赤い矩形と×を右に寄せる。（02. 橙の二重罫で囲う告知面 / 04. 作品ロゴと周年数字 / 05. 白い人物名と金色の添え書き / 06. 深緑のカプセル型案内 / 07. Cookie案内の横帯）
+- **余白・密度：** Cookie帯の下端 y=88 から告知の上端 y=190 までは102 px。右の告知文と案内の矩形の間にも外接で約33 pxあり、上のロゴ群と文言の間より少し広い。（07. Cookie案内の横帯 / 02. 橙の二重罫で囲う告知面 / 04. 作品ロゴと周年数字 / 05. 白い人物名と金色の添え書き / 06. 深緑のカプセル型案内）
+- **占有率・比率：** 告知外罫は906×520 px。保存画面に対し幅約63%、高さ約58%。上端のCookie帯は幅全体、高さ約10%を占める。重複分を含む外接範囲の比率。（02. 橙の二重罫で囲う告知面 / 07. Cookie案内の横帯）
+- **レイヤー・重なり：** ぼけた背面に輪郭の鋭い橙の二重罫が重なる。髪の細い形は右の緑へ消え入り、深緑面の上に白・金の文字と暗緑のカプセルが載る。Cookie帯は告知の外側に離れている。（01. 輪郭がぼけた背面のページ / 02. 橙の二重罫で囲う告知面 / 03. 左の人物と中央の緑への移行 / 05. 白い人物名と金色の添え書き / 06. 深緑のカプセル型案内 / 07. Cookie案内の横帯）
+- **重心・バランス：** 告知外罫は画面中央にある。内側では明るい顔と手が左、最大の白い文字が右にあり、下のカプセルは右の文言の下に収まる。周辺の背面には同じ鋭さの輪郭が少ない。（01. 輪郭がぼけた背面のページ / 02. 橙の二重罫で囲う告知面 / 03. 左の人物と中央の緑への移行 / 05. 白い人物名と金色の添え書き / 06. 深緑のカプセル型案内）
+
+**視覚的階層・視線・バランスの解釈（仮説）**
+
+中央の輪郭と深緑の高い密度が告知を背面から切り離しているように見える。その内側では顔と大きな名前が左右の見せ場を作る。赤いCookieボタンは別の上端帯に集まり、告知内の暗緑の案内とは別の用件として認識しやすい。
+
+**応用方法**
+
+ゲームのイベント告知を既存画面に重ねるなら、背面の細部を弱くし、中央に横長の一枚を置く。人物から文字の地へ色を緩やかにつなぎ、反対側の同じ中心線に作品印、主見出し、行動の順で積む。別目的の案内群は外周側にまとめる。
+
+**適用上の注意**
+
+上端の案内が高くなる表示では、二つのまとまりを囲う外罫と主見出し・操作の見える範囲を同時に確認する。背景にある情報を読ませたい面では強いぼけと併用しない。
+
+**未観測事項**
+
+- 告知がない通常時のHome、告知を閉じる操作、Cookie帯と告知が交差した際の順序は、このDesktop画像単体では未観測。
+
+#### mobile.png — 全体構成
+
+[元画像](assets/mobile.png)
+
+**Layout Map（実画像の領域）**
+
+![Layout Map（実画像の領域）](assets/analysis-r03-e2-layout-map.png)
+
+**Wireframe（抽象化）**
+
+![Wireframe（抽象化）](assets/analysis-r03-e2-wireframe.png)
+
+| 番号 | 領域 | 役割 |
+|---|---|---|
+| 01 | 下方まで続く白くぼけた背面 | 背景 |
+| 02 | Cookie帯の下に見える告知面 | オーバーレイ |
+| 03 | 告知左の顔と手 | コンテンツ |
+| 04 | 作品ロゴと周年数字 | 見出し |
+| 05 | 白い名前と金色の添え書き | 見出し |
+| 06 | 告知内のカプセル型案内 | 操作・案内 |
+| 07 | 告知下のCLOSEと細線の× | 操作・案内 |
+| 08 | 上を覆うCookie案内 | オーバーレイ |
+
+**観測したLayout**
+
+- **領域分割・構成：** 最上部のCookie案内から、画幅近くを使う告知の見える部分、CLOSE、ぼけた背面へ続く。告知内ではDesktopと同様、左に人物、右に印・名前・案内が並ぶ。（08. 上を覆うCookie案内 / 02. Cookie帯の下に見える告知面 / 03. 告知左の顔と手 / 04. 作品ロゴと周年数字 / 05. 白い名前と金色の添え書き / 06. 告知内のカプセル型案内 / 07. 告知下のCLOSEと細線の× / 01. 下方まで続く白くぼけた背面）
+- **グリッド・整列：** Cookieの二つの赤いボタンは左20 px、右20 px付近を同じ軸にして縦に積む。告知内のカプセルは右半面にある一方、告知の下のCLOSEと×は画面幅に対して中央付近にまとまる。（08. 上を覆うCookie案内 / 02. Cookie帯の下に見える告知面 / 06. 告知内のカプセル型案内 / 07. 告知下のCLOSEと細線の×）
+- **余白・密度：** Cookie帯の下端 y=327 で告知の見える部分が始まり、二領域間に空きは見えない。告知外罫の下端 y=535 からCLOSEの外接上端まで約20 px。そこから下にはぼけた領域が広く続く。（08. 上を覆うCookie案内 / 02. Cookie帯の下に見える告知面 / 07. 告知下のCLOSEと細線の× / 01. 下方まで続く白くぼけた背面）
+- **占有率・比率：** Cookie案内は高さ327 pxで保存高の約39%。その後に見える告知の外接範囲は幅390 px、高さ208 pxで、保存高の約25%。隠れた部分はこの矩形に含めない。（08. 上を覆うCookie案内 / 02. Cookie帯の下に見える告知面）
+- **レイヤー・重なり：** 告知の内容はCookie案内の黒い下辺から見え始め、告知の上端は判別できない。橙のCLOSEと×は告知の罫線の外側にあり、ぼけた背面と隣接する。（08. 上を覆うCookie案内 / 02. Cookie帯の下に見える告知面 / 03. 告知左の顔と手 / 07. 告知下のCLOSEと細線の× / 01. 下方まで続く白くぼけた背面）
+- **視覚的階層：** 上部に幅約350 pxの赤い面が二段、直下の告知右側に白い大きな名前、その下に小さい暗緑の面がある。告知外のCLOSEは塗り面を持たず、薄い背面の上に離れている。（08. 上を覆うCookie案内 / 05. 白い名前と金色の添え書き / 06. 告知内のカプセル型案内 / 07. 告知下のCLOSEと細線の× / 01. 下方まで続く白くぼけた背面）
+
+**視覚的階層・視線・バランスの解釈（仮説）**
+
+面積と高彩度の赤から、保存状態ではCookie案内が強い視覚的重みを持つ。告知側は縮んでも左の顔と右の文字の対を保つが、案内と接する上辺は分離が弱い。下のCLOSEは塗り面を避け、別の階層に見える。
+
+**応用方法**
+
+横長の告知を狭幅へ移す場合、顔と主見出しの左右関係を保てる最小幅を確かめる。閉じる操作を絵の外へ出すなら、カード下に独立した中央行を設け、別の通知が同時に出てもカードと閉じる行の所属が分かるようにする。
+
+**適用上の注意**
+
+先に出る通知が画面高を多く使う場合は、主見出し・告知の案内・閉じる操作が同時に見えるかを実機で確認する。文字を画像内で保つ設計では長い文言の縮小を検証する。
+
+**未観測事項**
+
+- Cookie案内の下に隠れる告知の上端、告知の背面にある通常Homeの構造、DesktopでのCLOSEの有無・位置、閉じた後の状態は未観測。
+
+#### Desktop・Mobileの配置比較
+
+Desktopは告知外罫が左右267 pxずつ空けた幅約63%の中央配置で、上端のCookie帯との間に102 px残る。MobileはCookieが説明・設定・ボタン二段へ縦積みになり、高さ約39%を占める。告知の見える部分はほぼ全幅となり、帯のすぐ下に続く。左右の人物と文言、右内のカプセルは引き継がれ、告知下のCLOSEはMobileで確認できる。Mobileの告知上端や通常のHome構成、レイアウトが変わる中間幅はこの二枚から復元できない。
+
+### デザインの全体的な特徴（Visual Identity）
+
+保存画で主に見えるのは、水渡香名江のキャンペーン告知。暖色の人物から深緑の文字面へ境界をぼかしてつなぎ、橙の細い二重罫と金色がかった文字、菱格子を含む囲みで一枚にまとめる。周囲の通常画面はぼけ、上には別の灰色と赤のCookie案内が重なる。
+
+### 個別デザイン要素の分析マップ
+
+**desktop.png** · [元画像](assets/desktop.png)
+
+![番号付き分析マップ](assets/analysis-r03-e1-map.png)
+
+**mobile.png** · [元画像](assets/mobile.png)
+
+![番号付き分析マップ](assets/analysis-r03-e2-map.png)
+
+番号は下の個別要素見出しと対応します。
+
+### グループ・セクション分析（Meso）
+
+#### 顔・印・名前・カプセルを一枚に収める
+
+[元画像](assets/desktop.png) — 02. 橙の二重罫で囲う告知面 / 03. 左の人物と中央の緑への移行 / 04. 作品ロゴと周年数字 / 05. 白い人物名と金色の添え書き / 06. 深緑のカプセル型案内
+
+**観測した関係**
+
+左の髪と開いた手が中央へ伸び、緑地に形を残す。右側は印、名前と添え書き、カプセルを上下に並べる。左右を分断する罫は見えず、二重罫は一枚の外周を共有する。
+
+**解釈（仮説）**
+
+明るい人物と右の暗い文字地を同じ絵に統合しながら、文字と行動は右に集約できる構成に見える。
+
+**応用方法**
+
+イベントカードの絵と文言を別の列に配分し、境界で色を移行させる。文言側だけに印・名前・行動の縦方向の整列を持たせ、枠は全体で共有する。
+
+**適用上の注意**
+
+境界の近くで細い字画と髪の輪郭が重なる場合は、文字の下の地を先に均して判読性を確かめる。
+
+関連する個別要素： 薄くぼけた背面と橙の二重罫 / 髪と手を深緑へつなぐ告知イラスト / 白い光縁の作品ロゴと黄橙の周年数字 / 白い大きな名前と金色の添え書き / 菱格子を敷いた二重線のカプセル
+
+#### 上端のCookie操作と中央下の告知案内
+
+[元画像](assets/desktop.png) — 07. Cookie案内の横帯 / 02. 橙の二重罫で囲う告知面 / 06. 深緑のカプセル型案内
+
+**観測した関係**
+
+Cookieの設定と二種類の赤いボタンは最上段に横並び。告知の行動は中央告知の右下に一件だけあり、深緑面・細い淡色の輪郭・菱格子で表される。帯とカードの間には約102 pxある。
+
+**解釈（仮説）**
+
+色だけでなく横帯とカード内という親領域が違うため、どの案内に属する操作かを判断する目印になると考えられる。
+
+**応用方法**
+
+システム通知と販促を同時に扱う画面では、通知の操作を横一列の帯にまとめ、告知の操作はカードの枠内に置く。両方の境界と余白を別に取る。
+
+**適用上の注意**
+
+帯が伸びる場合はカードと余白を確保できる表示を確認する。赤の使い分けだけでは案内の所属を示し切れない。
+
+関連する個別要素： 菱格子を敷いた二重線のカプセル
+
+#### 告知内のカプセルと告知外のCLOSE
+
+[元画像](assets/mobile.png) — 02. Cookie帯の下に見える告知面 / 05. 白い名前と金色の添え書き / 06. 告知内のカプセル型案内 / 07. 告知下のCLOSEと細線の× / 01. 下方まで続く白くぼけた背面
+
+**観測した関係**
+
+右半面のカプセルは深緑地と名前に近く、橙のCLOSEは告知外の薄い背景に独立する。後者は字と×に塗り面がなく、画面中央付近で一組になる。
+
+**解釈（仮説）**
+
+枠の内側にある行動と枠から出る操作を、別の整列軸と塗り面で区別する仕立てに見える。
+
+**応用方法**
+
+横長のイベントカードでは案内先をカードの文言側に沿わせ、閉じる行をカード直下の中央へ寄せる。細線の×を使う場合はラベルと組み合わせて意味を明確にする。
+
+**適用上の注意**
+
+告知の背面が明るくても字と×が読めるか、狭幅で告知から離れ過ぎて別の案内に見えないかを確認する。
+
+関連する個別要素： 白い大きな名前と金色の添え書き / 菱格子を敷いた二重線のカプセル / 字間を広げた CLOSE と離れた細線の× / 薄くぼけた背面と橙の二重罫
+
+#### 縦積みしたCookie帯と告知の重なり
+
+[元画像](assets/mobile.png) — 08. 上を覆うCookie案内 / 02. Cookie帯の下に見える告知面 / 04. 作品ロゴと周年数字
+
+**観測した関係**
+
+Cookie帯は説明、設定、等幅の赤いボタン二段を経て y=327 まで続く。告知は帯の黒い下辺直下から現れ、右の作品印はその近くにある。
+
+**解釈（仮説）**
+
+Cookie帯の縦積みは各行の区別を作るが、保存状態では告知の上側の余白と境界が圧縮され、両方を一度に把握しにくくなると考えられる。
+
+**応用方法**
+
+狭幅で別の告知と重なる通知は、等幅の操作列を使いつつ、通知と告知の境界が見える最小間隔を確認する。案内の順番や同時表示条件を設計段階で決める。
+
+**適用上の注意**
+
+どちらが先に現れたかは静止画から分からない。通知高さが文言・言語で変わる条件も含めて実際の状態で確認する。
+
+関連する個別要素： 白い光縁の作品ロゴと黄橙の周年数字
+
+### 個別デザイン要素の分析（Micro）
+
+#### 01. 薄くぼけた背面と橙の二重罫
+
+案内・オーバーレイ
+
+**desktop.png**
+
+![薄くぼけた背面と橙の二重罫・e1](assets/analysis-r03-01-double-frame-e1.png)
+
+[元画像](assets/desktop.png) の切り抜き
+
+**mobile.png**
+
+![薄くぼけた背面と橙の二重罫・e2](assets/analysis-r03-01-double-frame-e2.png)
+
+[元画像](assets/mobile.png) の切り抜き
+
+**観測した表現**
+
+- **表面処理：** Desktopの左下角では、告知画像を囲う橙の内罫と、その外側の橙の罫の間に薄い明色の帯がある。角は直角で、周囲の背景は白っぽく輪郭がぼける。
+- **奥行き・レイヤー：** 罫と告知の絵柄は隣のぼけた領域より輪郭が鋭い。Mobileの右下にも外周の罫と細い明色の間隔が見える。
+
+**ニュアンス・解釈（仮説）**
+
+細い二本の線が絵を額に収めたように見せ、ぼけた背面と前面の色・エッジの差が層を分けているように見える。
+
+**応用方法**
+
+ポップアップの輪郭を軽く出したい場合は、絵に沿う細い内罫と、少し離れた同色の外罫を使う。間は明色で抜き、背面の彩度と輪郭を落として奥に置く。
+
+**適用上の注意**
+
+二本の線が画面端で合体したり、白い背景で間隔が消えたりしないか原寸で見る。余白を取れない幅では一重罫も検討する。
+
+#### 02. 髪と手を深緑へつなぐ告知イラスト
+
+イラスト・映像素材
+
+**desktop.png**
+
+![髪と手を深緑へつなぐ告知イラスト・e1](assets/analysis-r03-02-portrait-to-green-e1.png)
+
+[元画像](assets/desktop.png) の切り抜き
+
+**mobile.png**
+
+![髪と手を深緑へつなぐ告知イラスト・e2](assets/analysis-r03-02-portrait-to-green-e2.png)
+
+[元画像](assets/mobile.png) の切り抜き
+
+**観測した表現**
+
+- **構図：** 顔は左上に傾き、髪が右へ弧を描く。開いた手は顔より右下の大きな形として前に出て、中央の緑地に届く。
+- **光・影：** 左の髪・肩・手には黄みの明部があり、中央では髪や手の形に青緑がかかるように見える。髪の細い輪郭が緑の暗部に残る。
+- **質感：** 袖には赤地に小さな花状の柄が散り、首元のヘッドホンには丸い明部と暗い縁が見える。その右では緑のむらと暗い葉状の影に密度が移る。
+
+**ニュアンス・解釈（仮説）**
+
+手と髪の向きが左の表情から右への流れを作り、色が切り替わる場所でも一枚の絵としてつながって見える。
+
+**応用方法**
+
+イラスト左、文章右の告知では、髪や袖など細い輪郭の一部を文字地側へ伸ばす。右に向けて同系の色を絵に重ね、手前の手や顔の明部を残し、文字の直下までに絵の密度を落とす。
+
+**適用上の注意**
+
+暗色を重ねる幅が広すぎると人物の表情と手の形が沈む。文字欄側に残す輪郭と、文字の背後から外す輪郭を原寸と縮小で確認する。
+
+#### 03. 白い光縁の作品ロゴと黄橙の周年数字
+
+イラスト・映像素材
+
+**desktop.png**
+
+![白い光縁の作品ロゴと黄橙の周年数字・e1](assets/analysis-r03-03-anniversary-marks-e1.png)
+
+[元画像](assets/desktop.png) の切り抜き
+
+**mobile.png**
+
+![白い光縁の作品ロゴと黄橙の周年数字・e2](assets/analysis-r03-03-anniversary-marks-e2.png)
+
+[元画像](assets/mobile.png) の切り抜き
+
+**観測した表現**
+
+- **表面処理：** 作品ロゴは細い黒っぽい字と珊瑚色の色面を持ち、外側に白い光のような縁がある。右の周年数字は黄から橙への明暗と明るいフチを持つ。
+- **装飾：** 周年数字の周囲に小さな四つ角の光が付き、下に小さな欧文が付く。二つの印は人物名の上に収まる。
+
+**ニュアンス・解釈（仮説）**
+
+別個の印が高い明度と同じ下地でまとまり、上段に小さな記念章を並べた印象になる。
+
+**応用方法**
+
+共同企画のロゴと記念数字を横に置く場合は、両方を同じ大きさの箱にそろえるより、小さい字や縁の厚みを見て光量をそろえる。数字だけに星を数個付け、作品ロゴへ飾りを回し込まない。
+
+**適用上の注意**
+
+強い白縁で数字の穴や繊細なロゴの線がつぶれないか確認する。縮小で読めない補助欧文は告知の理解をその行に依存させない。
+
+#### 04. 白い大きな名前と金色の添え書き
+
+イラスト・映像素材
+
+**desktop.png**
+
+![白い大きな名前と金色の添え書き・e1](assets/analysis-r03-04-name-lockup-e1.png)
+
+[元画像](assets/desktop.png) の切り抜き
+
+**mobile.png**
+
+![白い大きな名前と金色の添え書き・e2](assets/analysis-r03-04-name-lockup-e2.png)
+
+[元画像](assets/mobile.png) の切り抜き
+
+**観測した表現**
+
+- **文字表現：** 白い名前は太い画と細い画の差が強く、払いの先が鋭い。下の文は低い字高で斜めの流れをもち、黄みの明暗が付く。
+- **表面処理：** 名前の上側は白く、下側は淡い青緑寄りに見える。字の右下には暗い縁や影が見え、背後の深緑に接する。
+- **文字表現：** ひときわ高い白い姓名に対し、添え書きは低い黄橙の一行で、文字間の暗緑が二行の明暗と字形を分ける。
+
+**ニュアンス・解釈（仮説）**
+
+濃緑の面から明るい名前が前へ出る一方、黄みの一行が金色の添え書きのように見えて、二段の役割が分かれる。
+
+**応用方法**
+
+周年告知で名前と動詞句を組むなら、名前を太細差のある白の大字にし、短い動詞句にだけ黄みと斜めの勢いを与える。名前の下縁は地色へわずかに寄せ、濃色の影を浅く置く。
+
+**適用上の注意**
+
+細い横画と影が縮小で重ならないようにする。長い名前に流用すると斜めの払いが隣の要素に近づくため、左右の安全域を残す。
+
+#### 05. 菱格子を敷いた二重線のカプセル
+
+案内・オーバーレイ
+
+**desktop.png**
+
+![菱格子を敷いた二重線のカプセル・e1](assets/analysis-r03-05-diamond-cta-e1.png)
+
+[元画像](assets/desktop.png) の切り抜き
+
+**mobile.png**
+
+![菱格子を敷いた二重線のカプセル・e2](assets/analysis-r03-05-diamond-cta-e2.png)
+
+[元画像](assets/mobile.png) の切り抜き
+
+**観測した表現**
+
+- **形状：** 横長カプセルの輪郭を二本の淡色線が取り、両端に小さな交差の飾りが付く。中央の白い文字列は線から離れる。
+- **質感：** カプセルの暗緑面には細い斜線が交差した菱格子が見える。外の緑より面が暗く、細い格子は文字より弱い。
+
+**ニュアンス・解釈（仮説）**
+
+輪郭だけの軽さと内面の織り目に似た細部が組み合わさり、囲みが小さな銘板のように見える。
+
+**応用方法**
+
+深色のテーマでボタンを組む場合は、背景より一段暗い面、二重の細線、弱い斜め格子を重ねる。端に一筆の装飾を置き、可読域を中央へ寄せる。
+
+**適用上の注意**
+
+Mobileのような縮小では格子と二本の輪郭が見分けづらい。字高を先に確保し、格子は弱めるか省く。
+
+**未観測事項**
+
+- 保存画像ではボタン状の表示。単独の操作要素か、告知全体の一部かは未確認。
+
+#### 06. 字間を広げた CLOSE と離れた細線の×
+
+案内・オーバーレイ
+
+**mobile.png**
+
+![字間を広げた CLOSE と離れた細線の×・e2](assets/analysis-r03-06-close-cross-e2.png)
+
+[元画像](assets/mobile.png) の切り抜き
+
+**観測した表現**
+
+- **形状：** 橙の英字の右に、二本の細い斜線からなる大きめの×がある。四角い塗りや縁取りで囲まれていない。
+- **文字表現：** 小さい大文字の字間が広く、ラベルと×の間に空きがある。薄くぼけた白っぽい背景の上に載る。
+
+**ニュアンス・解釈（仮説）**
+
+細線の操作表示は告知の外周の橙とつながり、濃緑の面から一段離れた位置に控えめに見える。
+
+**応用方法**
+
+額縁付きの告知を閉じる操作で、絵の外周から一段離して短いラベルと細線の×を横に並べる。額のアクセント色を拾い、周囲は無地に近い面を残す。
+
+**適用上の注意**
+
+線幅が細い表示は雑多な背景で見失いやすい。見える形と、実際に押せる面積は独立に扱う。
+
+### 検索語（AI分析）
+
+橙の二重罫, 深緑への色のつなぎ, 金の添え書き, 菱格子のカプセル, 線の×
+
+### 未観測・限界
+
+- 静止画像のみ。時間変化・操作・内部実装は未観測。
+- 通常時Homeのヒーロー・ナビゲーション・ページ構成は、ぼけと前面の告知で未観測。
+- Cookie案内と告知の表示順、フォーカス、開閉や遷移、告知文字と絵の実装上の境目は未確認。
+
+<details>
+<summary>過去の要素別分析</summary>
+
 ## 要素別分析（第2回）
 
 ### 全体プレビュー・分析マップ
@@ -209,6 +633,8 @@ Mobileのような縮小では格子と二本の輪郭が見分けづらい。�
 - 通常時Homeのヒーロー・ナビゲーション・ページ構成は、ぼけと前面の告知で未観測。
 - Cookie案内と告知の表示順、フォーカス、開閉や遷移、告知文字と絵の実装上の境目は未確認。
 
+</details>
+
 <details>
 <summary>旧形式の分析記録（比較用）</summary>
 
@@ -266,6 +692,6 @@ Mobileのような縮小では格子と二本の輪郭が見分けづらい。�
 | kind | `"analysis"` |
 | resource_id | `"d5aeb09c-7fc9-492d-af4b-1af972f43cf4"` |
 | title | `"学園アイドルマスター — Home：デザイン分析"` |
-| runs | `[{"run_id":"bab0f2ca-f767-40bc-8e9c-19cc2e7a707b","analyzed_at":"2026-12-01T08:58:52.015723+00:00","analyst":"OpenAI Codex","model":"GPT-6","source_commit":"cf13539f1c3fb6bf88693bddcb655e682b00eba072e9fbf82752b7c467ae7793","coverage":"static-image","evidence":[{"id":"e1","path":"assets/desktop.png","sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527"},{"id":"e2","path":"assets/mobile.png","sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac"}],"input_sha256":"4fce111cdeae80591aa6042f94e31cf2f25014c8ba1e1dc3ec9ad2868c6df650"},{"run_id":"4d3c5bdd-0f4e-4ce1-8aee-48656240498c","analyzed_at":"2026-12-01T09:38:55.794680+00:00","analyst":"Codex","model":null,"source_commit":"ec8709284cdb588616934ed308cb9003e951c9faacd0eb20992497b06ac1b6da","coverage":"static-image","evidence":[{"id":"e1","path":"assets/desktop.png","sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527"},{"id":"e2","path":"assets/mobile.png","sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac"}],"input_sha256":"4ad2513c98002e463266d2af59f02cdf2938819029194264b93d963b998271d6","analysis_version":2,"recipe_version":1,"element_manifest":{"analysis_version":2,"resource_id":"d5aeb09c-7fc9-492d-af4b-1af972f43cf4","source_commit":"ec8709284cdb588616934ed308cb9003e951c9faacd0eb20992497b06ac1b6da","analyst":"Codex","model":null,"evidence":[{"id":"e1","path":"assets/desktop.png","sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527"},{"id":"e2","path":"assets/mobile.png","sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac"}],"overview":"保存画で主に見えるのは、水渡香名江のキャンペーン告知。暖色の人物から深緑の文字面へ境界をぼかしてつなぎ、橙の細い二重罫と金色がかった文字、菱格子を含む囲みで一枚にまとめる。周囲の通常画面はぼけ、上には別の灰色と赤のCookie案内が重なる。","elements":[{"id":"double-frame","name":"薄くぼけた背面と橙の二重罫","scope":"overlay","regions":[{"evidence_id":"e1","box":[245,568,471,737]},{"evidence_id":"e2","box":[346,505,390,552]}],"features":[{"aspect":"surface","statement":"Desktopの左下角では、告知画像を囲う橙の内罫と、その外側の橙の罫の間に薄い明色の帯がある。角は直角で、周囲の背景は白っぽく輪郭がぼける。"},{"aspect":"depth","statement":"罫と告知の絵柄は隣のぼけた領域より輪郭が鋭い。Mobileの右下にも外周の罫と細い明色の間隔が見える。"}],"nuance":"細い二本の線が絵を額に収めたように見せ、ぼけた背面と前面の色・エッジの差が層を分けているように見える。","application":"ポップアップの輪郭を軽く出したい場合は、絵に沿う細い内罫と、少し離れた同色の外罫を使う。間は明色で抜き、背面の彩度と輪郭を落として奥に置く。","constraints":"二本の線が画面端で合体したり、白い背景で間隔が消えたりしないか原寸で見る。余白を取れない幅では一重罫も検討する。"},{"id":"portrait-to-green","name":"髪と手を深緑へつなぐ告知イラスト","scope":"illustration","regions":[{"evidence_id":"e1","box":[278,208,732,693]},{"evidence_id":"e2","box":[5,327,193,530]}],"features":[{"aspect":"composition","statement":"顔は左上に傾き、髪が右へ弧を描く。開いた手は顔より右下の大きな形として前に出て、中央の緑地に届く。"},{"aspect":"lighting","statement":"左の髪・肩・手には黄みの明部があり、中央では髪や手の形に青緑がかかるように見える。髪の細い輪郭が緑の暗部に残る。"},{"aspect":"texture","statement":"袖には赤地に小さな花状の柄が散り、首元のヘッドホンには丸い明部と暗い縁が見える。その右では緑のむらと暗い葉状の影に密度が移る。"}],"nuance":"手と髪の向きが左の表情から右への流れを作り、色が切り替わる場所でも一枚の絵としてつながって見える。","application":"イラスト左、文章右の告知では、髪や袖など細い輪郭の一部を文字地側へ伸ばす。右に向けて同系の色を絵に重ね、手前の手や顔の明部を残し、文字の直下までに絵の密度を落とす。","constraints":"暗色を重ねる幅が広すぎると人物の表情と手の形が沈む。文字欄側に残す輪郭と、文字の背後から外す輪郭を原寸と縮小で確認する。"},{"id":"anniversary-marks","name":"白い光縁の作品ロゴと黄橙の周年数字","scope":"illustration","regions":[{"evidence_id":"e1","box":[744,235,1111,340]},{"evidence_id":"e2","box":[207,330,362,375]}],"features":[{"aspect":"surface","statement":"作品ロゴは細い黒っぽい字と珊瑚色の色面を持ち、外側に白い光のような縁がある。右の25は黄から橙への明暗と明るいフチを持つ。"},{"aspect":"decoration","statement":"25の周囲に小さな四つ角の光が付き、下に小さな欧文が付く。二つの印は人物名の上に収まる。"}],"nuance":"別個の印が高い明度と同じ下地でまとまり、上段に小さな記念章を並べた印象になる。","application":"共同企画のロゴと記念数字を横に置く場合は、両方を同じ大きさの箱にそろえるより、小さい字や縁の厚みを見て光量をそろえる。数字だけに星を数個付け、作品ロゴへ飾りを回し込まない。","constraints":"強い白縁で数字の穴や繊細なロゴの線がつぶれないか確認する。縮小で読めない補助欧文は告知の理解をその行に依存させない。"},{"id":"name-lockup","name":"白い大きな名前と金色の添え書き","scope":"illustration","regions":[{"evidence_id":"e1","box":[699,350,1148,535]},{"evidence_id":"e2","box":[185,378,382,459]}],"features":[{"aspect":"typography","statement":"白い名前は太い画と細い画の差が強く、払いの先が鋭い。下の文は低い字高で斜めの流れをもち、黄みの明暗が付く。"},{"aspect":"surface","statement":"名前の上側は白く、下側は淡い青緑寄りに見える。字の右下には暗い縁や影が見え、背後の深緑に接する。"}],"nuance":"濃緑の面から明るい名前が前へ出る一方、黄みの一行が金色の添え書きのように見えて、二段の役割が分かれる。","application":"周年告知で名前と動詞句を組むなら、名前を太細差のある白の大字にし、短い動詞句にだけ黄みと斜めの勢いを与える。名前の下縁は地色へわずかに寄せ、濃色の影を浅く置く。","constraints":"細い横画と影が縮小で重ならないようにする。長い名前に流用すると斜めの払いが隣の要素に近づくため、左右の安全域を残す。"},{"id":"diamond-cta","name":"菱格子を敷いた二重線のカプセル","scope":"overlay","regions":[{"evidence_id":"e1","box":[736,547,1119,656]},{"evidence_id":"e2","box":[201,465,366,512]}],"features":[{"aspect":"shape","statement":"横長カプセルの輪郭を二本の淡色線が取り、両端に小さな交差の飾りが付く。中央の白い文字列は線から離れる。"},{"aspect":"texture","statement":"カプセルの暗緑面には細い斜線が交差した菱格子が見える。外の緑より面が暗く、細い格子は文字より弱い。"}],"nuance":"輪郭だけの軽さと内面の織り目に似た細部が組み合わさり、囲みが小さな銘板のように見える。","application":"深色のテーマでボタンを組む場合は、背景より一段暗い面、二重の細線、弱い斜め格子を重ねる。端に一筆の装飾を置き、可読域を中央へ寄せる。","constraints":"Mobileのような縮小では格子と二本の輪郭が見分けづらい。字高を先に確保し、格子は弱めるか省く。","limitations":["保存画像ではボタン状の表示。単独の操作要素か、告知全体の一部かは未確認。"]},{"id":"close-cross","name":"字間を広げた CLOSE と離れた細線の×","scope":"overlay","regions":[{"evidence_id":"e2","box":[137,545,255,592]}],"features":[{"aspect":"shape","statement":"橙の英字の右に、二本の細い斜線からなる大きめの×がある。四角い塗りや縁取りで囲まれていない。"},{"aspect":"typography","statement":"小さい大文字の字間が広く、ラベルと×の間に空きがある。薄くぼけた白っぽい背景の上に載る。"}],"nuance":"細線の操作表示は告知の外周の橙とつながり、濃緑の面から一段離れた位置に控えめに見える。","application":"額縁付きの告知を閉じる操作で、絵の外周から一段離して短いラベルと細線の×を横に並べる。額のアクセント色を拾い、周囲は無地に近い面を残す。","constraints":"線幅が細い表示は雑多な背景で見失いやすい。見える形と、実際に押せる面積は独立に扱う。"}],"responsive":"告知内の左右構図と見出しの順序は両画像で対応する。Desktopは四辺と背面の余白が見え、MobileではCookie案内が上端付近に重なり、カードがほぼ全幅を占める。Mobileで画面中央付近に橙のCLOSEが見える。Desktopの保存範囲では告知側のCLOSEを確認できない。","keywords":["橙の二重罫","深緑への色のつなぎ","金の添え書き","菱格子のカプセル","線の×"],"limitations":["通常時Homeのヒーロー・ナビゲーション・ページ構成は、ぼけと前面の告知で未観測。","Cookie案内と告知の表示順、フォーカス、開閉や遷移、告知文字と絵の実装上の境目は未確認。"]},"derived":[{"kind":"crop","path":"assets/analysis-r02-01-double-frame-e1.png","evidence_id":"e1","element_id":"double-frame","source_path":"assets/desktop.png","source_sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527","box":[245,568,471,737],"sha256":"8bc238c15a3a26566a51680dc758b4477f410ab8ceb4020e7d8bb8cd4b3f0e91"},{"kind":"crop","path":"assets/analysis-r02-02-portrait-to-green-e1.png","evidence_id":"e1","element_id":"portrait-to-green","source_path":"assets/desktop.png","source_sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527","box":[278,208,732,693],"sha256":"faf0fa81a1dece7c1933c5d63ba7986956de57084def9fa94488ab1c6f45c65f"},{"kind":"crop","path":"assets/analysis-r02-03-anniversary-marks-e1.png","evidence_id":"e1","element_id":"anniversary-marks","source_path":"assets/desktop.png","source_sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527","box":[744,235,1111,340],"sha256":"a49d9390d952ef1771424781f893a9e6ceea37e4144efef7e4e1e4b3d7faabed"},{"kind":"crop","path":"assets/analysis-r02-04-name-lockup-e1.png","evidence_id":"e1","element_id":"name-lockup","source_path":"assets/desktop.png","source_sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527","box":[699,350,1148,535],"sha256":"22f8cdac7d15bdc821e0402fdb2f20e0a324fec0fed5d0bba321f8780df33382"},{"kind":"crop","path":"assets/analysis-r02-05-diamond-cta-e1.png","evidence_id":"e1","element_id":"diamond-cta","source_path":"assets/desktop.png","source_sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527","box":[736,547,1119,656],"sha256":"255bcecf350554035701f696afdf63104076bdf7bc72456de524f3a23093f4a4"},{"kind":"map","path":"assets/analysis-r02-e1-map.png","evidence_id":"e1","source_path":"assets/desktop.png","source_sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527","sha256":"1943bfcf8c780b543afc9b7656a18d9b34185cdb08091caa0369ec880566f914"},{"kind":"crop","path":"assets/analysis-r02-01-double-frame-e2.png","evidence_id":"e2","element_id":"double-frame","source_path":"assets/mobile.png","source_sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac","box":[346,505,390,552],"sha256":"3bae2cd74c04796d904f7af496a3771880c1c2304c700c79dedd62618bb0ba1a"},{"kind":"crop","path":"assets/analysis-r02-02-portrait-to-green-e2.png","evidence_id":"e2","element_id":"portrait-to-green","source_path":"assets/mobile.png","source_sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac","box":[5,327,193,530],"sha256":"7dcb8b492997dbd13db4efe34da5592c6ea15f346e4ab59e9d67a33fe6b5194b"},{"kind":"crop","path":"assets/analysis-r02-03-anniversary-marks-e2.png","evidence_id":"e2","element_id":"anniversary-marks","source_path":"assets/mobile.png","source_sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac","box":[207,330,362,375],"sha256":"54244519c264a7da686ef4efcb0dd068d82490b4417ca6f46b26ae065a5b5dc6"},{"kind":"crop","path":"assets/analysis-r02-04-name-lockup-e2.png","evidence_id":"e2","element_id":"name-lockup","source_path":"assets/mobile.png","source_sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac","box":[185,378,382,459],"sha256":"36866fbf6844e74cbdfb71c49a572ea663286b3d379551b4e151d99e125dbf31"},{"kind":"crop","path":"assets/analysis-r02-05-diamond-cta-e2.png","evidence_id":"e2","element_id":"diamond-cta","source_path":"assets/mobile.png","source_sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac","box":[201,465,366,512],"sha256":"7ccad2f724f1f66329bff9a30d4eabafd70b9c7957344fabe1a23d426ddc937c"},{"kind":"crop","path":"assets/analysis-r02-06-close-cross-e2.png","evidence_id":"e2","element_id":"close-cross","source_path":"assets/mobile.png","source_sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac","box":[137,545,255,592],"sha256":"e476d904146202b8556faae565929bde60e0631a9bf2214e6b26b4b351d78d5f"},{"kind":"map","path":"assets/analysis-r02-e2-map.png","evidence_id":"e2","source_path":"assets/mobile.png","source_sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac","sha256":"d5733a5abe87eadfb7410b25635e8ebdda783c4d0621ff48f729e1f29cad9134"}]}]` |
+| runs | `[{"run_id":"bab0f2ca-f767-40bc-8e9c-19cc2e7a707b","analyzed_at":"2026-12-01T08:58:52.015723+00:00","analyst":"OpenAI Codex","model":"GPT-6","source_commit":"cf13539f1c3fb6bf88693bddcb655e682b00eba072e9fbf82752b7c467ae7793","coverage":"static-image","evidence":[{"id":"e1","path":"assets/desktop.png","sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527"},{"id":"e2","path":"assets/mobile.png","sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac"}],"input_sha256":"4fce111cdeae80591aa6042f94e31cf2f25014c8ba1e1dc3ec9ad2868c6df650"},{"run_id":"4d3c5bdd-0f4e-4ce1-8aee-48656240498c","analyzed_at":"2026-12-01T09:38:55.794680+00:00","analyst":"Codex","model":null,"source_commit":"ec8709284cdb588616934ed308cb9003e951c9faacd0eb20992497b06ac1b6da","coverage":"static-image","evidence":[{"id":"e1","path":"assets/desktop.png","sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527"},{"id":"e2","path":"assets/mobile.png","sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac"}],"input_sha256":"4ad2513c98002e463266d2af59f02cdf2938819029194264b93d963b998271d6","analysis_version":2,"recipe_version":1,"element_manifest":{"analysis_version":2,"resource_id":"d5aeb09c-7fc9-492d-af4b-1af972f43cf4","source_commit":"ec8709284cdb588616934ed308cb9003e951c9faacd0eb20992497b06ac1b6da","analyst":"Codex","model":null,"evidence":[{"id":"e1","path":"assets/desktop.png","sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527"},{"id":"e2","path":"assets/mobile.png","sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac"}],"overview":"保存画で主に見えるのは、水渡香名江のキャンペーン告知。暖色の人物から深緑の文字面へ境界をぼかしてつなぎ、橙の細い二重罫と金色がかった文字、菱格子を含む囲みで一枚にまとめる。周囲の通常画面はぼけ、上には別の灰色と赤のCookie案内が重なる。","elements":[{"id":"double-frame","name":"薄くぼけた背面と橙の二重罫","scope":"overlay","regions":[{"evidence_id":"e1","box":[245,568,471,737]},{"evidence_id":"e2","box":[346,505,390,552]}],"features":[{"aspect":"surface","statement":"Desktopの左下角では、告知画像を囲う橙の内罫と、その外側の橙の罫の間に薄い明色の帯がある。角は直角で、周囲の背景は白っぽく輪郭がぼける。"},{"aspect":"depth","statement":"罫と告知の絵柄は隣のぼけた領域より輪郭が鋭い。Mobileの右下にも外周の罫と細い明色の間隔が見える。"}],"nuance":"細い二本の線が絵を額に収めたように見せ、ぼけた背面と前面の色・エッジの差が層を分けているように見える。","application":"ポップアップの輪郭を軽く出したい場合は、絵に沿う細い内罫と、少し離れた同色の外罫を使う。間は明色で抜き、背面の彩度と輪郭を落として奥に置く。","constraints":"二本の線が画面端で合体したり、白い背景で間隔が消えたりしないか原寸で見る。余白を取れない幅では一重罫も検討する。"},{"id":"portrait-to-green","name":"髪と手を深緑へつなぐ告知イラスト","scope":"illustration","regions":[{"evidence_id":"e1","box":[278,208,732,693]},{"evidence_id":"e2","box":[5,327,193,530]}],"features":[{"aspect":"composition","statement":"顔は左上に傾き、髪が右へ弧を描く。開いた手は顔より右下の大きな形として前に出て、中央の緑地に届く。"},{"aspect":"lighting","statement":"左の髪・肩・手には黄みの明部があり、中央では髪や手の形に青緑がかかるように見える。髪の細い輪郭が緑の暗部に残る。"},{"aspect":"texture","statement":"袖には赤地に小さな花状の柄が散り、首元のヘッドホンには丸い明部と暗い縁が見える。その右では緑のむらと暗い葉状の影に密度が移る。"}],"nuance":"手と髪の向きが左の表情から右への流れを作り、色が切り替わる場所でも一枚の絵としてつながって見える。","application":"イラスト左、文章右の告知では、髪や袖など細い輪郭の一部を文字地側へ伸ばす。右に向けて同系の色を絵に重ね、手前の手や顔の明部を残し、文字の直下までに絵の密度を落とす。","constraints":"暗色を重ねる幅が広すぎると人物の表情と手の形が沈む。文字欄側に残す輪郭と、文字の背後から外す輪郭を原寸と縮小で確認する。"},{"id":"anniversary-marks","name":"白い光縁の作品ロゴと黄橙の周年数字","scope":"illustration","regions":[{"evidence_id":"e1","box":[744,235,1111,340]},{"evidence_id":"e2","box":[207,330,362,375]}],"features":[{"aspect":"surface","statement":"作品ロゴは細い黒っぽい字と珊瑚色の色面を持ち、外側に白い光のような縁がある。右の25は黄から橙への明暗と明るいフチを持つ。"},{"aspect":"decoration","statement":"25の周囲に小さな四つ角の光が付き、下に小さな欧文が付く。二つの印は人物名の上に収まる。"}],"nuance":"別個の印が高い明度と同じ下地でまとまり、上段に小さな記念章を並べた印象になる。","application":"共同企画のロゴと記念数字を横に置く場合は、両方を同じ大きさの箱にそろえるより、小さい字や縁の厚みを見て光量をそろえる。数字だけに星を数個付け、作品ロゴへ飾りを回し込まない。","constraints":"強い白縁で数字の穴や繊細なロゴの線がつぶれないか確認する。縮小で読めない補助欧文は告知の理解をその行に依存させない。"},{"id":"name-lockup","name":"白い大きな名前と金色の添え書き","scope":"illustration","regions":[{"evidence_id":"e1","box":[699,350,1148,535]},{"evidence_id":"e2","box":[185,378,382,459]}],"features":[{"aspect":"typography","statement":"白い名前は太い画と細い画の差が強く、払いの先が鋭い。下の文は低い字高で斜めの流れをもち、黄みの明暗が付く。"},{"aspect":"surface","statement":"名前の上側は白く、下側は淡い青緑寄りに見える。字の右下には暗い縁や影が見え、背後の深緑に接する。"}],"nuance":"濃緑の面から明るい名前が前へ出る一方、黄みの一行が金色の添え書きのように見えて、二段の役割が分かれる。","application":"周年告知で名前と動詞句を組むなら、名前を太細差のある白の大字にし、短い動詞句にだけ黄みと斜めの勢いを与える。名前の下縁は地色へわずかに寄せ、濃色の影を浅く置く。","constraints":"細い横画と影が縮小で重ならないようにする。長い名前に流用すると斜めの払いが隣の要素に近づくため、左右の安全域を残す。"},{"id":"diamond-cta","name":"菱格子を敷いた二重線のカプセル","scope":"overlay","regions":[{"evidence_id":"e1","box":[736,547,1119,656]},{"evidence_id":"e2","box":[201,465,366,512]}],"features":[{"aspect":"shape","statement":"横長カプセルの輪郭を二本の淡色線が取り、両端に小さな交差の飾りが付く。中央の白い文字列は線から離れる。"},{"aspect":"texture","statement":"カプセルの暗緑面には細い斜線が交差した菱格子が見える。外の緑より面が暗く、細い格子は文字より弱い。"}],"nuance":"輪郭だけの軽さと内面の織り目に似た細部が組み合わさり、囲みが小さな銘板のように見える。","application":"深色のテーマでボタンを組む場合は、背景より一段暗い面、二重の細線、弱い斜め格子を重ねる。端に一筆の装飾を置き、可読域を中央へ寄せる。","constraints":"Mobileのような縮小では格子と二本の輪郭が見分けづらい。字高を先に確保し、格子は弱めるか省く。","limitations":["保存画像ではボタン状の表示。単独の操作要素か、告知全体の一部かは未確認。"]},{"id":"close-cross","name":"字間を広げた CLOSE と離れた細線の×","scope":"overlay","regions":[{"evidence_id":"e2","box":[137,545,255,592]}],"features":[{"aspect":"shape","statement":"橙の英字の右に、二本の細い斜線からなる大きめの×がある。四角い塗りや縁取りで囲まれていない。"},{"aspect":"typography","statement":"小さい大文字の字間が広く、ラベルと×の間に空きがある。薄くぼけた白っぽい背景の上に載る。"}],"nuance":"細線の操作表示は告知の外周の橙とつながり、濃緑の面から一段離れた位置に控えめに見える。","application":"額縁付きの告知を閉じる操作で、絵の外周から一段離して短いラベルと細線の×を横に並べる。額のアクセント色を拾い、周囲は無地に近い面を残す。","constraints":"線幅が細い表示は雑多な背景で見失いやすい。見える形と、実際に押せる面積は独立に扱う。"}],"responsive":"告知内の左右構図と見出しの順序は両画像で対応する。Desktopは四辺と背面の余白が見え、MobileではCookie案内が上端付近に重なり、カードがほぼ全幅を占める。Mobileで画面中央付近に橙のCLOSEが見える。Desktopの保存範囲では告知側のCLOSEを確認できない。","keywords":["橙の二重罫","深緑への色のつなぎ","金の添え書き","菱格子のカプセル","線の×"],"limitations":["通常時Homeのヒーロー・ナビゲーション・ページ構成は、ぼけと前面の告知で未観測。","Cookie案内と告知の表示順、フォーカス、開閉や遷移、告知文字と絵の実装上の境目は未確認。"]},"derived":[{"kind":"crop","path":"assets/analysis-r02-01-double-frame-e1.png","evidence_id":"e1","element_id":"double-frame","source_path":"assets/desktop.png","source_sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527","box":[245,568,471,737],"sha256":"8bc238c15a3a26566a51680dc758b4477f410ab8ceb4020e7d8bb8cd4b3f0e91"},{"kind":"crop","path":"assets/analysis-r02-02-portrait-to-green-e1.png","evidence_id":"e1","element_id":"portrait-to-green","source_path":"assets/desktop.png","source_sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527","box":[278,208,732,693],"sha256":"faf0fa81a1dece7c1933c5d63ba7986956de57084def9fa94488ab1c6f45c65f"},{"kind":"crop","path":"assets/analysis-r02-03-anniversary-marks-e1.png","evidence_id":"e1","element_id":"anniversary-marks","source_path":"assets/desktop.png","source_sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527","box":[744,235,1111,340],"sha256":"a49d9390d952ef1771424781f893a9e6ceea37e4144efef7e4e1e4b3d7faabed"},{"kind":"crop","path":"assets/analysis-r02-04-name-lockup-e1.png","evidence_id":"e1","element_id":"name-lockup","source_path":"assets/desktop.png","source_sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527","box":[699,350,1148,535],"sha256":"22f8cdac7d15bdc821e0402fdb2f20e0a324fec0fed5d0bba321f8780df33382"},{"kind":"crop","path":"assets/analysis-r02-05-diamond-cta-e1.png","evidence_id":"e1","element_id":"diamond-cta","source_path":"assets/desktop.png","source_sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527","box":[736,547,1119,656],"sha256":"255bcecf350554035701f696afdf63104076bdf7bc72456de524f3a23093f4a4"},{"kind":"map","path":"assets/analysis-r02-e1-map.png","evidence_id":"e1","source_path":"assets/desktop.png","source_sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527","sha256":"1943bfcf8c780b543afc9b7656a18d9b34185cdb08091caa0369ec880566f914"},{"kind":"crop","path":"assets/analysis-r02-01-double-frame-e2.png","evidence_id":"e2","element_id":"double-frame","source_path":"assets/mobile.png","source_sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac","box":[346,505,390,552],"sha256":"3bae2cd74c04796d904f7af496a3771880c1c2304c700c79dedd62618bb0ba1a"},{"kind":"crop","path":"assets/analysis-r02-02-portrait-to-green-e2.png","evidence_id":"e2","element_id":"portrait-to-green","source_path":"assets/mobile.png","source_sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac","box":[5,327,193,530],"sha256":"7dcb8b492997dbd13db4efe34da5592c6ea15f346e4ab59e9d67a33fe6b5194b"},{"kind":"crop","path":"assets/analysis-r02-03-anniversary-marks-e2.png","evidence_id":"e2","element_id":"anniversary-marks","source_path":"assets/mobile.png","source_sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac","box":[207,330,362,375],"sha256":"54244519c264a7da686ef4efcb0dd068d82490b4417ca6f46b26ae065a5b5dc6"},{"kind":"crop","path":"assets/analysis-r02-04-name-lockup-e2.png","evidence_id":"e2","element_id":"name-lockup","source_path":"assets/mobile.png","source_sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac","box":[185,378,382,459],"sha256":"36866fbf6844e74cbdfb71c49a572ea663286b3d379551b4e151d99e125dbf31"},{"kind":"crop","path":"assets/analysis-r02-05-diamond-cta-e2.png","evidence_id":"e2","element_id":"diamond-cta","source_path":"assets/mobile.png","source_sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac","box":[201,465,366,512],"sha256":"7ccad2f724f1f66329bff9a30d4eabafd70b9c7957344fabe1a23d426ddc937c"},{"kind":"crop","path":"assets/analysis-r02-06-close-cross-e2.png","evidence_id":"e2","element_id":"close-cross","source_path":"assets/mobile.png","source_sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac","box":[137,545,255,592],"sha256":"e476d904146202b8556faae565929bde60e0631a9bf2214e6b26b4b351d78d5f"},{"kind":"map","path":"assets/analysis-r02-e2-map.png","evidence_id":"e2","source_path":"assets/mobile.png","source_sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac","sha256":"d5733a5abe87eadfb7410b25635e8ebdda783c4d0621ff48f729e1f29cad9134"}]},{"run_id":"3092bf67-fb1c-44f4-8a19-fc928cb8b476","analyzed_at":"2026-12-01T11:26:40.966236+00:00","analyst":"Codex","model":null,"source_commit":"7d6b118c555e39cc48debc78cdcb5a85ff09546433bbe47d53b7422329ed9b8e","coverage":"static-image","evidence":[{"id":"e1","path":"assets/desktop.png","sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527"},{"id":"e2","path":"assets/mobile.png","sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac"}],"input_sha256":"6fbc54154d68fb48a37723e8a1bd0a72799de7a2de40c20dee0729a6cf4b741a","analysis_version":3,"recipe_version":2,"element_manifest":{"analysis_version":3,"resource_id":"d5aeb09c-7fc9-492d-af4b-1af972f43cf4","source_commit":"7d6b118c555e39cc48debc78cdcb5a85ff09546433bbe47d53b7422329ed9b8e","analyst":"Codex","model":null,"evidence":[{"id":"e1","path":"assets/desktop.png","sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527"},{"id":"e2","path":"assets/mobile.png","sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac"}],"overview":"保存画で主に見えるのは、水渡香名江のキャンペーン告知。暖色の人物から深緑の文字面へ境界をぼかしてつなぎ、橙の細い二重罫と金色がかった文字、菱格子を含む囲みで一枚にまとめる。周囲の通常画面はぼけ、上には別の灰色と赤のCookie案内が重なる。","elements":[{"id":"double-frame","name":"薄くぼけた背面と橙の二重罫","scope":"overlay","regions":[{"evidence_id":"e1","box":[245,568,471,737]},{"evidence_id":"e2","box":[346,505,390,552]}],"features":[{"aspect":"surface","statement":"Desktopの左下角では、告知画像を囲う橙の内罫と、その外側の橙の罫の間に薄い明色の帯がある。角は直角で、周囲の背景は白っぽく輪郭がぼける。"},{"aspect":"depth","statement":"罫と告知の絵柄は隣のぼけた領域より輪郭が鋭い。Mobileの右下にも外周の罫と細い明色の間隔が見える。"}],"nuance":"細い二本の線が絵を額に収めたように見せ、ぼけた背面と前面の色・エッジの差が層を分けているように見える。","application":"ポップアップの輪郭を軽く出したい場合は、絵に沿う細い内罫と、少し離れた同色の外罫を使う。間は明色で抜き、背面の彩度と輪郭を落として奥に置く。","constraints":"二本の線が画面端で合体したり、白い背景で間隔が消えたりしないか原寸で見る。余白を取れない幅では一重罫も検討する。"},{"id":"portrait-to-green","name":"髪と手を深緑へつなぐ告知イラスト","scope":"illustration","regions":[{"evidence_id":"e1","box":[278,208,732,693]},{"evidence_id":"e2","box":[5,327,193,530]}],"features":[{"aspect":"composition","statement":"顔は左上に傾き、髪が右へ弧を描く。開いた手は顔より右下の大きな形として前に出て、中央の緑地に届く。"},{"aspect":"lighting","statement":"左の髪・肩・手には黄みの明部があり、中央では髪や手の形に青緑がかかるように見える。髪の細い輪郭が緑の暗部に残る。"},{"aspect":"texture","statement":"袖には赤地に小さな花状の柄が散り、首元のヘッドホンには丸い明部と暗い縁が見える。その右では緑のむらと暗い葉状の影に密度が移る。"}],"nuance":"手と髪の向きが左の表情から右への流れを作り、色が切り替わる場所でも一枚の絵としてつながって見える。","application":"イラスト左、文章右の告知では、髪や袖など細い輪郭の一部を文字地側へ伸ばす。右に向けて同系の色を絵に重ね、手前の手や顔の明部を残し、文字の直下までに絵の密度を落とす。","constraints":"暗色を重ねる幅が広すぎると人物の表情と手の形が沈む。文字欄側に残す輪郭と、文字の背後から外す輪郭を原寸と縮小で確認する。"},{"id":"anniversary-marks","name":"白い光縁の作品ロゴと黄橙の周年数字","scope":"illustration","regions":[{"evidence_id":"e1","box":[744,235,1111,340]},{"evidence_id":"e2","box":[207,330,362,375]}],"features":[{"aspect":"surface","statement":"作品ロゴは細い黒っぽい字と珊瑚色の色面を持ち、外側に白い光のような縁がある。右の周年数字は黄から橙への明暗と明るいフチを持つ。"},{"aspect":"decoration","statement":"周年数字の周囲に小さな四つ角の光が付き、下に小さな欧文が付く。二つの印は人物名の上に収まる。"}],"nuance":"別個の印が高い明度と同じ下地でまとまり、上段に小さな記念章を並べた印象になる。","application":"共同企画のロゴと記念数字を横に置く場合は、両方を同じ大きさの箱にそろえるより、小さい字や縁の厚みを見て光量をそろえる。数字だけに星を数個付け、作品ロゴへ飾りを回し込まない。","constraints":"強い白縁で数字の穴や繊細なロゴの線がつぶれないか確認する。縮小で読めない補助欧文は告知の理解をその行に依存させない。"},{"id":"name-lockup","name":"白い大きな名前と金色の添え書き","scope":"illustration","regions":[{"evidence_id":"e1","box":[699,350,1148,535]},{"evidence_id":"e2","box":[185,378,382,459]}],"features":[{"aspect":"typography","statement":"白い名前は太い画と細い画の差が強く、払いの先が鋭い。下の文は低い字高で斜めの流れをもち、黄みの明暗が付く。"},{"aspect":"surface","statement":"名前の上側は白く、下側は淡い青緑寄りに見える。字の右下には暗い縁や影が見え、背後の深緑に接する。"},{"aspect":"typography","statement":"ひときわ高い白い姓名に対し、添え書きは低い黄橙の一行で、文字間の暗緑が二行の明暗と字形を分ける。"}],"nuance":"濃緑の面から明るい名前が前へ出る一方、黄みの一行が金色の添え書きのように見えて、二段の役割が分かれる。","application":"周年告知で名前と動詞句を組むなら、名前を太細差のある白の大字にし、短い動詞句にだけ黄みと斜めの勢いを与える。名前の下縁は地色へわずかに寄せ、濃色の影を浅く置く。","constraints":"細い横画と影が縮小で重ならないようにする。長い名前に流用すると斜めの払いが隣の要素に近づくため、左右の安全域を残す。"},{"id":"diamond-cta","name":"菱格子を敷いた二重線のカプセル","scope":"overlay","regions":[{"evidence_id":"e1","box":[736,547,1119,656]},{"evidence_id":"e2","box":[201,465,366,512]}],"features":[{"aspect":"shape","statement":"横長カプセルの輪郭を二本の淡色線が取り、両端に小さな交差の飾りが付く。中央の白い文字列は線から離れる。"},{"aspect":"texture","statement":"カプセルの暗緑面には細い斜線が交差した菱格子が見える。外の緑より面が暗く、細い格子は文字より弱い。"}],"nuance":"輪郭だけの軽さと内面の織り目に似た細部が組み合わさり、囲みが小さな銘板のように見える。","application":"深色のテーマでボタンを組む場合は、背景より一段暗い面、二重の細線、弱い斜め格子を重ねる。端に一筆の装飾を置き、可読域を中央へ寄せる。","constraints":"Mobileのような縮小では格子と二本の輪郭が見分けづらい。字高を先に確保し、格子は弱めるか省く。","limitations":["保存画像ではボタン状の表示。単独の操作要素か、告知全体の一部かは未確認。"]},{"id":"close-cross","name":"字間を広げた CLOSE と離れた細線の×","scope":"overlay","regions":[{"evidence_id":"e2","box":[137,545,255,592]}],"features":[{"aspect":"shape","statement":"橙の英字の右に、二本の細い斜線からなる大きめの×がある。四角い塗りや縁取りで囲まれていない。"},{"aspect":"typography","statement":"小さい大文字の字間が広く、ラベルと×の間に空きがある。薄くぼけた白っぽい背景の上に載る。"}],"nuance":"細線の操作表示は告知の外周の橙とつながり、濃緑の面から一段離れた位置に控えめに見える。","application":"額縁付きの告知を閉じる操作で、絵の外周から一段離して短いラベルと細線の×を横に並べる。額のアクセント色を拾い、周囲は無地に近い面を残す。","constraints":"線幅が細い表示は雑多な背景で見失いやすい。見える形と、実際に押せる面積は独立に扱う。"}],"responsive":"Desktopは告知外罫が左右267 pxずつ空けた幅約63%の中央配置で、上端のCookie帯との間に102 px残る。MobileはCookieが説明・設定・ボタン二段へ縦積みになり、高さ約39%を占める。告知の見える部分はほぼ全幅となり、帯のすぐ下に続く。左右の人物と文言、右内のカプセルは引き継がれ、告知下のCLOSEはMobileで確認できる。Mobileの告知上端や通常のHome構成、レイアウトが変わる中間幅はこの二枚から復元できない。","keywords":["橙の二重罫","深緑への色のつなぎ","金の添え書き","菱格子のカプセル","線の×"],"limitations":["通常時Homeのヒーロー・ナビゲーション・ページ構成は、ぼけと前面の告知で未観測。","Cookie案内と告知の表示順、フォーカス、開閉や遷移、告知文字と絵の実装上の境目は未確認。"],"layout":{"views":[{"evidence_id":"e1","regions":[{"id":"blurred-page","name":"輪郭がぼけた背面のページ","kind":"background","box":[0,88,1440,900]},{"id":"promo","name":"橙の二重罫で囲う告知面","kind":"overlay","box":[267,190,1173,710]},{"id":"portrait","name":"左の人物と中央の緑への移行","kind":"content","box":[279,214,748,699]},{"id":"marks","name":"作品ロゴと周年数字","kind":"heading","box":[758,247,1095,331]},{"id":"headline","name":"白い人物名と金色の添え書き","kind":"heading","box":[708,354,1139,526]},{"id":"cta","name":"深緑のカプセル型案内","kind":"action","box":[745,559,1108,647]},{"id":"cookie","name":"Cookie案内の横帯","kind":"overlay","box":[0,0,1440,88]}],"observations":[{"aspect":"structure","statement":"ぼけた背面、画面中央の告知、上端のCookie案内が見える。告知の内側は左が人物、右がロゴと文言、下がカプセル型案内のまとまり。","regions":["blurred-page","promo","portrait","marks","headline","cta","cookie"]},{"aspect":"grid","statement":"外罫の左右余白は各267 px。告知の右側では人物名、周年表示を含むロゴ群、カプセルが x=925 前後を中心とする上下三段。灰色のCookie帯は説明を左、設定・二つの赤い矩形と×を右に寄せる。","regions":["promo","marks","headline","cta","cookie"]},{"aspect":"spacing","statement":"Cookie帯の下端 y=88 から告知の上端 y=190 までは102 px。右の告知文と案内の矩形の間にも外接で約33 pxあり、上のロゴ群と文言の間より少し広い。","regions":["cookie","promo","marks","headline","cta"]},{"aspect":"proportion","statement":"告知外罫は906×520 px。保存画面に対し幅約63%、高さ約58%。上端のCookie帯は幅全体、高さ約10%を占める。重複分を含む外接範囲の比率。","regions":["promo","cookie"]},{"aspect":"layers","statement":"ぼけた背面に輪郭の鋭い橙の二重罫が重なる。髪の細い形は右の緑へ消え入り、深緑面の上に白・金の文字と暗緑のカプセルが載る。Cookie帯は告知の外側に離れている。","regions":["blurred-page","promo","portrait","headline","cta","cookie"]},{"aspect":"balance","statement":"告知外罫は画面中央にある。内側では明るい顔と手が左、最大の白い文字が右にあり、下のカプセルは右の文言の下に収まる。周辺の背面には同じ鋭さの輪郭が少ない。","regions":["blurred-page","promo","portrait","headline","cta"]}],"interpretation":"中央の輪郭と深緑の高い密度が告知を背面から切り離しているように見える。その内側では顔と大きな名前が左右の見せ場を作る。赤いCookieボタンは別の上端帯に集まり、告知内の暗緑の案内とは別の用件として認識しやすい。","application":"ゲームのイベント告知を既存画面に重ねるなら、背面の細部を弱くし、中央に横長の一枚を置く。人物から文字の地へ色を緩やかにつなぎ、反対側の同じ中心線に作品印、主見出し、行動の順で積む。別目的の案内群は外周側にまとめる。","constraints":"上端の案内が高くなる表示では、二つのまとまりを囲う外罫と主見出し・操作の見える範囲を同時に確認する。背景にある情報を読ませたい面では強いぼけと併用しない。","limitations":["告知がない通常時のHome、告知を閉じる操作、Cookie帯と告知が交差した際の順序は、このDesktop画像単体では未観測。"]},{"evidence_id":"e2","regions":[{"id":"blurred-page","name":"下方まで続く白くぼけた背面","kind":"background","box":[0,327,390,844]},{"id":"promo","name":"Cookie帯の下に見える告知面","kind":"overlay","box":[0,327,390,535]},{"id":"portrait","name":"告知左の顔と手","kind":"content","box":[6,328,195,530]},{"id":"marks","name":"作品ロゴと周年数字","kind":"heading","box":[212,334,358,373]},{"id":"headline","name":"白い名前と金色の添え書き","kind":"heading","box":[193,381,375,453]},{"id":"cta","name":"告知内のカプセル型案内","kind":"action","box":[206,468,361,507]},{"id":"close","name":"告知下のCLOSEと細線の×","kind":"action","box":[146,555,244,581]},{"id":"cookie","name":"上を覆うCookie案内","kind":"overlay","box":[0,0,390,327]}],"observations":[{"aspect":"structure","statement":"最上部のCookie案内から、画幅近くを使う告知の見える部分、CLOSE、ぼけた背面へ続く。告知内ではDesktopと同様、左に人物、右に印・名前・案内が並ぶ。","regions":["cookie","promo","portrait","marks","headline","cta","close","blurred-page"]},{"aspect":"grid","statement":"Cookieの二つの赤いボタンは左20 px、右20 px付近を同じ軸にして縦に積む。告知内のカプセルは右半面にある一方、告知の下のCLOSEと×は画面幅に対して中央付近にまとまる。","regions":["cookie","promo","cta","close"]},{"aspect":"spacing","statement":"Cookie帯の下端 y=327 で告知の見える部分が始まり、二領域間に空きは見えない。告知外罫の下端 y=535 からCLOSEの外接上端まで約20 px。そこから下にはぼけた領域が広く続く。","regions":["cookie","promo","close","blurred-page"]},{"aspect":"proportion","statement":"Cookie案内は高さ327 pxで保存高の約39%。その後に見える告知の外接範囲は幅390 px、高さ208 pxで、保存高の約25%。隠れた部分はこの矩形に含めない。","regions":["cookie","promo"]},{"aspect":"layers","statement":"告知の内容はCookie案内の黒い下辺から見え始め、告知の上端は判別できない。橙のCLOSEと×は告知の罫線の外側にあり、ぼけた背面と隣接する。","regions":["cookie","promo","portrait","close","blurred-page"]},{"aspect":"hierarchy","statement":"上部に幅約350 pxの赤い面が二段、直下の告知右側に白い大きな名前、その下に小さい暗緑の面がある。告知外のCLOSEは塗り面を持たず、薄い背面の上に離れている。","regions":["cookie","headline","cta","close","blurred-page"]}],"interpretation":"面積と高彩度の赤から、保存状態ではCookie案内が強い視覚的重みを持つ。告知側は縮んでも左の顔と右の文字の対を保つが、案内と接する上辺は分離が弱い。下のCLOSEは塗り面を避け、別の階層に見える。","application":"横長の告知を狭幅へ移す場合、顔と主見出しの左右関係を保てる最小幅を確かめる。閉じる操作を絵の外へ出すなら、カード下に独立した中央行を設け、別の通知が同時に出てもカードと閉じる行の所属が分かるようにする。","constraints":"先に出る通知が画面高を多く使う場合は、主見出し・告知の案内・閉じる操作が同時に見えるかを実機で確認する。文字を画像内で保つ設計では長い文言の縮小を検証する。","limitations":["Cookie案内の下に隠れる告知の上端、告知の背面にある通常Homeの構造、DesktopでのCLOSEの有無・位置、閉じた後の状態は未観測。"]}],"groups":[{"id":"desktop-announcement-lockup","name":"顔・印・名前・カプセルを一枚に収める","members":[{"evidence_id":"e1","region_id":"promo"},{"evidence_id":"e1","region_id":"portrait"},{"evidence_id":"e1","region_id":"marks"},{"evidence_id":"e1","region_id":"headline"},{"evidence_id":"e1","region_id":"cta"}],"element_ids":["double-frame","portrait-to-green","anniversary-marks","name-lockup","diamond-cta"],"observation":"左の髪と開いた手が中央へ伸び、緑地に形を残す。右側は印、名前と添え書き、カプセルを上下に並べる。左右を分断する罫は見えず、二重罫は一枚の外周を共有する。","interpretation":"明るい人物と右の暗い文字地を同じ絵に統合しながら、文字と行動は右に集約できる構成に見える。","application":"イベントカードの絵と文言を別の列に配分し、境界で色を移行させる。文言側だけに印・名前・行動の縦方向の整列を持たせ、枠は全体で共有する。","constraints":"境界の近くで細い字画と髪の輪郭が重なる場合は、文字の下の地を先に均して判読性を確かめる。"},{"id":"desktop-independent-actions","name":"上端のCookie操作と中央下の告知案内","members":[{"evidence_id":"e1","region_id":"cookie"},{"evidence_id":"e1","region_id":"promo"},{"evidence_id":"e1","region_id":"cta"}],"element_ids":["diamond-cta"],"observation":"Cookieの設定と二種類の赤いボタンは最上段に横並び。告知の行動は中央告知の右下に一件だけあり、深緑面・細い淡色の輪郭・菱格子で表される。帯とカードの間には約102 pxある。","interpretation":"色だけでなく横帯とカード内という親領域が違うため、どの案内に属する操作かを判断する目印になると考えられる。","application":"システム通知と販促を同時に扱う画面では、通知の操作を横一列の帯にまとめ、告知の操作はカードの枠内に置く。両方の境界と余白を別に取る。","constraints":"帯が伸びる場合はカードと余白を確保できる表示を確認する。赤の使い分けだけでは案内の所属を示し切れない。"},{"id":"mobile-promo-and-dismiss","name":"告知内のカプセルと告知外のCLOSE","members":[{"evidence_id":"e2","region_id":"promo"},{"evidence_id":"e2","region_id":"headline"},{"evidence_id":"e2","region_id":"cta"},{"evidence_id":"e2","region_id":"close"},{"evidence_id":"e2","region_id":"blurred-page"}],"element_ids":["name-lockup","diamond-cta","close-cross","double-frame"],"observation":"右半面のカプセルは深緑地と名前に近く、橙のCLOSEは告知外の薄い背景に独立する。後者は字と×に塗り面がなく、画面中央付近で一組になる。","interpretation":"枠の内側にある行動と枠から出る操作を、別の整列軸と塗り面で区別する仕立てに見える。","application":"横長のイベントカードでは案内先をカードの文言側に沿わせ、閉じる行をカード直下の中央へ寄せる。細線の×を使う場合はラベルと組み合わせて意味を明確にする。","constraints":"告知の背面が明るくても字と×が読めるか、狭幅で告知から離れ過ぎて別の案内に見えないかを確認する。"},{"id":"mobile-cookie-boundary","name":"縦積みしたCookie帯と告知の重なり","members":[{"evidence_id":"e2","region_id":"cookie"},{"evidence_id":"e2","region_id":"promo"},{"evidence_id":"e2","region_id":"marks"}],"element_ids":["anniversary-marks"],"observation":"Cookie帯は説明、設定、等幅の赤いボタン二段を経て y=327 まで続く。告知は帯の黒い下辺直下から現れ、右の作品印はその近くにある。","interpretation":"Cookie帯の縦積みは各行の区別を作るが、保存状態では告知の上側の余白と境界が圧縮され、両方を一度に把握しにくくなると考えられる。","application":"狭幅で別の告知と重なる通知は、等幅の操作列を使いつつ、通知と告知の境界が見える最小間隔を確認する。案内の順番や同時表示条件を設計段階で決める。","constraints":"どちらが先に現れたかは静止画から分からない。通知高さが文言・言語で変わる条件も含めて実際の状態で確認する。"}]}},"derived":[{"kind":"crop","path":"assets/analysis-r03-01-double-frame-e1.png","evidence_id":"e1","element_id":"double-frame","source_path":"assets/desktop.png","source_sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527","box":[245,568,471,737],"sha256":"8bc238c15a3a26566a51680dc758b4477f410ab8ceb4020e7d8bb8cd4b3f0e91"},{"kind":"crop","path":"assets/analysis-r03-02-portrait-to-green-e1.png","evidence_id":"e1","element_id":"portrait-to-green","source_path":"assets/desktop.png","source_sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527","box":[278,208,732,693],"sha256":"faf0fa81a1dece7c1933c5d63ba7986956de57084def9fa94488ab1c6f45c65f"},{"kind":"crop","path":"assets/analysis-r03-03-anniversary-marks-e1.png","evidence_id":"e1","element_id":"anniversary-marks","source_path":"assets/desktop.png","source_sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527","box":[744,235,1111,340],"sha256":"a49d9390d952ef1771424781f893a9e6ceea37e4144efef7e4e1e4b3d7faabed"},{"kind":"crop","path":"assets/analysis-r03-04-name-lockup-e1.png","evidence_id":"e1","element_id":"name-lockup","source_path":"assets/desktop.png","source_sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527","box":[699,350,1148,535],"sha256":"22f8cdac7d15bdc821e0402fdb2f20e0a324fec0fed5d0bba321f8780df33382"},{"kind":"crop","path":"assets/analysis-r03-05-diamond-cta-e1.png","evidence_id":"e1","element_id":"diamond-cta","source_path":"assets/desktop.png","source_sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527","box":[736,547,1119,656],"sha256":"255bcecf350554035701f696afdf63104076bdf7bc72456de524f3a23093f4a4"},{"kind":"map","path":"assets/analysis-r03-e1-map.png","evidence_id":"e1","source_path":"assets/desktop.png","source_sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527","sha256":"1943bfcf8c780b543afc9b7656a18d9b34185cdb08091caa0369ec880566f914"},{"kind":"crop","path":"assets/analysis-r03-01-double-frame-e2.png","evidence_id":"e2","element_id":"double-frame","source_path":"assets/mobile.png","source_sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac","box":[346,505,390,552],"sha256":"3bae2cd74c04796d904f7af496a3771880c1c2304c700c79dedd62618bb0ba1a"},{"kind":"crop","path":"assets/analysis-r03-02-portrait-to-green-e2.png","evidence_id":"e2","element_id":"portrait-to-green","source_path":"assets/mobile.png","source_sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac","box":[5,327,193,530],"sha256":"7dcb8b492997dbd13db4efe34da5592c6ea15f346e4ab59e9d67a33fe6b5194b"},{"kind":"crop","path":"assets/analysis-r03-03-anniversary-marks-e2.png","evidence_id":"e2","element_id":"anniversary-marks","source_path":"assets/mobile.png","source_sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac","box":[207,330,362,375],"sha256":"54244519c264a7da686ef4efcb0dd068d82490b4417ca6f46b26ae065a5b5dc6"},{"kind":"crop","path":"assets/analysis-r03-04-name-lockup-e2.png","evidence_id":"e2","element_id":"name-lockup","source_path":"assets/mobile.png","source_sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac","box":[185,378,382,459],"sha256":"36866fbf6844e74cbdfb71c49a572ea663286b3d379551b4e151d99e125dbf31"},{"kind":"crop","path":"assets/analysis-r03-05-diamond-cta-e2.png","evidence_id":"e2","element_id":"diamond-cta","source_path":"assets/mobile.png","source_sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac","box":[201,465,366,512],"sha256":"7ccad2f724f1f66329bff9a30d4eabafd70b9c7957344fabe1a23d426ddc937c"},{"kind":"crop","path":"assets/analysis-r03-06-close-cross-e2.png","evidence_id":"e2","element_id":"close-cross","source_path":"assets/mobile.png","source_sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac","box":[137,545,255,592],"sha256":"e476d904146202b8556faae565929bde60e0631a9bf2214e6b26b4b351d78d5f"},{"kind":"map","path":"assets/analysis-r03-e2-map.png","evidence_id":"e2","source_path":"assets/mobile.png","source_sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac","sha256":"d5733a5abe87eadfb7410b25635e8ebdda783c4d0621ff48f729e1f29cad9134"},{"kind":"layout-map","path":"assets/analysis-r03-e1-layout-map.png","evidence_id":"e1","source_path":"assets/desktop.png","source_sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527","regions":[{"id":"blurred-page","name":"輪郭がぼけた背面のページ","kind":"background","box":[0,88,1440,900]},{"id":"promo","name":"橙の二重罫で囲う告知面","kind":"overlay","box":[267,190,1173,710]},{"id":"portrait","name":"左の人物と中央の緑への移行","kind":"content","box":[279,214,748,699]},{"id":"marks","name":"作品ロゴと周年数字","kind":"heading","box":[758,247,1095,331]},{"id":"headline","name":"白い人物名と金色の添え書き","kind":"heading","box":[708,354,1139,526]},{"id":"cta","name":"深緑のカプセル型案内","kind":"action","box":[745,559,1108,647]},{"id":"cookie","name":"Cookie案内の横帯","kind":"overlay","box":[0,0,1440,88]}],"sha256":"e126428cf3f140f3237a04b5c3c4674db5d5c8bab49685547c4873835f8b8b5f"},{"kind":"wireframe","path":"assets/analysis-r03-e1-wireframe.png","evidence_id":"e1","source_path":"assets/desktop.png","source_sha256":"826057bb6de150fa320323f105bcf7af8ee1866a071a02c75763e8eac9c23527","regions":[{"id":"blurred-page","name":"輪郭がぼけた背面のページ","kind":"background","box":[0,88,1440,900]},{"id":"promo","name":"橙の二重罫で囲う告知面","kind":"overlay","box":[267,190,1173,710]},{"id":"portrait","name":"左の人物と中央の緑への移行","kind":"content","box":[279,214,748,699]},{"id":"marks","name":"作品ロゴと周年数字","kind":"heading","box":[758,247,1095,331]},{"id":"headline","name":"白い人物名と金色の添え書き","kind":"heading","box":[708,354,1139,526]},{"id":"cta","name":"深緑のカプセル型案内","kind":"action","box":[745,559,1108,647]},{"id":"cookie","name":"Cookie案内の横帯","kind":"overlay","box":[0,0,1440,88]}],"sha256":"8a13f21df16c0239e78c02518da443b9eb034a6f6c99f1137fbb79dd131d9c09"},{"kind":"layout-map","path":"assets/analysis-r03-e2-layout-map.png","evidence_id":"e2","source_path":"assets/mobile.png","source_sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac","regions":[{"id":"blurred-page","name":"下方まで続く白くぼけた背面","kind":"background","box":[0,327,390,844]},{"id":"promo","name":"Cookie帯の下に見える告知面","kind":"overlay","box":[0,327,390,535]},{"id":"portrait","name":"告知左の顔と手","kind":"content","box":[6,328,195,530]},{"id":"marks","name":"作品ロゴと周年数字","kind":"heading","box":[212,334,358,373]},{"id":"headline","name":"白い名前と金色の添え書き","kind":"heading","box":[193,381,375,453]},{"id":"cta","name":"告知内のカプセル型案内","kind":"action","box":[206,468,361,507]},{"id":"close","name":"告知下のCLOSEと細線の×","kind":"action","box":[146,555,244,581]},{"id":"cookie","name":"上を覆うCookie案内","kind":"overlay","box":[0,0,390,327]}],"sha256":"71ae93e7eb21e6509e50e0440f9e7fd8678ac8dc749f01813e8bcbec2d7eb517"},{"kind":"wireframe","path":"assets/analysis-r03-e2-wireframe.png","evidence_id":"e2","source_path":"assets/mobile.png","source_sha256":"7be8c37484fb916132ccdfdf820b36c12eaf933d7771f9a1434d5976ab0f8bac","regions":[{"id":"blurred-page","name":"下方まで続く白くぼけた背面","kind":"background","box":[0,327,390,844]},{"id":"promo","name":"Cookie帯の下に見える告知面","kind":"overlay","box":[0,327,390,535]},{"id":"portrait","name":"告知左の顔と手","kind":"content","box":[6,328,195,530]},{"id":"marks","name":"作品ロゴと周年数字","kind":"heading","box":[212,334,358,373]},{"id":"headline","name":"白い名前と金色の添え書き","kind":"heading","box":[193,381,375,453]},{"id":"cta","name":"告知内のカプセル型案内","kind":"action","box":[206,468,361,507]},{"id":"close","name":"告知下のCLOSEと細線の×","kind":"action","box":[146,555,244,581]},{"id":"cookie","name":"上を覆うCookie案内","kind":"overlay","box":[0,0,390,327]}],"sha256":"c6d8086a7500bf21a370fbbf9fb003bf147a879c3801285987da052b5abffcf2"}]}]` |
 
 </details>
