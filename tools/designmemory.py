@@ -11,8 +11,9 @@ from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 import ipaddress
 
-import yaml
 from PIL import Image
+from markdown_format import (read_md, md_bytes, nav_name, resource_name, analysis_name,
+                             capture_status, render_page, render_source, render_web, SLUG)
 
 DOMAINS = ("web", "game", "graphics", "video")
 ROLES = {"desktop", "mobile", "desktop-full"}
@@ -67,19 +68,6 @@ def origin(url):
     return urlunsplit((p.scheme, p.netloc, "/", "", ""))
 
 
-def read_md(path):
-    raw = path.read_text(encoding="utf-8")
-    parts = raw.split("\n---\n", 1)
-    require(raw.startswith("---\n") and len(parts) == 2, f"missing front matter: {path}")
-    data = yaml.safe_load(parts[0][4:])
-    require(isinstance(data, dict), f"invalid front matter: {path}")
-    return data, parts[1]
-
-
-def md_bytes(data, body):
-    return ("---\n" + yaml.safe_dump(data, allow_unicode=True, sort_keys=False) + "---\n" + body).encode("utf-8")
-
-
 def uuid4(value):
     require(isinstance(value, str) and str(uuid.UUID(value)) == value and uuid.UUID(value).version == 4,
             f"invalid UUID v4: {value}")
@@ -104,11 +92,11 @@ def children(path, fixed):
 
 def validate(root):
     lib = root / "library"
-    children(lib, ("index.md", "references", "creations", "knowledge"))
-    regular(lib / "index.md")
+    children(lib, ("library_index.md", "references", "creations", "knowledge"))
+    regular(lib / "library_index.md")
     refs = lib / "references"
-    children(refs, ("index.md", *DOMAINS))
-    regular(refs / "index.md")
+    children(refs, ("references_index.md", *DOMAINS))
+    regular(refs / "references_index.md")
     ids, web_sources, web_pages, hashes = {}, {}, {}, {}
     count = 0
 
@@ -116,7 +104,7 @@ def validate(root):
         nonlocal count
         regular(path)
         d, _ = read_md(path)
-        require(d.get("schema_version") == 1 and d.get("kind") == kind, f"schema/kind: {path}")
+        require(type(d.get("schema_version")) is int and d["schema_version"] == 2 and d.get("kind") == kind, f"schema/kind: {path}")
         uid = d.get("id")
         uuid4(uid)
         require(uid not in ids, f"duplicate ID: {uid}")
@@ -127,9 +115,10 @@ def validate(root):
 
     def leaf(folder, kind, parent=None, web_origin=None):
         directory(folder)
-        require({x.name for x in folder.iterdir()} <= {"index.md", "assets", "analysis.md"},
+        require(SLUG.fullmatch(folder.name), f"invalid folder name: {folder}")
+        require({x.name for x in folder.iterdir()} <= {resource_name(folder, kind), "assets", analysis_name(folder, kind)},
                 f"forbidden resource layout: {folder}")
-        d = record(folder / "index.md", kind)
+        d = record(folder / resource_name(folder, kind), kind)
         if parent:
             require(d.get("source_id") == parent, f"wrong source_id: {folder}")
         timestamp(d.get("registered_at"))
@@ -140,6 +129,9 @@ def validate(root):
             u = public_url(d.get("source_url"))
             require(origin(u) == web_origin and u not in web_pages, f"wrong/duplicate URL: {folder}")
             web_pages[u] = folder
+            require(isinstance(d.get("page_label"), str) and d["page_label"].strip(), f"page_label: {folder}")
+            require(string_list(d.get("capture_notes", [])), f"capture_notes: {folder}")
+            require(string_list(d.get("requested_urls", [])), f"requested_urls: {folder}")
         assets = d.get("assets")
         require(isinstance(assets, list), f"assets array: {folder}")
         expected = set()
@@ -147,7 +139,7 @@ def validate(root):
             require(isinstance(a, dict), f"invalid asset: {folder}")
             path = a.get("path")
             require(isinstance(path, str) and re.fullmatch(r"assets/[^/\\]+", path)
-                    and path not in ("assets/.", "assets/..") and path not in expected, f"asset path: {path}")
+                    and path not in ("assets/.", "assets/..") and path == path.lower() and path not in expected, f"asset path: {path}")
             expected.add(path)
             target = folder / path
             regular(target)
@@ -164,18 +156,22 @@ def validate(root):
                     f"unlisted/empty assets: {folder}")
         else:
             require(not expected, f"missing assets: {folder}")
-        if (folder / "analysis.md").exists() or (folder / "analysis.md").is_symlink():
-            regular(folder / "analysis.md")
+        if (folder / analysis_name(folder, kind)).exists() or (folder / analysis_name(folder, kind)).is_symlink():
+            regular(folder / analysis_name(folder, kind))
+        if web_origin:
+            require(d.get("capture_status") == capture_status(assets), f"capture_status: {folder}")
+            require(assets or d.get("capture_notes"), f"URL-only reason missing: {folder}")
         return d
 
     def group(parent, domain):
         directory(parent)
-        regular(parent / "index.md")
+        regular(parent / nav_name(parent))
         for source in sorted(parent.iterdir()):
-            if source.name == "index.md":
+            if source.name == nav_name(parent):
                 continue
             directory(source)
-            s = record(source / "index.md", "source")
+            require(SLUG.fullmatch(source.name), f"invalid source folder: {source}")
+            s = record(source / nav_name(source), "source")
             require(s.get("domain") == domain, f"wrong source domain: {source}")
             w = None
             if domain == "web":
@@ -183,7 +179,7 @@ def validate(root):
                 require(w not in web_sources, f"duplicate site origin: {source}")
                 web_sources[w] = source
             for page in sorted(source.iterdir()):
-                if page.name != "index.md":
+                if page.name != nav_name(source):
                     leaf(page, "creation" if domain == "creation" else "reference", s["id"], w)
 
     for domain in DOMAINS:
@@ -191,9 +187,9 @@ def validate(root):
     group(lib / "creations", "creation")
     knowledge = lib / "knowledge"
     directory(knowledge)
-    regular(knowledge / "index.md")
+    regular(knowledge / nav_name(knowledge))
     for doc in sorted(knowledge.iterdir()):
-        if doc.name != "index.md":
+        if doc.name != nav_name(knowledge):
             leaf(doc, "knowledge")
     return {"entries": count, "sources": web_sources, "pages": web_pages, "hashes": hashes}
 
@@ -219,12 +215,6 @@ def heading(value):
     return re.sub(r"([\\\[\]*_#|()])", r"\\\1", html.escape(value, quote=False))
 
 
-def append_line(body, line):
-    if line in body.splitlines():
-        return body
-    return body.rstrip() + "\n\n" + line + "\n"
-
-
 def register(root, manifest, apply=False, allow_url_only=False):
     state = validate(root)
     m = json.loads(manifest.read_text(encoding="utf-8"))
@@ -238,31 +228,37 @@ def register(root, manifest, apply=False, allow_url_only=False):
     web = root / "library/references/web"
     source = state["sources"].get(site)
     if source:
-        sd, sb = read_md(source / "index.md")
+        sd, sb = read_md(source / nav_name(source))
     else:
-        source = available(web, slug(urlsplit(site).netloc), site)
-        sd, sb = read_md(root / "templates/source-template.md")
-        sd.update(id=str(uuid.uuid4()), title=title(m.get("site_title"), urlsplit(site).netloc),
-                  domain="web", source_url=site)
-        sb = sb.replace("# タイトル", "# " + heading(sd["title"]), 1)
-        sb = append_line(sb, f"公式参照先: {site}")
+        source_slug = m.get("source_slug") or slug(urlsplit(site).hostname.split(".")[0])
+        require(isinstance(source_slug, str) and SLUG.fullmatch(source_slug), "invalid source_slug")
+        source = available(web, source_slug, site)
+        sd = {"schema_version": 2, "kind": "source", "id": str(uuid.uuid4()),
+              "title": title(m.get("site_title"), urlsplit(site).netloc),
+              "domain": "web", "source_url": site}
+        sb = ""
     page = state["pages"].get(url)
     if page:
-        d, body = read_md(page / "index.md")
+        d, body = read_md(page / resource_name(page))
         require(page.parent == source, "existing page under unexpected source")
     else:
         p = urlsplit(url)
-        name = slug(p.path.strip("/") or "home")
-        if p.query or p.fragment:
-            name += "-" + sha(url.encode())[:12]
+        path_name = re.sub(r"(?:^|/)index(?:\.html?)?$", "", p.path.strip("/"), flags=re.I)
+        path_name = re.sub(r"\.html?$", "", path_name, flags=re.I)
+        name = m.get("page_slug") or slug(p.fragment or path_name or "home")
+        require(isinstance(name, str) and SLUG.fullmatch(name), "invalid page_slug")
         page = available(source, name, url)
-        d, body = read_md(root / "templates/reference-template.md")
-        d.update(id=str(uuid.uuid4()), title=title(m.get("page_title"), url), source_id=sd["id"],
-                 source_url=url, registered_at=now())
-        body = body.replace("# タイトル", "# " + heading(d["title"]), 1)
-        body = append_line(body, f"原典URL: {url}")
-    if requested != url:
-        body = append_line(body, f"指定URL: {requested}")
+        label = title(m.get("page_label"), page.name.replace("-", " ").title())
+        original = title(m.get("page_title"), url)
+        d = {"schema_version": 2, "kind": "reference", "id": str(uuid.uuid4()),
+             "title": sd["title"] + " — " + label, "source_id": sd["id"],
+             "source_url": url, "registered_at": now(), "page_label": label,
+             "original_title": original, "categories": ["web"], "tags": [],
+             "favorite": None, "assets": [], "related_ids": [], "capture_notes": [],
+             "requested_urls": []}
+        body = ""
+    d["requested_urls"] = list(dict.fromkeys(d.get("requested_urls", []) + [requested]))
+    d["capture_notes"] = list(dict.fromkeys(d.get("capture_notes", []) + errors))
     for key in ("categories", "tags"):
         values = m.get(key, [])
         require(string_list(values), f"invalid {key}")
@@ -301,22 +297,26 @@ def register(root, manifest, apply=False, allow_url_only=False):
         if digest in by_hash:
             reused += 1
             continue
-        path = f"assets/{role}-{digest[:16]}.png"
+        path = f"assets/{role}.png"
+        if (page / path).exists() or (page / path) in writes:
+            path = f"assets/{role}-{digest[:16]}.png"
         require(not (page / path).exists() and (page / path) not in writes, "asset filename collision")
         entry = {"path": path, "sha256": digest, "captured_at": captured, "role": role, "viewport": viewport}
         d["assets"].append(entry)
         by_hash[digest] = entry
         writes[page / path] = data
-        body = append_line(body, f"![{role}]({path})")
         new += 1
         if digest in state["hashes"]:
             duplicates.append({"sha256": digest, "existing": state["hashes"][digest]})
-    sb = append_line(sb, f"- [{heading(d['title'])}]({page.name}/index.md)")
-    nav = web / "index.md"
-    nav_body = append_line(nav.read_text(encoding="utf-8"), f"- [{heading(sd['title'])}]({source.name}/index.md)")
-    writes[source / "index.md"] = md_bytes(sd, sb)
-    writes[page / "index.md"] = md_bytes(d, body)
-    writes[nav] = nav_body.encode("utf-8")
+    d["capture_status"] = capture_status(d["assets"])
+    pages = [(p, read_md(p / resource_name(p))[0]) for p in state["pages"].values()
+             if p.parent == source and p != page] + [(page, d)]
+    sources = [(p, read_md(p / nav_name(p))[0],
+                sum(q.parent == p for q in state["pages"].values()))
+               for p in state["sources"].values() if p != source] + [(source, sd, len(pages))]
+    writes[source / nav_name(source)] = md_bytes(sd, render_source(sd, source, pages, sb))
+    writes[page / resource_name(page)] = md_bytes(d, render_page(d, page, body))
+    writes[web / nav_name(web)] = render_web(sources).encode("utf-8")
     writes = {p: data for p, data in writes.items() if not p.exists() or p.read_bytes() != data}
     status = "CAPTURED" if {"desktop", "mobile"} <= roles else ("PARTIAL" if roles else "URL_ONLY")
     if apply and writes:

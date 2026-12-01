@@ -8,6 +8,7 @@ from pathlib import Path
 from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from designmemory import register, validate, read_md, public_url
+from markdown_format import resource_name, analysis_name
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -17,8 +18,12 @@ class RegistrationTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name) / "repo"
         self.root.mkdir()
-        for folder in ("library", "templates"):
-            shutil.copytree(REPO / folder, self.root / folder)
+        for rel in ("library", "library/references", "library/references/web",
+                    "library/references/game", "library/references/graphics",
+                    "library/references/video", "library/creations", "library/knowledge"):
+            folder = self.root / rel
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / (folder.name + "_index.md")).write_text("# fixture\n", encoding="utf-8")
         self.capture = Path(self.tmp.name) / "capture"
         self.capture.mkdir()
         self.manifest = self.capture / "manifest.json"
@@ -52,15 +57,15 @@ class RegistrationTest(unittest.TestCase):
         self.data["favorite"] = True
         result = self.run_register()
         folder = self.root / result["path"]
-        (folder / "analysis.md").write_text("existing analysis", encoding="utf-8")
+        (folder / analysis_name(folder)).write_text("existing analysis", encoding="utf-8")
         del self.data["favorite"]
         Image.new("RGB", (20, 10), "green").save(self.capture / "desktop.png")
         update = self.run_register()
-        d, _ = read_md(folder / "index.md")
+        d, _ = read_md(folder / resource_name(folder))
         self.assertEqual(update["resource_id"], result["resource_id"])
         self.assertTrue(d["favorite"])
         self.assertEqual(len(d["assets"]), 3)
-        self.assertEqual((folder / "analysis.md").read_text(), "existing analysis")
+        self.assertEqual((folder / analysis_name(folder)).read_text(), "existing analysis")
 
     def test_url_only_requires_explicit_fallback(self):
         self.data["assets"] = []
@@ -110,6 +115,24 @@ class RegistrationTest(unittest.TestCase):
         self.assertNotEqual(first["resource_id"], second["resource_id"])
         self.assertNotEqual(first["path"], second["path"])
         self.assertEqual(len(second["cross_resource_duplicates"]), 1)
+
+    def test_metadata_and_markdown_quality(self):
+        self.data.update(site_title="Example | test", source_slug="example", page_label="Home",
+                         page_slug="home", tags=["a|b", "<test>"])
+        result = self.run_register()
+        folder = self.root / result["path"]
+        path = folder / resource_name(folder)
+        raw = path.read_text(encoding="utf-8")
+        self.assertEqual(path.name, "example_home.md")
+        self.assertFalse(raw.startswith("---"))
+        self.assertNotIn("<!--", raw)
+        self.assertNotIn("## 評価", raw)
+        self.assertTrue(raw.endswith("</details>\n"))
+        self.assertLess(raw.index("![Desktop]"), raw.index("<details>"))
+        d, _ = read_md(path)
+        self.assertEqual(d["tags"], ["a|b", "<test>"])
+        self.assertEqual(d["capture_status"], "CAPTURED")
+        self.assertEqual(self.run_register()["changed"], [])
 
     def test_reject_private_or_credential_url(self):
         for url in ("http://127.0.0.1/", "http://localhost/", "https://x.test/",

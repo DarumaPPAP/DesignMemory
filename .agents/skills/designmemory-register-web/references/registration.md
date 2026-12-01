@@ -2,7 +2,7 @@
 
 ## 配置
 
-正式な規約は docs/library-structure.md。Webは library/references/web/<source>/<page>/index.md と同じページ直下の assets/ のみ。カテゴリはMetadata。画像を別フォルダに分散させない。
+正式な規約は docs/library-structure.md。Webは library/references/web/<source>/<page>/<source>_<page>.md と同じページ直下の assets/ のみ。カテゴリはMetadata。画像を別フォルダに分散させない。
 
 サイトは観測した最終URLのoriginで識別し、ページは最終URLの正規化値で識別する。既存ID・評価・分析・画像を保持する。リダイレクト、query、fragmentを勝手に同一ページと仮定しない。CLIはHTTP(S)のscheme/hostの表記を正規化し、query・fragmentを保持する。
 
@@ -16,6 +16,11 @@ capture_web.py が生成するJSONを使用するか、実際のブラウザ取�
   "url": "https://example.com/",
   "site_title": "Example",
   "page_title": "Example Home",
+  "source_slug": "example",
+  "page_slug": "home",
+  "page_label": "Home",
+  "categories": ["web"],
+  "tags": [],
   "assets": [
     {
       "path": "desktop.png",
@@ -41,8 +46,12 @@ python tools/designmemory.py validate
 ## 更新・重複
 
 - URL一致は既存Resource IDを再利用する。名前変更や画像の追加によってIDを変更しない。
-- 同じリソースの同一バイト列は再保存しない。異なる画像はハッシュ付きファイル名で追加し、過去の素材と評価を保持する。
+- 同じリソースの同一バイト列は再保存しない。初回はrole.png、異なる画像はハッシュ付きファイル名で追加し、過去の素材と評価を保持する。
 - 別ページの同一バイト列は重複候補として報告するが、出典を失う自動統合は行わない。
 - 同一origin内でページ名が衝突しても別URLを上書きしない。
 - 原本の取得に失敗した理由を報告する。元の成果物や人間の評価を上書きしない。
 - 一つの作業ブランチで排他的に実行する。同時書き込みはサポートしない。
+
+## 資料品質
+
+source_slug/page_slugは意味のある小文字名、page_labelは短い表示名。既存URLの保存先は維持する。original_titleは取得タイトル。カテゴリ・タグは確認した分類のみ。取得失敗の理由をerrorsに記録し、個別資料にも保持する。末尾の閉じたMetadata v2を使用し、空見出しや作業コメントを生成しない。
