@@ -15,6 +15,7 @@ from PIL import Image
 from markdown_format import (read_md, md_bytes, nav_name, resource_name, analysis_name,
                              capture_status, render_page, render_source, render_web, SLUG)
 from visual_elements import derived_paths
+from design_knowledge import knowledge_names, validate_source
 
 DOMAINS = ("web", "game", "graphics", "video")
 ROLES = {"desktop", "mobile", "desktop-full"}
@@ -181,9 +182,12 @@ def validate(root):
                 w = origin(s.get("source_url"))
                 require(w not in web_sources, f"duplicate site origin: {source}")
                 web_sources[w] = source
+            genre_files = knowledge_names(source) if domain == "web" else set()
             for page in sorted(source.iterdir()):
-                if page.name != nav_name(source):
+                if page.name != nav_name(source) and page.name not in genre_files:
                     leaf(page, "creation" if domain == "creation" else "reference", s["id"], w)
+            if domain == "web":
+                validate_source(source, s)
 
     for domain in DOMAINS:
         group(refs / domain, domain)

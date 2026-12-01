@@ -1,7 +1,7 @@
 # DesignMemory — 作業規約
 
 - 作業前に [基本方針](docs/design-principles.md) と [登録規約](docs/library-structure.md) を読む。
-- [登録規約](docs/library-structure.md#物理構造必須) の Source & Page First（案3）だけを正式な保存構造とする。案1・案2・案4・混在方式は禁止。カテゴリは Metadata と参照専用Indexに限る。
+- [登録規約](docs/library-structure.md#物理構造必須) の Source & Page First（案3）だけを正式な保存構造とする。案1・案2・案4・混在方式は禁止。登録カテゴリは Metadata と参照専用Indexに限る。タイトル直下の所定ジャンル別知識資料は、[知識統合規約](docs/design-knowledge.md) に従う場合のみ許可する。
 - 出典・プロジェクトと個別リソースの所定階層、ファイル名、配置を厳守する。AI Agent は独自の保存ルート、カテゴリフォルダ、ID起点フォルダ、分析分割などの例外を作らない。規約に収まらない場合は登録を中止し、ユーザーの明示承認による規約変更を先に行う。
 - 登録は [templates](templates/readme.md) をレイアウト契約として参照する。WebはCLIの生成処理を使用する。テンプレート自体は登録・検索対象に含めない。
 - Resource ID は固定 UUID v4。実ファイルの内容ハッシュは SHA-256（64桁小文字16進数）。GitのオブジェクトIDとは区別する。
@@ -20,3 +20,5 @@
 
 - 登録済みWebの視覚分析は [.agents/skills/designmemory-analyze/SKILL.md](.agents/skills/designmemory-analyze/SKILL.md) と tools/analyze.py を使う。実画像を確認できない場合は分析しない。観測・解釈・技法を分離し、本人評価と登録Metadataは変更しない。分析は対象の *_analysis.md に追記する。
 - 新規Web分析は全体Layout・領域間の関係・個別要素の3層方式（analysis_version:3）を使用。元画像を変更せず、CLIによるLayout Map・Wireframe・番号付き要素マップ・Cropのみ assets/ 直下に追加できる。派生画像は分析Metadataのrunsで管理し、登録Assets・本人評価と混同しない。詳細は[分析規約](docs/visual-analysis.md)。
+
+- 知識統合は [designmemory-distill](.agents/skills/designmemory-distill/SKILL.md) を使う。ページ分析・素材・登録Metadataを維持し、タイトル×ジャンルの技法を重複なく整理する。既存分析Runへの根拠参照と実画像を必須とし、本人評価は変更しない。

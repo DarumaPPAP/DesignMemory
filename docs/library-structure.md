@@ -34,7 +34,7 @@ web/
 
 - 個別リソース直下は個別Markdown、任意の assets/、任意の対応する *_analysis.md のみ。
 - assets/ は実ファイルがある場合だけ作成し、直下に格納する。空フォルダ・空分析は作らない。
-- 案1（Category First）、案2（Source Firstのカテゴリ分割）、案4（ID起点）、混在方式、独自例外は禁止。分類はMetadataと参照用Indexのみ。UUIDは識別子であって保存階層ではない。
+- 案1（Category First）、案2（Source Firstのカテゴリ分割）、案4（ID起点）、混在方式、独自例外は禁止。登録分類はMetadataと参照用Indexのみ。タイトル別デザイン知識の所定ジャンル資料は例外でなく、以下の明示規約に従う補助資料。UUIDは識別子であって保存階層ではない。
 - 管理用の docs/、templates/、indexes/、schemas/、.agents/skills/、tools/ は登録先ではない。構造変更にはユーザーの明示承認が必要。
 
 ## 命名
@@ -47,7 +47,7 @@ web/
 
 ## Markdownのレイアウト
 
-サイトIndexはサイト名・原典リンク・登録ページ一覧に専念する。ページ名そのものを個別資料へのリンクとし、取得状態とDesktop/Mobileの有無を表示する。
+サイトIndexはサイト名・原典リンク・登録ページ一覧と、存在するタイトル別デザイン知識への案内に専念する。ページ名そのものを個別資料へのリンクとし、取得状態とDesktop/Mobileの有無を表示する。
 
 個別資料は簡潔なタイトル、サイト一覧/原典へのリンク、実物のプレビュー（ある場合のみ）、取得情報、任意の評価・補足・分析リンクの順。テンプレートの作業指示、空見出し、仮値を生成しない。取得不能の理由は個別資料に保持する。画像がないときはプレビューを生成しない。
 
@@ -100,3 +100,7 @@ Assetsのpathは当該資料からの相対パス assets/<filename> のみ。sha
 案3の assets/ 直下に CLI生成の analysis-r<run番号>-*.png を許可する。登録Assets表ではなく、対応する分析Markdownのruns[].derivedを唯一の正本とする。元画像を変更・上書きせず、由来と座標・SHA-256を記録する。未登録・未所有の派生画像は禁止。登録状態や資産数に算入しない。分析用サブフォルダは作らない。
 
 分析v3では同一の assets/ 直下に Layout Map と Wireframe（analysis-r<run番号>-<evidence>-layout-map.png / -wireframe.png）も許可する。分析Runに帰属し、元画像・領域座標・描画レシピ・SHA-256を保持する。旧Runはそのまま維持する。詳細は[分析規約](visual-analysis.md)。
+
+## タイトル別デザイン知識（Webのみ）
+
+[知識統合規約](design-knowledge.md) に従い、タイトル直下の `<source>_<genre>.md`（layout / ui-design / texture-material / visual-identity / visual-effects）を許可する。ページ資料・分析・assetsは案3を維持する。知識資料は kind:design-knowledge の補助資料で登録エントリ数に含めない。実物・ページ別分析のRunへの参照を必須とし、画像を重複保存しない。タイトルIndexに存在するジャンルだけを案内する。

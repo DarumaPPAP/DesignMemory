@@ -9,6 +9,7 @@
 | [creation-template.md](creation-template.md) | 成果物の `<project>_<creation>.md` |
 | [knowledge-template.md](knowledge-template.md) | 知識資料の `<document>.md` |
 | [analysis-template.md](analysis-template.md) | 対応する `*_analysis.md` |
+| [design-knowledge-template.md](design-knowledge-template.md) | タイトル直下の `<source>_<genre>.md` |
 
 Metadata v2は文書末尾の折りたたみ表のみ。値はインラインJSONで型を保持します。実登録時は実データのある節のみを生成します。テンプレート内の画像・リンク・仮値は説明用です。
 

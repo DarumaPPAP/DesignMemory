@@ -34,3 +34,7 @@ Metadataのkindはanalysis、resource_idは既存UUID、runsは時系列の分�
 ## 初期検証
 
 bluearchive/home、gakuen-idolmaster/home、gakuen-idolmaster/systemの既存画像で再分析し、旧Run・登録Metadata・元画像を維持する。未観測事項を明示する。同一Manifestの再適用、範囲外座標、派生ファイル改変、URL_ONLYを検証する。
+
+## タイトル横断の知識整理
+
+ページ別分析は証拠として維持する。再利用可能な技法の統合は [designmemory-distill](../.agents/skills/designmemory-distill/SKILL.md) の責務。タイトル別・ジャンル別の知識資料とページRunを区別する。詳細は[知識統合規約](design-knowledge.md)。

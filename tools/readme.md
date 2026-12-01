@@ -37,3 +37,7 @@ python tools/analyze.py validate
 分析CLIはWebの登録済みPNGのみ対応。既存Run・素材・登録Metadataを維持する。CLIはEvidenceの整合性を検証するが、観測文章の正しさは実画像と照合する。
 
 新規分析は analysis_version:3 のMacro/Meso/Micro Manifestを使用する。Layout Map、Wireframe、番号付き要素マップとCropはCLIが生成する。v2の既存Runは変更せず検証する。旧分析は読み取り互換で保持し、新規分析には使用しない。派生画像は登録Assets表から分離し、分析Validatorはピクセルとレシピを照合する。
+
+## タイトル別デザイン知識
+
+[designmemory-distill](../.agents/skills/designmemory-distill/SKILL.md) に従い知識資料を手動編集する。登録Validator（designmemory.py validate）がジャンル資料の所属・技法ID・根拠Run・画像Hash・相対リンクを検証し、分析Validatorが元の分析Runを検証する。専用生成CLI・意味的重複判定は未実装。

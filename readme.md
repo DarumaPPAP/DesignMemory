@@ -19,6 +19,6 @@
 - [ファイル構造・登録規約](docs/library-structure.md)
 - [プロダクトの基本方針](docs/design-principles.md)
 
-Web登録Skillと登録・検証CLIを用意しています。[Web登録の使い方](tools/readme.md)。実URLを使ったWorkでのE2Eは未実施です。[デザイン分析Skill](docs/visual-analysis.md) は登録済みWebの静止画像に対応します。検索・活用Skill、Web Portal、自動一括分析は未実装です。
+Web登録Skillと登録・検証CLIを用意しています。[Web登録の使い方](tools/readme.md)。実URLのWork検証で登録・分析を確認しています。[デザイン分析Skill](docs/visual-analysis.md) は登録済みWebの静止画像に対応します。[知識統合Skill](docs/design-knowledge.md) は既存分析からタイトル別ジャンル資料を整理します。検索・活用Skill、Web Portal、自動一括分析は未実装です。
 
 このリポジトリは非公開の個人用資産基盤です。第三者の素材・文章・コードには元の権利と利用条件が適用されます。リポジトリ全体に共通の再配布ライセンスは設定しません。

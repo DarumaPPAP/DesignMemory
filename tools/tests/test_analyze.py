@@ -246,6 +246,57 @@ class AnalysisTest(unittest.TestCase):
         self.assertTrue(all((self.folder/k).read_bytes()==v for k,v in data.items()))
         self.assertEqual(validate_all(self.root)["runs"],2)
 
+    def test_title_knowledge_provenance_and_registration(self):
+        from markdown_format import md_bytes, nav_name
+        from design_knowledge import validate_source
+        result=self.run_append()
+        folder=self.folder
+        source=folder.parent
+        index=source/nav_name(source)
+        sd,body=read_md(index)
+        doc=source/(source.name+"_layout.md")
+        d=next(r for r in result["derived"] if r["kind"]=="wireframe")
+        link=folder.name+"/"+d["path"]
+        analysis=folder.name+"/"+self.analysis_path.name
+        meta={"schema_version":2,"kind":"design-knowledge","source_id":sd["id"],
+              "genre":"layout","title":sd["title"]+" — Layout",
+              "items":[{"id":"panel-layout","name":"Panel layout","scope":"page",
+              "evidence":[{"page":folder.name,"resource_id":self.resource["id"],
+                           "run_id":result["run_id"],"path":d["path"],"sha256":d["sha256"]}]}]}
+        text="# "+meta["title"]+"\n\n[Title]("+index.name+")\n\n## Panel layout\n\n"
+        text+="![Panel]("+link+")\n\n"
+        for label in ("観測した特徴","抽出した技法（解釈）","応用方法","適用上の注意"):
+            text+="**"+label+"**\n\nFixture.\n\n"
+        text+="**根拠**\n\n[Analysis]("+analysis+") / [Image]("+link+")\n"
+        doc.write_bytes(md_bytes(meta,text))
+        with self.assertRaisesRegex(ValueError,"index link"):
+            validate(self.root)
+        index.write_bytes(md_bytes(sd,body+"\n## デザイン知識\n\n[Layout]("+doc.name+")\n"))
+        self.assertEqual(validate_source(source,sd),1)
+        self.assertEqual(validate_all(self.root)["runs"],1)
+        before=doc.read_bytes()
+        register(self.root,self.capture/"manifest.json",True)
+        self.assertEqual(doc.read_bytes(),before)
+        self.assertEqual(validate_source(source,sd),1)
+        meta["items"][0]["evidence"][0]["sha256"]="0"*64
+        doc.write_bytes(md_bytes(meta,text))
+        with self.assertRaisesRegex(ValueError,"run/hash"):
+            validate(self.root)
+        doc.write_bytes(before)
+        meta["items"][0]["evidence"][0]["sha256"]=d["sha256"]
+        meta["items"][0]["scope"]="cross-page"
+        doc.write_bytes(md_bytes(meta,text))
+        with self.assertRaisesRegex(ValueError,"scope"):
+            validate(self.root)
+        doc.write_bytes(before)
+        meta["items"][0]["scope"]="page"
+        meta["items"][0]["evidence"][0]["page"]="../outside"
+        doc.write_bytes(md_bytes(meta,text))
+        with self.assertRaisesRegex(ValueError,"evidence page"):
+            validate(self.root)
+        doc.write_bytes(before)
+        self.assertEqual(validate_all(self.root)["runs"],1)
+
     def test_url_only_rejected(self):
         manifest = self.capture / "url-only.json"
         manifest.write_text(json.dumps({"requested_url": "https://example.com/news",
