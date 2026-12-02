@@ -42,3 +42,7 @@ Layoutは全体・領域間の構成。UIは操作対象・情報表示・状態
 [動的観測手順](references/dynamic-observation.md) を使用する。静的v3はそのまま維持。元動画を実際に観測し、必要な場合に音声を試聴できる環境でのみ記述する。時系列の状態、Trigger、UI Motion、Feedback、画面演出、VFX、SFX、Transitionは実録画と操作記録に紐付ける。動画を直接取得できない環境ではフレーム観測の範囲を明示し、映像の連続挙動・音声の推定を禁止する。録画入力の許可変更は元動画・CLI生成フレーム・分析Index・ジャンル別資料・タイトルIndexのみ（初回分析リンクは既存規則）。登録Assets・静的取得範囲・本人評価は変更しない。
 
 分析対象は `web/<device>/<source>/<page>`。端末別にRunと資料を作る。PC/Mobile比較を求められた場合も別Runを参照して比較する。静的Runのresponsive欄に別端末の観測を混在させない。録画deviceは登録先と一致させる。
+
+## 資料の書式
+
+[テンプレート利用ガイド](../../../templates/template-guide.md) と [ジャンル別記入例](../../../templates/page-analysis-template.md) を参照し、対象ジャンルの観測内容だけをManifestへ入力する。CLIはrender/の書式から生成するため、Agentは見出しやMarkdownレイアウトを独自に作らない。生成資料のH1/H2/H3、画像と観測の対応、空欄・仮値・重複の有無を確認する。

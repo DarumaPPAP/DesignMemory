@@ -140,3 +140,5 @@ assets/直下に desktop-scroll-001.png / mobile-scroll-001.png 等、原則取�
 - `pc` はdesktop系role、`mobile` はmobile系roleのみ。Full Page・Detail・動画・分析・タイトル別知識も端末内に閉じる。別端末の取得不足は当該端末の状態に影響しない。
 - 端末Indexにはその端末のサイトだけを掲載。Web IndexはPC/Mobileの入口。旧web/<source>/<page>は新規登録不可。比較は両資料への参照で行い、既存Runを混在させない。
 - 初期化は今回限りのユーザー承認による登録データ削除。以降の再登録では旧素材を保持する。
+
+Web文書の書式は [テンプレート利用ガイド](../templates/template-guide.md) とCLIの実テンプレートで共通化する。新規資料ではH4以下を使わず、空セクション・仮値・指示文を保存しない。Metadata v2は末尾の正本を維持する。

@@ -66,3 +66,7 @@ Validatorは生成本文・ジャンルの所属とRun ID、Indexのリンクと
 ## 動的Run
 
 静的なanalysis_version:3に加え、analysis_version:4（recorded-sequence）を使用できる。録画の元バイト・実フレーム・サンプルの動画先頭フレーム基準時刻・操作記録・観測文・解釈・応用・限界を保持する。静的最新取得世代と混同せずタイトルIndexでは「別録画」と表示。既存v1/v2/v3と描画Recipeは変更しない。[動的分析規約](dynamic-analysis.md) と [動的観測手順](../.agents/skills/designmemory-analyze/references/dynamic-observation.md) を参照。
+
+## 生成テンプレート
+
+[テンプレート利用ガイド](../templates/template-guide.md) に従う。4ジャンルの正規出力は `templates/render/genre-*.md` と共通Run・項目テンプレートを観測Manifestから生成する。新規生成はH1=文書、H2=Run、H3=具体的な領域・要素。Macro/Mesoの領域名もH3、時系列のフレーム時刻は太字。Run共通の動的制約を同一ジャンル内で要素ごとに繰り返さない。Manifest・画像・Run番号・ID・ピクセルレシピは変更しない。旧v1/v2の入力読み取り互換を維持する。今回は登録データ初期化後の空ライブラリを対象とし、旧genre-v1の生成済み本文を新書式に移行するCLIは追加しない。

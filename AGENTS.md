@@ -35,3 +35,5 @@
 - 動的Run（analysis_version:4）は元動画とCLI生成フレームを同一assets/直下に保持し、既存分析Indexに追記する。静的Runはv3を維持。録画の時刻・操作ログ・試聴記録の根拠を区別し、画像だけから音声や動きの正確な時間を断定しない。録画・音声の収録許可、個人情報・認証情報、正常画面を確認する。
 
 - Webは `library/references/web/pc/<source>/<page>/` と `library/references/web/mobile/<source>/<page>/` のみ。端末別にsource・resource UUID、取得状態、分析、Distillを独立させる。登録Manifestのdeviceはpc/mobile必須。録画のdevice（desktop/mobile）は登録先と一致させる。別端末の素材・Runを混入させない。PC/Mobile比較は双方の資料を参照する比較作業として行い、一方のRunへ混在させない。ユーザーの2026-12-02の明示指示による初期化以降の新規データには従来の保持規則を適用する。
+
+- 資料の見出し・段落・表示順は [テンプレート利用ガイド](templates/template-guide.md) を必須とする。Webの登録/分析本文は `templates/render/` をCLIが直接使用し、Agentは観測Manifestを作成する。H1は1つ、H2は大項目/Run、H3は具体的対象、H4以下は新規Web資料に使用しない。Distillは [知識テンプレート](templates/design-knowledge-template.md) とValidatorの順序契約に従う。旧形式の分析本文・Metadataは変更しない。

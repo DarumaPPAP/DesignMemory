@@ -1,50 +1,14 @@
-# サイト名 — ページ名：デザイン分析 — UI
+# ページ別分析 — テンプレート選択
 
-[分析Index](example_home_analysis_index.md)
+ページ別の各ジャンルは共通の [Run書式](render/analysis-run.md) と [分析項目書式](render/analysis-item.md) から生成します。観測内容の書き方は対象ジャンルの例を使用してください。
 
-静止画像の観測に基づく。Run別の取得範囲・制約・分析マップは分析Indexを参照。
-
-## Run 1
-
-### 個別デザイン要素の分析（Micro）
-
-#### 01. 装飾付きカードフレーム
-
-Web UI
-
-![カードフレーム](assets/analysis-r01-01-card-frame-e1.png)
-
-[元画像](assets/desktop.png) の切り抜き
-
-**観測した表現**
-
-- **形状：** 確認した輪郭・段差など。
-- **表面処理：** 確認した罫線・面・余白など。
-
-**ニュアンス・解釈（仮説）**
-
-観測から導いた印象。
-
-**応用方法**
-
-別のデザインでの具体的な組み立て方。
-
-**適用上の注意**
-
-技法に固有の制約。
-
----
-
-<details>
-<summary>Metadata / 登録情報</summary>
-
-| 項目 | 値 |
+| ジャンル | 記入例 |
 |---|---|
-| schema_version | `2` |
-| kind | `"page-analysis"` |
-| resource_id | `null` |
-| genre | `"ui"` |
-| title | `"サイト名 — ページ名：デザイン分析 — UI"` |
-| run_ids | `[]` |
+| Layout | [全体構成・領域の関係](genres/layout.md) |
+| UI | [操作対象・状態・反応](genres/ui.md) |
+| Effect | [演出・時間変化・音声](genres/effect.md) |
+| Visual Design | [視覚表現・質感・世界観](genres/visual-design.md) |
 
-</details>
+[共通規約](template-guide.md) / [テンプレート一覧](readme.md)
+
+実際のMarkdownは観測Manifestを入力したCLIが生成します。この選択表を分析資料に転載しません。
