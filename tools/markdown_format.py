@@ -115,7 +115,7 @@ def render_page(d, folder, previous=""):
              f"[サイト一覧](../{nav_name(folder.parent)}) / [公式ページ](<{d['source_url']}>)", ""]
     if d["assets"]:
         lines += ["## プレビュー", ""]
-        labels = {"desktop": "Desktop", "mobile": "Mobile", "desktop-full": "Full Page"}
+        labels = {"desktop": "Desktop", "mobile": "Mobile", "desktop-full": "Desktop Full Page"}
         reviews = d.get("capture_reviews", {})
         geometry = d.get("capture_geometry", {})
         latest = set(d.get("latest_capture", [a["path"] for a in d["assets"]]))
@@ -125,7 +125,7 @@ def render_page(d, folder, previous=""):
                 return base_role(role).title()+" — Scroll "+role.rsplit("-",1)[1]
             return labels.get(role,"Mobile Full Page" if role=="mobile-full" else role)
         def order(a):
-            return (base_role(a["role"])!="desktop",a["role"].endswith("-full"),
+            return (not a["role"].endswith("-full"),base_role(a["role"])!="desktop",
                     geometry.get(a["path"],{}).get("y",0),a["role"])
         def preview(a):
             label=label_for(a)

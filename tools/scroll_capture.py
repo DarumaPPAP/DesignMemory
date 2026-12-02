@@ -5,6 +5,8 @@ import time
 VIEWPORTS = ("desktop", "mobile")
 MAX_FRAMES = 40
 MAX_SECONDS = 120
+MAX_FULL_PIXELS = 24_000_000
+MAX_FULL_EDGE = 32_767
 
 
 def require(ok, message):
@@ -107,8 +109,29 @@ def traverse(page,role,emit,max_frames=MAX_FRAMES,max_seconds=MAX_SECONDS):
         emit(role if n==0 else f"{role}-scroll-{n:03d}",current)
         require(measure(page)==current,"scroll geometry changed during screenshot")
         if y+vh>=h:
-            return
+            return current
         previous,previous_height=y,vh
         page.evaluate("(y) => window.scrollTo({top: y, left: 0, behavior: 'instant'})",
                       min(h-vh,y+max(1,int(vh*0.8))))
     raise ValueError("scroll capture frame limit; bottom not reached")
+
+
+def capture_full_after_scroll(page, role, bottom, emit):
+    """A native full-page screenshot after successful traversal, not a stitched image."""
+    require(role in VIEWPORTS, "invalid full-page role")
+    require(bottom["y"] + bottom["height"] == bottom["document_height"],
+            "full page requires completed traversal")
+    page.evaluate("window.scrollTo({top: 0, left: 0, behavior: 'instant'})")
+    top = settle(page)
+    require(top["y"] == 0, "full page top unreachable")
+    require(all(top[k] == bottom[k] for k in ("width", "height", "document_height")),
+            "full page geometry changed after traversal")
+    w, h = top["width"], top["document_height"]
+    require(w > 0 and h > 0, "invalid full-page geometry")
+    if h == top["height"]:
+        return "viewport-equivalent"
+    require(max(w, h) <= MAX_FULL_EDGE and w*h <= MAX_FULL_PIXELS,
+            "full page exceeds pixel/edge budget")
+    emit(role+"-full", top, True)
+    require(measure(page) == top, "full page geometry changed during screenshot")
+    return "captured"

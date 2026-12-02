@@ -7,8 +7,8 @@ import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from designmemory import now, origin, public_url, sha
-from scroll_capture import traverse, settle, measure, MAX_FRAMES
+from designmemory import now, origin, public_url, sha, MAX_IMAGE
+from scroll_capture import traverse, measure, capture_full_after_scroll, MAX_FRAMES
 
 
 def public_network(url):
@@ -20,7 +20,7 @@ def public_network(url):
     return normalized
 
 
-def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=False):
+def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=True):
     from playwright.sync_api import sync_playwright
 
     requested = public_network(url)
@@ -69,6 +69,9 @@ def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=Fal
                         if public_url(page.url) != final or measure(page) != measured:
                             (output / name).unlink(missing_ok=True)
                             raise ValueError("page URL or geometry changed during capture")
+                        if (output / name).stat().st_size > MAX_IMAGE:
+                            (output / name).unlink(missing_ok=True)
+                            raise ValueError("PNG exceeds registration size limit")
                         manifest["assets"].append({"path": name, "role": kind, "captured_at": now(),
                                                    "viewport": {"width": measured["width"], "height": measured["height"]},
                                                    "scroll": {"y": measured["y"], "document_height": measured["document_height"]},
@@ -76,18 +79,19 @@ def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=Fal
                                                        "sha256": sha((output / name).read_bytes()),
                                                        "url": final, "cookie": "unknown",
                                                        "overlay": "unknown", "note": ""}})
+                    bottom = None
                     try:
-                        traverse(page,role,screenshot,max_frames=max_frames)
+                        bottom = traverse(page,role,screenshot,max_frames=max_frames)
                     except Exception as e:
                         manifest["errors"].append(role+" scroll: "+str(e)[:300])
-                    if full_page:
+                    if bottom is None:
+                        manifest["errors"].append(role+"-full: traversal incomplete")
+                    elif not full_page:
+                        if bottom["document_height"] != bottom["height"]:
+                            manifest["errors"].append(role+"-full: explicitly disabled; detail fallback")
+                    else:
                         try:
-                            page.evaluate("window.scrollTo({top: 0, left: 0, behavior: 'instant'})")
-                            measured=settle(page)
-                            if measured["y"]==0 and measured["document_height"]<=12000:
-                                screenshot(role+"-full",measured,True)
-                            else:
-                                manifest["errors"].append(role+"-full: exceeds safe height or top unreachable")
+                            capture_full_after_scroll(page,role,bottom,screenshot)
                         except Exception as e:
                             manifest["errors"].append(role+"-full: "+str(e)[:300])
                     if role == "desktop":
@@ -121,7 +125,10 @@ if __name__ == "__main__":
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--interactive", action="store_true")
     parser.add_argument("--max-frames", type=int, choices=range(1,MAX_FRAMES+1), default=MAX_FRAMES, metavar="1-40")
-    parser.add_argument("--full-page", action="store_true")
+    full = parser.add_mutually_exclusive_group()
+    full.add_argument("--full-page", dest="full_page", action="store_true", help="capture full page (default)")
+    full.add_argument("--no-full-page", dest="full_page", action="store_false", help="explicit detail-only fallback")
+    parser.set_defaults(full_page=True)
     args = parser.parse_args()
     try:
         print(capture(args.url,args.output,args.interactive,args.max_frames,args.full_page))

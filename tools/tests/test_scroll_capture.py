@@ -2,7 +2,7 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from scroll_capture import traverse,coverage
+from scroll_capture import traverse,coverage,capture_full_after_scroll
 
 
 class FakePage:
@@ -45,3 +45,33 @@ class ScrollTest(unittest.TestCase):
         self.assertEqual(coverage(assets,geometry)["desktop"]["state"],"complete")
         geometry["a"]["document_height"]=15
         self.assertEqual(coverage(assets,geometry)["desktop"]["state"],"partial")
+
+
+    def test_full_page_after_traversal(self):
+        p=FakePage(31,10)
+        shots=[]
+        bottom=traverse(p,"mobile",lambda role,g:shots.append((role,g)))
+        self.assertEqual(bottom["y"],21)
+        status=capture_full_after_scroll(p,"mobile",bottom,lambda role,g,full:shots.append((role,g,full)))
+        self.assertEqual(status,"captured")
+        self.assertEqual(shots[-1],("mobile-full",{"y":0,"document_height":31,"width":20,"height":10},True))
+        self.assertEqual(p.y,0)
+
+    def test_short_page_does_not_duplicate_full(self):
+        p=FakePage(10,10)
+        bottom=traverse(p,"desktop",lambda role,g:None)
+        self.assertEqual(capture_full_after_scroll(p,"desktop",bottom,lambda *a:self.fail("duplicate screenshot")),
+                         "viewport-equivalent")
+
+    def test_full_page_budget_and_changed_geometry(self):
+        p=FakePage(40000,10)
+        bottom={"y":39990,"height":10,"document_height":40000,"width":20}
+        with self.assertRaisesRegex(ValueError,"pixel/edge budget"):
+            capture_full_after_scroll(p,"desktop",bottom,lambda *a:self.fail("oversized capture"))
+        p=FakePage(31,10)
+        bottom=traverse(p,"desktop",lambda role,g:None)
+        p.height=32
+        with self.assertRaisesRegex(ValueError,"geometry changed"):
+            capture_full_after_scroll(p,"desktop",bottom,lambda *a:self.fail("unstable capture"))
+        with self.assertRaisesRegex(ValueError,"completed traversal"):
+            capture_full_after_scroll(p,"desktop",dict(bottom,y=0),lambda *a:self.fail("partial capture"))
