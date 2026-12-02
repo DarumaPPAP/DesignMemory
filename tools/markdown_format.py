@@ -263,7 +263,7 @@ def render_page(d, folder, previous=""):
             lines += ["</details>",""]
     lines += ["## 取得情報", "", "| 項目 | 内容 |", "|---|---|",
               f"| ページ | {visible(d['page_label'])} |",
-              "| 種別 | Webリファレンス |",
+              f"| 種別 | Webリファレンス（{d['device']}） |",
               f"| 取得状態 | {resource_status(d)} |"]
     if "scroll_coverage" in d:
         for role, item in d["scroll_coverage"].items():
@@ -288,16 +288,15 @@ def render_page(d, folder, previous=""):
 
 def render_source(sd, folder, pages, previous="", analysis_overrides=None):
     lines = ["# " + visible(sd["title"]), "",
-             f"[Web一覧](../web_index.md) / [公式サイト](<{sd['source_url']}>)", "",
-             "## 登録ページ一覧", "", "| ページ | Desktop | Mobile | 取得状態 |",
-             "|---|:---:|:---:|---|"]
+             f"[{sd['device'].upper()}一覧](../{nav_name(folder.parent)}) / [公式サイト](<{sd['source_url']}>)", "",
+             "## 登録ページ一覧", "", "| ページ | 取得範囲 | 取得状態 |",
+             "|---|:---:|---|"]
     for path, d in sorted(pages, key=lambda pair: (pair[0].name != "home", pair[0].name)):
         roles = {a.get("role") for a in d["assets"]}
-        desktop = d.get("scroll_coverage",{}).get("desktop",{}).get("state","旧取得" if "desktop" in roles else "—")
-        mobile = d.get("scroll_coverage",{}).get("mobile",{}).get("state","旧取得" if "mobile" in roles else "—")
+        role = "desktop" if sd["device"] == "pc" else "mobile"
+        state = d.get("scroll_coverage",{}).get(role,{}).get("state","旧取得" if role in roles else "—")
         lines.append(f"| [{visible(d['page_label'])}]({path.name}/{resource_name(path)}) | "
-                     f"{desktop} | "
-                     f"{mobile} | {resource_status(d)} |")
+                     f"{state} | {resource_status(d)} |")
     navigation = analysis_navigation(pages, analysis_overrides)
     if navigation:
         lines += ["", navigation]
@@ -306,8 +305,8 @@ def render_source(sd, folder, pages, previous="", analysis_overrides=None):
     return "\n".join(lines).rstrip() + "\n"
 
 
-def render_web(sources):
-    lines = ["# Webリファレンス", "", "| サイト | 登録ページ |", "|---|---:|"]
+def render_web(sources, device):
+    lines = ["# Webリファレンス — " + ("PC" if device == "pc" else "Mobile"), "", "[Web一覧](../web_index.md)", "", "| サイト | 登録ページ |", "|---|---:|"]
     for folder, sd, count in sorted(sources, key=lambda item: item[0].name):
         lines.append(f"| [{visible(sd['title'])}]({folder.name}/{nav_name(folder)}) | {count} |")
     return "\n".join(lines) + "\n"

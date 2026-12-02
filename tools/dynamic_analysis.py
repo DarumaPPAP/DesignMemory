@@ -140,7 +140,8 @@ def validate_manifest(resource, m, info):
     require(fields(c, ("sha256","url","end_url","captured_at","device","method","review","playback_reviewed","audio_reviewed"))
             and isinstance(c["sha256"],str) and DIGEST.fullmatch(c["sha256"])
             and c["url"] == resource["source_url"]
-            and c["device"] in ("desktop","mobile") and text(c["method"])
+            and c["device"] == {"pc":"desktop","mobile":"mobile"}.get(resource.get("device"))
+            and text(c["method"])
             and type(c["playback_reviewed"]) is bool and type(c["audio_reviewed"]) is bool, "invalid capture provenance")
     if c["end_url"] is not None:
         require(isinstance(c["end_url"],str) and not re.search(r"[\s\\\x00-\x1f]",c["end_url"]), "invalid end URL")
