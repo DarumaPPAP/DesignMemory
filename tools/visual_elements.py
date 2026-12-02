@@ -4,7 +4,7 @@ import io
 import re
 from PIL import Image, ImageChops, ImageDraw
 
-from markdown_format import analysis_name, read_md, visible
+from markdown_format import analysis_file, read_md, visible, GENRES
 from visual_layout import validate_layout, layout_recipes, render_layout, render_groups
 
 ASPECTS = {"layout", "ui", "shape", "color", "texture", "surface", "typography",
@@ -91,7 +91,9 @@ def validate_manifest(folder, resource, manifest):
     used, names = set(), set()
     for el in elements:
         require(isinstance(el, dict) and set(el) <= {"id", "name", "scope", "regions",
-                "features", "nuance", "application", "constraints", "limitations"}, "invalid element fields")
+                "features", "nuance", "application", "constraints", "limitations", "genre"}, "invalid element fields")
+        require("genre" not in el or (manifest["analysis_version"] == 3 and el["genre"] in GENRES),
+                "invalid primary analysis genre")
         key = el.get("id")
         require(isinstance(key, str) and SLUG.fullmatch(key) and len(key) <= 48
                 and key not in names, "invalid/duplicate element slug")
@@ -207,7 +209,7 @@ def generate(manifest, images, run_number):
 
 def derived_paths(folder, resource):
     """Registration validator: allow only owned, hashed, flat derived files."""
-    path = folder / analysis_name(folder)
+    path = analysis_file(folder)
     if not path.exists() and not path.is_symlink():
         return set()
     require(path.is_file() and not path.is_symlink(), "invalid analysis file")

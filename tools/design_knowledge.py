@@ -1,11 +1,8 @@
 """Validate title-level distilled design knowledge; page analyses remain the evidence."""
 import hashlib
 import re
-from markdown_format import read_md, visible, nav_name, resource_name, analysis_name, SLUG
-
-GENRES = ("layout", "ui-design", "texture-material", "visual-identity", "visual-effects")
-LABELS = {"layout": "Layout", "ui-design": "UI Design", "texture-material": "Texture & Material",
-          "visual-identity": "Visual Identity", "visual-effects": "Visual Effects"}
+from markdown_format import (read_md, visible, nav_name, resource_name, analysis_file, SLUG,
+                             GENRES, GENRE_LABELS as LABELS)
 
 
 def require(ok, message):
@@ -86,7 +83,7 @@ def validate_source(source, sd):
                 folder=source/page
                 require(folder.is_dir() and not folder.is_symlink(), "missing evidence page")
                 if page not in cache:
-                    reg, analysis = folder/resource_name(folder), folder/analysis_name(folder)
+                    reg, analysis = folder/resource_name(folder), analysis_file(folder)
                     require(reg.is_file() and not reg.is_symlink() and analysis.is_file()
                             and not analysis.is_symlink(), "missing evidence analysis")
                     resource,_=read_md(reg)
@@ -113,7 +110,7 @@ def validate_source(source, sd):
                 seen.add(pair)
                 pages.add(page)
                 image_link=page+"/"+rel
-                analysis_link=page+"/"+analysis_name(folder)
+                analysis_link=page+"/"+analysis_file(folder).name
                 require(image_link in section_links and analysis_link in section_links,
                         "missing technique evidence link")
                 allowed.update((image_link,analysis_link))

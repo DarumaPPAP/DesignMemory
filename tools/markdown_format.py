@@ -8,6 +8,8 @@ MARKER = "<details>\n<summary>Metadata / 登録情報</summary>\n\n"
 HEADER = "| 項目 | 値 |\n|---|---|\n"
 ASSET_HEADER = "| path | role | sha256 | captured_at | viewport |\n|---|---|---|---|---|\n"
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+GENRES = ("layout", "ui", "effect", "visual-design")
+GENRE_LABELS = {"layout": "Layout", "ui": "UI", "effect": "Effect", "visual-design": "Visual Design"}
 
 
 def cell(value):
@@ -95,8 +97,57 @@ def resource_name(folder, kind="reference"):
     return resource_stem(folder, kind) + ".md"
 
 
-def analysis_name(folder, kind="reference"):
+def legacy_analysis_name(folder, kind="reference"):
     return resource_stem(folder, kind) + "_analysis.md"
+
+
+def analysis_name(folder, kind="reference"):
+    if kind == "reference" and folder.parent.parent.name == "web":
+        return resource_stem(folder, kind) + "_analysis_index.md"
+    return legacy_analysis_name(folder, kind)
+
+
+def analysis_file(folder):
+    current = folder / analysis_name(folder)
+    legacy = folder / legacy_analysis_name(folder)
+    if current != legacy and (current.exists() or current.is_symlink()) and (legacy.exists() or legacy.is_symlink()):
+        raise ValueError("duplicate analysis index and legacy document")
+    return legacy if legacy.exists() or legacy.is_symlink() else current
+
+
+def page_genre_name(folder, genre):
+    return resource_stem(folder) + "_" + genre + ".md"
+
+
+def analysis_summary(meta):
+    names = []
+    for run in reversed(meta["runs"]):
+        for element in run.get("element_manifest", {}).get("elements", []):
+            name = element["name"]
+            if name not in names:
+                names.append(name)
+    return " / ".join(names[:6]) or "旧形式の分析記録"
+
+
+def analysis_navigation(pages):
+    rows = []
+    for path, d in sorted(pages, key=lambda pair: (pair[0].name != "home", pair[0].name)):
+        index = path / analysis_name(path)
+        if not index.is_file():
+            continue
+        meta, _ = read_md(index)
+        if meta.get("document_format") != "genre-v1":
+            continue
+        links = []
+        for genre in GENRES:
+            name = page_genre_name(path, genre)
+            links.append(f"[{GENRE_LABELS[genre]}]({path.name}/{name})" if (path/name).is_file() else "—")
+        rows.append(f"| [{visible(d['page_label'])}]({path.name}/{index.name}) | "
+                    + " | ".join(links) + f" | {visible(analysis_summary(meta))} |")
+    if not rows:
+        return ""
+    return "\n".join(["## ページ別分析", "", "| ページ / 分析Index | Layout | UI | Effect | Visual Design | 主な分析対象 |",
+                      "|---|---|---|---|---|---|", *rows])
 
 
 def capture_status(assets):
@@ -165,8 +216,8 @@ def render_page(d, folder, previous=""):
         lines += ["- " + visible(s) for s in d["capture_notes"]]
     for section in custom_sections(previous, {"プレビュー", "取得情報", "分析"}):
         lines += ["", section]
-    if (folder / analysis_name(folder)).is_file():
-        lines += ["", "## 分析", "", f"[詳細分析]({analysis_name(folder)})"]
+    if analysis_file(folder).is_file():
+        lines += ["", "## 分析", "", f"[詳細分析]({analysis_file(folder).name})"]
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -182,7 +233,10 @@ def render_source(sd, folder, pages, previous=""):
         lines.append(f"| [{visible(d['page_label'])}]({path.name}/{resource_name(path)}) | "
                      f"{desktop} | "
                      f"{mobile} | {resource_status(d)} |")
-    for section in custom_sections(previous, {"登録ページ一覧"}):
+    navigation = analysis_navigation(pages)
+    if navigation:
+        lines += ["", navigation]
+    for section in custom_sections(previous, {"登録ページ一覧", "ページ別分析"}):
         lines += ["", section]
     return "\n".join(lines).rstrip() + "\n"
 

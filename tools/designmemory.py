@@ -13,8 +13,11 @@ import ipaddress
 
 from PIL import Image
 from markdown_format import (read_md, md_bytes, nav_name, resource_name, analysis_name,
-                             capture_status, render_page, render_source, render_web, SLUG)
+                             capture_status, render_page, render_source, render_web, SLUG,
+                             legacy_analysis_name, analysis_file, page_genre_name, GENRES,
+                             analysis_navigation, custom_sections)
 from visual_elements import derived_paths
+from analysis_projection import validate_projection
 from design_knowledge import knowledge_names, validate_source
 from scroll_capture import valid_role, validate_geometry, coverage, resource_status, status_for
 
@@ -134,8 +137,10 @@ def validate(root):
     def leaf(folder, kind, parent=None, web_origin=None):
         directory(folder)
         require(SLUG.fullmatch(folder.name), f"invalid folder name: {folder}")
-        require({x.name for x in folder.iterdir()} <= {resource_name(folder, kind), "assets", analysis_name(folder, kind)},
-                f"forbidden resource layout: {folder}")
+        allowed = {resource_name(folder, kind), "assets", legacy_analysis_name(folder, kind)}
+        if web_origin:
+            allowed |= {analysis_name(folder), *(page_genre_name(folder, g) for g in GENRES)}
+        require({x.name for x in folder.iterdir()} <= allowed, f"forbidden resource layout: {folder}")
         d = record(folder / resource_name(folder, kind), kind)
         if parent:
             require(d.get("source_id") == parent, f"wrong source_id: {folder}")
@@ -191,6 +196,7 @@ def validate(root):
                 require(len({a["role"] for a in batch})==len(batch), "duplicate latest capture role")
                 require(d.get("scroll_coverage")==coverage(batch,geometry), "scroll coverage mismatch")
             expected.update(derived_paths(folder, d))
+            validate_projection(folder, d)
         ad = folder / "assets"
         if ad.exists() or ad.is_symlink():
             directory(ad)
@@ -198,8 +204,10 @@ def validate(root):
                     f"unlisted/empty assets: {folder}")
         else:
             require(not expected, f"missing assets: {folder}")
-        if (folder / analysis_name(folder, kind)).exists() or (folder / analysis_name(folder, kind)).is_symlink():
-            regular(folder / analysis_name(folder, kind))
+        if not web_origin:
+            legacy = folder / legacy_analysis_name(folder, kind)
+            if legacy.exists() or legacy.is_symlink():
+                regular(legacy)
         if web_origin:
             require(d.get("capture_status") == resource_status(d), f"capture_status: {folder}")
             require(d.get("capture_status") != "URL_ONLY" or d.get("capture_notes"), f"URL-only reason missing: {folder}")
@@ -221,11 +229,17 @@ def validate(root):
                 require(w not in web_sources, f"duplicate site origin: {source}")
                 web_sources[w] = source
             genre_files = knowledge_names(source) if domain == "web" else set()
+            page_records = []
             for page in sorted(source.iterdir()):
                 if page.name != nav_name(source) and page.name not in genre_files:
-                    leaf(page, "creation" if domain == "creation" else "reference", s["id"], w)
+                    record_data = leaf(page, "creation" if domain == "creation" else "reference", s["id"], w)
+                    page_records.append((page, record_data))
             if domain == "web":
                 validate_source(source, s)
+                _, index_body = read_md(source/nav_name(source))
+                nav_sections = [s for s in custom_sections(index_body, set()) if s.startswith("## ページ別分析\n")]
+                expected_nav = analysis_navigation(page_records)
+                require(nav_sections == ([expected_nav] if expected_nav else []), "page analysis index mismatch")
 
     for domain in DOMAINS:
         group(refs / domain, domain)
