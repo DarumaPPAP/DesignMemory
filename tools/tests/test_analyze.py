@@ -442,6 +442,9 @@ class AnalysisTest(unittest.TestCase):
         bad=copy.deepcopy(m)
         bad["capture"]["end_url"]="https://other.example/next"
         cases.append(bad)
+        bad=copy.deepcopy(m)
+        bad["capture"]["device"]="mobile"
+        cases.append(bad)
         for bad in cases:
             with self.assertRaises(ValueError):
                 self.append_temporal(clip,bad)

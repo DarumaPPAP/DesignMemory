@@ -6,7 +6,7 @@
 
 | ページ | 取得範囲 | 取得状態 |
 |---|:---:|---|
-| [Home](home/example_home.md) | あり | — | PARTIAL |
+| [Home](home/example_home.md) | partial | PARTIAL |
 
 ---
 

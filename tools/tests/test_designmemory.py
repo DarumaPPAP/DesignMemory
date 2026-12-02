@@ -152,6 +152,13 @@ class RegistrationTest(unittest.TestCase):
         self.assertEqual((pc_path / resource_name(pc_path)).read_bytes(), pc_before)
         self.assertEqual(self.run_register()["changed"], [])
         self.assertIn("example/example_index.md", (self.root / "library/references/web/mobile/mobile_index.md").read_text())
+        self.data["url"] = "https://mobile-only.example.com/"
+        self.data["requested_url"] = self.data["url"]
+        approve_fixture(self.data, self.capture)
+        other = self.run_register()
+        self.assertIn("/web/mobile/", other["path"])
+        self.assertNotIn("mobile-only", (self.root / "library/references/web/pc/pc_index.md").read_text())
+        self.assertIn("mobile-only", (self.root / "library/references/web/mobile/mobile_index.md").read_text())
         self.data["device"] = "pc"
         with self.assertRaisesRegex(ValueError, "cross-device"):
             self.run_register()
