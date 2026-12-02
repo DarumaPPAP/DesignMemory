@@ -1,5 +1,4 @@
 """Genre views of one page's analysis runs. No extra evidence store."""
-import re
 from markdown_format import (GENRES, GENRE_LABELS, analysis_name, analysis_file, resource_name,
                              page_genre_name, read_md, md_bytes, visible)
 from visual_elements import LEGACY, legacy_body, SCOPE_LABELS, ASPECT_LABELS, STATIC_LIMIT
@@ -77,17 +76,19 @@ def split_run(run, number, overrides):
                 labels = " / ".join(refs[(eid, rid)] for rid in o["regions"])
                 obs.append(f"- **{LAYOUT_ASPECTS[o['aspect']]}：** {visible(o['statement'])}（{labels}）")
             result["layout"].append(item("全体Layout分析（Macro） — " + visible(path.split("/")[-1]),
-                blocks(f"[元画像]({path})", *pictures, "\n".join(rows)),
+                blocks(f"[元画像]({path})", *pictures, "番号は領域凡例と対応。Wireframeは観測範囲の抽象化であり、隠れた画面は補完しない。", "\n".join(rows)),
                 "**観測したLayout**\n\n" + "\n".join(obs), view["interpretation"], view["application"],
                 view["constraints"], limits(view["limitations"])))
         names = {e["id"]: e["name"] for e in m["elements"]}
         for group in m["layout"]["groups"]:
-            members = " / ".join(refs[(x["evidence_id"], x["region_id"])] for x in group["members"])
-            eid = group["members"][0]["evidence_id"]
-            path = evidence[eid]["path"]
+            member_rows = []
+            for eid in dict.fromkeys(x["evidence_id"] for x in group["members"]):
+                path = evidence[eid]["path"]
+                labels = " / ".join(refs[(eid, x["region_id"])] for x in group["members"] if x["evidence_id"] == eid)
+                member_rows.append(f"[元画像 {eid}]({path}) — {labels}")
             related = "関連する個別要素：" + " / ".join(visible(names[e]) for e in group["element_ids"]) if group["element_ids"] else ""
             result["layout"].append(item("グループ・セクション分析（Meso） — " + visible(group["name"]),
-                f"[元画像]({path}) — {members}", "**観測した関係**：" + visible(group["observation"]),
+                blocks(*member_rows), "**観測した関係**：" + visible(group["observation"]),
                 group["interpretation"], group["application"], group["constraints"], related))
     if m.get("responsive"):
         result["layout"].append("### Desktop・Mobileの違い\n\n" + visible(m["responsive"]))
@@ -165,11 +166,8 @@ def project_documents(folder, meta, legacy):
             run = runs[n-1]
             body += f"\n<details>\n<summary>Run {n}</summary>\n\n"
             maps = [f"[{d['evidence_id']} — Element Map]({d['path']})" for d in run["derived"] if d["kind"] == "map"]
-            if maps:
-                body += " / ".join(maps) + "\n\n"
-            if run.get("analysis_version")==4:
-                body += "録画Run。時系列観測と制約は各ジャンル本文を参照。\n\n"
-            body += "\n\n".join(projected[n][1]) + "\n\n</details>\n"
+            note = "録画Run。時系列観測と制約は各ジャンル本文を参照。" if run.get("analysis_version") == 4 else ""
+            body += blocks(" / ".join(maps), note, *projected[n][1]) + "\n\n</details>\n"
     if legacy:
         body += "\n" + LEGACY + legacy.strip() + "\n\n</details>\n"
     return render_template("analysis-index", TITLE=visible(meta["title"]), REGISTRATION=resource_name(folder),
