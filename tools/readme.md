@@ -1,0 +1,51 @@
+# 共通処理・Web登録
+
+Python 3.10以降。Repositoryルートから実行する。
+
+```sh
+python -m pip install -r tools/requirements.txt
+python tools/designmemory.py validate
+python -m unittest discover -s tools/tests -v
+```
+
+ブラウザ自動取得を行う場合のみ Chromium を導入する。
+
+```sh
+python -m playwright install chromium
+python tools/capture_web.py "https://example.com/" --output .cache/web-capture/run-001
+python tools/designmemory.py register-web --manifest .cache/web-capture/run-001/manifest.json
+python tools/designmemory.py register-web --manifest .cache/web-capture/run-001/manifest.json --apply
+python tools/designmemory.py validate
+```
+
+Skill: [designmemory-register-web](../.agents/skills/designmemory-register-web/SKILL.md)。
+
+validate は library/ の構造、命名、末尾Metadata v2、ID、親子関係、assetパス・実バイト列Hashを検証する。登録はWebのみ。--applyなしは計画で、新規IDは仮の値（実登録時に確定）。URLのみ登録には --allow-url-only とManifestのerrorsが必要。
+
+Playwrightは取得の補助であり、Workのブラウザで実ファイルを取得してManifestを作る方法でも登録可能。実際に表示された画面か、保存可否、本人の嗜好、関連性はAI/人間が確認する。SkillがPR作成・報告を担当し、CLIはGitHubに書き込まない。ブラウザのDNS検査はネットワーク隔離の代替ではない。ネットワーク実行は隔離環境で行う。
+
+## 視覚分析
+
+[分析Skill](../.agents/skills/designmemory-analyze/SKILL.md) の手順で実画像を観測してManifestを作成する。
+
+```sh
+python tools/analyze.py append --manifest .cache/analysis/run-001.json
+python tools/analyze.py append --manifest .cache/analysis/run-001.json --apply
+python tools/analyze.py validate
+```
+
+分析CLIはWebの登録済みPNGのみ対応。既存Run・素材・登録Metadataを維持する。CLIはEvidenceの整合性を検証するが、観測文章の正しさは実画像と照合する。
+
+新規分析は analysis_version:3 のMacro/Meso/Micro Manifestを使用する。Layout Map、Wireframe、番号付き要素マップとCropはCLIが生成する。v2の既存Runは変更せず検証する。旧分析は読み取り互換で保持し、新規分析には使用しない。派生画像は登録Assets表から分離し、分析Validatorはピクセルとレシピを照合する。
+
+## タイトル別デザイン知識
+
+[designmemory-distill](../.agents/skills/designmemory-distill/SKILL.md) に従い知識資料を手動編集する。登録Validator（designmemory.py validate）がジャンル資料の所属・技法ID・根拠Run・画像Hash・相対リンクを検証し、分析Validatorが元の分析Runを検証する。専用生成CLI・意味的重複判定は未実装。
+
+## 通常画面の取得確認
+
+capture_web.pyの出力画像は visual_review.state=pending。登録前に[通常画面の取得Gate](../.agents/skills/designmemory-register-web/references/normal-page-gate.md)に従い、正規UIでCookie案内・初回告知を解消して再撮影し、最終PNGごとに目視確認、実SHA-256、最終URL、cookie/overlayの状態、具体的なnoteを記録する。CLIは承認記録なし・pending・未解消・Hash/URL不一致を拒否する。意味判定はAgentが行う。実画像を開けない場合は承認しない。
+
+## 縦長ページ
+
+capture_web.pyは両Viewportで約20%重複のスクロール撮影を実行。--interactiveは通常UI操作後に同一コンテキストで撮影。--max-frames 1〜40。最下部到達後に先頭へ戻りFull Pageを既定で撮影する。--full-pageは互換、--no-full-pageは明示例外。短いページは先頭画像を兼用。暫定予算は最大24,000,000画素・各辺32,767 CSS px・既存PNG上限20 MiB。各PNGにscroll/viewportを記録し、CLIが最新一式の連続範囲を検証する。全PNGはpendingのため目視承認必須。

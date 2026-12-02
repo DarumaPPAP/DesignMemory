@@ -1,0 +1,128 @@
+"""Validate title-level distilled design knowledge; page analyses remain the evidence."""
+import hashlib
+import re
+from markdown_format import read_md, visible, nav_name, resource_name, analysis_name, SLUG
+
+GENRES = ("layout", "ui-design", "texture-material", "visual-identity", "visual-effects")
+LABELS = {"layout": "Layout", "ui-design": "UI Design", "texture-material": "Texture & Material",
+          "visual-identity": "Visual Identity", "visual-effects": "Visual Effects"}
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def genre_name(source, genre):
+    return source.name + "_" + genre + ".md"
+
+
+def knowledge_names(source):
+    return {genre_name(source, genre) for genre in GENRES}
+
+
+def validate_source(source, sd):
+    """Validate allowed genre files, stable item IDs and page/Run/image provenance.
+    Semantic equivalence and visual quality require human/Agent review.
+    """
+    names = knowledge_names(source)
+    existing = {p.name for p in source.iterdir() if p.name in names}
+    _, index = read_md(source / nav_name(source))
+    index_links = re.findall(r"\]\(([^)\n]+)\)", index)
+    require(all(index_links.count(name) == (1 if name in existing else 0)
+                for name in names), "missing, duplicate or stale design knowledge index link")
+    used_ids = set()
+    used_titles = set()
+    cache = {}
+    count = 0
+    for genre in GENRES:
+        filename = genre_name(source, genre)
+        if filename not in existing:
+            continue
+        path = source / filename
+        require(path.is_file() and not path.is_symlink(), "invalid design knowledge file")
+        meta, body = read_md(path)
+        require(set(meta) == {"schema_version","kind","source_id","genre","title","items","assets"}
+                and type(meta["schema_version"]) is int and meta["schema_version"] == 2
+                and meta["kind"] == "design-knowledge" and meta["source_id"] == sd["id"]
+                and meta["genre"] == genre and meta["title"] == sd["title"] + " — " + LABELS[genre]
+                and meta["assets"] == [], "invalid design knowledge metadata")
+        require(body.startswith("# " + visible(meta["title"]) + "\n"), "invalid design knowledge title")
+        items = meta["items"]
+        require(isinstance(items,list) and items, "empty design knowledge document")
+        parts = re.split(r"(?m)(?=^## )", body)
+        require(len(parts) == len(items)+1 and f"]({nav_name(source)})" in parts[0],
+                "design knowledge item headings/index mismatch")
+        allowed = {nav_name(source)} | existing
+        for item, section in zip(items,parts[1:]):
+            require(isinstance(item,dict) and set(item)=={"id","name","scope","evidence"},
+                    "invalid design knowledge item")
+            key,name=item["id"],item["name"]
+            require(isinstance(key,str) and SLUG.fullmatch(key) and len(key)<=80
+                    and key not in used_ids and text(name) and name not in used_titles,
+                    "duplicate/invalid technique ID or name")
+            used_ids.add(key)
+            used_titles.add(name)
+            require(section.splitlines()[0]=="## "+visible(name), "technique heading mismatch")
+            for label in ("観測した特徴","抽出した技法（解釈）","応用方法","適用上の注意","根拠"):
+                marker="**"+label+"**"
+                require(section.count(marker)==1, "missing or duplicate technique section: "+label)
+                after=section.split(marker,1)[1].strip()
+                require(after and not after.startswith("**"), "empty technique section: "+label)
+            refs=item["evidence"]
+            require(isinstance(refs,list) and refs, "technique needs evidence")
+            seen,pages=set(),set()
+            section_links=re.findall(r"\]\(([^)\n]+)\)",section)
+            representative=False
+            for ref in refs:
+                require(isinstance(ref,dict) and set(ref)=={"page","resource_id","run_id","path","sha256"},
+                        "invalid technique evidence")
+                page=ref["page"]
+                require(isinstance(page,str) and SLUG.fullmatch(page), "invalid evidence page")
+                folder=source/page
+                require(folder.is_dir() and not folder.is_symlink(), "missing evidence page")
+                if page not in cache:
+                    reg, analysis = folder/resource_name(folder), folder/analysis_name(folder)
+                    require(reg.is_file() and not reg.is_symlink() and analysis.is_file()
+                            and not analysis.is_symlink(), "missing evidence analysis")
+                    resource,_=read_md(reg)
+                    record,_=read_md(analysis)
+                    require(resource.get("source_id")==sd["id"] and record.get("kind")=="analysis"
+                            and record.get("resource_id")==resource.get("id"), "evidence ownership mismatch")
+                    cache[page]=(resource,record)
+                resource,record=cache[page]
+                require(ref["resource_id"]==resource["id"], "evidence resource mismatch")
+                run=next((r for r in record["runs"] if r["run_id"]==ref["run_id"]),None)
+                require(run is not None and run.get("analysis_version") in (2,3),
+                        "unknown evidence run")
+                rel=ref["path"]
+                require(isinstance(rel,str) and re.fullmatch(r"assets/analysis-r[0-9]{2,}-[a-z0-9-]+\.png",rel),
+                        "invalid evidence image path")
+                derived=next((r for r in run["derived"] if r["path"]==rel),None)
+                require(derived is not None and derived["sha256"]==ref["sha256"], "evidence run/hash mismatch")
+                image=folder/rel
+                require(image.is_file() and not image.is_symlink()
+                        and hashlib.sha256(image.read_bytes()).hexdigest()==ref["sha256"],
+                        "evidence image hash mismatch")
+                pair=(page,rel)
+                require(pair not in seen, "duplicate technique evidence")
+                seen.add(pair)
+                pages.add(page)
+                image_link=page+"/"+rel
+                analysis_link=page+"/"+analysis_name(folder)
+                require(image_link in section_links and analysis_link in section_links,
+                        "missing technique evidence link")
+                allowed.update((image_link,analysis_link))
+                representative |= bool(re.search(r"!\[[^\n]*?\]\("+re.escape(image_link)+r"\)",section))
+            require(representative, "technique needs a representative image")
+            require(item["scope"]==("cross-page" if len(pages)>1 else "page"),
+                    "technique scope does not match evidence pages")
+            count+=1
+        for link in re.findall(r"\]\(([^)\n]+)\)",body):
+            require(link in allowed and (source/link).is_file() and not (source/link).is_symlink(),
+                    "unknown/broken design knowledge link: "+link)
+    return count

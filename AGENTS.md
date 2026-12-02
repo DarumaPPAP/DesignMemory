@@ -1,12 +1,29 @@
 # DesignMemory — 作業規約
 
 - 作業前に [基本方針](docs/design-principles.md) と [登録規約](docs/library-structure.md) を読む。
-- [登録規約](docs/library-structure.md#物理構造必須) の Source & Page First（案3）だけを正式な保存構造とする。案1・案2・案4・混在方式は禁止。カテゴリは Metadata と参照専用Indexに限る。
+- [登録規約](docs/library-structure.md#物理構造必須) の Source & Page First（案3）だけを正式な保存構造とする。案1・案2・案4・混在方式は禁止。登録カテゴリは Metadata と参照専用Indexに限る。タイトル直下の所定ジャンル別知識資料は、[知識統合規約](docs/design-knowledge.md) に従う場合のみ許可する。
 - 出典・プロジェクトと個別リソースの所定階層、ファイル名、配置を厳守する。AI Agent は独自の保存ルート、カテゴリフォルダ、ID起点フォルダ、分析分割などの例外を作らない。規約に収まらない場合は登録を中止し、ユーザーの明示承認による規約変更を先に行う。
-- 登録は [templates](templates/README.md) を使う。テンプレート自体は登録・検索対象に含めない。
+- 登録は [templates](templates/readme.md) をレイアウト契約として参照する。WebはCLIの生成処理を使用する。テンプレート自体は登録・検索対象に含めない。
 - Resource ID は固定 UUID v4。実ファイルの内容ハッシュは SHA-256（64桁小文字16進数）。GitのオブジェクトIDとは区別する。
 - 本人の嗜好、観測事実、AIの解釈、制作者本人の主張を混同しない。不明情報は捏造しない。
 - 元データを意図せず変更・削除しない。差分とリンクを確認する。
 - 外部素材の保存・利用条件を確認し、公開や再配布の許可を推測しない。秘密情報や認証情報を登録しない。
 - 変更はPRで提示し、ユーザーの承認なしにMergeしない。
-- Skills、登録CLI、検索実装、CIの詳細仕様は別途決定する。今回のテンプレート整備を理由に先行実装しない。
+- Web登録は [.agents/skills/designmemory-register-web/SKILL.md](.agents/skills/designmemory-register-web/SKILL.md) と tools/designmemory.py を使い、validateを通す。CLIを実行できない場合は独自手順で登録済みとせず、制約を報告する。他の登録Skill、検索・活用は後続作業。
+
+## 命名と資料品質（必須）
+
+- AGENTS.md と SKILL.md 以外のファイル名、全フォルダ名は小文字。フォルダは意味のある英数字・ハイフン。サイト・プロジェクト・分類一覧は `<folder>_index.md`、個別資料は `<source>_<page>.md`（knowledge は `<document>.md`）、分析は対応する `_analysis.md`。ルートの `index.md` は全体ナビゲーション専用。
+- Hashは末尾Metadataで管理し、名前には原則含めない。実際に名前が衝突する場合だけ安定した接尾辞を許可する。画像の更新時は旧素材を維持する。
+- Markdownは人間が読む資料。プレビューを先に置き、空見出し・テンプレートの指示コメント・捏造した評価を生成しない。Metadataは文末の初期状態が閉じた `<details>` 内の表を正本とし、先頭YAML Front Matterは禁止。
+- サイトIndexはページ一覧、個別資料は実物・取得状態・制約・任意の評価を担う。URLのみの場合も理由を残す。全リンクと画像の存在、ID・SHA-256を検証する。
+
+- 登録済みWebの視覚分析は [.agents/skills/designmemory-analyze/SKILL.md](.agents/skills/designmemory-analyze/SKILL.md) と tools/analyze.py を使う。実画像を確認できない場合は分析しない。観測・解釈・技法を分離し、本人評価と登録Metadataは変更しない。分析は対象の *_analysis.md に追記する。
+- 新規Web分析は全体Layout・領域間の関係・個別要素の3層方式（analysis_version:3）を使用。元画像を変更せず、CLIによるLayout Map・Wireframe・番号付き要素マップ・Cropのみ assets/ 直下に追加できる。派生画像は分析Metadataのrunsで管理し、登録Assets・本人評価と混同しない。詳細は[分析規約](docs/visual-analysis.md)。
+
+- 知識統合は [designmemory-distill](.agents/skills/designmemory-distill/SKILL.md) を使う。ページ分析・素材・登録Metadataを維持し、タイトル×ジャンルの技法を重複なく整理する。既存分析Runへの根拠参照と実画像を必須とし、本人評価は変更しない。
+- 新規Web画像は[通常画面の取得Gate](.agents/skills/designmemory-register-web/references/normal-page-gate.md)必須。Cookie案内・初回告知等で対象画面が遮蔽されたPNGを通常ページとして登録しない。各最終画像を目視し、visual_reviewをHash・最終URLに紐付ける。未解消画像は除外し、取得できたroleだけを報告する。旧画像に確認記録がない場合は通常画面承認済みと扱わない。
+
+- Web取得では[スクロール取得規約](.agents/skills/designmemory-register-web/references/scroll-capture.md)必須。両Viewportの先頭から末尾まで観測し、長いページの先頭のみをCAPTUREDとしない。固定UIを残し未取得範囲を明記する。
+
+- Web取得・分析はFull Page First + Detail Capture。両Viewportで実スクロール後に原則Full Pageを撮影、詳細画像を維持。短いページは先頭を兼用。Full Page不能時は理由・範囲を報告する。全体LayoutはFull Page、個別UI・質感・固定UIはDetailを優先。
