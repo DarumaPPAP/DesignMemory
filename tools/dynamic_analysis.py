@@ -282,43 +282,42 @@ def verify(folder,resource,run,number,decode=False):
 
 
 def render_run(run):
-    # Import locally to avoid circular dependency with markdown_format.
     from markdown_format import visible
-    m=run["temporal_manifest"]
-    media=run["media"]
-    by_frame={d["frame"]:d for d in run["derived"]}
-    actions={a["id"]:a for a in m["actions"]}
-    result={g:[] for g in GENRES}
+    from document_template import render_template, blocks
+
+    m = run["temporal_manifest"]
+    media = run["media"]
+    by_frame = {d["frame"]: d for d in run["derived"]}
+    actions = {a["id"]: a for a in m["actions"]}
+    result = {g: [] for g in GENRES}
     for e in m["elements"]:
-        lines=["### "+visible(e["name"]),"",f"[元動画]({media['path']}) · {m['capture']['device']} · {media['duration_ms']} ms",
-               "",("連続再生確認済み。" if m["capture"]["playback_reviewed"] else "サンプルフレームのみ確認。連続挙動は未観測。"),""]
+        provenance = [f"[元動画]({media['path']}) · {m['capture']['device']} · {media['duration_ms']} ms",
+                      "連続再生確認済み。" if m["capture"]["playback_reviewed"] else "サンプルフレームのみ確認。連続挙動は未観測。"]
         if m["capture"]["end_url"] is not None:
-            lines += ["遷移元URL："+visible(m["capture"]["url"]),"",
-                      "録画終了時URL："+visible(m["capture"]["end_url"]),""]
-        lines += ["**操作・開始条件（記録）**",""]
-        if e["trigger"] is None:
-            lines+=["未記録。因果関係は断定しない。",""]
-        else:
-            a=actions[e["trigger"]]
-            lines += [f"{a['ms']} ms · {visible(a['action'])} / {visible(a['target'])} · {a['basis']}",""]
-        start=by_frame[e["states"][0]["frame"]]["ms"]
-        end=by_frame[e["states"][-1]["frame"]]["ms"]
-        lines+=["**時系列観測（動画先頭フレーム基準）**","",
-                f"観測区間：{start}–{end} ms（差 {end-start} ms。実装Durationではない）",""]
+            provenance += ["遷移元URL：" + visible(m["capture"]["url"]),
+                           "録画終了時URL：" + visible(m["capture"]["end_url"])]
+        trigger = "未記録。因果関係は断定しない。"
+        if e["trigger"] is not None:
+            a = actions[e["trigger"]]
+            trigger = f"{a['ms']} ms · {visible(a['action'])} / {visible(a['target'])} · {a['basis']}"
+        start = by_frame[e["states"][0]["frame"]]["ms"]
+        end = by_frame[e["states"][-1]["frame"]]["ms"]
+        obs = ["**操作・開始条件（記録）**：" + trigger,
+               "**時系列観測（動画先頭フレーム基準）**",
+               f"観測区間：{start}–{end} ms（差 {end-start} ms。実装Durationではない）"]
         for state in e["states"]:
-            d=by_frame[state["frame"]]
-            lines += [f"#### {d['ms']} ms / frame {d['frame']}","",
-                      f"![{visible(e['name'])} {d['ms']} ms]({d['path']})","",visible(state["observation"]),""]
+            d = by_frame[state["frame"]]
+            obs.append(f"**{d['ms']} ms / frame {d['frame']}**\n\n"
+                       f"![{visible(e['name'])} {d['ms']} ms]({d['path']})\n\n"
+                       + visible(state["observation"]))
         if e["audio_observation"] is not None:
-            audio=e["audio_observation"]
-            lines += ["**音声の観測（試聴記録）**","",
-                      f"{audio['start_ms']}–{audio['end_ms']} ms（試聴区間・厳密な同期計測ではない）",
-                      "",visible(audio["statement"]),""]
-        lines += ["**ニュアンス・解釈（仮説）**","",visible(e["interpretation"]),"",
-                  "**応用方法**","",visible(e["application"]),"",
-                  "**適用上の注意**","",visible(e["constraints"]),"",
-                  "**未観測・限界**",""]+["- "+visible(x) for x in m["limitations"]]
-        result[e["genre"]].append("\n".join(lines))
+            audio = e["audio_observation"]
+            obs.append(f"**音声の観測（試聴記録）**：{audio['start_ms']}–{audio['end_ms']} ms"
+                       "（試聴区間・厳密な同期計測ではない）\n\n" + visible(audio["statement"]))
+        result[e["genre"]].append(render_template("analysis-item", NAME=visible(e["name"]),
+            EVIDENCE=blocks(*provenance), OBSERVATIONS=blocks(*obs),
+            INTERPRETATION=visible(e["interpretation"]), APPLICATION=visible(e["application"]),
+            CONSTRAINTS=visible(e["constraints"]), OPTIONAL="").rstrip())
     return result
 
 

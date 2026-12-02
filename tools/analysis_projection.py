@@ -2,7 +2,9 @@
 import re
 from markdown_format import (GENRES, GENRE_LABELS, analysis_name, analysis_file, resource_name,
                              page_genre_name, read_md, md_bytes, visible)
-from visual_elements import render_element_run, header, LEGACY, legacy_body
+from visual_elements import LEGACY, legacy_body, SCOPE_LABELS, ASPECT_LABELS, STATIC_LIMIT
+from visual_layout import LABELS as REGION_LABELS, ASPECTS as LAYOUT_ASPECTS
+from document_template import render_template, blocks
 from dynamic_analysis import render_run
 
 FORMAT = "genre-v1"
@@ -40,42 +42,71 @@ def check_overrides(meta):
                 and all(g in GENRES for g in mapping.values()), "invalid historical genre assignment")
 
 
+def item(name, evidence, observations, interpretation, application, constraints, optional=""):
+    return render_template("analysis-item", NAME=name, EVIDENCE=evidence,
+                           OBSERVATIONS=observations, INTERPRETATION=visible(interpretation),
+                           APPLICATION=visible(application), CONSTRAINTS=visible(constraints),
+                           OPTIONAL=optional).rstrip()
+
+
+def limits(items):
+    return "**未観測事項**\n\n" + "\n".join("- " + visible(x) for x in items) if items else ""
+
+
 def split_run(run, number, overrides):
-    """Partition the canonical v2/v3 rendered text without rewriting observations."""
-    raw = render_element_run(run, number).rstrip()
-    sections = re.split(r"(?m)(?=^### )", raw)
+    """Render v2/v3 from structured observations, not from parsed Markdown headings."""
+    m = run["element_manifest"]
+    records = run["derived"]
+    evidence = {e["id"]: e for e in m["evidence"]}
     result = {g: [] for g in GENRES}
+    refs = {}
+    if m.get("layout"):
+        for view in m["layout"]["views"]:
+            eid = view["evidence_id"]
+            path = evidence[eid]["path"]
+            pictures = []
+            for kind, label in (("layout-map", "Layout Map（実画像の領域）"), ("wireframe", "Wireframe（抽象化）")):
+                rec = next(r for r in records if r["kind"] == kind and r["evidence_id"] == eid)
+                pictures.append(f"**{label}**\n\n![{label}]({rec['path']})")
+            rows = ["| 番号 | 領域 | 役割 |", "|---|---|---|"]
+            for n, region in enumerate(view["regions"], 1):
+                refs[(eid, region["id"])] = f"{n:02d}. {visible(region['name'])}"
+                rows.append(f"| {n:02d} | {visible(region['name'])} | {REGION_LABELS[region['kind']]} |")
+            obs = []
+            for o in view["observations"]:
+                labels = " / ".join(refs[(eid, rid)] for rid in o["regions"])
+                obs.append(f"- **{LAYOUT_ASPECTS[o['aspect']]}：** {visible(o['statement'])}（{labels}）")
+            result["layout"].append(item("全体Layout分析（Macro） — " + visible(path.split("/")[-1]),
+                blocks(f"[元画像]({path})", *pictures, "\n".join(rows)),
+                "**観測したLayout**\n\n" + "\n".join(obs), view["interpretation"], view["application"],
+                view["constraints"], limits(view["limitations"])))
+        names = {e["id"]: e["name"] for e in m["elements"]}
+        for group in m["layout"]["groups"]:
+            members = " / ".join(refs[(x["evidence_id"], x["region_id"])] for x in group["members"])
+            eid = group["members"][0]["evidence_id"]
+            path = evidence[eid]["path"]
+            related = "関連する個別要素：" + " / ".join(visible(names[e]) for e in group["element_ids"]) if group["element_ids"] else ""
+            result["layout"].append(item("グループ・セクション分析（Meso） — " + visible(group["name"]),
+                f"[元画像]({path}) — {members}", "**観測した関係**：" + visible(group["observation"]),
+                group["interpretation"], group["application"], group["constraints"], related))
+    if m.get("responsive"):
+        result["layout"].append("### Desktop・Mobileの違い\n\n" + visible(m["responsive"]))
+    result["visual-design"].append("### デザインの全体的な特徴\n\n" + visible(m["overview"]))
+    for n, el in enumerate(m["elements"], 1):
+        pictures = []
+        for region in el["regions"]:
+            d = next(d for d in records if d["kind"] == "crop" and d["element_id"] == el["id"]
+                     and d["evidence_id"] == region["evidence_id"])
+            pictures.append(f"![{visible(el['name'])}・{region['evidence_id']}]({d['path']})\n\n"
+                            f"[元画像]({d['source_path']}) の切り抜き")
+        obs = "\n".join(f"- **{ASPECT_LABELS[f['aspect']]}：** {visible(f['statement'])}" for f in el["features"])
+        result[primary_genre(el, overrides)].append(item(f"{n:02d}. {visible(el['name'])}",
+            blocks("対象：" + SCOPE_LABELS[el["scope"]], *pictures), "**観測した表現**\n\n" + obs,
+            el["nuance"], el["application"], el["constraints"], limits(el.get("limitations", []))))
     notes = []
-    elements = run["element_manifest"]["elements"]
-    seen = 0
-    for section in sections[1:]:
-        section = section.strip()
-        heading = section.splitlines()[0]
-        if heading in ("### 全体Layout分析（Macro）", "### グループ・セクション分析（Meso）", "### Desktop・Mobileの違い"):
-            result["layout"].append(section)
-        elif heading.startswith("### デザインの全体的な特徴"):
-            result["visual-design"].append(section)
-        elif heading in ("### 個別デザイン要素の分析マップ", "### 全体プレビュー・分析マップ"):
-            pass  # all numbered map paths are linked once in the index
-        elif heading == "### 個別デザイン要素の分析（Micro）":
-            chunks = re.split(r"(?m)(?=^#### [0-9]{2}\. )", section)
-            require(len(chunks)-1 == len(elements), "element section count mismatch")
-            grouped = {g: [] for g in GENRES}
-            for el, chunk in zip(elements, chunks[1:]):
-                grouped[primary_genre(el, overrides)].append(chunk.strip())
-                seen += 1
-            for genre, chunks_for_genre in grouped.items():
-                if chunks_for_genre:
-                    result[genre].append(heading + "\n\n" + "\n\n".join(chunks_for_genre))
-        elif re.match(r"^### [0-9]{2}\. ", heading):
-            require(seen < len(elements), "extra legacy element section")
-            result[primary_genre(elements[seen], overrides)].append(section)
-            seen += 1
-        elif heading in ("### 検索語（AI分析）", "### 未観測・限界"):
-            notes.append("#" + section)
-        else:
-            raise ValueError("unrecognized analysis section: " + heading)
-    require(seen == len(elements), "element section loss")
+    if m.get("keywords"):
+        notes.append("**検索語（AI分析）**：" + ", ".join(visible(k) for k in m["keywords"]))
+    notes.append("**未観測・限界**\n\n" + "\n".join("- " + visible(s) for s in dict.fromkeys([STATIC_LIMIT, *m["limitations"]])))
     return result, notes
 
 
@@ -91,11 +122,9 @@ def project_documents(folder, meta, legacy):
             projected[number]=(render_run(run),[])
     docs = {}
     index_name = analysis_name(folder)
-    body = header(meta["title"], resource_name(folder)).rstrip()
-    body += "\n\n最新から過去へ、ジャンルとRunを選択できます。実画像・派生画像は既存assets/を参照します。静止画像のみ。Motion・操作・音声の時間変化は未観測。\n"
-    has_temporal = any(r.get("analysis_version")==4 for r in runs)
-    if has_temporal:
-        body=body.replace("静止画像のみ。Motion・操作・音声の時間変化は未観測。","静止画Runと録画Runを区別する。動的観測は対応する録画の範囲に限る。")
+    body = ""
+    scope = ("静止画Runと録画Runを区別する。動的観測は対応する録画の範囲に限る。"
+             if any(r.get("analysis_version") == 4 for r in runs) else "静止画像のみ。Motion・操作・音声の時間変化は未観測。")
     genres = {}
     for genre in GENRES:
         numbers = [n for n in reversed(projected) if projected[n][0][genre]]
@@ -104,11 +133,17 @@ def project_documents(folder, meta, legacy):
         genres[genre] = numbers
         name = page_genre_name(folder, genre)
         title = meta["title"] + " — " + GENRE_LABELS[genre]
-        content = "# " + visible(title) + "\n\n[分析Index](" + index_name + ")\n\n静止画像の観測に基づく。Run別の取得範囲・制約・分析マップは分析Indexを参照。\n"
-        if any(runs[n-1].get("analysis_version")==4 for n in numbers):
-            content=content.replace("静止画像の観測に基づく。","静止画または録画の観測に基づく。録画の時間は先頭動画フレーム基準。")
+        genre_scope = ("静止画または録画の観測。録画の時間は先頭動画フレーム基準。"
+                       if any(runs[n-1].get("analysis_version") == 4 for n in numbers) else "静止画像の観測。")
+        run_blocks = []
         for n in numbers:
-            content += "\n## Run " + str(n) + "\n\n" + "\n\n".join(projected[n][0][genre]) + "\n"
+            parts = projected[n][0][genre]
+            if runs[n-1].get("analysis_version") == 4:
+                parts = parts + ["**Run共通の制約**\n\n" + "\n".join("- " + visible(x) for x in runs[n-1]["temporal_manifest"]["limitations"])]
+            run_blocks.append(render_template("analysis-run", NUMBER=str(n), ITEMS=blocks(*parts)))
+        content = render_template("genre-" + genre, TITLE=visible(meta["title"]), INDEX=index_name,
+                                  REGISTRATION=resource_name(folder), SCOPE=genre_scope + " 取得範囲・制約・マップは分析Indexを参照。",
+                                  RUNS=blocks(*run_blocks))
         genre_meta = {"schema_version": 2, "kind": "page-analysis", "resource_id": meta["resource_id"],
                       "genre": genre, "title": title, "run_ids": [runs[n-1]["run_id"] for n in numbers]}
         docs[name] = md_bytes(genre_meta, content)
@@ -137,7 +172,8 @@ def project_documents(folder, meta, legacy):
             body += "\n\n".join(projected[n][1]) + "\n\n</details>\n"
     if legacy:
         body += "\n" + LEGACY + legacy.strip() + "\n\n</details>\n"
-    return body.rstrip() + "\n", docs
+    return render_template("analysis-index", TITLE=visible(meta["title"]), REGISTRATION=resource_name(folder),
+                           SCOPE=scope, SECTIONS=body.strip()), docs
 
 
 def validate_projection(folder, resource):

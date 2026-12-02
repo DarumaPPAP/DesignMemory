@@ -3,6 +3,7 @@ import html
 import json
 import re
 from scroll_capture import resource_status, base_role
+from document_template import render_template
 
 MARKER = "<details>\n<summary>Metadata / 登録情報</summary>\n\n"
 HEADER = "| 項目 | 値 |\n|---|---|\n"
@@ -223,8 +224,7 @@ def custom_sections(body, generated):
 
 
 def render_page(d, folder, previous=""):
-    lines = ["# " + visible(d["title"]), "",
-             f"[サイト一覧](../{nav_name(folder.parent)}) / [公式ページ](<{d['source_url']}>)", ""]
+    lines = []
     if d["assets"]:
         lines += ["## プレビュー", ""]
         labels = {"desktop": "Desktop", "mobile": "Mobile", "desktop-full": "Desktop Full Page"}
@@ -242,13 +242,12 @@ def render_page(d, folder, previous=""):
         def preview(a):
             label=label_for(a)
             lines.extend(["### "+visible(label),""])
-            lines.extend(["通常画面の目視確認済み。" if a["path"] in reviews else
-                          "旧取得画像（通常画面の確認記録なし）。",""])
+            caption = "通常画面の目視確認済み。" if a["path"] in reviews else "旧取得画像（通常画面の確認記録なし）。"
             if a["path"] in geometry:
                 g=geometry[a["path"]]
                 end=g["document_height"] if a["role"].endswith("-full") else g["y"]+a["viewport"]["height"]
-                lines.extend([f"縦方向の取得範囲：{g['y']}–{end} / {g['document_height']} CSS px",""])
-            lines.extend([f"![{visible(label)}]({a['path']})",""])
+                caption += f" 縦方向の取得範囲：{g['y']}–{end} / {g['document_height']} CSS px。"
+            lines.extend([f"![{visible(label)}]({a['path']})","",caption,""])
         for a in sorted([a for a in d["assets"] if a["path"] in latest],key=order):
             preview(a)
         historical=[a for a in d["assets"] if a["path"] not in latest]
@@ -279,30 +278,32 @@ def render_page(d, folder, previous=""):
         lines += ["", section]
     if analysis_file(folder).is_file():
         lines += ["", "## 分析", "", f"[詳細分析]({analysis_file(folder).name})"]
-    return "\n".join(lines).rstrip() + "\n"
+    return render_template("page", TITLE=visible(d["title"]),
+                           NAVIGATION=f"[サイト一覧](../{nav_name(folder.parent)}) / [公式ページ](<{d['source_url']}>)",
+                           SECTIONS="\n".join(lines).strip())
 
 
 def render_source(sd, folder, pages, previous="", analysis_overrides=None):
-    lines = ["# " + visible(sd["title"]), "",
-             f"[{sd['device'].upper()}一覧](../{nav_name(folder.parent)}) / [公式サイト](<{sd['source_url']}>)", "",
-             "## 登録ページ一覧", "", "| ページ | 取得範囲 | 取得状態 |",
-             "|---|:---:|---|"]
+    rows = []
+    lines = []
     for path, d in sorted(pages, key=lambda pair: (pair[0].name != "home", pair[0].name)):
         roles = {a.get("role") for a in d["assets"]}
         role = "desktop" if sd["device"] == "pc" else "mobile"
         state = d.get("scroll_coverage",{}).get(role,{}).get("state","旧取得" if role in roles else "—")
-        lines.append(f"| [{visible(d['page_label'])}]({path.name}/{resource_name(path)}) | "
+        rows.append(f"| [{visible(d['page_label'])}]({path.name}/{resource_name(path)}) | "
                      f"{state} | {resource_status(d)} |")
     navigation = analysis_navigation(pages, analysis_overrides)
     if navigation:
         lines += ["", navigation]
     for section in custom_sections(previous, {"登録ページ一覧", "ページ別分析"}):
         lines += ["", section]
-    return "\n".join(lines).rstrip() + "\n"
+    return render_template("source", TITLE=visible(sd["title"]),
+                           NAVIGATION=f"[{sd['device'].upper()}一覧](../{nav_name(folder.parent)}) / [公式サイト](<{sd['source_url']}>)",
+                           PAGES="\n".join(rows), SECTIONS="\n".join(lines).strip())
 
 
 def render_web(sources, device):
-    lines = ["# Webリファレンス — " + ("PC" if device == "pc" else "Mobile"), "", "[Web一覧](../web_index.md)", "", "| サイト | 登録ページ |", "|---|---:|"]
+    lines = []
     for folder, sd, count in sorted(sources, key=lambda item: item[0].name):
         lines.append(f"| [{visible(sd['title'])}]({folder.name}/{nav_name(folder)}) | {count} |")
-    return "\n".join(lines) + "\n"
+    return render_template("device-index", DEVICE="PC" if device == "pc" else "Mobile", SITES="\n".join(lines))

@@ -96,8 +96,10 @@ class AnalysisTest(unittest.TestCase):
         ui = (self.folder/page_genre_name(self.folder,"ui")).read_text(encoding="utf-8")
         self.assertIn("全体Layout分析（Macro）", layout)
         self.assertIn("グループ・セクション分析（Meso）", layout)
-        self.assertIn("個別デザイン要素の分析（Micro）", ui)
-        self.assertNotIn("個別デザイン要素の分析（Micro）", layout)
+        self.assertIn("### 01. Panel", ui)
+        self.assertNotIn("### 01. Panel", layout)
+        self.assertNotIn("\n#### ", ui)
+        self.assertNotIn("\n#### ", layout)
         self.assertIn("#run-2", body)
         self.assertFalse((self.folder/page_genre_name(self.folder,"effect")).exists())
 
