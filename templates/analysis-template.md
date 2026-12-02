@@ -2,83 +2,34 @@
 
 [登録資料](example_home.md)
 
-## 全体・要素別分析（第1回）
+以下はCLI出力の構造例。実際の分析では登録済みPNGを観測し、v3 Manifestを作成する。
 
-### 全体Layout分析（Macro）
+## ジャンル別分析
 
-#### desktop.png — 全体構成
+| ジャンル | Run数 |
+|---|---:|
+| [Layout](example_home_layout.md) | 1 |
+| [UI](example_home_ui.md) | 1 |
+| [Visual Design](example_home_visual-design.md) | 1 |
 
-![Layout Map](assets/analysis-r01-e1-layout-map.png)
+## Run一覧
 
-![Wireframe](assets/analysis-r01-e1-wireframe.png)
-
-| 番号 | 領域 | 役割 |
+| Run | 分析ジャンル | 観測画像 |
 |---|---|---|
-| 01 | 見出し | 見出し |
-| 02 | カード列 | コンテンツ |
+| 1 | [Layout](example_home_layout.md#run-1) / [UI](example_home_ui.md#run-1) / [Visual Design](example_home_visual-design.md#run-1) | [desktop.png](assets/desktop.png) |
 
-**観測したLayout**
+## Run別の分析マップ・検索語・制約
 
-実際の領域分割・整列・余白・比率・重なり。
+<details>
+<summary>Run 1</summary>
 
-**視覚的階層・視線・バランスの解釈（仮説）**
+[Element Map](assets/analysis-r01-e1-map.png)
 
-観測に基づく解釈。
+#### 未観測・限界
 
-**応用方法**
+- 静止画像のみ。動的な操作・演出・音声は未観測。
 
-再利用可能な全体構成。
-
-**適用上の注意**
-
-表示範囲・画面幅による制約。
-
-### デザインの全体的な特徴（Visual Identity）
-
-配色・質感・装飾による統一感。
-
-### 個別デザイン要素の分析マップ
-
-![番号付き分析マップ](assets/analysis-r01-e1-map.png)
-
-番号は下の要素見出しと対応します。
-
-### グループ・セクション分析（Meso）
-
-#### 見出しとカード列
-
-観測した領域間の関係・解釈・応用・制約。
-
-### 個別デザイン要素の分析（Micro）
-
-#### 01. 装飾付きカードフレーム
-
-Web UI
-
-![カードフレーム](assets/analysis-r01-01-card-frame-e1.png)
-
-[元画像](assets/desktop.png) の切り抜き
-
-**観測した表現**
-
-- **形状：** 確認した輪郭・段差など。
-- **表面処理：** 確認した罫線・面・余白など。
-
-**ニュアンス・解釈（仮説）**
-
-観測から導いた印象。
-
-**応用方法**
-
-別のデザインでの具体的な組み立て方。
-
-**適用上の注意**
-
-技法に固有の制約。
-
-### 未観測・限界
-
-- 静止画で確認できない事項。
+</details>
 
 ---
 
@@ -92,5 +43,7 @@ Web UI
 | resource_id | `null` |
 | title | `"サイト名 — ページ名：デザイン分析"` |
 | runs | `[]` |
+| document_format | `"genre-v1"` |
+| genre_overrides | `{}` |
 
 </details>

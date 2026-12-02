@@ -1,17 +1,28 @@
-# デザイン分析Skill — Macro / Meso / Micro
+# デザイン分析Skill — Layout / UI / Effect / Visual Design
 
 ## 責務
 
-Visual Firstを維持し、実画像の全体構成（Macro）、領域同士の関係（Meso）、個別要素（Micro）を分析する。分類・観点は各分析の属性とし、Microでは具体的な要素を主構造にする。対象は登録済みWeb PNG。Motion・操作・ソース・Knowledge・本人嗜好の推定は対象外。
+Visual Firstを維持し、実画像の全体構成（Macro）、領域同士の関係（Meso）、個別要素（Micro）を分析する。Macro/Meso/Microは分析粒度、ジャンルは分析対象、Texture・Motion等は観点として区別する。Microでは具体的な要素を主構造にする。対象は登録済みWeb PNG。Motion・操作・ソース・Knowledge・本人嗜好の推定は対象外。
 
-分析資料はMacro（各画像のLayout Map、Wireframe、領域凡例、構造・グリッド・余白・比率・階層・重なり、観測・解釈・応用・制約、Desktop/Mobile比較）、Visual Identity、要素分析マップ、Meso（領域間の関係）、Micro（番号・要素名・実Crop・観測・ニュアンス・応用・制約）、未観測事項、閉じたMetadataの順。長文の横断表を避ける。画面上のUIと掲載されたゲームUI・画像素材を分離する。
+| ジャンル | 主な分析対象 | 保存名 |
+|---|---|---|
+| Layout | Macro/Meso、配置・領域・グリッド・余白・視覚的階層・Responsive | layout |
+| UI | コンポーネント、情報・操作・状態・形状・表面処理。MotionやFeedbackもこの責務に含む | ui |
+| Effect | VFX・SFX・画面効果・映像Transition・演出の反応 | effect |
+| Visual Design | キービジュアル、背景・イラスト・グラフィック・配色・文字・質感・世界観 | visual-design |
+
+現在の実装は静止PNGに限定。UIの操作・動き、VFXの時間変化、SFX、Transitionの時系列は動的取得対応後に分析し、静止画から断定しない。UIとEffectの境界は操作対象と演出の責務で決める。実画像・Cropは共用してよいが同じ説明を別ジャンルへ複製しない。
 
 ## 保存
 
 ```text
 library/references/web/<source>/<page>/
 ├── <source>_<page>.md
-├── <source>_<page>_analysis.md
+├── <source>_<page>_analysis_index.md
+├── <source>_<page>_layout.md
+├── <source>_<page>_ui.md
+├── <source>_<page>_effect.md
+├── <source>_<page>_visual-design.md
 └── assets/
     ├── desktop.png
     ├── mobile.png
@@ -21,9 +32,9 @@ library/references/web/<source>/<page>/
     └── analysis-r01-01-card-frame-e1.png
 ```
 
-案3・小文字・1ページ1分析資料を維持。元画像と登録Metadata・本人評価は不変。派生PNGは分析Runに帰属し、登録Assetsとは別に管理。CLIが元画像のピクセルと宣言された領域から生成し、source_path/source_sha256、box（Cropのみ）、evidence_id、element_id（Cropのみ）、path/sha256を記録。番号は各Run内の要素順。ファイル名はRun番号で過去画像との衝突を防ぐ。画像生成AIは使用しない。
+案3・小文字・1ページ1分析Indexを維持し、内容が存在するジャンル資料のみ生成する。元画像と登録Metadata・本人評価は不変。派生PNGは分析Runに帰属し、登録Assetsとは別に管理。CLIが元画像のピクセルと宣言された領域から生成し、source_path/source_sha256、box（Cropのみ）、evidence_id、element_id（Cropのみ）、path/sha256を記録。番号は各Run内の要素順。ファイル名はRun番号で過去画像との衝突を防ぐ。画像生成AIは使用しない。
 
-Metadataのkindはanalysis、resource_idは既存UUID、runsは時系列の分析記録。新規Runはanalysis_version:3、recipe_version:2、element_manifest（layoutを含む）、derivedに再現可能な情報を持つ。v2/recipe_version:1の過去Runと描画方式は変更しない。Layout MapとWireframeはregion配列、原画像Hashを保持する。両画像の登録があれば両方を新規分析する。過去Runは削除しない。旧形式は読み取り互換のみ、最新の要素別分析を先頭に表示し、旧形式・過去の要素別分析は別の閉じたdetailsに保持。Run UUIDは新形式の見出しに出さない。
+Metadataのkindはanalysis、resource_idは既存UUID、runsは時系列の分析記録。新規Runはanalysis_version:3、recipe_version:2、element_manifest（layoutを含む）、derivedに再現可能な情報を持つ。v2/recipe_version:1の過去Runと描画方式は変更しない。Layout MapとWireframeはregion配列、原画像Hashを保持する。両画像の登録があれば両方を新規分析する。過去Runは削除しない。旧v1本文は分析Indexの閉じたdetailsに保持。v2/v3本文はジャンル別に全Runを最新順で生成し、Indexから直接該当Runへリンクする。旧単一Markdownは移行前の読み取り互換のみ。Run UUIDは新形式の見出しに出さない。
 
 ## 検証
 
@@ -42,3 +53,9 @@ bluearchive/home、gakuen-idolmaster/home、gakuen-idolmaster/systemの既存画
 ## Full Page First + Detail Capture
 
 最新承認済みFull PageをMacroの主根拠として全体Layout Map / Wireframeを作成する。MesoはFull PageとDetailを照合、Micro・固定UI・質感はDetailとCropを根拠にする。短いページは先頭を兼用。取得不能なら理由と範囲を明記。分析v3・1Run最大8画像・両先頭role必須条件・既存履歴を維持する。全体Macro Runと詳細Runの所在を報告する。
+
+## ジャンル別生成とIndex
+
+分析Indexは `kind:analysis`、`document_format:"genre-v1"`、`runs`、`genre_overrides` を保持する。各ジャンルは `kind:page-analysis`、`resource_id`、`genre`、`title`、`run_ids` を持つCLI生成ビュー。Manifest v3のelements[].genreで主ジャンルを指定する（旧Runはscopeから割当、既存の静的演出等はIndexのgenre_overridesで個別割当可能）。旧Manifest・Hash・Run ID・派生レシピは改変しない。Macro/MesoはLayout、全体的な視覚特徴はVisual Design、個別要素は主ジャンルへ1回だけ出力する。番号付きElement Map・検索語・制約はIndexから参照する。各ジャンルのRun見出しは `## Run N`、直接リンクは `#run-N`。空ジャンルは生成しない。タイトルIndexから目的のページとジャンルを直接選ぶ。実ファイルやRunを別のEvidenceフォルダに複製しない。
+
+Validatorは生成本文・ジャンルの所属とRun ID、Indexのリンクと対象、画像のHashとレシピを検証する。ジャンルへの意味的な割当の適切さはAgent/人間が確認する。旧v1本文は改変せずIndexに残す。

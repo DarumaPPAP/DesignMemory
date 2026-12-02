@@ -29,10 +29,14 @@ web/
         ├── assets/
         │   ├── desktop.png
         │   └── mobile.png
-        └── bluearchive_home_analysis.md  # 分析済みの場合のみ
+        ├── bluearchive_home_analysis_index.md  # 分析済みの場合のみ
+        ├── bluearchive_home_layout.md
+        ├── bluearchive_home_ui.md
+        ├── bluearchive_home_effect.md
+        └── bluearchive_home_visual-design.md
 ```
 
-- 個別リソース直下は個別Markdown、任意の assets/、任意の対応する *_analysis.md のみ。
+- 個別リソース直下は個別Markdown、任意の assets/、Webでは分析Indexと4ジャンルのうち内容が存在する分析Markdownのみ。旧 *_analysis.md は移行前の読み取り互換に限り、Indexと併存禁止。他種別の分析形式は変更しない。
 - assets/ は実ファイルがある場合だけ作成し、直下に格納する。空フォルダ・空分析は作らない。
 - 案1（Category First）、案2（Source Firstのカテゴリ分割）、案4（ID起点）、混在方式、独自例外は禁止。登録分類はMetadataと参照用Indexのみ。タイトル別デザイン知識の所定ジャンル資料は例外でなく、以下の明示規約に従う補助資料。UUIDは識別子であって保存階層ではない。
 - 管理用の docs/、templates/、indexes/、schemas/、.agents/skills/、tools/ は登録先ではない。構造変更にはユーザーの明示承認が必要。
@@ -41,13 +45,13 @@ web/
 
 - 全フォルダは小文字の意味のある半角英数字・ハイフンで命名する。
 - ファイル名は小文字。標準名 AGENTS.md と SKILL.md のみ例外。ルート index.md は全体ナビゲーション専用。READMEは readme.md。
-- 一覧は `<folder>_index.md`、個別資料は `<source>_<page>.md`、分析は同じstemに `_analysis.md`。ファイル名と表示タイトルを分離する。
+- 一覧は `<folder>_index.md`、個別資料は `<source>_<page>.md`、Web分析は同じstemに `_analysis_index.md` と `_<genre>.md`。ファイル名と表示タイトルを分離する。
 - Webはサイト・ページ名を短く識別可能な名前にする。HTML Title全体は original_title に保存。URL fragmentは意味のある名前を使用できる。query・fragmentを勝手に削除して別ページを統合しない。
 - HashはMetadataで管理。フォルダ衝突時に限り安定した接尾辞を使う。最初の画像は desktop.png、mobile.png、desktop-full.png を基本とし、異なる画像の追加時は上書きを防ぐためHash付き名を使う。既存ID・素材・本人評価は維持する。
 
 ## Markdownのレイアウト
 
-サイトIndexはサイト名・原典リンク・登録ページ一覧と、存在するタイトル別デザイン知識への案内に専念する。ページ名そのものを個別資料へのリンクとし、取得状態とDesktop/Mobileの有無を表示する。
+サイトIndexはサイト名・原典リンク・登録ページ一覧、ページ別分析Index・各ジャンルへの直接リンクと主な分析対象、存在するタイトル別デザイン知識への案内に専念する。ページ名そのものを個別資料へのリンクとし、取得状態とDesktop/Mobileの有無を表示する。
 
 個別資料は簡潔なタイトル、サイト一覧/原典へのリンク、実物のプレビュー（ある場合のみ）、取得情報、任意の評価・補足・分析リンクの順。テンプレートの作業指示、空見出し、仮値を生成しない。取得不能の理由は個別資料に保持する。画像がないときはプレビューを生成しない。
 
@@ -83,7 +87,7 @@ Assetsのpathは当該資料からの相対パス assets/<filename> のみ。sha
 
 ## 更新・分析・検索
 
-再登録は既存URL・ID・素材・人間の評価を保持する。異なるキャプチャを追加し、分析の対象Hashを保持する。AI分析は対応する *_analysis.md を任意で作成する。分析主体・モデル・日時・対象・観点を記録し、観測と推論を分離する。
+再登録は既存URL・ID・素材・人間の評価を保持する。異なるキャプチャを追加し、分析の対象Hashを保持する。AI分析は対応する *_analysis_index.md と内容のあるジャンル資料をCLIで生成する。分析主体・モデル・日時・対象・観点を記録し、観測と推論を分離する。
 
 サイトIndexはCLIでページ資料から生成する。indexes/ は再生成可能な参照専用情報。正本は個別Markdownと実物。原典の思想と要約・応用を区別する。
 
@@ -93,17 +97,17 @@ Assetsのpathは当該資料からの相対パス assets/<filename> のみ。sha
 
 命名・構造・Metadata・ID・親子関係・assetの存在・Hash・取得状態を `python tools/designmemory.py validate` で検証する。実画像の内容、リンク、資料品質とGit差分はAgentが確認する。規約違反・未検証を成功と報告しない。
 
-登録済みWebの分析記録は [分析規約](visual-analysis.md) に従う。分析Markdownのkindはanalysis、resource_idは既存資産IDであり、新規資産ではない。文末Metadataのrunsに固定根拠と履歴を記録する。分析のために登録Metadataや画像を変更しない。分析CLIによる検証も実行する。
+登録済みWebの分析記録は [分析規約](visual-analysis.md) に従う。分析Indexのkindはanalysis、ジャンル資料のkindはpage-analysis。resource_idは既存資産IDであり、新規資産ではない。Index末尾Metadataのrunsに固定根拠と履歴を一元管理し、各ジャンル資料はrun_idsのみ参照する。分析のために登録Metadataや画像を変更しない。分析CLIによる検証も実行する。
 
 ### 分析派生画像（Webのみ）
 
-案3の assets/ 直下に CLI生成の analysis-r<run番号>-*.png を許可する。登録Assets表ではなく、対応する分析Markdownのruns[].derivedを唯一の正本とする。元画像を変更・上書きせず、由来と座標・SHA-256を記録する。未登録・未所有の派生画像は禁止。登録状態や資産数に算入しない。分析用サブフォルダは作らない。
+案3の assets/ 直下に CLI生成の analysis-r<run番号>-*.png を許可する。登録Assets表ではなく、対応する分析Indexのruns[].derivedを唯一の正本とする。元画像を変更・上書きせず、由来と座標・SHA-256を記録する。未登録・未所有の派生画像は禁止。登録状態や資産数に算入しない。分析用サブフォルダは作らない。
 
 分析v3では同一の assets/ 直下に Layout Map と Wireframe（analysis-r<run番号>-<evidence>-layout-map.png / -wireframe.png）も許可する。分析Runに帰属し、元画像・領域座標・描画レシピ・SHA-256を保持する。旧Runはそのまま維持する。詳細は[分析規約](visual-analysis.md)。
 
 ## タイトル別デザイン知識（Webのみ）
 
-[知識統合規約](design-knowledge.md) に従い、タイトル直下の `<source>_<genre>.md`（layout / ui-design / texture-material / visual-identity / visual-effects）を許可する。ページ資料・分析・assetsは案3を維持する。知識資料は kind:design-knowledge の補助資料で登録エントリ数に含めない。実物・ページ別分析のRunへの参照を必須とし、画像を重複保存しない。タイトルIndexに存在するジャンルだけを案内する。
+[知識統合規約](design-knowledge.md) に従い、タイトル直下の `<source>_<genre>.md`（layout / ui / effect / visual-design）を許可する。ページ資料・分析・assetsは案3を維持する。知識資料は kind:design-knowledge の補助資料で登録エントリ数に含めない。実物・ページ別分析のRunへの参照を必須とし、画像を重複保存しない。タイトルIndexに存在するジャンルだけを案内する。
 
 ## Web通常画面の確認記録
 

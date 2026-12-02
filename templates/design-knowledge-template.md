@@ -26,7 +26,7 @@
 
 **根拠**
 
-- [Homeの分析](home/example_home_analysis.md) / [根拠画像](home/assets/analysis-r03-e1-wireframe.png)
+- [Homeの分析](home/example_home_analysis_index.md) / [根拠画像](home/assets/analysis-r03-e1-wireframe.png)
 
 ---
 

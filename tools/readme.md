@@ -36,7 +36,7 @@ python tools/analyze.py validate
 
 分析CLIはWebの登録済みPNGのみ対応。既存Run・素材・登録Metadataを維持する。CLIはEvidenceの整合性を検証するが、観測文章の正しさは実画像と照合する。
 
-新規分析は analysis_version:3 のMacro/Meso/Micro Manifestを使用する。Layout Map、Wireframe、番号付き要素マップとCropはCLIが生成する。v2の既存Runは変更せず検証する。旧分析は読み取り互換で保持し、新規分析には使用しない。派生画像は登録Assets表から分離し、分析Validatorはピクセルとレシピを照合する。
+新規分析は analysis_version:3 のMacro/Meso/Micro Manifestを使用する。Layout Map、Wireframe、番号付き要素マップとCropはCLIが生成する。v2の既存Runは変更せず検証する。旧Runは保持し、新規分析はv3のみ。CLIは *_analysis_index.md と内容がある *_layout.md / *_ui.md / *_effect.md / *_visual-design.md、タイトルIndexのページ別分析欄を生成する。ジャンル資料はRunの本文ビューで、Indexのrunsが正本。既存画像は複製しない。派生画像は登録Assets表から分離し、分析Validatorはピクセルとレシピを照合する。
 
 ## タイトル別デザイン知識
 
@@ -49,3 +49,5 @@ capture_web.pyの出力画像は visual_review.state=pending。登録前に[通�
 ## 縦長ページ
 
 capture_web.pyは両Viewportで約20%重複のスクロール撮影を実行。--interactiveは通常UI操作後に同一コンテキストで撮影。--max-frames 1〜40。最下部到達後に先頭へ戻りFull Pageを既定で撮影する。--full-pageは互換、--no-full-pageは明示例外。短いページは先頭画像を兼用。暫定予算は最大24,000,000画素・各辺32,767 CSS px・既存PNG上限20 MiB。各PNGにscroll/viewportを記録し、CLIが最新一式の連続範囲を検証する。全PNGはpendingのため目視承認必須。
+
+4ジャンル構造の検証では登録Validatorがジャンル本文とIndexリンクをManifestから再生成して照合し、分析Validatorが従来のRun・派生画像のピクセルを検証する。動画・音声・操作ログの取得と時系列分析は未実装。

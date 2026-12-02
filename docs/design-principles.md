@@ -23,7 +23,7 @@ DesignMemory は感性・知性・経験を現在と未来のAIに提供し、�
 
 ## 初期の方針
 
-GitHub Private Repositoryを正本とする。Source & Page First（案3）を唯一の正式な保存方式とし、案1・案2・案4および混在方式を禁止する。カテゴリ分類はMetadataと参照専用Indexに限定する。構造の変更にはユーザーの明示承認が必要。登録単位はページ・画面・演出、活用単位は任意の部分。ファイル内容の重複・変更・整合性には SHA-256 を使用する。
+GitHub Private Repositoryを正本とする。Source & Page First（案3）を唯一の正式な保存方式とし、案1・案2・案4および混在方式を禁止する。登録カテゴリはMetadataと参照専用Indexに限定する。Webの分析・統合知識は正式4ジャンル（Layout / UI / Effect / Visual Design）へ分ける。構造の変更にはユーザーの明示承認が必要。登録単位はページ・画面・演出、活用単位は任意の部分。ファイル内容の重複・変更・整合性には SHA-256 を使用する。
 
 初期は Capture / Library / Preference / Knowledge / Application を目指すが、この変更では構造とテンプレートのみを整備する。独立したWeb PortalやAI Interfaceは後続の仕様決定対象。
 

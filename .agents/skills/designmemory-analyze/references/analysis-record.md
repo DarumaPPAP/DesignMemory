@@ -41,6 +41,7 @@
       "id": "card-frame",
       "name": "装飾付きカードフレーム",
       "scope": "web-ui",
+      "genre": "ui",
       "regions": [{"evidence_id": "e1", "box": [100, 400, 400, 600]}],
       "features": [
         {"aspect": "shape", "statement": "確認した外形"},
@@ -57,6 +58,7 @@
 ```
 
 scope: web-ui / embedded-game-ui / illustration / background / layout / overlay。
+genre: layout / ui / effect / visual-design。新規v3では主ジャンルを指定する（旧Manifestの互換性のため省略時はscopeによる既定値）。
 aspect: layout / ui / shape / color / texture / surface / typography / decoration / depth / lighting / imagery / composition / identity。
 elementsは1〜24、evidenceは1〜8。要素名と小文字slugは一意にする。各要素のregionsは画像ごとに1件。featuresは観測事実のみ。nuance/application/constraintsは必須。要素固有のlimitationsは任意。responsiveはDesktop/Mobileの両方を観測した場合に必須。新規Runでは両方が登録済みなら両方を根拠に含める。
 
@@ -73,12 +75,12 @@ python tools/designmemory.py validate
 python -m unittest discover -s tools/tests -v
 ```
 
-CLIは元画像からLayout Map・Wireframe・要素マップとCropを生成する。Layoutの座標と描画レシピを記録する。分析Runのderivedに由来、座標、SHA-256を保存する。登録MetadataのAssets表には追加しない。旧形式（v1/v2）のRunは履歴として保持し、新規分析にはv3を使用する。同一の旧v2 Manifestの再適用のみUNCHANGED。本文は最新の要素別分析を先頭に、旧記録は閉じたdetailsに格納する。
+CLIは元画像からLayout Map・Wireframe・要素マップとCropを生成する。Layoutの座標と描画レシピを記録する。分析Runのderivedに由来、座標、SHA-256を保存する。登録MetadataのAssets表には追加しない。旧形式（v1/v2）のRunは履歴として保持し、新規分析にはv3を使用する。同一の旧v2 Manifestの再適用のみUNCHANGED。CLIは分析Indexへ全Run Metadata・Element Mapリンク・制約を集約し、4ジャンルのうち実分析がある資料へ本文を最新順で生成する。旧v1本文はIndexの閉じたdetailsに格納する。
 
 ## 品質Gate
 
 実画像と全派生画像を開く。Layout Map / Wireframeの領域・番号・凡例と元画像を照合し、未観測箇所の補完がないこと、Mesoの関係性、Responsive比較、Microの詳細がそろっていることを確認する。マップ番号と見出し、Cropと観測、要素名と応用技法を照合する。分析の視覚的品質はValidatorだけでは判定できない。一般論だけでなく、該当画像に固有の形状・表面処理・質感・装飾等を再現可能な言葉で説明する。確認できないものは記述しない。Mapの番号やCropの範囲がずれていたら提出しない。
 
-同一ManifestはUNCHANGED。旧Runと元画像・登録Metadata・本人評価を維持する。実画像・分析資料へのリンク・派生画像のSHA-256と座標・両Validator・Git差分を確認する。初回分析リンク以外の登録資料変更は禁止。Mergeしない。
+同一ManifestはUNCHANGED。旧Runと元画像・登録Metadata・本人評価を維持する。実画像・分析資料へのリンク・派生画像のSHA-256と座標・両Validator・Git差分を確認する。初回または旧形式移行時の分析リンク以外の登録資料変更は禁止。タイトルIndexのページ別分析欄はCLIが更新する。Mergeしない。
 
 Full Page First: v3契約のまま最新Full Pageを全体Macro Runのevidenceに含め、元PNG全高でlayout.views/regionsを指定する。1Run最大8画像、両先頭roleが登録済みなら両先頭画像を各Runに含め、全evidenceに実際に観測した要素とlayout.viewsを対応させる。詳細Runは全体Macroの代替ではない。全体Macro Runと詳細Runの範囲を報告し、既存レシピと履歴は維持する。
