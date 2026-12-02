@@ -30,6 +30,6 @@ description: Consolidate verified page-level DesignMemory visual analyses into r
 
 Full Page First: Layoutの全体構成に関する技法は、最新の全体Macro Runに属するFull Page由来のLayout Map / Wireframeを優先。UI・Visual Designの個別要素はDetail由来のCropを優先。Full Page未取得時は観測範囲を限定し、全ページの共通構造と断定しない。全体Macro Runと詳細Runを照合し既存Run/画像を参照する。
 
-正式ジャンルは layout / ui / effect / visual-design。主ジャンル1つに技法を保存し、Texture・Material・Motion・Typography等は観点として扱う。動的取得未対応のためEffectの時間変化、SFX、操作反応は静止画だけで断定しない。根拠リンクはページの *_analysis_index.md と同Runの既存派生画像を使用し、タイトルIndexのページ別分析から該当ジャンルへ移動する。
+正式ジャンルは layout / ui / effect / visual-design。主ジャンル1つに技法を保存し、Texture・Material・Motion・Typography等は観点として扱う。Effectの時間変化、SFX、操作反応は静止画だけで断定しない。根拠リンクはページの *_analysis_index.md と同Runの既存派生画像を使用し、タイトルIndexのページ別分析から該当ジャンルへ移動する。
 
 動的技法を統合する場合はv4 Runの代表フレーム・元動画・時系列観測へのリンクを揃える。動画や音声を確認できない場合はその未観測範囲を明記し、静止画に基づく分析と混同しない。

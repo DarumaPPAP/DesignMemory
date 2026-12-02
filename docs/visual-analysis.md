@@ -34,7 +34,7 @@ library/references/web/<source>/<page>/
 
 案3・小文字・1ページ1分析Indexを維持し、内容が存在するジャンル資料のみ生成する。元画像と登録Metadata・本人評価は不変。派生PNGは分析Runに帰属し、登録Assetsとは別に管理。CLIが元画像のピクセルと宣言された領域から生成し、source_path/source_sha256、box（Cropのみ）、evidence_id、element_id（Cropのみ）、path/sha256を記録。番号は各Run内の要素順。ファイル名はRun番号で過去画像との衝突を防ぐ。画像生成AIは使用しない。
 
-Metadataのkindはanalysis、resource_idは既存UUID、runsは時系列の分析記録。新規Runはanalysis_version:3、recipe_version:3、element_manifest（layoutを含む）、derivedに再現可能な情報を持つ。v2/recipe_version:1の過去Runと描画方式は変更しない。Layout MapとWireframeはregion配列、原画像Hashを保持する。両画像の登録があれば両方を新規分析する。過去Runは削除しない。旧v1本文は分析Indexの閉じたdetailsに保持。v2/v3本文はジャンル別に全Runを最新順で生成し、Indexから直接該当Runへリンクする。旧単一Markdownは移行前の読み取り互換のみ。Run UUIDは新形式の見出しに出さない。
+Metadataのkindはanalysis、resource_idは既存UUID、runsは時系列の分析記録。新規静的Runはanalysis_version:3、recipe_version:3、element_manifest（layoutを含む）、derivedに再現可能な情報を持つ。v2/recipe_version:1の過去Runと描画方式は変更しない。Layout MapとWireframeはregion配列、原画像Hashを保持する。両画像の登録があれば両方を新規分析する。過去Runは削除しない。旧v1本文は分析Indexの閉じたdetailsに保持。v2/v3本文はジャンル別に全Runを最新順で生成し、Indexから直接該当Runへリンクする。旧単一Markdownは移行前の読み取り互換のみ。Run UUIDは新形式の見出しに出さない。
 
 ## 検証
 

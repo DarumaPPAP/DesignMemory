@@ -4,6 +4,6 @@
 2. 元動画を保存し、実際の動画を視聴する。音声を扱える場合は必要な区間を試聴する。静止フレームしか確認できない場合、連続的な挙動・音声は未観測とし、音声の記述をしない。動画取得・試聴の自動化は現行CLIにはない。
 3. tools/dynamic_analysis.py --clip <local.mp4> --output <scratch> で実フレーム番号とPTS由来のmsを確認する。必要なら別の空のoutputに --frames を指定して開始前・途中・終了後・再操作等の重要なフレームを抽出する。元動画を加工・AI生成しない。
 4. 各要素をLayout/UI/Effect/Visual Designのいずれかに割り当てる。実際の状態変化、操作との時刻関係、見える移動・Scale・Opacity・色・Mask・粒子等を記述する。時間は選択したフレームの観測区間。正確なDuration/Easing・Shader・音の内部パラメータは推定と明記する。Triggerは録画で見えた操作または同期済みの実操作ログのみ。因果関係が不明ならnull。
-5. templates/dynamic-analysis-template.json をコピーし、実resource_id・固定source_commit・元動画SHA-256・実URL・録画日時・通常画面review・観測したサンプルと操作に置換。audio_reviewedは試聴できたときだけtrue。音声観測はUI/Effectのみ、観測できなければnull。limitationsは必須。各サンプルは少なくとも一つの状態から参照する。
+5. templates/dynamic-analysis-template.json をコピーし、実resource_id・固定source_commit・元動画SHA-256・実URL・録画日時・通常画面review・観測したサンプルと操作に置換。playback_reviewedは連続再生を確認できたときだけtrue。終了時URLを観測した場合はend_urlに同一originの実URL、未観測はnull。audio_reviewedは試聴できたときだけtrue。音声観測はUI/Effectのみ、開始・終了msと観測文（start_ms/end_ms/statement）を記録し、観測できなければnull。limitationsは必須。各サンプルは少なくとも一つの状態から参照する。
 6. tools/analyze.py append --manifest <json> --clip <local.mp4> をdry-runし、--applyで保存。既存Run・登録Metadata・画像・本人評価を保持する。時系列の各フレームと原動画の対応、ジャンル資料、タイトルIndexの別録画Runを目視確認する。
 7. 登録Validator、分析Validator、同一Manifest再適用、Git差分を確認し、確認した結果のみ報告してPRを作る。FFmpeg/ffprobeのVersionと録画・試聴・操作ログの実施状態を報告する。Mergeしない。

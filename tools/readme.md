@@ -34,9 +34,9 @@ python tools/analyze.py append --manifest .cache/analysis/run-001.json --apply
 python tools/analyze.py validate
 ```
 
-分析CLIはWebの登録済みPNGのみ対応。既存Run・素材・登録Metadataを維持する。CLIはEvidenceの整合性を検証するが、観測文章の正しさは実画像と照合する。
+静的分析CLIはWebの登録済みPNGに対応。既存Run・素材・登録Metadataを維持する。CLIはEvidenceの整合性を検証するが、観測文章の正しさは実画像と照合する。
 
-新規分析は analysis_version:3 のMacro/Meso/Micro Manifestを使用する。Layout Map、Wireframe、番号付き要素マップとCropはCLIが生成する。v2の既存Runは変更せず検証する。旧Runは保持し、新規分析はv3のみ。CLIは *_analysis_index.md と内容がある *_layout.md / *_ui.md / *_effect.md / *_visual-design.md、タイトルIndexのページ別分析欄を生成する。ジャンル資料はRunの本文ビューで、Indexのrunsが正本。既存画像は複製しない。派生画像は登録Assets表から分離し、分析Validatorはピクセルとレシピを照合する。
+新規静的分析は analysis_version:3 のMacro/Meso/Micro Manifestを使用する。Layout Map、Wireframe、番号付き要素マップとCropはCLIが生成する。v2の既存Runは変更せず検証する。旧Runは保持し、新規静的分析はv3のみ。CLIは *_analysis_index.md と内容がある *_layout.md / *_ui.md / *_effect.md / *_visual-design.md、タイトルIndexのページ別分析欄を生成する。ジャンル資料はRunの本文ビューで、Indexのrunsが正本。既存画像は複製しない。派生画像は登録Assets表から分離し、分析Validatorはピクセルとレシピを照合する。
 
 ## タイトル別デザイン知識
 

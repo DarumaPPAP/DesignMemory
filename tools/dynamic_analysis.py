@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+from urllib.parse import urlsplit
 
 from PIL import Image, ImageChops
 
@@ -136,11 +137,16 @@ def validate_manifest(resource, m, info):
     require(isinstance(m["source_commit"],str) and re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})",m["source_commit"])
             and text(m["analyst"]) and (m["model"] is None or text(m["model"])), "invalid provenance")
     c = m["capture"]
-    require(fields(c, ("sha256","url","captured_at","device","method","review","audio_reviewed"))
+    require(fields(c, ("sha256","url","end_url","captured_at","device","method","review","playback_reviewed","audio_reviewed"))
             and isinstance(c["sha256"],str) and DIGEST.fullmatch(c["sha256"])
             and c["url"] == resource["source_url"]
             and c["device"] in ("desktop","mobile") and text(c["method"])
-            and type(c["audio_reviewed"]) is bool, "invalid capture provenance")
+            and type(c["playback_reviewed"]) is bool and type(c["audio_reviewed"]) is bool, "invalid capture provenance")
+    if c["end_url"] is not None:
+        require(isinstance(c["end_url"],str) and not re.search(r"[\s\\\x00-\x1f]",c["end_url"]), "invalid end URL")
+        start,end=urlsplit(c["url"]),urlsplit(c["end_url"])
+        require((start.scheme,start.netloc)==(end.scheme,end.netloc) and not end.username and not end.password,
+                "recorded navigation must remain on the registered origin")
     require(isinstance(c["captured_at"],str) and datetime.fromisoformat(c["captured_at"].replace("Z","+00:00")).utcoffset() is not None,
             "capture timestamp must include timezone")
     review = c["review"]
@@ -191,7 +197,10 @@ def validate_manifest(resource, m, info):
                 and by_id[e["trigger"]]["ms"]<=info["times_ms"][indices[-1]]), "invalid action reference")
         audio=e["audio_observation"]
         require(audio is None or (e["genre"] in ("ui","effect") and info["audio"] and c["audio_reviewed"]
-                                and text(audio)), "audio observation requires recorded and listened audio")
+                                and fields(audio,("start_ms","end_ms","statement"))
+                                and type(audio["start_ms"]) is int and type(audio["end_ms"]) is int
+                                and 0<=audio["start_ms"]<audio["end_ms"]<=info["duration_ms"]
+                                and text(audio["statement"])), "audio observation requires listened audio and a valid interval")
     require(referenced == set(samples), "unused frame samples")
 
 
@@ -281,7 +290,11 @@ def render_run(run):
     result={g:[] for g in GENRES}
     for e in m["elements"]:
         lines=["### "+visible(e["name"]),"",f"[元動画]({media['path']}) · {m['capture']['device']} · {media['duration_ms']} ms",
-               "", "**操作・開始条件（記録）**",""]
+               "",("連続再生確認済み。" if m["capture"]["playback_reviewed"] else "サンプルフレームのみ確認。連続挙動は未観測。"),""]
+        if m["capture"]["end_url"] is not None:
+            lines += ["遷移元URL："+visible(m["capture"]["url"]),"",
+                      "録画終了時URL："+visible(m["capture"]["end_url"]),""]
+        lines += ["**操作・開始条件（記録）**",""]
         if e["trigger"] is None:
             lines+=["未記録。因果関係は断定しない。",""]
         else:
@@ -296,7 +309,10 @@ def render_run(run):
             lines += [f"#### {d['ms']} ms / frame {d['frame']}","",
                       f"![{visible(e['name'])} {d['ms']} ms]({d['path']})","",visible(state["observation"]),""]
         if e["audio_observation"] is not None:
-            lines += ["**音声の観測（試聴記録）**","",visible(e["audio_observation"]),""]
+            audio=e["audio_observation"]
+            lines += ["**音声の観測（試聴記録）**","",
+                      f"{audio['start_ms']}–{audio['end_ms']} ms（試聴区間・厳密な同期計測ではない）",
+                      "",visible(audio["statement"]),""]
         lines += ["**ニュアンス・解釈（仮説）**","",visible(e["interpretation"]),"",
                   "**応用方法**","",visible(e["application"]),"",
                   "**適用上の注意**","",visible(e["constraints"]),"",

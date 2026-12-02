@@ -345,16 +345,16 @@ class AnalysisTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"primary analysis genre"):
             self.run_append()
 
-    def temporal_fixture(self, audio=True):
+    def temporal_fixture(self, audio=True, extension=".mp4"):
         from dynamic_analysis import inspect, sha
-        clip=self.capture/"recording.mp4"
+        clip=self.capture/("recording"+extension)
         argv=["ffmpeg","-v","error","-nostdin","-y","-f","lavfi","-i",
               "testsrc2=size=64x48:rate=10:duration=1"]
         if audio:
             argv+=["-f","lavfi","-i","sine=frequency=440:duration=1"]
-        argv+=["-c:v","mpeg4","-q:v","4"]
+        argv+=["-c:v","libvpx-vp9","-pix_fmt","yuv420p"] if extension==".webm" else ["-c:v","mpeg4","-q:v","4"]
         if audio:
-            argv+=["-c:a","aac","-shortest"]
+            argv+=["-c:a","libopus" if extension==".webm" else "aac","-shortest"]
         subprocess.run([*argv,str(clip)],check=True,capture_output=True,timeout=30)
         info=inspect(clip)
         self.assertEqual(info["frame_count"],10)
@@ -362,11 +362,11 @@ class AnalysisTest(unittest.TestCase):
         self.assertEqual(info["audio"],audio)
         manifest={"analysis_version":4,"resource_id":self.resource["id"],"source_commit":"a"*64,
                   "analyst":"synthetic test","model":None,
-                  "capture":{"sha256":sha(clip.read_bytes()),"url":self.resource["source_url"],
+                  "capture":{"sha256":sha(clip.read_bytes()),"url":self.resource["source_url"],"end_url":"https://example.com/next",
                              "captured_at":"2026-12-02T00:00:00Z","device":"desktop",
                              "method":"synthetic test recording","review":{"state":"normal","cookie":"absent",
                              "overlay":"absent","note":"synthetic fixture; no real website"},
-                             "audio_reviewed":audio},
+                             "playback_reviewed":False,"audio_reviewed":audio},
                   "samples":[0,3,9],
                   "actions":[{"id":"start","ms":0,"action":"test event","target":"fixture","basis":"recorded-log"}],
                   "elements":[{"id":"transition","name":"Fixture transition","genre":"ui","trigger":"start",
@@ -377,7 +377,7 @@ class AnalysisTest(unittest.TestCase):
                                "interpretation":"test hypothesis","application":"test application","constraints":"fixture only"},
                               {"id":"sound","name":"Fixture sound","genre":"effect","trigger":None,
                                "states":[{"frame":0,"observation":"first frame"},{"frame":9,"observation":"last frame"}],
-                               "audio_observation":"synthetic tone declared by fixture" if audio else None,
+                               "audio_observation":{"start_ms":0,"end_ms":900,"statement":"synthetic tone declared by fixture"} if audio else None,
                                "interpretation":"fixture hypothesis","application":"fixture use","constraints":"fixture only"}],
                   "limitations":["synthetic recording only; no real website observation"]}
         return clip,manifest
@@ -406,6 +406,8 @@ class AnalysisTest(unittest.TestCase):
         match=select(self.root,self.folder.parent.name,self.folder.name,"ui",query="Fixture transition",run=2,detail=True)
         self.assertEqual(match["matches"][0]["state"],"recorded")
         self.assertIn("300 ms / frame 3",match["matches"][0]["markdown"])
+        self.assertIn("連続挙動は未観測",match["matches"][0]["markdown"])
+        self.assertIn("https://example.com/next",match["matches"][0]["markdown"])
         self.assertIn("音声の観測", (self.folder/page_genre_name(self.folder,"effect")).read_text(encoding="utf-8"))
         self.assertEqual(self.append_temporal(clip,m)["status"],"UNCHANGED")
         m["model"]="second analyst"
@@ -436,9 +438,27 @@ class AnalysisTest(unittest.TestCase):
         bad=copy.deepcopy(m)
         bad["capture"]["sha256"]="0"*64
         cases.append(bad)
+        bad=copy.deepcopy(m)
+        bad["capture"]["end_url"]="https://other.example/next"
+        cases.append(bad)
         for bad in cases:
             with self.assertRaises(ValueError):
                 self.append_temporal(clip,bad)
+        self.assertFalse(self.analysis_path.exists())
+
+    def test_dynamic_webm(self):
+        clip,m=self.temporal_fixture(audio=False,extension=".webm")
+        self.append_temporal(clip,m)
+        run=read_md(self.analysis_path)[0]["runs"][0]
+        self.assertTrue(run["media"]["path"].endswith(".webm"))
+        self.assertEqual([d["ms"] for d in run["derived"]],[0,300,900])
+        self.assertEqual(validate_all(self.root)["runs"],1)
+
+    def test_dynamic_audio_interval(self):
+        clip,m=self.temporal_fixture()
+        m["elements"][1]["audio_observation"]["end_ms"]=30000
+        with self.assertRaisesRegex(ValueError,"valid interval"):
+            self.append_temporal(clip,m)
         self.assertFalse(self.analysis_path.exists())
 
     def test_dynamic_detects_frame_hash_and_pixel_tampering(self):

@@ -13,15 +13,15 @@
 
 ## 保存契約
 
-analysis_index.mdのrunsにanalysis_version:4、recipe_version:1、coverage:recorded-sequenceを追加。temporal_manifestに元動画のHash・URL・取得日時・Device・取得方法・通常画面確認・試聴可否・サンプル番号・操作・各要素の状態観測・解釈・応用・制約・限界。mediaに元動画パス・Hash・寸法・長さ・音声有無・フレーム数・先頭PTS。derivedはサンプル番号・時刻・元動画とフレーム画像のHash。
+analysis_index.mdのrunsにanalysis_version:4、recipe_version:1、coverage:recorded-sequenceを追加。temporal_manifestに元動画のHash・URL・取得日時・Device・取得方法・通常画面確認・連続再生確認・終了時URL・試聴可否・サンプル番号・操作・各要素の状態観測・解釈・応用・制約・限界。mediaに元動画パス・Hash・寸法・長さ・音声有無・フレーム数・先頭PTS。derivedはサンプル番号・時刻・元動画とフレーム画像のHash。
 
-同じページのassets/に元動画analysis-rNN-recording.mp4/WebMとanalysis-rNN-frame-NNNN.pngを置く。再分析時は同じ元動画を参照する。元動画バイトは無加工。動的Runは静的登録Assets表・capture_status・latest_captureを変更しない。RunはタイトルIndexで「別録画」として分類する。
+同じページのassets/に元動画analysis-rNN-recording.mp4または.webmとanalysis-rNN-frame-NNNN.pngを置く。再分析時は同じ元動画を参照する。元動画バイトは無加工。動的Runは静的登録Assets表・capture_status・latest_captureを変更しない。RunはタイトルIndexで「別録画」として分類する。
 
 ## 時系列観測と制限
 
-1 Run = 1録画、最大30秒・20 MiB・1920×1080相当・最大各辺1920px・1,800フレーム。2〜12サンプルを選ぶ。録画の全体を見たうえで、開始前・途中・終了後など重要なフレームを選ぶ。観測範囲と未観測事項を明示。各要素に2以上の状態が必要。操作を記録していないならtriggerはnull。操作の時刻は録画基準で記録済みログまたは画面上の観測に限定する。
+1 Run = 1録画、最大30秒・20 MiB・1920×1080相当・最大各辺1920px・1,800フレーム。2〜12サンプルを選ぶ。録画の全体を見たうえで、開始前・途中・終了後など重要なフレームを選ぶ。観測範囲と未観測事項を明示。各要素に2以上の状態が必要。操作を記録していないならtriggerはnull。録画終了時URL（end_url）は実測した同一originのURL、未記録ならnull。遷移先を推測しない。playback_reviewedがfalseなら連続再生は未観測と明示する。操作の時刻は録画基準で記録済みログまたは画面上の観測に限定する。
  
-音声の有無はffprobeで確認する。SFXの内容は実際の試聴が必須。audio_reviewedは人間または音声を扱えるAgentの申告であり、CLIは試聴そのものを検証しない。音声の厳密な同期・Mix・内部実装は断定しない。観測された時間区間と実装の正確なDuration/Easingを区別する。
+音声の有無はffprobeで確認する。音声観測は開始・終了msと観測文を持ち、試聴区間を示す。SFXの内容は実際の試聴が必須。audio_reviewedは人間または音声を扱えるAgentの申告であり、CLIは試聴そのものを検証しない。音声の厳密な同期・Mix・内部実装は断定しない。観測された時間区間と実装の正確なDuration/Easingを区別する。
 
 ## 検証
 

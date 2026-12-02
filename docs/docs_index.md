@@ -5,3 +5,4 @@
 - [Web登録Skill](web-registration.md)
 - [デザイン分析Skill](visual-analysis.md)
 - [タイトル別デザイン知識](design-knowledge.md)
+- [動的デザイン分析](dynamic-analysis.md)

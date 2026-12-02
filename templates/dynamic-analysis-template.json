@@ -16,7 +16,9 @@
       "overlay": "absent",
       "note": "REPLACE_WITH_ACTUAL_REVIEW"
     },
-    "audio_reviewed": false
+    "audio_reviewed": false,
+    "end_url": null,
+    "playback_reviewed": false
   },
   "samples": [
     0,
