@@ -216,7 +216,7 @@
 
 ## 分析
 
-[詳細分析](gakuen-idolmaster_media_analysis.md)
+[詳細分析](gakuen-idolmaster_media_analysis_index.md)
 
 ---
 

@@ -215,7 +215,7 @@
 
 ## 分析
 
-[詳細分析](gakuen-idolmaster_system_analysis.md)
+[詳細分析](gakuen-idolmaster_system_analysis_index.md)
 
 ---
 

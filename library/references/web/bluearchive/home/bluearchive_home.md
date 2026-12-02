@@ -24,7 +24,7 @@
 
 ## 分析
 
-[詳細分析](bluearchive_home_analysis.md)
+[詳細分析](bluearchive_home_analysis_index.md)
 
 ---
 
