@@ -159,7 +159,7 @@ def append(root, manifest, apply=False):
     require(not ({"desktop", "mobile"} <= available) or {"desktop", "mobile"} <= roles,
             "both registered Desktop and Mobile evidence required")
     uid = str(uuid.uuid4())
-    derived, pictures = generate(m,images,len(d["runs"])+1)
+    derived, pictures = generate(m,images,len(d["runs"])+1,recipe_version=3)
     writes = {}
     for name, data in pictures.items():
         target = folder / name
@@ -168,7 +168,7 @@ def append(root, manifest, apply=False):
     d["runs"].append({"run_id": uid, "analyzed_at": now(), "analyst": m["analyst"],
                       "model": m.get("model"), "source_commit": m["source_commit"],
                       "coverage": "static-image", "evidence": m["evidence"],
-                      "input_sha256": digest, "analysis_version": 3, "recipe_version": 2,
+                      "input_sha256": digest, "analysis_version": 3, "recipe_version": 3,
                       "element_manifest": m, "derived": derived})
     d["document_format"] = FORMAT
     d.setdefault("genre_overrides", {})

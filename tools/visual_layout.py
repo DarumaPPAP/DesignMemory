@@ -111,7 +111,19 @@ def number(draw,x,y,n,scale):
                 draw.rectangle((xx,yy,xx+scale-1,yy+scale-1),fill="white")
 
 
-def diagrams(source, regions):
+def rail_slots(regions,height,badge_h,pitch,scale):
+    ordered=sorted(enumerate(regions,1),key=lambda p:(p[1]["box"][1]+p[1]["box"][3],p[0]))
+    positions=[]
+    for _,r in ordered:
+        desired=(r["box"][1]+r["box"][3])//2-badge_h//2
+        positions.append(max(scale,desired,positions[-1]+pitch if positions else scale))
+    for i in range(len(positions)-1,-1,-1):
+        ceiling=height-badge_h-scale if i==len(positions)-1 else positions[i+1]-pitch
+        positions[i]=min(positions[i],ceiling)
+    return positions
+
+
+def diagrams(source, regions, recipe_version=2):
     """Use a right-side callout rail. Source image retains its pixel scale.
     Labels are drawn last; no badge can be hidden by another region's border.
     """
@@ -136,10 +148,11 @@ def diagrams(source, regions):
         ld.rectangle(box,outline="#163b55",width=max(1,scale//2))
     # Order the rail by vertical position to reduce crossed leader lines.
     ordered=sorted(enumerate(regions,1),key=lambda p:(p[1]["box"][1]+p[1]["box"][3],p[0]))
+    positions = rail_slots(regions,height,badge_h,pitch,scale) if recipe_version == 3 else [scale+slot*pitch for slot in range(len(ordered))]
     for slot,(n,region) in enumerate(ordered):
         x0,y0,x1,y1=region["box"]
         y=min(h-1,max(0,(y0+y1)//2))
-        by=scale+slot*pitch
+        by=positions[slot]
         bx=w+scale*3
         anchor=(x1-1,y)
         for draw in (ld,wd):
@@ -147,7 +160,7 @@ def diagrams(source, regions):
             draw.ellipse((anchor[0]-scale,anchor[1]-scale,anchor[0]+scale,anchor[1]+scale),
                          fill="#163b55",outline="white")
     for slot,(n,region) in enumerate(ordered):
-        by=scale+slot*pitch
+        by=positions[slot]
         bx=w+scale*3
         for draw in (ld,wd):
             draw.rectangle((bx,by,bx+badge_w-1,by+badge_h-1),fill="#163b55",outline="white")
@@ -155,12 +168,12 @@ def diagrams(source, regions):
     return layout,wire
 
 
-def layout_recipes(manifest,images,run_number):
+def layout_recipes(manifest,images,run_number,recipe_version=2):
     prefix=f"assets/analysis-r{run_number:02d}-"
     for view in manifest["layout"]["views"]:
         eid=view["evidence_id"]
         evidence,source,_=images[eid]
-        maps=diagrams(source,view["regions"])
+        maps=diagrams(source,view["regions"],recipe_version)
         for kind,pixels in zip(("layout-map","wireframe"),maps):
             yield {"kind":kind,"path":prefix+eid+"-"+kind+".png","evidence_id":eid,
                    "source_path":evidence["path"],"source_sha256":evidence["sha256"],

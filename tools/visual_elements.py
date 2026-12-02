@@ -155,7 +155,7 @@ def png_bytes(image):
     return out.getvalue()
 
 
-def recipes(manifest, images, run_number):
+def recipes(manifest, images, run_number, recipe_version=None):
     """Yield deterministic name, provenance and RGB pixel data (crop never modified)."""
     prefix = f"assets/analysis-r{run_number:02d}-"
     elements = manifest["elements"]
@@ -194,12 +194,12 @@ def recipes(manifest, images, run_number):
         yield {"kind":"map","path":prefix+eid+"-map.png","evidence_id":eid,
                "source_path":e["path"],"source_sha256":e["sha256"]}, annotated
     if manifest["analysis_version"] == 3:
-        yield from layout_recipes(manifest, images, run_number)
+        yield from layout_recipes(manifest, images, run_number, recipe_version=recipe_version or 2)
 
 
-def generate(manifest, images, run_number):
+def generate(manifest, images, run_number, recipe_version=None):
     records, writes = [], {}
-    for record, image in recipes(manifest, images, run_number):
+    for record, image in recipes(manifest, images, run_number, recipe_version):
         data = png_bytes(image)
         record["sha256"] = sha(data)
         records.append(record)
@@ -225,7 +225,7 @@ def derived_paths(folder, resource):
         if run.get("analysis_version") is None:
             require("derived" not in run and "element_manifest" not in run, "legacy run has derived data")
             continue
-        require((run.get("analysis_version"), run.get("recipe_version")) in ((2,1),(3,2)),
+        require((run.get("analysis_version"), run.get("recipe_version")) in ((2,1),(3,2),(3,3)),
                 "unknown analysis/recipe version")
         records = run.get("derived")
         require(isinstance(records,list) and records, "missing derived assets")
@@ -247,7 +247,7 @@ def verify_run(folder, resource, run, number):
     manifest=run.get("element_manifest")
     images=validate_manifest(folder,resource,manifest)
     records=run["derived"]
-    expected=list(recipes(manifest,images,number))
+    expected=list(recipes(manifest,images,number,run['recipe_version']))
     require(len(records)==len(expected), "derived count mismatch")
     for actual,(recipe,pixels) in zip(records,expected):
         require({k:v for k,v in actual.items() if k!="sha256"}==recipe, "derived recipe mismatch")

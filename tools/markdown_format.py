@@ -119,40 +119,94 @@ def page_genre_name(folder, genre):
     return resource_stem(folder) + "_" + genre + ".md"
 
 
-def analysis_summary(meta):
-    names = []
-    for run in reversed(meta["runs"]):
-        for element in run.get("element_manifest", {}).get("elements", []):
-            name = element["name"]
-            if name not in names:
-                names.append(name)
-    return " / ".join(names[:6]) or "旧形式の分析記録"
+DEFAULT_GENRE = {"web-ui":"ui","embedded-game-ui":"ui","overlay":"ui","layout":"layout",
+                 "illustration":"visual-design","background":"visual-design"}
+CAPTURE_STATE_LABEL = {"current":"最新取得","mixed":"新旧混在",
+                       "historical":"過去取得","unknown":"取得世代不明"}
+CAPTURE_RANK = {"current":0,"mixed":1,"unknown":2,"historical":3}
 
 
-def analysis_navigation(pages, overrides=None):
-    overrides = overrides or {}
-    rows = []
-    for path, d in sorted(pages, key=lambda pair: (pair[0].name != "home", pair[0].name)):
-        index = path / analysis_name(path)
+def run_capture_state(run, resource):
+    paths = {e["path"] for e in run.get("evidence", [])}
+    latest = set(resource.get("latest_capture", []))
+    reviewed = set(resource.get("capture_reviews", {}))
+    if not latest or not paths:
+        return "unknown"
+    if paths <= latest and paths <= reviewed:
+        return "current"
+    return "mixed" if paths & latest else "historical"
+
+
+def genre_run_catalog(meta, resource):
+    catalog = {g:[] for g in GENRES}
+    for n,run in reversed(list(enumerate(meta["runs"],1))):
+        if run.get("analysis_version") not in (2,3):
+            continue
+        m = run["element_manifest"]
+        names = {g:[] for g in GENRES}
+        overrides = meta.get("genre_overrides",{}).get(run["run_id"],{})
+        if m.get("layout"):
+            names["layout"].extend(g["name"] for g in m["layout"]["groups"])
+            names["layout"].extend(r["name"] for v in m["layout"]["views"] for r in v["regions"])
+            if any("-full" in e["path"] for e in run["evidence"]):
+                names["layout"].insert(0,"Full Page")
+        if run["analysis_version"] == 3:
+            names["visual-design"].append("全体的な視覚特徴")
+        for e in m["elements"]:
+            genre = overrides.get(e["id"],e.get("genre",DEFAULT_GENRE[e["scope"]]))
+            names[genre].append(e["name"])
+        for genre,labels in names.items():
+            if labels:
+                catalog[genre].append({"number":n,"state":run_capture_state(run,resource),
+                                       "names":list(dict.fromkeys(labels))})
+    for records in catalog.values():
+        records.sort(key=lambda r:(CAPTURE_RANK[r["state"]],-r["number"]))
+    return catalog
+
+
+def representative_names(records,limit=8):
+    ordered=list(dict.fromkeys(n for r in records for n in r["names"]))
+    counts={n:sum(n in r["names"] for r in records) for n in ordered}
+    recent={n:next(i for i,r in enumerate(records) if n in r["names"]) for n in ordered}
+    return sorted(ordered,key=lambda n:(CAPTURE_RANK[records[recent[n]]["state"]],
+                  counts[n],recent[n],ordered.index(n)))[:limit]
+
+
+def analysis_navigation(pages,overrides=None):
+    overrides=overrides or {}
+    rows=[]
+    for path,d in sorted(pages,key=lambda pair:(pair[0].name!="home",pair[0].name)):
+        index=path/analysis_name(path)
         if path in overrides:
-            meta, names = overrides[path]
+            meta,names=overrides[path]
         else:
             if not index.is_file():
                 continue
-            meta, _ = read_md(index)
-            names = {page_genre_name(path,g) for g in GENRES if (path/page_genre_name(path,g)).is_file()}
-        if meta.get("document_format") != "genre-v1":
+            meta,_=read_md(index)
+            names={page_genre_name(path,g) for g in GENRES if (path/page_genre_name(path,g)).is_file()}
+        if meta.get("document_format")!="genre-v1":
             continue
-        links = []
+        catalog=genre_run_catalog(meta,d)
         for genre in GENRES:
-            name = page_genre_name(path, genre)
-            links.append(f"[{GENRE_LABELS[genre]}]({path.name}/{name})" if name in names else "—")
-        rows.append(f"| [{visible(d['page_label'])}]({path.name}/{index.name}) | "
-                    + " | ".join(links) + f" | {visible(analysis_summary(meta))} |")
+            name=page_genre_name(path,genre)
+            records=catalog[genre]
+            if name not in names or not records:
+                continue
+            link=f"{path.name}/{name}"
+            run_links=[]
+            for state,label in CAPTURE_STATE_LABEL.items():
+                selected=[r["number"] for r in records if r["state"]==state]
+                if selected:
+                    run_links.append(label+" "+" ".join(f"[{n}]({link}#run-{n})" for n in selected))
+            summary=visible(" / ".join(representative_names(records)))
+            rows.append(f"| [{visible(d['page_label'])}]({path.name}/{index.name}) | "
+                        f"[{GENRE_LABELS[genre]}]({link}) | {' / '.join(run_links)} | {summary} |")
     if not rows:
         return ""
-    return "\n".join(["## ページ別分析", "", "| ページ / 分析Index | Layout | UI | Effect | Visual Design | 主な分析対象 |",
-                      "|---|---|---|---|---|---|", *rows])
+    return "\n".join(["## ページ別分析","",
+                      "Runの取得世代は登録済み最新取得セットとの照合結果であり、現在のライブ画面の保証ではありません。",
+                      "代表要素は取得世代を優先し、同じ世代では出現頻度の低い名称を優先します。全要素はジャンル資料を参照してください。","",
+                      "| ページ / 分析Index | ジャンル | Run（取得世代） | 代表要素 |","|---|---|---|---|",*rows])
 
 
 def capture_status(assets):
