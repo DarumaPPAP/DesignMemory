@@ -6,11 +6,13 @@
 
 ## 細い内外の境界線と明色の間隔
 
-![細い内外の境界線と明色の間隔](home/assets/analysis-r03-01-double-frame-e1.png)
+![細い内外の境界線と明色の間隔](home/assets/analysis-r07-01-hero-e1.png)
 
 **観測した特徴**
 
 Home告知の橙の内外罫の間に明色の帯があり、Systemのカードでも外罫と画像境界の間に白い間隔がある。Homeは直角の告知額、Systemは段差と星のある枠で形状は異なる。
+
+通常Homeの映像枠では外矩形と片角曲線の間を細い平行線で埋める。Mediaの動画札では金線と対角の丸みが反復する。線の使い方は共通し、装飾を入れる角と画像単位は異なる。
 
 **抽出した技法（解釈）**
 
@@ -30,6 +32,8 @@ Home告知の橙の内外罫の間に明色の帯があり、Systemのカード�
 - [Systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r03-03-card-frame-e1.png)
 - [homeの分析](home/gakuen-idolmaster_home_analysis.md) / [根拠画像](home/assets/analysis-r04-01-hero-e1.png)
 - [mediaの分析](media/gakuen-idolmaster_media_analysis.md) / [根拠画像](media/assets/analysis-r01-03-media-grid-e1.png)
+- [Homeの分析](home/gakuen-idolmaster_home_analysis.md) / [根拠画像](home/assets/analysis-r07-01-hero-e1.png)
+- [Mediaの分析](media/gakuen-idolmaster_media_analysis.md) / [根拠画像](media/assets/analysis-r05-03-media-grid-e1.png)
 
 ## 暗色の面に弱い菱格子と淡い細線
 
@@ -82,11 +86,13 @@ Systemの白地に明るい灰色の区画、円弧、斜めの線があり、�
 
 ## 名簿帳票の輪郭・細罫・綴じ穴
 
-![名簿帳票の輪郭・細罫・綴じ穴](idol/assets/analysis-r01-04-profile-sheet-e4.png)
+![名簿帳票の輪郭・細罫・綴じ穴](idol/assets/analysis-r04-04-profile-sheet-e4.png)
 
 **観測した特徴**
 
 Idolの白いプロフィールに細い横罫、左縁の穴を模した淡い円、末尾に折り角のような形が見える。
+
+再取得でもDesktopの右列とMobileの肖像後の列に綴じ穴風の丸と細罫が残る。図の縮小表示から判定せず、帳票を切り抜いた根拠で確認した。
 
 **抽出した技法（解釈）**
 
@@ -104,6 +110,8 @@ Idolの白いプロフィールに細い横罫、左縁の穴を模した淡い�
 
 - [idolの分析](idol/gakuen-idolmaster_idol_analysis.md) / [根拠画像](idol/assets/analysis-r01-04-profile-sheet-e4.png)
 - [idolの分析](idol/gakuen-idolmaster_idol_analysis.md) / [根拠画像](idol/assets/analysis-r01-04-profile-sheet-e2.png)
+- [Idolの分析](idol/gakuen-idolmaster_idol_analysis.md) / [根拠画像](idol/assets/analysis-r04-04-profile-sheet-e4.png)
+- [Idolの分析](idol/gakuen-idolmaster_idol_analysis.md) / [根拠画像](idol/assets/analysis-r04-04-profile-sheet-e2.png)
 
 ---
 
@@ -117,6 +125,6 @@ Idolの白いプロフィールに細い横罫、左縁の穴を模した淡い�
 | source_id | `"ae416716-c8a8-4227-989e-82b9692487ec"` |
 | genre | `"texture-material"` |
 | title | `"学園アイドルマスター — Texture \u0026 Material"` |
-| items | `[{"id":"fine-double-boundary","name":"細い内外の境界線と明色の間隔","scope":"cross-page","evidence":[{"page":"home","resource_id":"d5aeb09c-7fc9-492d-af4b-1af972f43cf4","run_id":"3092bf67-fb1c-44f4-8a19-fc928cb8b476","path":"assets/analysis-r03-01-double-frame-e1.png","sha256":"8bc238c15a3a26566a51680dc758b4477f410ab8ceb4020e7d8bb8cd4b3f0e91"},{"page":"system","resource_id":"ef21d5ec-f4c6-4195-b25c-92f9d2bd66e5","run_id":"1c1da573-0378-482f-bef9-d100c90db1de","path":"assets/analysis-r03-03-card-frame-e1.png","sha256":"6b9efb13a1df241543ab65588b671069aaa771c786d302ad9bff45504cee45e4"},{"page":"home","resource_id":"d5aeb09c-7fc9-492d-af4b-1af972f43cf4","run_id":"0eb0ec00-6ae7-4b23-9cf9-92184413c060","path":"assets/analysis-r04-01-hero-e1.png","sha256":"aaeffd0a560feaf11f50297a5d68393d00d97ca3ed75069c37feeadd2f21aae4"},{"page":"media","resource_id":"d3c8fadd-01e7-4e97-b153-a61ddb83f469","run_id":"3d126546-daa6-4acf-8e74-781263e55d50","path":"assets/analysis-r01-03-media-grid-e1.png","sha256":"c558ee4463f779736ff33d80ee33b2455d38cbfe6071b1ef7c0b941bb4165a5f"}]},{"id":"dark-lattice-on-capsule","name":"暗色の面に弱い菱格子と淡い細線","scope":"page","evidence":[{"page":"home","resource_id":"d5aeb09c-7fc9-492d-af4b-1af972f43cf4","run_id":"3092bf67-fb1c-44f4-8a19-fc928cb8b476","path":"assets/analysis-r03-05-diamond-cta-e1.png","sha256":"255bcecf350554035701f696afdf63104076bdf7bc72456de524f3a23093f4a4"},{"page":"home","resource_id":"d5aeb09c-7fc9-492d-af4b-1af972f43cf4","run_id":"3092bf67-fb1c-44f4-8a19-fc928cb8b476","path":"assets/analysis-r03-05-diamond-cta-e2.png","sha256":"7ccad2f724f1f66329bff9a30d4eabafd70b9c7957344fabe1a23d426ddc937c"}]},{"id":"low-contrast-geometric-paper","name":"白い余白に低コントラストの幾何罫","scope":"page","evidence":[{"page":"system","resource_id":"ef21d5ec-f4c6-4195-b25c-92f9d2bd66e5","run_id":"1c1da573-0378-482f-bef9-d100c90db1de","path":"assets/analysis-r03-09-plain-geometry-e1.png","sha256":"39e08ef354d9852de0379969d647697d155398e0eef1cbe43315f6ef2144aa37"}]},{"id":"ruled-paper-profile-with-perforations","name":"名簿帳票の輪郭・細罫・綴じ穴","scope":"page","evidence":[{"page":"idol","resource_id":"556064eb-9a1a-42ff-988b-bf63cf3445ac","run_id":"225713a0-2106-443e-82ac-6f928e7c6495","path":"assets/analysis-r01-04-profile-sheet-e4.png","sha256":"4d82b2bed15c6e8460a769007db093ae401e3b547f8232ac6cae0e0447fe1f58"},{"page":"idol","resource_id":"556064eb-9a1a-42ff-988b-bf63cf3445ac","run_id":"225713a0-2106-443e-82ac-6f928e7c6495","path":"assets/analysis-r01-04-profile-sheet-e2.png","sha256":"9f7fd5790234d195de9eed9095a8097e462f89ec06d7f7fc432291e5b611ac5a"}]}]` |
+| items | `[{"id":"fine-double-boundary","name":"細い内外の境界線と明色の間隔","scope":"cross-page","evidence":[{"page":"home","resource_id":"d5aeb09c-7fc9-492d-af4b-1af972f43cf4","run_id":"3092bf67-fb1c-44f4-8a19-fc928cb8b476","path":"assets/analysis-r03-01-double-frame-e1.png","sha256":"8bc238c15a3a26566a51680dc758b4477f410ab8ceb4020e7d8bb8cd4b3f0e91"},{"page":"system","resource_id":"ef21d5ec-f4c6-4195-b25c-92f9d2bd66e5","run_id":"1c1da573-0378-482f-bef9-d100c90db1de","path":"assets/analysis-r03-03-card-frame-e1.png","sha256":"6b9efb13a1df241543ab65588b671069aaa771c786d302ad9bff45504cee45e4"},{"page":"home","resource_id":"d5aeb09c-7fc9-492d-af4b-1af972f43cf4","run_id":"0eb0ec00-6ae7-4b23-9cf9-92184413c060","path":"assets/analysis-r04-01-hero-e1.png","sha256":"aaeffd0a560feaf11f50297a5d68393d00d97ca3ed75069c37feeadd2f21aae4"},{"page":"media","resource_id":"d3c8fadd-01e7-4e97-b153-a61ddb83f469","run_id":"3d126546-daa6-4acf-8e74-781263e55d50","path":"assets/analysis-r01-03-media-grid-e1.png","sha256":"c558ee4463f779736ff33d80ee33b2455d38cbfe6071b1ef7c0b941bb4165a5f"},{"page":"home","resource_id":"d5aeb09c-7fc9-492d-af4b-1af972f43cf4","run_id":"596f12d1-6a63-43f9-9b8a-829fc37e3abb","path":"assets/analysis-r07-01-hero-e1.png","sha256":"f552990d76a6baef9d08bc51828f214a47d9a9172baa2b4914758d89a5c6389a"},{"page":"media","resource_id":"d3c8fadd-01e7-4e97-b153-a61ddb83f469","run_id":"d4dcf120-eae1-45a6-be28-5dfff2151cfa","path":"assets/analysis-r05-03-media-grid-e1.png","sha256":"c558ee4463f779736ff33d80ee33b2455d38cbfe6071b1ef7c0b941bb4165a5f"}]},{"id":"dark-lattice-on-capsule","name":"暗色の面に弱い菱格子と淡い細線","scope":"page","evidence":[{"page":"home","resource_id":"d5aeb09c-7fc9-492d-af4b-1af972f43cf4","run_id":"3092bf67-fb1c-44f4-8a19-fc928cb8b476","path":"assets/analysis-r03-05-diamond-cta-e1.png","sha256":"255bcecf350554035701f696afdf63104076bdf7bc72456de524f3a23093f4a4"},{"page":"home","resource_id":"d5aeb09c-7fc9-492d-af4b-1af972f43cf4","run_id":"3092bf67-fb1c-44f4-8a19-fc928cb8b476","path":"assets/analysis-r03-05-diamond-cta-e2.png","sha256":"7ccad2f724f1f66329bff9a30d4eabafd70b9c7957344fabe1a23d426ddc937c"}]},{"id":"low-contrast-geometric-paper","name":"白い余白に低コントラストの幾何罫","scope":"page","evidence":[{"page":"system","resource_id":"ef21d5ec-f4c6-4195-b25c-92f9d2bd66e5","run_id":"1c1da573-0378-482f-bef9-d100c90db1de","path":"assets/analysis-r03-09-plain-geometry-e1.png","sha256":"39e08ef354d9852de0379969d647697d155398e0eef1cbe43315f6ef2144aa37"}]},{"id":"ruled-paper-profile-with-perforations","name":"名簿帳票の輪郭・細罫・綴じ穴","scope":"page","evidence":[{"page":"idol","resource_id":"556064eb-9a1a-42ff-988b-bf63cf3445ac","run_id":"225713a0-2106-443e-82ac-6f928e7c6495","path":"assets/analysis-r01-04-profile-sheet-e4.png","sha256":"4d82b2bed15c6e8460a769007db093ae401e3b547f8232ac6cae0e0447fe1f58"},{"page":"idol","resource_id":"556064eb-9a1a-42ff-988b-bf63cf3445ac","run_id":"225713a0-2106-443e-82ac-6f928e7c6495","path":"assets/analysis-r01-04-profile-sheet-e2.png","sha256":"9f7fd5790234d195de9eed9095a8097e462f89ec06d7f7fc432291e5b611ac5a"},{"page":"idol","resource_id":"556064eb-9a1a-42ff-988b-bf63cf3445ac","run_id":"67417822-3791-4212-8622-53156aa56793","path":"assets/analysis-r04-04-profile-sheet-e4.png","sha256":"4d82b2bed15c6e8460a769007db093ae401e3b547f8232ac6cae0e0447fe1f58"},{"page":"idol","resource_id":"556064eb-9a1a-42ff-988b-bf63cf3445ac","run_id":"67417822-3791-4212-8622-53156aa56793","path":"assets/analysis-r04-04-profile-sheet-e2.png","sha256":"9f7fd5790234d195de9eed9095a8097e462f89ec06d7f7fc432291e5b611ac5a"}]}]` |
 
 </details>
