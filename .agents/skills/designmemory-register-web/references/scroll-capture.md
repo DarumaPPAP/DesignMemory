@@ -11,7 +11,7 @@ Full Pageはページ全体のLayout、セクション順序、余白、情報�
 3. 最下部到達後、同じコンテキストで先頭へ戻る。URL・Viewport・文書高・通常画面の安定を確認し、Playwrightの full_page=True / scale="css" または同等のブラウザ機能で全体を1枚撮影。スクロール前の全体撮影で代用しない。
 4. Full Pageを実際に開き、先頭・途中・末尾、欠落、未ロード、異常な空白、切断、遮蔽をDetailと照合。PNG高は実測文書高、幅はViewportのCSS幅と一致させる。固定・sticky要素、動画は撮影方式・時刻で異なり得るため実Viewport画像を根拠にする。
 5. 全PNGのvisual_reviewを個別に記録し、未承認画像は除外。Full Pageは原則取得するが、ブラウザ制約・容量・動的文書高・未ロード等で正常に取得できない場合は具体的理由をerrorsへ記録しDetailへフォールバック。短いページ（文書高=Viewport高）は先頭画像が全体を兼ね、重複保存しない。
-6. 両Viewportの同一寸法・同一文書高で実スクロール範囲が先頭〜末尾まで揃う場合のみCAPTURED。Full Pageの取得可否は別途報告し、Full Pageだけで不足範囲を補わない。片方不足・途中欠落はPARTIAL、両方失敗は明示URL_ONLYまたはFAILED。
+6. 対象端末のViewportの同一寸法・同一文書高で実スクロール範囲が先頭〜末尾まで揃う場合のみCAPTURED。Full Pageの取得可否は別途報告し、Full Pageだけで不足範囲を補わない。対象端末の途中欠落はPARTIAL、画像なしは明示URL_ONLYまたはFAILED。別端末の結果は影響しない。
 
 ## 保存・上限
 
@@ -20,7 +20,7 @@ assets/直下に desktop-full.png / mobile-full.png、先頭 desktop.png / mobil
 自動Detail取得は各Viewport最大40枚・120秒の探索予算（個別操作timeoutは別）。Full Pageの標準安全予算は最大24,000,000画素・各辺32,767 CSS px以下・既存の登録PNG上限20 MiB。これらはDesignMemoryの暫定予算でPlaywrightの保証上限ではない。超過や表示不安定の場合は無理に撮影せず理由を報告。CLIの幾何学検証は実画像の意味や動的状態を保証しない。
 
 ```sh
-python tools/capture_web.py "https://example.com/" --output .cache/web-capture/run-001 --interactive
+python tools/capture_web.py "https://example.com/" --device pc --output .cache/web-capture/run-001 --interactive
 ```
 
 Full PageはCLIの既定動作。--full-pageは互換のため使用可。--no-full-pageは制約がある場合の明示例外。--max-framesはDetailの取得予算。--interactiveは正規UI操作後に同一コンテキストで撮影する。全PNGはpendingで目視承認必須。Work等の別ブラウザでも同じ取得順序・実測・Manifest契約を使用する。

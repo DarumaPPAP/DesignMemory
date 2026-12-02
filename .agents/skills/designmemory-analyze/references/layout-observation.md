@@ -29,15 +29,15 @@ Layout Mapは元画像への枠・番号の付加。Wireframeは同じ座標を�
 
 ## Responsive
 
-DesktopとMobileがある場合は両方のLayout Map / Wireframeを作成し、列数・配置・占有率・前後関係・表示される範囲の変化を比較する。取得時点の差やCookie案内の遮蔽を区別し、正確なBreakpoint・固定配置・スクロール動作・未観測画面を断定しない。
+PCとMobileは別のResourceとRunでLayout Map / Wireframeを作成する。比較依頼時のみ双方の資料を参照し、列数・配置・占有率・前後関係・表示範囲の差を説明する。取得時点の差やCookie案内の遮蔽を区別し、正確なBreakpoint・固定配置・スクロール動作・未観測画面を断定しない。
 
 ## 品質Gate
 
-マップの番号と凡例、Wireframeの領域と元画像、各観測が参照する領域、Mesoの構成要素、Desktop/Mobile比較を照合する。Microの質感・形状・装飾の詳細分析は従来どおり保持する。Layoutを色や世界観の概要に置き換えない。
+マップの番号と凡例、Wireframeの領域と元画像、各観測が参照する領域、Mesoの構成要素、対象端末の配置を照合する。Microの質感・形状・装飾の詳細分析は従来どおり保持する。Layoutを色や世界観の概要に置き換えない。
 
 ## Full Page First の根拠選択
 
-- Macro：最新のDesktop/Mobile Full Page（短いページは先頭）を先に観測し、セクション順序・占有率・余白・反復・全体のリズムを分析。元PNG全高の座標でLayout Map / Wireframeを生成する。
+- Macro：対象端末の最新Full Page（短いページは先頭）を先に観測し、セクション順序・占有率・余白・反復・全体のリズムを分析。元PNG全高の座標でLayout Map / Wireframeを生成する。
 - Meso：Full PageとDetailで領域同士の位置関係、整列、実Viewportの見え方を照合する。
 - Micro：判読できるDetailとCropを優先。縮小全体画像を細部の根拠にしない。
 - 固定UI、動画、スクロール演出は別の撮影状態として扱う。Full Page取得不能ならDetailで範囲限定の分析を行い欠落と理由を明記する。

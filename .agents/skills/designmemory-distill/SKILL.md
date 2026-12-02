@@ -33,3 +33,5 @@ Full Page First: Layoutの全体構成に関する技法は、最新の全体Mac
 正式ジャンルは layout / ui / effect / visual-design。主ジャンル1つに技法を保存し、Texture・Material・Motion・Typography等は観点として扱う。Effectの時間変化、SFX、操作反応は静止画だけで断定しない。根拠リンクはページの *_analysis_index.md と同Runの既存派生画像を使用し、タイトルIndexのページ別分析から該当ジャンルへ移動する。
 
 動的技法を統合する場合はv4 Runの代表フレーム・元動画・時系列観測へのリンクを揃える。動画や音声を確認できない場合はその未観測範囲を明記し、静止画に基づく分析と混同しない。
+
+タイトル別知識はPC/Mobileで独立。対象端末のsource_id・Resource UUID・Runだけを使用し、別端末の根拠を混在させない。

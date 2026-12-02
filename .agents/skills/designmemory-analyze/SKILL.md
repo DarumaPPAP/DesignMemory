@@ -10,8 +10,8 @@ description: Analyze registered DesignMemory Web screenshots at macro layout, me
 ## 手順
 
 1. 対象ブランチ・固定HEAD、AGENTS.md、docs/library-structure.md、docs/visual-analysis.mdを確認。未Merge資産の検証は指定ブランチを用い、作業ブランチを作る。
-2. 指定リソースの個別資料と実画像を開く。Desktop/Mobileが存在する場合は両方を観測。取得済み実物のみを使い、URL_ONLYはBLOCKED。登録・分析Validatorを実行。
-3. [全体Layout分析](references/layout-observation.md)に従い、最新の承認済みFull PageをMacroの主根拠にしてDesktop/Mobileのページ全体を分析する。DetailはMeso/Micro・固定UIの根拠として用いる。各保存画像の領域・グリッド・余白・階層・重なりを座標付きで分析し、領域間の関係を抽出する。続いて[要素の観測方法](references/visual-observation.md)に従い具体的な要素を選定。各要素の画像内座標を元PNGのピクセルで特定し、形状・質感・表面処理・装飾・配色・文字・レイヤーなどを観測する。分類でなく要素名を見出しにする。
+2. 指定リソースの個別資料と実画像を開く。対象端末の登録画像を観測する。取得済み実物のみを使い、URL_ONLYはBLOCKED。登録・分析Validatorを実行。
+3. [全体Layout分析](references/layout-observation.md)に従い、最新の承認済みFull PageをMacroの主根拠にして対象端末のページ全体を分析する。DetailはMeso/Micro・固定UIの根拠として用いる。各保存画像の領域・グリッド・余白・階層・重なりを座標付きで分析し、領域間の関係を抽出する。続いて[要素の観測方法](references/visual-observation.md)に従い具体的な要素を選定。各要素の画像内座標を元PNGのピクセルで特定し、形状・質感・表面処理・装飾・配色・文字・レイヤーなどを観測する。分類でなく要素名を見出しにする。
 4. [保存手順](references/analysis-record.md)に従ってanalysis_version: 3 Manifestを作成。各要素に主ジャンルgenre（layout / ui / effect / visual-design）を指定し、観測、ニュアンス、応用方法、制約を揃える。tools/analyze.py append をdry-runして --apply。CLIが実PNGからLayout Map・Wireframe・番号付き要素マップ・切り抜きを生成する。
 5. 生成した全マップと全切り抜きを実際に開いて、番号、位置、領域凡例、前後関係、要素の範囲、説明が一致するか確認。Wireframeに未観測の画面を補完しない。ずれや不足はPR提出前に隔離作業環境で修正し、確定したManifestから作り直す。旧Runは消さない。
 6. 登録・分析Validator、同一Manifest再適用、Git差分を確認。元画像・登録Metadata・本人評価は不変。許可変更は対象の分析Index・ジャンル別分析Markdown・タイトルIndexのページ別分析欄、初回または旧形式移行時の登録資料への分析リンク、分析派生PNGのみ。
@@ -27,7 +27,7 @@ description: Analyze registered DesignMemory Web screenshots at macro layout, me
 
 ## 縦長ページ・取得履歴
 
-latest_capture・capture_reviews・capture_geometry・scroll_coverageを確認。最新の通常画面を使い、旧遮蔽状態を通常Homeとしない。Desktop/MobileのFull Pageと先頭・途中・末尾のDetailを照合する。全体Macro Runでは有効なFull Pageを先にevidenceへ含め、全高座標からLayout MapとWireframeを生成する。現行v3 CLIの制約上、両先頭roleが登録済みなら各Runにdesktop/mobileの先頭画像も含める（1Run最大8画像）。短いページは先頭が全体を兼ねる。Full Page取得不能時は理由とDetailの観測範囲を明記し、未観測部分を補完しない。縮小全体画像だけから質感を推測しない。長いページの詳細はセクション単位のRunへ分割し、全体Macro Runと各詳細RunのID・範囲を報告する。全体Macro Runは分析IndexからLayoutの該当Runへ直接移動して確認する。固定UIの反復とセクションの反復を区別する。
+latest_capture・capture_reviews・capture_geometry・scroll_coverageを確認。最新の通常画面を使い、旧遮蔽状態を通常Homeとしない。対象端末のFull Pageと先頭・途中・末尾のDetailを照合する。全体Macro Runでは有効なFull Pageを先にevidenceへ含め、全高座標からLayout MapとWireframeを生成する。1Run最大8画像。対象端末の素材だけを根拠にする。短いページは先頭が全体を兼ねる。Full Page取得不能時は理由とDetailの観測範囲を明記し、未観測部分を補完しない。縮小全体画像だけから質感を推測しない。長いページの詳細はセクション単位のRunへ分割し、全体Macro Runと各詳細RunのID・範囲を報告する。全体Macro Runは分析IndexからLayoutの該当Runへ直接移動して確認する。固定UIの反復とセクションの反復を区別する。
 
 ## 主ジャンルの判定
 
@@ -40,3 +40,5 @@ Layoutは全体・領域間の構成。UIは操作対象・情報表示・状態
 ## 動的デザイン分析（v4）
 
 [動的観測手順](references/dynamic-observation.md) を使用する。静的v3はそのまま維持。元動画を実際に観測し、必要な場合に音声を試聴できる環境でのみ記述する。時系列の状態、Trigger、UI Motion、Feedback、画面演出、VFX、SFX、Transitionは実録画と操作記録に紐付ける。動画を直接取得できない環境ではフレーム観測の範囲を明示し、映像の連続挙動・音声の推定を禁止する。録画入力の許可変更は元動画・CLI生成フレーム・分析Index・ジャンル別資料・タイトルIndexのみ（初回分析リンクは既存規則）。登録Assets・静的取得範囲・本人評価は変更しない。
+
+分析対象は `web/<device>/<source>/<page>`。端末別にRunと資料を作る。PC/Mobile比較を求められた場合も別Runを参照して比較する。静的Runのresponsive欄に別端末の観測を混在させない。録画deviceは登録先と一致させる。
