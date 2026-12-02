@@ -1,6 +1,6 @@
-# Visual Design — ASTRA / ARCHIVE / Home
+# Visual Design — Template / Home
 
-[ページ概要](astra_home.md) / [分析Index](astra_home_analysis_index.md)
+[ページ概要](template_home.md) / [分析Index](template_home_analysis_index.md)
 
 ## 概要
 
@@ -51,13 +51,17 @@
 ---
 
 <details>
-<summary>Metadata / 分析情報</summary>
+<summary>Metadata / 登録情報</summary>
+
+以下はMetadata v2の構造例です。未取得のID・Hash等は正式データとして使用できません。
 
 | 項目 | 値 |
 |---|---|
-| 資料種別 | Visual Design |
-| 対象 | 架空の ASTRA / ARCHIVE、Home、PC |
-| 範囲 | 合成配色・文字・造形・装飾 |
-| 状態 | 書式レビュー用の合成例。登録・実測・分析Runではない |
+| schema_version | `2` |
+| kind | `"page-analysis"` |
+| resource_id | `null` |
+| genre | `"visual-design"` |
+| title | `"Visual Design — Template / Home"` |
+| run_ids | `[]` |
 
 </details>

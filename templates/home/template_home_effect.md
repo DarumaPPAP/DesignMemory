@@ -1,6 +1,6 @@
-# Effect — ASTRA / ARCHIVE / Home
+# Effect — Template / Home
 
-[ページ概要](astra_home.md) / [分析Index](astra_home_analysis_index.md)
+[ページ概要](template_home.md) / [分析Index](template_home_analysis_index.md)
 
 ## 概要
 
@@ -34,7 +34,7 @@
 
 #### UIとの関係
 
-左の選択カードの状態は[UI分析](astra_home_ui.md#character-card)を参照します。Effectでは中央・右の表示の移行を対象にし、UIの状態説明を複製しません。
+左の選択カードの状態は[UI分析](template_home_ui.md#character-card)を参照します。Effectでは中央・右の表示の移行を対象にし、UIの状態説明を複製しません。
 
 ### 応用方法
 
@@ -48,13 +48,17 @@
 ---
 
 <details>
-<summary>Metadata / 分析情報</summary>
+<summary>Metadata / 登録情報</summary>
+
+以下はMetadata v2の構造例です。未取得のID・Hash等は正式データとして使用できません。
 
 | 項目 | 値 |
 |---|---|
-| 資料種別 | Effect |
-| 対象 | 架空の ASTRA / ARCHIVE、Home、PC |
-| 範囲 | 合成時系列模式図。動画・試聴・計測なし |
-| 状態 | 書式レビュー用の合成例。登録・実測・分析Runではない |
+| schema_version | `2` |
+| kind | `"page-analysis"` |
+| resource_id | `null` |
+| genre | `"effect"` |
+| title | `"Effect — Template / Home"` |
+| run_ids | `[]` |
 
 </details>

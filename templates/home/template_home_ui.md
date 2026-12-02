@@ -1,6 +1,6 @@
-# UI — ASTRA / ARCHIVE / Home
+# UI — Template / Home
 
-[ページ概要](astra_home.md) / [分析Index](astra_home_analysis_index.md)
+[ページ概要](template_home.md) / [分析Index](template_home_analysis_index.md)
 
 ## 概要
 
@@ -38,7 +38,7 @@
 | 通常 | 低彩度の面、控えめな輪郭 |
 | 選択 | 明るい面、輪郭、下辺の強調 |
 
-この比較は合成した静止図に基づきます。Hover・Press・Focusの実際の挙動、入力遅延は未観測です。演出の時間変化は[Effectの模式図](astra_home_effect.md#character-transition)を参照します。
+この比較は合成した静止図に基づきます。Hover・Press・Focusの実際の挙動、入力遅延は未観測です。演出の時間変化は[Effectの模式図](template_home_effect.md#character-transition)を参照します。
 
 ### 応用方法
 
@@ -62,13 +62,17 @@
 ---
 
 <details>
-<summary>Metadata / 分析情報</summary>
+<summary>Metadata / 登録情報</summary>
+
+以下はMetadata v2の構造例です。未取得のID・Hash等は正式データとして使用できません。
 
 | 項目 | 値 |
 |---|---|
-| 資料種別 | UI |
-| 対象 | 架空の ASTRA / ARCHIVE、Home、PC |
-| 範囲 | 合成カード・詳細パネル。実操作未観測 |
-| 状態 | 書式レビュー用の合成例。登録・実測・分析Runではない |
+| schema_version | `2` |
+| kind | `"page-analysis"` |
+| resource_id | `null` |
+| genre | `"ui"` |
+| title | `"UI — Template / Home"` |
+| run_ids | `[]` |
 
 </details>
