@@ -87,6 +87,7 @@ def validate_manifest(folder, resource, manifest):
     require(texts(manifest.get("keywords", [])), "invalid keywords")
     require(manifest.get("responsive") is None or text(manifest["responsive"]), "invalid comparison")
     if manifest.get("responsive"):
+        require(not resource.get("device"), "cross-device comparison is not a single-device Run")
         require({"desktop", "mobile"} <= {v[2] for v in images.values()},
                 "responsive comparison needs Desktop and Mobile evidence")
     used, names = set(), set()

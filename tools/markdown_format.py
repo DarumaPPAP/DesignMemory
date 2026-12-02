@@ -215,11 +215,6 @@ def analysis_navigation(pages,overrides=None):
                       "| ページ / 分析Index | ジャンル | Run（取得世代） | 代表要素 |","|---|---|---|---|",*rows])
 
 
-def capture_status(assets):
-    roles = {a.get("role") for a in assets}
-    return "CAPTURED" if {"desktop", "mobile"} <= roles else ("PARTIAL" if roles else "URL_ONLY")
-
-
 def custom_sections(body, generated):
     parts = re.split(r"(?m)(?=^## )", body)
     return [p.rstrip() for p in parts[1:] if p.splitlines()[0][3:].strip() not in generated

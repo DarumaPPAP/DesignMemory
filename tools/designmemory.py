@@ -13,7 +13,7 @@ import ipaddress
 
 from PIL import Image
 from markdown_format import (read_md, md_bytes, nav_name, resource_name, analysis_name,
-                             capture_status, render_page, render_source, render_web, SLUG,
+                             render_page, render_source, render_web, SLUG,
                              legacy_analysis_name, analysis_file, page_genre_name, GENRES,
                              analysis_navigation, custom_sections)
 from visual_elements import derived_paths

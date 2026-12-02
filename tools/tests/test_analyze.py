@@ -21,6 +21,7 @@ class AnalysisTest(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name) / "repo"
         for rel in ("library", "library/references", "library/references/web",
+                    "library/references/web/pc", "library/references/web/mobile",
                     "library/references/game", "library/references/graphics",
                     "library/references/video", "library/creations", "library/knowledge"):
             folder = self.root / rel
@@ -30,7 +31,7 @@ class AnalysisTest(unittest.TestCase):
         self.capture.mkdir()
         Image.new("RGB", (20, 10), "blue").save(self.capture / "desktop.png")
         manifest = self.capture / "manifest.json"
-        manifest.write_text(json.dumps(approve_fixture({"requested_url": "https://example.com/",
+        manifest.write_text(json.dumps(approve_fixture({"device": "pc", "requested_url": "https://example.com/",
                                        "url": "https://example.com/",
                                        "site_title": "Example", "page_label": "Home",
                                        "assets": [{"path": "desktop.png", "role": "desktop"}],
@@ -102,12 +103,12 @@ class AnalysisTest(unittest.TestCase):
 
     def test_selective_run_retrieval(self):
         self.run_append()
-        result=select(self.root,self.folder.parent.name,self.folder.name,"ui",query="Panel",run=1,detail=True)
+        result=select(self.root,self.folder.parent.name,self.folder.name,"ui",device="pc",query="Panel",run=1,detail=True)
         self.assertEqual(result["status"],"OK")
         self.assertEqual(result["matched_runs"],1)
         self.assertIn("## Run 1",result["matches"][0]["markdown"])
         self.assertNotIn("Metadata / 登録情報",result["matches"][0]["markdown"])
-        self.assertEqual(select(self.root,self.folder.parent.name,self.folder.name,"ui",query="missing")["status"],"NO_MATCH")
+        self.assertEqual(select(self.root,self.folder.parent.name,self.folder.name,"ui",device="pc",query="missing")["status"],"NO_MATCH")
 
     def test_reject_wrong_hash_and_unregistered_evidence(self):
         self.data["evidence"][0]["sha256"] = "0" * 64
@@ -403,7 +404,7 @@ class AnalysisTest(unittest.TestCase):
         self.assertEqual((self.folder/run["media"]["path"]).read_bytes(),clip.read_bytes())
         self.assertEqual([d["ms"] for d in run["derived"]],[0,300,900])
         self.assertIn("元動画",body)
-        match=select(self.root,self.folder.parent.name,self.folder.name,"ui",query="Fixture transition",run=2,detail=True)
+        match=select(self.root,self.folder.parent.name,self.folder.name,"ui",device="pc",query="Fixture transition",run=2,detail=True)
         self.assertEqual(match["matches"][0]["state"],"recorded")
         self.assertIn("300 ms / frame 3",match["matches"][0]["markdown"])
         self.assertIn("連続挙動は未観測",match["matches"][0]["markdown"])
@@ -477,7 +478,7 @@ class AnalysisTest(unittest.TestCase):
 
     def test_url_only_rejected(self):
         manifest = self.capture / "url-only.json"
-        manifest.write_text(json.dumps({"requested_url": "https://example.com/news",
+        manifest.write_text(json.dumps({"device": "pc", "requested_url": "https://example.com/news",
                                         "url": "https://example.com/news",
                                         "assets": [], "errors": ["unavailable"]}), encoding="utf-8")
         r = register(self.root, manifest, True, True)

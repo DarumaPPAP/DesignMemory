@@ -176,10 +176,6 @@ def append(root, manifest, apply=False, clip=None):
                   "temporal_manifest":m,"media":media}
     else:
         require(m.get("analysis_version") == 3, "new analysis requires version 3 layout; v2 is read-only")
-        roles = {v[2] for v in images.values()}
-        available = {x.get("role") for x in resource["assets"]}
-        require(not ({"desktop", "mobile"} <= available) or {"desktop", "mobile"} <= roles,
-                "both registered Desktop and Mobile evidence required")
         derived, pictures = generate(m,images,number,recipe_version=3)
         record = {"coverage":"static-image","evidence":m["evidence"],"analysis_version":3,
                   "recipe_version":3,"element_manifest":m}

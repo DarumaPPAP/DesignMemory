@@ -21,6 +21,7 @@ class RegistrationTest(unittest.TestCase):
         self.root = Path(self.tmp.name) / "repo"
         self.root.mkdir()
         for rel in ("library", "library/references", "library/references/web",
+                    "library/references/web/pc", "library/references/web/mobile",
                     "library/references/game", "library/references/graphics",
                     "library/references/video", "library/creations", "library/knowledge"):
             folder = self.root / rel
@@ -32,8 +33,8 @@ class RegistrationTest(unittest.TestCase):
         self.url = "https://example.com/"
         for role, size, color in (("desktop", (20, 10), "blue"), ("mobile", (10, 20), "red")):
             Image.new("RGB", size, color).save(self.capture / (role + ".png"))
-        self.data = {"requested_url": self.url, "url": self.url, "page_title": "Example",
-                     "assets": [{"path": r + ".png", "role": r} for r in ("desktop", "mobile")],
+        self.data = {"device": "pc", "requested_url": self.url, "url": self.url, "page_title": "Example",
+                     "assets": [{"path": "desktop.png", "role": "desktop"}],
                      "errors": []}
         approve_fixture(self.data, self.capture)
 
@@ -49,11 +50,11 @@ class RegistrationTest(unittest.TestCase):
         self.assertEqual(validate(self.root)["entries"], 0)
         self.assertEqual(plan["status"], "CAPTURED")
         result = self.run_register()
-        self.assertEqual(result["new_assets"], 2)
+        self.assertEqual(result["new_assets"], 1)
         self.assertEqual(validate(self.root)["entries"], 2)
         again = self.run_register()
         self.assertEqual(again["resource_id"], result["resource_id"])
-        self.assertEqual(again["reused_assets"], 2)
+        self.assertEqual(again["reused_assets"], 1)
         self.assertEqual(again["changed"], [])
 
     def test_update_preserves_id_favorite_analysis_and_assets(self):
@@ -135,10 +136,33 @@ class RegistrationTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.run_register()
 
+    def test_same_url_separate_device_resources_and_indexes(self):
+        pc = self.run_register()
+        pc_path = self.root / pc["path"]
+        pc_before = (pc_path / resource_name(pc_path)).read_bytes()
+        self.data["device"] = "mobile"
+        self.data["assets"] = [{"path": "mobile.png", "role": "mobile"}]
+        approve_fixture(self.data, self.capture)
+        mobile = self.run_register()
+        self.assertEqual(mobile["status"], "CAPTURED")
+        self.assertNotEqual(pc["resource_id"], mobile["resource_id"])
+        self.assertIn("/web/pc/", pc["path"])
+        self.assertIn("/web/mobile/", mobile["path"])
+        self.assertEqual(validate(self.root)["entries"], 4)
+        self.assertEqual((pc_path / resource_name(pc_path)).read_bytes(), pc_before)
+        self.assertEqual(self.run_register()["changed"], [])
+        self.assertIn("example/example_index.md", (self.root / "library/references/web/mobile/mobile_index.md").read_text())
+        self.data["device"] = "pc"
+        with self.assertRaisesRegex(ValueError, "cross-device"):
+            self.run_register()
+        self.data.pop("device")
+        with self.assertRaisesRegex(ValueError, "manifest device"):
+            self.run_register()
+
     def test_distinct_query_urls_and_partial(self):
         self.data["assets"] = self.data["assets"][:1]
         first = self.run_register()
-        self.assertEqual(first["status"], "PARTIAL")
+        self.assertEqual(first["status"], "CAPTURED")
         self.data["url"] = self.url + "?tab=pricing"
         approve_fixture(self.data, self.capture)
         second = self.run_register()
@@ -180,7 +204,11 @@ class RegistrationTest(unittest.TestCase):
         self.assertEqual(validate(self.root)["entries"], 0)
 
     def test_cookie_and_overlay_gate_per_viewport(self):
-        mobile = self.data["assets"][1]["visual_review"]
+        desktop_assets = self.data["assets"]
+        self.data["device"] = "mobile"
+        self.data["assets"] = [{"path": "mobile.png", "role": "mobile"}]
+        approve_fixture(self.data, self.capture)
+        mobile = self.data["assets"][0]["visual_review"]
         mobile["cookie"] = "unresolved"
         with self.assertRaisesRegex(ValueError, "cookie notice unresolved"):
             self.run_register()
@@ -189,10 +217,11 @@ class RegistrationTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "initial overlay unresolved"):
             self.run_register()
         self.assertEqual(validate(self.root)["entries"], 0)
-        self.data["assets"] = self.data["assets"][:1]
-        self.data["errors"] = ["mobile: Cookie notice or promotion blocks target"]
+        self.data["device"] = "pc"
+        self.data["assets"] = desktop_assets
+        self.data["errors"] = []
         result = self.run_register()
-        self.assertEqual(result["status"], "PARTIAL")
+        self.assertEqual(result["status"], "CAPTURED")
         folder = self.root / result["path"]
         d, body = read_md(folder / resource_name(folder))
         self.assertEqual(set(d["capture_reviews"]), {"assets/desktop.png"})
@@ -228,10 +257,10 @@ class RegistrationTest(unittest.TestCase):
         validate(self.root)
         reused = self.run_register()
         self.assertEqual(reused["new_assets"], 0)
-        self.assertEqual(reused["reused_assets"], 2)
+        self.assertEqual(reused["reused_assets"], 1)
         updated, _ = read_md(path)
         self.assertEqual(updated["assets"], original_assets)
-        self.assertEqual(len(updated["capture_reviews"]), 2)
+        self.assertEqual(len(updated["capture_reviews"]), 1)
         self.assertEqual(self.run_register()["changed"], [])
         updated["capture_reviews"]["assets/desktop.png"]["state"] = "pending"
         path.write_bytes(md_bytes(updated, body))
@@ -251,7 +280,7 @@ class RegistrationTest(unittest.TestCase):
         self.assertEqual(result["scroll_coverage"]["desktop"]["ranges"],[[0,26]])
         self.assertEqual(self.run_register()["changed"],[])
         folder=self.root/result["path"]
-        self.data["assets"].pop(2)
+        self.data["assets"].pop(1)
         self.data["errors"]=["desktop: middle frame obstructed"]
         result=self.run_register()
         self.assertEqual(result["status"],"PARTIAL")
@@ -259,15 +288,14 @@ class RegistrationTest(unittest.TestCase):
         d,body=read_md(folder/resource_name(folder))
         self.assertEqual(d["capture_status"],"PARTIAL")
         self.assertIn("過去の取得画像",body)
-        self.assertEqual(len(d["assets"]),4)
+        self.assertEqual(len(d["assets"]),3)
         self.assertEqual(validate(self.root)["entries"],2)
 
     def test_top_only_long_page_is_partial(self):
         self.data["assets"][0]["scroll"]["document_height"]=100
-        self.data["assets"][1]["scroll"]["document_height"]=200
         result=self.run_register()
         self.assertEqual(result["status"],"PARTIAL")
-        self.assertEqual(result["scroll_coverage"]["mobile"]["state"],"partial")
+        self.assertEqual(result["scroll_coverage"]["desktop"]["state"],"partial")
 
     def test_missing_or_invalid_scroll_geometry(self):
         asset=self.data["assets"][0]
