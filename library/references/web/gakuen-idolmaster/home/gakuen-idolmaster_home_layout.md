@@ -3093,6 +3093,7 @@ Cookie帯の縦積みは各行の区別を作るが、保存状態では告知�
 ### Desktop・Mobileの違い
 
 告知内の左右構図と見出しの順序は両画像で対応する。Desktopは四辺と背面の余白が見え、MobileではCookie案内が上端付近に重なり、カードがほぼ全幅を占める。Mobileで画面中央付近に橙のCLOSEが見える。Desktopの保存範囲では告知側のCLOSEを確認できない。
+
 ---
 
 <details>
