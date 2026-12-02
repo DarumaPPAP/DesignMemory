@@ -25,7 +25,7 @@
 
 [Element Map](assets/analysis-r01-e1-map.png)
 
-**未観測・限界**
+#### 未観測・限界
 
 - 静止画像のみ。動的な操作・演出・音声は未観測。
 

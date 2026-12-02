@@ -96,10 +96,8 @@ class AnalysisTest(unittest.TestCase):
         ui = (self.folder/page_genre_name(self.folder,"ui")).read_text(encoding="utf-8")
         self.assertIn("全体Layout分析（Macro）", layout)
         self.assertIn("グループ・セクション分析（Meso）", layout)
-        self.assertIn("### 01. Panel", ui)
-        self.assertNotIn("### 01. Panel", layout)
-        self.assertNotIn("\n#### ", ui)
-        self.assertNotIn("\n#### ", layout)
+        self.assertIn("個別デザイン要素の分析（Micro）", ui)
+        self.assertNotIn("個別デザイン要素の分析（Micro）", layout)
         self.assertIn("#run-2", body)
         self.assertFalse((self.folder/page_genre_name(self.folder,"effect")).exists())
 
@@ -301,13 +299,6 @@ class AnalysisTest(unittest.TestCase):
         register(self.root,self.capture/"manifest.json",True)
         self.assertEqual(doc.read_bytes(),before)
         self.assertEqual(validate_source(source,sd),1)
-        doc.write_bytes(md_bytes(meta,text.replace("**応用方法**","**適用上の注意**",1).replace("**適用上の注意**\n\nFixture.\n\n**適用上の注意**","**適用上の注意**\n\nFixture.\n\n**応用方法**",1)))
-        with self.assertRaisesRegex(ValueError,"technique section"):
-            validate(self.root)
-        doc.write_bytes(md_bytes(meta,text.replace("**根拠**","#### 根拠",1)))
-        with self.assertRaisesRegex(ValueError,"heading hierarchy"):
-            validate(self.root)
-        doc.write_bytes(before)
         meta["items"][0]["evidence"][0]["sha256"]="0"*64
         doc.write_bytes(md_bytes(meta,text))
         with self.assertRaisesRegex(ValueError,"run/hash"):
@@ -349,33 +340,6 @@ class AnalysisTest(unittest.TestCase):
             validate(self.root)
         index.write_bytes(old)
         self.assertEqual(validate_all(self.root)["runs"],1)
-
-    def test_all_genres_template_heading_order_and_observation_preservation(self):
-        import copy, re
-        original = self.data["elements"][0]
-        original["genre"] = "ui"
-        for genre in ("layout", "effect", "visual-design"):
-            element = copy.deepcopy(original)
-            element.update(id=genre, name="Fixture " + genre, genre=genre,
-                           nuance="unique interpretation " + genre,
-                           application="unique application " + genre)
-            self.data["elements"].append(element)
-        self.run_append()
-        for genre in ("layout", "ui", "effect", "visual-design"):
-            meta, body = read_md(self.folder/page_genre_name(self.folder, genre))
-            self.assertEqual(len(re.findall(r"(?m)^# ", body)), 1)
-            self.assertEqual(re.findall(r"(?m)^## (.+)$", body), ["Run 1"])
-            self.assertNotRegex(body, r"(?m)^#{4,} ")
-            self.assertNotRegex(body, r"\{\{[A-Z_]+\}\}")
-            self.assertIn("**解釈（仮説）**：", body)
-            self.assertIn("**応用方法**：", body)
-            self.assertIn("**適用上の注意**：", body)
-            self.assertIn("assets/analysis-r01-", body)
-            self.assertEqual(meta["genre"], genre)
-            if genre != "ui":
-                self.assertIn("unique interpretation " + genre, body)
-                self.assertIn("unique application " + genre, body)
-        self.assertEqual(validate_all(self.root)["runs"], 1)
 
     def test_invalid_primary_genre(self):
         self.data["elements"][0]["genre"] = "motion"
@@ -442,9 +406,7 @@ class AnalysisTest(unittest.TestCase):
         self.assertIn("元動画",body)
         match=select(self.root,self.folder.parent.name,self.folder.name,"ui",device="pc",query="Fixture transition",run=2,detail=True)
         self.assertEqual(match["matches"][0]["state"],"recorded")
-        self.assertIn("**300 ms / frame 3**",match["matches"][0]["markdown"])
-        self.assertNotIn("\n#### ", match["matches"][0]["markdown"])
-        self.assertEqual(match["matches"][0]["markdown"].count("**Run共通の制約**"), 1)
+        self.assertIn("300 ms / frame 3",match["matches"][0]["markdown"])
         self.assertIn("連続挙動は未観測",match["matches"][0]["markdown"])
         self.assertIn("https://example.com/next",match["matches"][0]["markdown"])
         self.assertIn("音声の観測", (self.folder/page_genre_name(self.folder,"effect")).read_text(encoding="utf-8"))

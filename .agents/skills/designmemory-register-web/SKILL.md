@@ -27,5 +27,3 @@ DesignMemory の Web 専用登録Skill。指定URLのページを登録し、視
 命名・可読性・末尾Metadata v2は必須。意味のあるsource_slug/page_slugとpage_labelを設定し、確認できたカテゴリを付与する。
 
 Webのdeviceは `pc` / `mobile`。指定が両端末なら別々に撮影・登録する。各Manifestにdeviceを明記し、PCはdesktop系role、Mobileはmobile系roleだけを使用する。同一URLでもID、Index、取得状態、分析、Distillは別管理。指定なしは両端末を別々に登録する。
-
-[テンプレート利用ガイド](../../../templates/template-guide.md) と [ページ登録例](../../../templates/reference-template.md) に従う。実際の書式はCLIが生成するのでAgentは取得Manifestだけを編集し、独自の見出し・段落を追加しない（本人の明示評価は既存規約に従う）。

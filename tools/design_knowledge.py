@@ -51,8 +51,6 @@ def validate_source(source, sd):
         require(body.startswith("# " + visible(meta["title"]) + "\n"), "invalid design knowledge title")
         items = meta["items"]
         require(isinstance(items,list) and items, "empty design knowledge document")
-        require(len(re.findall(r"(?m)^# ", body)) == 1 and not re.search(r"(?m)^#{3,} ", body),
-                "design knowledge heading hierarchy: one H1, H2 technique headings only")
         parts = re.split(r"(?m)(?=^## )", body)
         require(len(parts) == len(items)+1 and f"]({nav_name(source)})" in parts[0],
                 "design knowledge item headings/index mismatch")
@@ -67,14 +65,11 @@ def validate_source(source, sd):
             used_ids.add(key)
             used_titles.add(name)
             require(section.splitlines()[0]=="## "+visible(name), "technique heading mismatch")
-            labels = ("観測した特徴","抽出した技法（解釈）","応用方法","適用上の注意","根拠")
-            markers = ["**"+label+"**" for label in labels]
-            require(all(section.count(marker) == 1 for marker in markers), "missing or duplicate technique section")
-            positions = [section.index(marker) for marker in markers]
-            require(positions == sorted(positions), "technique section order mismatch")
-            for i, marker in enumerate(markers):
-                after = section[positions[i]+len(marker):positions[i+1] if i+1<len(markers) else len(section)].strip().lstrip("：:").strip()
-                require(after and not after.startswith("**"), "empty technique section: "+labels[i])
+            for label in ("観測した特徴","抽出した技法（解釈）","応用方法","適用上の注意","根拠"):
+                marker="**"+label+"**"
+                require(section.count(marker)==1, "missing or duplicate technique section: "+label)
+                after=section.split(marker,1)[1].strip()
+                require(after and not after.startswith("**"), "empty technique section: "+label)
             refs=item["evidence"]
             require(isinstance(refs,list) and refs, "technique needs evidence")
             seen,pages=set(),set()

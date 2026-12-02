@@ -35,5 +35,3 @@ Full Page First: Layoutの全体構成に関する技法は、最新の全体Mac
 動的技法を統合する場合はv4 Runの代表フレーム・元動画・時系列観測へのリンクを揃える。動画や音声を確認できない場合はその未観測範囲を明記し、静止画に基づく分析と混同しない。
 
 タイトル別知識はPC/Mobileで独立。対象端末のsource_id・Resource UUID・Runだけを使用し、別端末の根拠を混在させない。
-
-[テンプレート利用ガイド](../../../templates/template-guide.md) の共通規約と [技法テンプレート](../../../templates/design-knowledge-template.md) の項目順に従う。見出しはH1と技法ごとのH2のみ、観測・解釈・応用・注意・根拠は太字ラベルにする。
