@@ -5,7 +5,7 @@ description: Analyze registered DesignMemory Web screenshots at macro layout, me
 
 # デザイン分析 — Layout / UI / Effect / Visual Design
 
-実物を言語の代替にしない。まず画面全体の構成（Macro）、次に領域間の関係（Meso）、最後に具体的な要素（Micro）を分析し、画像と説明を対応させる。Webの登録済みPNGのみ対応。
+実物を言語の代替にしない。まず画面全体の構成（Macro）、次に領域間の関係（Meso）、最後に具体的な要素（Micro）を分析し、画像と説明を対応させる。静的分析はWebの登録済みPNG、動的分析は登録済みWebページの短尺録画に対応する。
 
 ## 手順
 
@@ -36,3 +36,7 @@ Layoutは全体・領域間の構成。UIは操作対象・情報表示・状態
 ## 参照時の品質
 
 タイトルIndexからジャンルと取得世代を選び、必要時に tools/read_analysis.py で要素名を検索し、指定Runだけ取得する。最新取得のRunであっても全ページ範囲を観測済みとは限らない。旧取得と混在するRunを現在の画面として断定しない。新規v3描画はrecipe 3の分散した番号配置を目視確認する。
+
+## 動的デザイン分析（v4）
+
+[動的観測手順](references/dynamic-observation.md) を使用する。静的v3はそのまま維持。元動画を実際に観測し、必要な場合に音声を試聴できる環境でのみ記述する。時系列の状態、Trigger、UI Motion、Feedback、画面演出、VFX、SFX、Transitionは実録画と操作記録に紐付ける。動画を直接取得できない環境ではフレーム観測の範囲を明示し、映像の連続挙動・音声の推定を禁止する。録画入力の許可変更は元動画・CLI生成フレーム・分析Index・ジャンル別資料・タイトルIndexのみ（初回分析リンクは既存規則）。登録Assets・静的取得範囲・本人評価は変更しない。

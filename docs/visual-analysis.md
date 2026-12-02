@@ -2,7 +2,7 @@
 
 ## 責務
 
-Visual Firstを維持し、実画像の全体構成（Macro）、領域同士の関係（Meso）、個別要素（Micro）を分析する。Macro/Meso/Microは分析粒度、ジャンルは分析対象、Texture・Motion等は観点として区別する。Microでは具体的な要素を主構造にする。対象は登録済みWeb PNG。Motion・操作・ソース・Knowledge・本人嗜好の推定は対象外。
+Visual Firstを維持し、実画像の全体構成（Macro）、領域同士の関係（Meso）、個別要素（Micro）を分析する。Macro/Meso/Microは分析粒度、ジャンルは分析対象、Texture・Motion等は観点として区別する。Microでは具体的な要素を主構造にする。静的Runの対象は登録済みWeb PNG。動的Runは目視・必要時試聴済みの短尺録画を対象とする。ソース実装・本人嗜好の推定は対象外。
 
 | ジャンル | 主な分析対象 | 保存名 |
 |---|---|---|
@@ -11,7 +11,7 @@ Visual Firstを維持し、実画像の全体構成（Macro）、領域同士の
 | Effect | VFX・SFX・画面効果・映像Transition・演出の反応 | effect |
 | Visual Design | キービジュアル、背景・イラスト・グラフィック・配色・文字・質感・世界観 | visual-design |
 
-現在の実装は静止PNGに限定。UIの操作・動き、VFXの時間変化、SFX、Transitionの時系列は動的取得対応後に分析し、静止画から断定しない。UIとEffectの境界は操作対象と演出の責務で決める。実画像・Cropは共用してよいが同じ説明を別ジャンルへ複製しない。
+静的Runは静止PNGに限定。UIの操作・動き、VFXの時間変化、SFX、Transitionの時系列は別録画Runで観測し、静止画から断定しない。UIとEffectの境界は操作対象と演出の責務で決める。実画像・Cropは共用してよいが同じ説明を別ジャンルへ複製しない。
 
 ## 保存
 
@@ -63,3 +63,7 @@ Validatorは生成本文・ジャンルの所属とRun ID、Indexのリンクと
 ## 取得世代と選択的な参照
 
 タイトルIndexはページ×ジャンルごとに、最新取得のみ／新旧混在／過去取得／取得世代不明のRunを直接リンクする。最新取得は登録済みセットであり、ライブサイトの現在状態を保証しない。代表要素は最新取得を優先し、同じ世代内では反復の少ない観測済み名称を優先する。検索CLIは全要素名を対象とし、指定Runだけを返せる。新規描画recipe 3では右側番号を対応領域の中心付近に分散し、既存recipe 1/2のピクセル検証は維持する。既存PNGの再描画は行わない。
+
+## 動的Run
+
+静的なanalysis_version:3に加え、analysis_version:4（recorded-sequence）を使用できる。録画の元バイト・実フレーム・サンプルの動画先頭フレーム基準時刻・操作記録・観測文・解釈・応用・限界を保持する。静的最新取得世代と混同せずタイトルIndexでは「別録画」と表示。既存v1/v2/v3と描画Recipeは変更しない。[動的分析規約](dynamic-analysis.md) と [動的観測手順](../.agents/skills/designmemory-analyze/references/dynamic-observation.md) を参照。

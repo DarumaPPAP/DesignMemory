@@ -71,6 +71,7 @@ def input_args(clip):
 
 def inspect(clip):
     args = input_args(clip)
+    clip = clip.resolve()
     header = json.loads(command(["ffprobe", "-v", "error", *args,
                                 "-show_streams", "-show_format", "-of", "json", str(clip)]))
     streams = header["streams"]
@@ -80,6 +81,7 @@ def inspect(clip):
             "one video and at most one audio stream required")
     video = videos[0]
     require(not video.get("disposition", {}).get("attached_pic"), "attached image is not a recording")
+    require(not any(d.get("rotation",0) for d in video.get("side_data_list",[])), "rotated recording not supported")
     w, h = video["width"], video["height"]
     require(type(w) is int and type(h) is int and 0 < w <= 1920 and 0 < h <= 1920
             and w * h <= MAX_PIXELS, "recording dimensions exceed budget")
@@ -104,6 +106,7 @@ def sample_frames(clip, frames, info):
             and all(type(n) is int and 0 <= n < info["frame_count"] for n in frames)
             and frames == sorted(set(frames)), "sample frames must be 2–12 unique ascending indices")
     args = input_args(clip)
+    clip = clip.resolve()
     with tempfile.TemporaryDirectory() as tmp:
         target = Path(tmp)
         filt = "select=" + "+".join("eq(n\\," + str(n) + ")" for n in frames)
@@ -284,7 +287,10 @@ def render_run(run):
         else:
             a=actions[e["trigger"]]
             lines += [f"{a['ms']} ms · {visible(a['action'])} / {visible(a['target'])} · {a['basis']}",""]
-        lines+=["**時系列観測（動画先頭フレーム基準）**",""]
+        start=by_frame[e["states"][0]["frame"]]["ms"]
+        end=by_frame[e["states"][-1]["frame"]]["ms"]
+        lines+=["**時系列観測（動画先頭フレーム基準）**","",
+                f"観測区間：{start}–{end} ms（差 {end-start} ms。実装Durationではない）",""]
         for state in e["states"]:
             d=by_frame[state["frame"]]
             lines += [f"#### {d['ms']} ms / frame {d['frame']}","",

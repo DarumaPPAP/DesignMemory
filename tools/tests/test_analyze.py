@@ -3,6 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 import sys
+import subprocess
 
 from PIL import Image
 
@@ -343,6 +344,116 @@ class AnalysisTest(unittest.TestCase):
         self.data["elements"][0]["genre"] = "motion"
         with self.assertRaisesRegex(ValueError,"primary analysis genre"):
             self.run_append()
+
+    def temporal_fixture(self, audio=True):
+        from dynamic_analysis import inspect, sha
+        clip=self.capture/"recording.mp4"
+        argv=["ffmpeg","-v","error","-nostdin","-y","-f","lavfi","-i",
+              "testsrc2=size=64x48:rate=10:duration=1"]
+        if audio:
+            argv+=["-f","lavfi","-i","sine=frequency=440:duration=1"]
+        argv+=["-c:v","mpeg4","-q:v","4"]
+        if audio:
+            argv+=["-c:a","aac","-shortest"]
+        subprocess.run([*argv,str(clip)],check=True,capture_output=True,timeout=30)
+        info=inspect(clip)
+        self.assertEqual(info["frame_count"],10)
+        self.assertEqual(info["times_ms"],list(range(0,1000,100)))
+        self.assertEqual(info["audio"],audio)
+        manifest={"analysis_version":4,"resource_id":self.resource["id"],"source_commit":"a"*64,
+                  "analyst":"synthetic test","model":None,
+                  "capture":{"sha256":sha(clip.read_bytes()),"url":self.resource["source_url"],
+                             "captured_at":"2026-12-02T00:00:00Z","device":"desktop",
+                             "method":"synthetic test recording","review":{"state":"normal","cookie":"absent",
+                             "overlay":"absent","note":"synthetic fixture; no real website"},
+                             "audio_reviewed":audio},
+                  "samples":[0,3,9],
+                  "actions":[{"id":"start","ms":0,"action":"test event","target":"fixture","basis":"recorded-log"}],
+                  "elements":[{"id":"transition","name":"Fixture transition","genre":"ui","trigger":"start",
+                               "states":[{"frame":0,"observation":"first synthetic frame"},
+                                         {"frame":3,"observation":"middle synthetic frame"},
+                                         {"frame":9,"observation":"last synthetic frame"}],
+                               "audio_observation":None,
+                               "interpretation":"test hypothesis","application":"test application","constraints":"fixture only"},
+                              {"id":"sound","name":"Fixture sound","genre":"effect","trigger":None,
+                               "states":[{"frame":0,"observation":"first frame"},{"frame":9,"observation":"last frame"}],
+                               "audio_observation":"synthetic tone declared by fixture" if audio else None,
+                               "interpretation":"fixture hypothesis","application":"fixture use","constraints":"fixture only"}],
+                  "limitations":["synthetic recording only; no real website observation"]}
+        return clip,manifest
+
+    def append_temporal(self,clip,m,apply=True):
+        self.manifest.write_text(json.dumps(m),encoding="utf-8")
+        return append(self.root,self.manifest,apply,clip)
+
+    def test_dynamic_projection_retrieval_and_history(self):
+        self.run_append()
+        before=read_md(self.analysis_path)[0]["runs"][0]
+        registration=self.resource_path.read_bytes()
+        clip,m=self.temporal_fixture()
+        self.assertEqual(self.append_temporal(clip,m,False)["status"],"PLAN")
+        self.assertEqual(len(read_md(self.analysis_path)[0]["runs"]),1)
+        result=self.append_temporal(clip,m)
+        self.assertEqual(result["status"],"APPENDED")
+        meta,body=read_md(self.analysis_path)
+        self.assertEqual(meta["runs"][0],before)
+        self.assertEqual(self.resource_path.read_bytes(),registration)
+        run=meta["runs"][1]
+        self.assertEqual(run["coverage"],"recorded-sequence")
+        self.assertEqual((self.folder/run["media"]["path"]).read_bytes(),clip.read_bytes())
+        self.assertEqual([d["ms"] for d in run["derived"]],[0,300,900])
+        self.assertIn("元動画",body)
+        match=select(self.root,self.folder.parent.name,self.folder.name,"ui",query="Fixture transition",run=2,detail=True)
+        self.assertEqual(match["matches"][0]["state"],"recorded")
+        self.assertIn("300 ms / frame 3",match["matches"][0]["markdown"])
+        self.assertIn("音声の観測", (self.folder/page_genre_name(self.folder,"effect")).read_text(encoding="utf-8"))
+        self.assertEqual(self.append_temporal(clip,m)["status"],"UNCHANGED")
+        m["model"]="second analyst"
+        self.append_temporal(clip,m)
+        current=read_md(self.analysis_path)[0]["runs"]
+        self.assertEqual(current[1]["media"],current[2]["media"])
+        self.assertEqual(len(list((self.folder/"assets").glob("*.mp4"))),1)
+        self.data["model"]="static after dynamic"
+        self.run_append()
+        self.assertEqual(validate_all(self.root)["runs"],4)
+
+    def test_dynamic_rejects_invalid_timing_review_audio_and_hash(self):
+        clip,m=self.temporal_fixture(audio=False)
+        import copy
+        cases=[]
+        bad=copy.deepcopy(m)
+        bad["capture"]["audio_reviewed"]=True
+        cases.append(bad)
+        bad=copy.deepcopy(m)
+        bad["capture"]["review"]["state"]="pending"
+        cases.append(bad)
+        bad=copy.deepcopy(m)
+        bad["actions"][0]["ms"]=1001
+        cases.append(bad)
+        bad=copy.deepcopy(m)
+        bad["elements"][0]["states"][1]["frame"]=7
+        cases.append(bad)
+        bad=copy.deepcopy(m)
+        bad["capture"]["sha256"]="0"*64
+        cases.append(bad)
+        for bad in cases:
+            with self.assertRaises(ValueError):
+                self.append_temporal(clip,bad)
+        self.assertFalse(self.analysis_path.exists())
+
+    def test_dynamic_detects_frame_hash_and_pixel_tampering(self):
+        from dynamic_analysis import verify
+        clip,m=self.temporal_fixture(audio=False)
+        self.append_temporal(clip,m)
+        run=read_md(self.analysis_path)[0]["runs"][0]
+        frame=run["derived"][0]
+        path=self.folder/frame["path"]
+        Image.new("RGB",(64,48),"black").save(path)
+        with self.assertRaisesRegex(ValueError,"dynamic frame hash mismatch"):
+            validate(self.root)
+        frame["sha256"]=sha(path.read_bytes())
+        with self.assertRaisesRegex(ValueError,"pixels differ"):
+            verify(self.folder,self.resource,run,1,decode=True)
 
     def test_url_only_rejected(self):
         manifest = self.capture / "url-only.json"

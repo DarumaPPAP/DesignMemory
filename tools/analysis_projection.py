@@ -133,7 +133,7 @@ def project_documents(folder, meta, legacy):
             if maps:
                 body += " / ".join(maps) + "\n\n"
             if run.get("analysis_version")==4:
-                body += "録画Run。時系列観測と制約は各ジャンル本文を参照。\\n\\n".replace("\\n","\n")
+                body += "録画Run。時系列観測と制約は各ジャンル本文を参照。\n\n"
             body += "\n\n".join(projected[n][1]) + "\n\n</details>\n"
     if legacy:
         body += "\n" + LEGACY + legacy.strip() + "\n\n</details>\n"

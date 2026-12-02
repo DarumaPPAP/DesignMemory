@@ -118,3 +118,7 @@ Assetsのpathは当該資料からの相対パス assets/<filename> のみ。sha
 assets/直下に desktop-scroll-001.png / mobile-scroll-001.png 等、原則取得するdesktop-full/mobile-fullを許可（短いページは先頭を兼用、取得不能時は理由を報告）。capture_geometry（path→実測y/document_height）、latest_capture（最新の一式）、scroll_coverage（Viewport別連続範囲）を個別Metadataに記録する。新規のcapture_statusは最新一式のみで算出。両Viewportの連続範囲が末尾まで揃う場合CAPTURED。旧素材は証拠として保持する。
 
 最新プレビューは全体画像を先に表示し、その後にViewport別Detailを並べる。Full PageとDetailは同じ取得一式。既存Metadata・ID・Hash・CAPTUREDの範囲判定を維持する。
+
+## 動的分析（Webのみ）
+
+既存の登録済みページに限り、analysis_version:4 のRunを分析Indexへ追記する。元動画 `assets/analysis-rNN-recording.mp4` または `.webm` と、対応する `analysis-rNN-frame-NNNN.png` を許可する。Runのmediaとderivedが唯一の所有記録。録画は登録Assets・静的取得状態とは分離し、同じ元動画の再分析は既存動画を参照する。フレームの時刻は実際の動画フレームPTSから算出する。新しいフォルダ・ジャンルは作らない。[動的分析規約](dynamic-analysis.md) を参照。

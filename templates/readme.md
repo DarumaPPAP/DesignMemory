@@ -19,3 +19,5 @@ Metadata v2は文書末尾の折りたたみ表のみ。値はインラインJSO
 分析テンプレートはレイアウトの説明用。実際のWeb分析は tools/analyze.py が観測Manifestから生成し、仮値を残さない。詳しくは [分析規約](../docs/visual-analysis.md)。
 
 分析テンプレートは4ジャンル別のMacro/Meso/Micro。Layout Map、Wireframe、要素マップ・切り抜きはCLI生成、旧分析は履歴として保持する。
+
+動的分析のManifest例：[dynamic-analysis-template.json](dynamic-analysis-template.json)。入力録画と実測値で置換すること。例自体は資産・分析結果ではない。
