@@ -8,7 +8,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from designmemory import register, sha, validate
-from markdown_format import read_md, resource_name, analysis_name
+from markdown_format import read_md, resource_name, analysis_name, legacy_analysis_name, page_genre_name, nav_name
 from analyze import append, validate_all
 from capture_fixture import approve_fixture
 
@@ -84,15 +84,19 @@ class AnalysisTest(unittest.TestCase):
         self.run_append()
         d, body = read_md(self.analysis_path)
         self.assertEqual(len(d["runs"]), 2)
-        self.assertIn("過去の要素別分析", body)
+        self.assertIn("## Run一覧", body)
         self.assertNotIn(a["run_id"], body)
         self.assertEqual(d["runs"][0]["run_id"], a["run_id"])
         self.assertTrue(all((self.folder / x["path"]).exists() for x in a["derived"]))
         self.assertEqual(validate_all(self.root)["runs"], 2)
-        self.assertIn("全体Layout分析（Macro）", body)
-        self.assertIn("グループ・セクション分析（Meso）", body)
-        self.assertIn("個別デザイン要素の分析（Micro）", body)
-        self.assertLess(body.index("全体Layout分析"), body.index("個別デザイン要素の分析（Micro）"))
+        layout = (self.folder/page_genre_name(self.folder,"layout")).read_text(encoding="utf-8")
+        ui = (self.folder/page_genre_name(self.folder,"ui")).read_text(encoding="utf-8")
+        self.assertIn("全体Layout分析（Macro）", layout)
+        self.assertIn("グループ・セクション分析（Meso）", layout)
+        self.assertIn("個別デザイン要素の分析（Micro）", ui)
+        self.assertNotIn("個別デザイン要素の分析（Micro）", layout)
+        self.assertIn("#run-2", body)
+        self.assertFalse((self.folder/page_genre_name(self.folder,"effect")).exists())
 
     def test_reject_wrong_hash_and_unregistered_evidence(self):
         self.data["evidence"][0]["sha256"] = "0" * 64
@@ -150,18 +154,20 @@ class AnalysisTest(unittest.TestCase):
               "runs":[{"run_id":old_id,"analyzed_at":"2026-12-01T00:00:00Z","analyst":"test",
                        "model":None,"source_commit":"a"*64,"coverage":"static-image",
                        "evidence":self.data["evidence"],"input_sha256":"b"*64}]}
-        self.analysis_path.write_bytes(md_bytes(data,old_body))
-        link=("\n## 分析\n\n[詳細分析]("+self.analysis_path.name+")\n").encode()
+        legacy_path = self.folder/legacy_analysis_name(self.folder)
+        legacy_path.write_bytes(md_bytes(data,old_body))
+        link=("\n## 分析\n\n[詳細分析]("+legacy_path.name+")\n").encode()
         self.resource_path.write_bytes(raw.replace(marker,link+marker,1))
         validate_all(self.root)
         before=self.resource_path.read_bytes()
         self.run_append()
-        self.assertEqual(self.resource_path.read_bytes(),before)
+        self.assertEqual(self.resource_path.read_bytes(),before.replace(legacy_path.name.encode(),self.analysis_path.name.encode()))
+        self.assertFalse(legacy_path.exists())
         new,body=read_md(self.analysis_path)
         self.assertEqual(new["runs"][0],data["runs"][0])
         self.assertIn("旧形式の分析記録（比較用）",body)
         self.assertIn("旧分析本文。",body)
-        self.assertLess(body.index("要素別分析"),body.index("旧形式の分析記録"))
+        self.assertLess(body.index("Run一覧"),body.index("旧形式の分析記録"))
         self.assertEqual(validate_all(self.root)["runs"],2)
 
     def test_layout_required_and_bounds(self):
@@ -233,17 +239,19 @@ class AnalysisTest(unittest.TestCase):
         title=self.resource["title"]+"：デザイン分析"
         meta={"schema_version":2,"kind":"analysis","resource_id":self.resource["id"],"title":title,"runs":[run]}
         body=render_document(title,self.resource_path.name,[run],"")
-        self.analysis_path.write_bytes(md_bytes(meta,body))
+        legacy_path = self.folder/legacy_analysis_name(self.folder)
+        legacy_path.write_bytes(md_bytes(meta,body))
         raw=self.resource_path.read_text(encoding="utf-8")
         marker="\n---\n\n<details>\n<summary>Metadata / 登録情報</summary>"
-        self.resource_path.write_text(raw.replace(marker,"\n## 分析\n\n[詳細分析]("+self.analysis_path.name+")\n"+marker,1),encoding="utf-8")
+        self.resource_path.write_text(raw.replace(marker,"\n## 分析\n\n[詳細分析]("+legacy_path.name+")\n"+marker,1),encoding="utf-8")
         validate_all(self.root)
         self.manifest.write_text(json.dumps(old),encoding="utf-8")
         self.assertEqual(append(self.root,self.manifest,True)["status"],"UNCHANGED")
         self.run_append()
         d,body=read_md(self.analysis_path)
         self.assertEqual(d["runs"][0],run)
-        self.assertIn("過去の要素別分析",body)
+        self.assertIn("Run一覧",body)
+        self.assertFalse(legacy_path.exists())
         self.assertTrue(all((self.folder/k).read_bytes()==v for k,v in data.items()))
         self.assertEqual(validate_all(self.root)["runs"],2)
 
@@ -297,6 +305,34 @@ class AnalysisTest(unittest.TestCase):
             validate(self.root)
         doc.write_bytes(before)
         self.assertEqual(validate_all(self.root)["runs"],1)
+
+    def test_genre_projection_and_source_index_integrity(self):
+        self.data["elements"][0]["genre"] = "effect"
+        self.run_append()
+        effect = self.folder/page_genre_name(self.folder, "effect")
+        self.assertTrue(effect.is_file())
+        self.assertFalse((self.folder/page_genre_name(self.folder, "ui")).exists())
+        meta, body = read_md(self.analysis_path)
+        self.assertEqual(meta["document_format"], "genre-v1")
+        self.assertIn(effect.name+"#run-1", body)
+        index = self.folder.parent/nav_name(self.folder.parent)
+        self.assertIn(effect.name, index.read_text(encoding="utf-8"))
+        original = effect.read_bytes()
+        effect.write_bytes(original.replace(b"fixture use", b"unverified use"))
+        with self.assertRaisesRegex(ValueError,"genre content mismatch"):
+            validate(self.root)
+        effect.write_bytes(original)
+        old = index.read_bytes()
+        index.write_bytes(old.replace(effect.name.encode(), b"missing.md"))
+        with self.assertRaisesRegex(ValueError,"page analysis index mismatch"):
+            validate(self.root)
+        index.write_bytes(old)
+        self.assertEqual(validate_all(self.root)["runs"],1)
+
+    def test_invalid_primary_genre(self):
+        self.data["elements"][0]["genre"] = "motion"
+        with self.assertRaisesRegex(ValueError,"primary analysis genre"):
+            self.run_append()
 
     def test_url_only_rejected(self):
         manifest = self.capture / "url-only.json"

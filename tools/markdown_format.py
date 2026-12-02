@@ -129,19 +129,24 @@ def analysis_summary(meta):
     return " / ".join(names[:6]) or "旧形式の分析記録"
 
 
-def analysis_navigation(pages):
+def analysis_navigation(pages, overrides=None):
+    overrides = overrides or {}
     rows = []
     for path, d in sorted(pages, key=lambda pair: (pair[0].name != "home", pair[0].name)):
         index = path / analysis_name(path)
-        if not index.is_file():
-            continue
-        meta, _ = read_md(index)
+        if path in overrides:
+            meta, names = overrides[path]
+        else:
+            if not index.is_file():
+                continue
+            meta, _ = read_md(index)
+            names = {page_genre_name(path,g) for g in GENRES if (path/page_genre_name(path,g)).is_file()}
         if meta.get("document_format") != "genre-v1":
             continue
         links = []
         for genre in GENRES:
             name = page_genre_name(path, genre)
-            links.append(f"[{GENRE_LABELS[genre]}]({path.name}/{name})" if (path/name).is_file() else "—")
+            links.append(f"[{GENRE_LABELS[genre]}]({path.name}/{name})" if name in names else "—")
         rows.append(f"| [{visible(d['page_label'])}]({path.name}/{index.name}) | "
                     + " | ".join(links) + f" | {visible(analysis_summary(meta))} |")
     if not rows:
@@ -221,7 +226,7 @@ def render_page(d, folder, previous=""):
     return "\n".join(lines).rstrip() + "\n"
 
 
-def render_source(sd, folder, pages, previous=""):
+def render_source(sd, folder, pages, previous="", analysis_overrides=None):
     lines = ["# " + visible(sd["title"]), "",
              f"[Web一覧](../web_index.md) / [公式サイト](<{sd['source_url']}>)", "",
              "## 登録ページ一覧", "", "| ページ | Desktop | Mobile | 取得状態 |",
@@ -233,7 +238,7 @@ def render_source(sd, folder, pages, previous=""):
         lines.append(f"| [{visible(d['page_label'])}]({path.name}/{resource_name(path)}) | "
                      f"{desktop} | "
                      f"{mobile} | {resource_status(d)} |")
-    navigation = analysis_navigation(pages)
+    navigation = analysis_navigation(pages, analysis_overrides)
     if navigation:
         lines += ["", navigation]
     for section in custom_sections(previous, {"登録ページ一覧", "ページ別分析"}):
