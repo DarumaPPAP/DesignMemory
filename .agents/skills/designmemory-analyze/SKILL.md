@@ -11,7 +11,7 @@ description: Analyze registered DesignMemory Web screenshots at macro layout, me
 
 1. 対象ブランチ・固定HEAD、AGENTS.md、docs/library-structure.md、docs/visual-analysis.mdを確認。未Merge資産の検証は指定ブランチを用い、作業ブランチを作る。
 2. 指定リソースの個別資料と実画像を開く。Desktop/Mobileが存在する場合は両方を観測。取得済み実物のみを使い、URL_ONLYはBLOCKED。登録・分析Validatorを実行。
-3. [全体Layout分析](references/layout-observation.md)に従い、Desktop/Mobile各保存画像の領域・グリッド・余白・階層・重なりを座標付きで分析し、領域間の関係を抽出する。続いて[要素の観測方法](references/visual-observation.md)に従い具体的な要素を選定。各要素の画像内座標を元PNGのピクセルで特定し、形状・質感・表面処理・装飾・配色・文字・レイヤーなどを観測する。分類でなく要素名を見出しにする。
+3. [全体Layout分析](references/layout-observation.md)に従い、最新の承認済みFull PageをMacroの主根拠にしてDesktop/Mobileのページ全体を分析する。DetailはMeso/Micro・固定UIの根拠として用いる。各保存画像の領域・グリッド・余白・階層・重なりを座標付きで分析し、領域間の関係を抽出する。続いて[要素の観測方法](references/visual-observation.md)に従い具体的な要素を選定。各要素の画像内座標を元PNGのピクセルで特定し、形状・質感・表面処理・装飾・配色・文字・レイヤーなどを観測する。分類でなく要素名を見出しにする。
 4. [保存手順](references/analysis-record.md)に従ってanalysis_version: 3 Manifestを作成。各要素内に観測、ニュアンス、応用方法、制約を揃える。tools/analyze.py append をdry-runして --apply。CLIが実PNGからLayout Map・Wireframe・番号付き要素マップ・切り抜きを生成する。
 5. 生成した全マップと全切り抜きを実際に開いて、番号、位置、領域凡例、前後関係、要素の範囲、説明が一致するか確認。Wireframeに未観測の画面を補完しない。ずれや不足はPR提出前に隔離作業環境で修正し、確定したManifestから作り直す。旧Runは消さない。
 6. 登録・分析Validator、同一Manifest再適用、Git差分を確認。元画像・登録Metadata・本人評価は不変。許可変更は対象分析Markdown、初回のみ登録資料への分析リンク、分析派生PNGのみ。
@@ -27,4 +27,4 @@ description: Analyze registered DesignMemory Web screenshots at macro layout, me
 
 ## 縦長ページ・取得履歴
 
-最新captureとscroll_coverageを確認する。通常画面確認済みの画像を優先し、旧遮蔽状態を通常Homeとして扱わない。先頭・途中・末尾を順に確認してLayoutの範囲を明記する。1Run最大8画像のため、長いページは意味のあるセクションごとに複数Runへ分割し、両Viewportの先頭画像を必要に応じて含める。全Runの観測範囲を報告し、未分析区間を全ページ分析済みとしない。固定UIの反復とセクションの反復を区別する。
+latest_capture・capture_reviews・capture_geometry・scroll_coverageを確認。最新の通常画面を使い、旧遮蔽状態を通常Homeとしない。Desktop/MobileのFull Pageと先頭・途中・末尾のDetailを照合する。全体Macro Runでは有効なFull Pageを先にevidenceへ含め、全高座標からLayout MapとWireframeを生成する。現行v3 CLIの制約上、両先頭roleが登録済みなら各Runにdesktop/mobileの先頭画像も含める（1Run最大8画像）。短いページは先頭が全体を兼ねる。Full Page取得不能時は理由とDetailの観測範囲を明記し、未観測部分を補完しない。縮小全体画像だけから質感を推測しない。長いページの詳細はセクション単位のRunへ分割し、全体Macro Runと各詳細RunのID・範囲を報告する。全体Macro Runが最新本文でない場合は履歴内の該当Runも確認する。固定UIの反復とセクションの反復を区別する。

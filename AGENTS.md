@@ -25,3 +25,5 @@
 - 新規Web画像は[通常画面の取得Gate](.agents/skills/designmemory-register-web/references/normal-page-gate.md)必須。Cookie案内・初回告知等で対象画面が遮蔽されたPNGを通常ページとして登録しない。各最終画像を目視し、visual_reviewをHash・最終URLに紐付ける。未解消画像は除外し、取得できたroleだけを報告する。旧画像に確認記録がない場合は通常画面承認済みと扱わない。
 
 - Web取得では[スクロール取得規約](.agents/skills/designmemory-register-web/references/scroll-capture.md)必須。両Viewportの先頭から末尾まで観測し、長いページの先頭のみをCAPTUREDとしない。固定UIを残し未取得範囲を明記する。
+
+- Web取得・分析はFull Page First + Detail Capture。両Viewportで実スクロール後に原則Full Pageを撮影、詳細画像を維持。短いページは先頭を兼用。Full Page不能時は理由・範囲を報告する。全体LayoutはFull Page、個別UI・質感・固定UIはDetailを優先。

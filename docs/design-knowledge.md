@@ -51,3 +51,5 @@ gakuen-idolmaster/
 登録Validatorがファイル名、所属、Indexリンク、技法ID・見出し、根拠ページ・Run・画像Hash、相対リンクを検証する。分析Validatorが参照先Runのレシピと実画像を検証する。文章の妥当性・意味的重複は自動判定しない。
 
 初期版は [designmemory-distill](../.agents/skills/designmemory-distill/SKILL.md) による手動編集のみ。専用生成CLI・検索DB・自動統合は導入しない。まず学園アイドルマスター Home / System の Layout、UI Design、Texture & Material を試作する。既存証拠と知識の差分をレビューし、運用上の必要が明確になった時に拡張する。
+
+全体Layoutの知識はFull Pageに由来する全体Macro Runの派生画像を優先する。個別UI・質感はDetail由来のCropを優先。Full Page未取得時は観測範囲と制約を明記する。

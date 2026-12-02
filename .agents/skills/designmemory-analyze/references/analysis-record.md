@@ -80,3 +80,5 @@ CLIは元画像からLayout Map・Wireframe・要素マップとCropを生成す
 実画像と全派生画像を開く。Layout Map / Wireframeの領域・番号・凡例と元画像を照合し、未観測箇所の補完がないこと、Mesoの関係性、Responsive比較、Microの詳細がそろっていることを確認する。マップ番号と見出し、Cropと観測、要素名と応用技法を照合する。分析の視覚的品質はValidatorだけでは判定できない。一般論だけでなく、該当画像に固有の形状・表面処理・質感・装飾等を再現可能な言葉で説明する。確認できないものは記述しない。Mapの番号やCropの範囲がずれていたら提出しない。
 
 同一ManifestはUNCHANGED。旧Runと元画像・登録Metadata・本人評価を維持する。実画像・分析資料へのリンク・派生画像のSHA-256と座標・両Validator・Git差分を確認する。初回分析リンク以外の登録資料変更は禁止。Mergeしない。
+
+Full Page First: v3契約のまま最新Full Pageを全体Macro Runのevidenceに含め、元PNG全高でlayout.views/regionsを指定する。1Run最大8画像、両先頭roleが登録済みなら両先頭画像を各Runに含め、全evidenceに実際に観測した要素とlayout.viewsを対応させる。詳細Runは全体Macroの代替ではない。全体Macro Runと詳細Runの範囲を報告し、既存レシピと履歴は維持する。

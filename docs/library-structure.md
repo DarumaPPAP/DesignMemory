@@ -79,7 +79,7 @@ web/
 | assets | Assets表から解釈した実ファイルの配列 |
 | version / author | creation / knowledgeの任意情報 |
 
-Assetsのpathは当該資料からの相対パス assets/<filename> のみ。sha256は実ファイルのバイト列から計算した64桁小文字16進数。captured_atはISO 8601またはnull、roleはWebではdesktop/mobile/desktop-full、viewportはwidth/heightの整数を持つJSON objectまたはnull。GitオブジェクトIDとは区別する。SHA-256一致は同一バイト列を意味し、類似画像判定ではない。別ページの同一画像を理由に出典を統合しない。
+Assetsのpathは当該資料からの相対パス assets/<filename> のみ。sha256は実ファイルのバイト列から計算した64桁小文字16進数。captured_atはISO 8601またはnull、roleはWebではdesktop/mobile/desktop-scroll-NNN/mobile-scroll-NNN/desktop-full/mobile-full、viewportはwidth/heightの整数を持つJSON objectまたはnull。GitオブジェクトIDとは区別する。SHA-256一致は同一バイト列を意味し、類似画像判定ではない。別ページの同一画像を理由に出典を統合しない。
 
 ## 更新・分析・検索
 
@@ -111,4 +111,6 @@ Assetsのpathは当該資料からの相対パス assets/<filename> のみ。sha
 
 ## Webスクロール画像
 
-assets/直下に desktop-scroll-001.png / mobile-scroll-001.png 等、任意のdesktop-full/mobile-fullを許可。capture_geometry（path→実測y/document_height）、latest_capture（最新の一式）、scroll_coverage（Viewport別連続範囲）を個別Metadataに記録する。新規のcapture_statusは最新一式のみで算出。両Viewportの連続範囲が末尾まで揃う場合CAPTURED。旧素材は証拠として保持する。
+assets/直下に desktop-scroll-001.png / mobile-scroll-001.png 等、原則取得するdesktop-full/mobile-fullを許可（短いページは先頭を兼用、取得不能時は理由を報告）。capture_geometry（path→実測y/document_height）、latest_capture（最新の一式）、scroll_coverage（Viewport別連続範囲）を個別Metadataに記録する。新規のcapture_statusは最新一式のみで算出。両Viewportの連続範囲が末尾まで揃う場合CAPTURED。旧素材は証拠として保持する。
+
+最新プレビューは全体画像を先に表示し、その後にViewport別Detailを並べる。Full PageとDetailは同じ取得一式。既存Metadata・ID・Hash・CAPTUREDの範囲判定を維持する。

@@ -48,4 +48,4 @@ capture_web.pyの出力画像は visual_review.state=pending。登録前に[通�
 
 ## 縦長ページ
 
-capture_web.pyは両Viewportで約20%重複のスクロール撮影を実行。--interactiveは通常UI操作後に同一コンテキストで撮影。--max-frames 1〜40、--full-pageは任意。各PNGにscroll/viewportを記録し、CLIが最新一式の連続範囲を検証する。全PNGはpendingのため目視承認必須。
+capture_web.pyは両Viewportで約20%重複のスクロール撮影を実行。--interactiveは通常UI操作後に同一コンテキストで撮影。--max-frames 1〜40。最下部到達後に先頭へ戻りFull Pageを既定で撮影する。--full-pageは互換、--no-full-pageは明示例外。短いページは先頭画像を兼用。暫定予算は最大24,000,000画素・各辺32,767 CSS px・既存PNG上限20 MiB。各PNGにscroll/viewportを記録し、CLIが最新一式の連続範囲を検証する。全PNGはpendingのため目視承認必須。

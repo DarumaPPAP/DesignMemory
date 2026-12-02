@@ -10,10 +10,10 @@
 
 | 種別 | 条件 |
 | --- | --- |
-| Desktop | 1440×900 CSS pxを基準に上部〜最下部を分割取得 |
-| Mobile | 390×844 CSS pxを基準に上部〜最下部を分割取得 |
+| Desktop | 1440×900 CSS pxを基準に上部〜最下部を分割取得し、先頭に戻ってFull Pageを取得 |
+| Mobile | 390×844 CSS pxを基準に上部〜最下部を分割取得し、先頭に戻ってFull Pageを取得 |
 | 実物 | PNGの実バイト列。生成画像・ダミー・外部サムネイルで代用しない |
-| 記録 | requested URL、最終URL、ページ名、取得時刻、role、viewport |
+| 記録 | requested URL、最終URL、ページ名、取得時刻、role、viewport、実スクロール位置、文書高 |
 | 動的表現 | 今回は静止画。Motionが必要な場合は観測できない点を明示 |
 
 Playwrightを利用できる隔離された実行環境では、Repositoryルートから次を実行する。

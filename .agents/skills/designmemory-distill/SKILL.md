@@ -27,3 +27,5 @@ description: Consolidate verified page-level DesignMemory visual analyses into r
 初期版では意味の重複判定と統合編集をAgentが担当する。CLIは構造と根拠を検証し、分析の妥当性や意味的な重複を自動判定しない。
 
 長いページでは最新の通常画面とセクション別の全分析Runを確認する。旧告知表示中の分析は別状態の根拠として扱い、通常Homeの知識へ無条件に統合しない。未観測区間は明記する。
+
+Full Page First: Layoutの全体構成に関する技法は、最新の全体Macro Runに属するFull Page由来のLayout Map / Wireframeを優先。UI Design・Texture & MaterialはDetail由来のCropを優先。Full Page未取得時は観測範囲を限定し、全ページの共通構造と断定しない。全体Macro Runと詳細Runを照合し既存Run/画像を参照する。

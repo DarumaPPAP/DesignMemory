@@ -38,3 +38,7 @@ bluearchive/home、gakuen-idolmaster/home、gakuen-idolmaster/systemの既存画
 ## タイトル横断の知識整理
 
 ページ別分析は証拠として維持する。再利用可能な技法の統合は [designmemory-distill](../.agents/skills/designmemory-distill/SKILL.md) の責務。タイトル別・ジャンル別の知識資料とページRunを区別する。詳細は[知識統合規約](design-knowledge.md)。
+
+## Full Page First + Detail Capture
+
+最新承認済みFull PageをMacroの主根拠として全体Layout Map / Wireframeを作成する。MesoはFull PageとDetailを照合、Micro・固定UI・質感はDetailとCropを根拠にする。短いページは先頭を兼用。取得不能なら理由と範囲を明記。分析v3・1Run最大8画像・両先頭role必須条件・既存履歴を維持する。全体Macro Runと詳細Runの所在を報告する。

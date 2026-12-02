@@ -66,3 +66,5 @@ python tools/designmemory.py validate
 source_slug/page_slugは意味のある小文字名、page_labelは短い表示名。既存URLの保存先は維持する。original_titleは取得タイトル。カテゴリ・タグは確認した分類のみ。取得失敗の理由をerrorsに記録し、個別資料にも保持する。末尾の閉じたMetadata v2を使用し、空見出しや作業コメントを生成しない。
 
 最新の一式のpathをlatest_capture、実測座標をcapture_geometry、Viewport別連続範囲をscroll_coverageへ保存する。過去画像で欠落を補わない。
+
+Full Pageは実スクロール後に先頭に戻り取得する。最新一式の desktop-full / mobile-full は y=0、viewportは実Viewport寸法、PNG高はdocument_height。短いページは先頭画像が全体を兼ねる。取得不能時はerrorsにViewport・理由を記載し、Detailの連続範囲は従来どおり検証する。
