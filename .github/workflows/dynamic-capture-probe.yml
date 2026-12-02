@@ -1,0 +1,31 @@
+name: Dynamic capture experiment
+on:
+  pull_request:
+    paths:
+      - 'tools/live_capture_probe.py'
+      - '.github/workflows/dynamic-capture-probe.yml'
+permissions:
+  contents: read
+jobs:
+  capture:
+    if: github.event.pull_request.head.ref == 'test/dynamic-live-capture' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.56.0
+      - run: python -m playwright install --with-deps chromium
+      - run: command -v ffmpeg && command -v ffprobe || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - run: python tools/live_capture_probe.py --output capture-probe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dynamic-capture-probe
+          path: capture-probe/
+          if-no-files-found: warn
+          retention-days: 1
