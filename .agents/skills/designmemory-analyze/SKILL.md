@@ -32,3 +32,7 @@ latest_capture・capture_reviews・capture_geometry・scroll_coverageを確認�
 ## 主ジャンルの判定
 
 Layoutは全体・領域間の構成。UIは操作対象・情報表示・状態・反応、Effectは視覚・聴覚の演出、Visual Designは操作対象でないキービジュアル・背景・グラフィック・世界観。形状・質感・配色・Motion等は観点であり独立ジャンルにしない。Macro/MesoはLayout、overviewはVisual DesignへCLIが生成。個別要素は1つの主ジャンルに置き、同じ観測文を重複保存しない。静止画で観測できない動的な情報は記述しない。分析IndexのRunと既存assets/を根拠とし、空のジャンル資料は生成しない。
+
+## 参照時の品質
+
+タイトルIndexからジャンルと取得世代を選び、必要時に tools/read_analysis.py で要素名を検索し、指定Runだけ取得する。最新取得のRunであっても全ページ範囲を観測済みとは限らない。旧取得と混在するRunを現在の画面として断定しない。新規v3描画はrecipe 3の分散した番号配置を目視確認する。

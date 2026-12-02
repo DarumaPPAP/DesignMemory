@@ -34,7 +34,7 @@ library/references/web/<source>/<page>/
 
 案3・小文字・1ページ1分析Indexを維持し、内容が存在するジャンル資料のみ生成する。元画像と登録Metadata・本人評価は不変。派生PNGは分析Runに帰属し、登録Assetsとは別に管理。CLIが元画像のピクセルと宣言された領域から生成し、source_path/source_sha256、box（Cropのみ）、evidence_id、element_id（Cropのみ）、path/sha256を記録。番号は各Run内の要素順。ファイル名はRun番号で過去画像との衝突を防ぐ。画像生成AIは使用しない。
 
-Metadataのkindはanalysis、resource_idは既存UUID、runsは時系列の分析記録。新規Runはanalysis_version:3、recipe_version:2、element_manifest（layoutを含む）、derivedに再現可能な情報を持つ。v2/recipe_version:1の過去Runと描画方式は変更しない。Layout MapとWireframeはregion配列、原画像Hashを保持する。両画像の登録があれば両方を新規分析する。過去Runは削除しない。旧v1本文は分析Indexの閉じたdetailsに保持。v2/v3本文はジャンル別に全Runを最新順で生成し、Indexから直接該当Runへリンクする。旧単一Markdownは移行前の読み取り互換のみ。Run UUIDは新形式の見出しに出さない。
+Metadataのkindはanalysis、resource_idは既存UUID、runsは時系列の分析記録。新規Runはanalysis_version:3、recipe_version:3、element_manifest（layoutを含む）、derivedに再現可能な情報を持つ。v2/recipe_version:1の過去Runと描画方式は変更しない。Layout MapとWireframeはregion配列、原画像Hashを保持する。両画像の登録があれば両方を新規分析する。過去Runは削除しない。旧v1本文は分析Indexの閉じたdetailsに保持。v2/v3本文はジャンル別に全Runを最新順で生成し、Indexから直接該当Runへリンクする。旧単一Markdownは移行前の読み取り互換のみ。Run UUIDは新形式の見出しに出さない。
 
 ## 検証
 
@@ -59,3 +59,7 @@ bluearchive/home、gakuen-idolmaster/home、gakuen-idolmaster/systemの既存画
 分析Indexは `kind:analysis`、`document_format:"genre-v1"`、`runs`、`genre_overrides` を保持する。各ジャンルは `kind:page-analysis`、`resource_id`、`genre`、`title`、`run_ids` を持つCLI生成ビュー。Manifest v3のelements[].genreで主ジャンルを指定する（旧Runはscopeから割当、既存の静的演出等はIndexのgenre_overridesで個別割当可能）。旧Manifest・Hash・Run ID・派生レシピは改変しない。Macro/MesoはLayout、全体的な視覚特徴はVisual Design、個別要素は主ジャンルへ1回だけ出力する。番号付きElement Map・検索語・制約はIndexから参照する。各ジャンルのRun見出しは `## Run N`、直接リンクは `#run-N`。空ジャンルは生成しない。タイトルIndexから目的のページとジャンルを直接選ぶ。実ファイルやRunを別のEvidenceフォルダに複製しない。
 
 Validatorは生成本文・ジャンルの所属とRun ID、Indexのリンクと対象、画像のHashとレシピを検証する。ジャンルへの意味的な割当の適切さはAgent/人間が確認する。旧v1本文は改変せずIndexに残す。
+
+## 取得世代と選択的な参照
+
+タイトルIndexはページ×ジャンルごとに、最新取得のみ／新旧混在／過去取得／取得世代不明のRunを直接リンクする。最新取得は登録済みセットであり、ライブサイトの現在状態を保証しない。代表要素は最新取得を優先し、同じ世代内では反復の少ない観測済み名称を優先する。検索CLIは全要素名を対象とし、指定Runだけを返せる。新規描画recipe 3では右側番号を対応領域の中心付近に分散し、既存recipe 1/2のピクセル検証は維持する。既存PNGの再描画は行わない。

@@ -84,3 +84,5 @@ CLIは元画像からLayout Map・Wireframe・要素マップとCropを生成す
 同一ManifestはUNCHANGED。旧Runと元画像・登録Metadata・本人評価を維持する。実画像・分析資料へのリンク・派生画像のSHA-256と座標・両Validator・Git差分を確認する。初回または旧形式移行時の分析リンク以外の登録資料変更は禁止。タイトルIndexのページ別分析欄はCLIが更新する。Mergeしない。
 
 Full Page First: v3契約のまま最新Full Pageを全体Macro Runのevidenceに含め、元PNG全高でlayout.views/regionsを指定する。1Run最大8画像、両先頭roleが登録済みなら両先頭画像を各Runに含め、全evidenceに実際に観測した要素とlayout.viewsを対応させる。詳細Runは全体Macroの代替ではない。全体Macro Runと詳細Runの範囲を報告し、既存レシピと履歴は維持する。
+
+新規v3 Runの描画recipe 3は縦方向に番号を分散する。旧Runの画像・座標・recipeは不変。取得世代はタイトルIndexから確認する。

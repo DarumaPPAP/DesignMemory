@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from designmemory import register, sha, validate
 from markdown_format import read_md, resource_name, analysis_name, legacy_analysis_name, page_genre_name, nav_name
 from analyze import append, validate_all
+from read_analysis import select
 from capture_fixture import approve_fixture
 
 
@@ -97,6 +98,15 @@ class AnalysisTest(unittest.TestCase):
         self.assertNotIn("個別デザイン要素の分析（Micro）", layout)
         self.assertIn("#run-2", body)
         self.assertFalse((self.folder/page_genre_name(self.folder,"effect")).exists())
+
+    def test_selective_run_retrieval(self):
+        self.run_append()
+        result=select(self.root,self.folder.parent.name,self.folder.name,"ui",query="Panel",run=1,detail=True)
+        self.assertEqual(result["status"],"OK")
+        self.assertEqual(result["matched_runs"],1)
+        self.assertIn("## Run 1",result["matches"][0]["markdown"])
+        self.assertNotIn("Metadata / 登録情報",result["matches"][0]["markdown"])
+        self.assertEqual(select(self.root,self.folder.parent.name,self.folder.name,"ui",query="missing")["status"],"NO_MATCH")
 
     def test_reject_wrong_hash_and_unregistered_evidence(self):
         self.data["evidence"][0]["sha256"] = "0" * 64

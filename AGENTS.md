@@ -29,3 +29,5 @@
 - Web取得・分析はFull Page First + Detail Capture。両Viewportで実スクロール後に原則Full Pageを撮影、詳細画像を維持。短いページは先頭を兼用。Full Page不能時は理由・範囲を報告する。全体LayoutはFull Page、個別UI・質感・固定UIはDetailを優先。
 
 - Webの正式分析・統合知識ジャンルは Layout / UI / Effect / Visual Design の4つのみ。Motion・Texture・Material・Typography等は観点であり独立ファイルにしない。各要素は主ジャンルを1つ選択し、同じ分析本文を複製しない。実画像は既存assets/、Runの正本は分析Indexに置く。動的分析は取得・検証方法の実装まで未対応。
+
+- タイトルIndexのRun取得世代は最新登録セットとの照合結果を示す。ページ別・ジャンル別の代表要素から直接参照し、全MetadataをAIへ返す必要がない場合は tools/read_analysis.py を使う。新規v3は描画recipe_version:3。旧描画recipe_version:1/2は変更しない。
