@@ -2,7 +2,7 @@
 
 [タイトル一覧](gakuen-idolmaster_index.md)
 
-確認範囲は学園アイドルマスター公式サイト5ページの通常状態と、本文で明示した過去の初回告知。技法ごとの適用範囲は根拠に示す。
+確認範囲は学園アイドルマスター公式サイト5ページの通常状態と、本文で明示した過去の初回告知。技法ごとの適用範囲は根拠に示す。静止PNGの観測に限る。
 
 ## 左の章導入と中央の説明帯・カード列
 
@@ -28,12 +28,12 @@ SystemのDesktopでは左の章名、中央の短文帯、四列の紹介カー�
 
 **根拠**
 
-- [Systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r03-e1-wireframe.png)
-- [Systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r03-e1-layout-map.png)
-- [systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r04-e1-wireframe.png)
-- [systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r04-e3-wireframe.png)
-- [Systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r10-e1-wireframe.png)
-- [Systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r10-e2-wireframe.png)
+- [Systemの分析](system/gakuen-idolmaster_system_analysis_index.md) / [根拠画像](system/assets/analysis-r03-e1-wireframe.png)
+- [Systemの分析](system/gakuen-idolmaster_system_analysis_index.md) / [根拠画像](system/assets/analysis-r03-e1-layout-map.png)
+- [systemの分析](system/gakuen-idolmaster_system_analysis_index.md) / [根拠画像](system/assets/analysis-r04-e1-wireframe.png)
+- [systemの分析](system/gakuen-idolmaster_system_analysis_index.md) / [根拠画像](system/assets/analysis-r04-e3-wireframe.png)
+- [Systemの分析](system/gakuen-idolmaster_system_analysis_index.md) / [根拠画像](system/assets/analysis-r10-e1-wireframe.png)
+- [Systemの分析](system/gakuen-idolmaster_system_analysis_index.md) / [根拠画像](system/assets/analysis-r10-e2-wireframe.png)
 
 ## 列数を変更してもカードの基準を保つ
 
@@ -59,14 +59,14 @@ Systemの四種類の紹介画像はDesktop一行四列からMobile二行二列�
 
 **根拠**
 
-- [Systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r03-e1-wireframe.png)
-- [Systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r03-e2-wireframe.png)
-- [systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r04-e3-wireframe.png)
-- [mediaの分析](media/gakuen-idolmaster_media_analysis.md) / [根拠画像](media/assets/analysis-r01-e1-wireframe.png)
-- [mediaの分析](media/gakuen-idolmaster_media_analysis.md) / [根拠画像](media/assets/analysis-r01-e3-wireframe.png)
-- [Mediaの分析](media/gakuen-idolmaster_media_analysis.md) / [根拠画像](media/assets/analysis-r09-e2-layout-map.png)
-- [Mediaの分析](media/gakuen-idolmaster_media_analysis.md) / [根拠画像](media/assets/analysis-r09-e1-layout-map.png)
-- [Systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r10-e2-wireframe.png)
+- [Systemの分析](system/gakuen-idolmaster_system_analysis_index.md) / [根拠画像](system/assets/analysis-r03-e1-wireframe.png)
+- [Systemの分析](system/gakuen-idolmaster_system_analysis_index.md) / [根拠画像](system/assets/analysis-r03-e2-wireframe.png)
+- [systemの分析](system/gakuen-idolmaster_system_analysis_index.md) / [根拠画像](system/assets/analysis-r04-e3-wireframe.png)
+- [mediaの分析](media/gakuen-idolmaster_media_analysis_index.md) / [根拠画像](media/assets/analysis-r01-e1-wireframe.png)
+- [mediaの分析](media/gakuen-idolmaster_media_analysis_index.md) / [根拠画像](media/assets/analysis-r01-e3-wireframe.png)
+- [Mediaの分析](media/gakuen-idolmaster_media_analysis_index.md) / [根拠画像](media/assets/analysis-r09-e2-layout-map.png)
+- [Mediaの分析](media/gakuen-idolmaster_media_analysis_index.md) / [根拠画像](media/assets/analysis-r09-e1-layout-map.png)
+- [Systemの分析](system/gakuen-idolmaster_system_analysis_index.md) / [根拠画像](system/assets/analysis-r10-e2-wireframe.png)
 
 ## 中央の告知と別目的の案内を分離する
 
@@ -90,8 +90,8 @@ Homeの保存状態は通常画面ではなく告知表示中。Desktopは人物
 
 **根拠**
 
-- [Homeの分析](home/gakuen-idolmaster_home_analysis.md) / [根拠画像](home/assets/analysis-r03-e1-wireframe.png)
-- [Homeの分析](home/gakuen-idolmaster_home_analysis.md) / [根拠画像](home/assets/analysis-r03-e2-wireframe.png)
+- [Homeの分析](home/gakuen-idolmaster_home_analysis_index.md) / [根拠画像](home/assets/analysis-r03-e1-wireframe.png)
+- [Homeの分析](home/gakuen-idolmaster_home_analysis_index.md) / [根拠画像](home/assets/analysis-r03-e2-wireframe.png)
 
 ## ヒーローの側面から下へ移すコピー
 
@@ -117,10 +117,10 @@ Homeの通常画面のみ。左下の固定帯にかかる場所と、横組み�
 
 **根拠**
 
-- [homeの分析](home/gakuen-idolmaster_home_analysis.md) / [根拠画像](home/assets/analysis-r04-e1-wireframe.png)
-- [homeの分析](home/gakuen-idolmaster_home_analysis.md) / [根拠画像](home/assets/analysis-r04-e4-wireframe.png)
-- [Homeの分析](home/gakuen-idolmaster_home_analysis.md) / [根拠画像](home/assets/analysis-r10-e1-wireframe.png)
-- [Homeの分析](home/gakuen-idolmaster_home_analysis.md) / [根拠画像](home/assets/analysis-r10-e2-wireframe.png)
+- [homeの分析](home/gakuen-idolmaster_home_analysis_index.md) / [根拠画像](home/assets/analysis-r04-e1-wireframe.png)
+- [homeの分析](home/gakuen-idolmaster_home_analysis_index.md) / [根拠画像](home/assets/analysis-r04-e4-wireframe.png)
+- [Homeの分析](home/gakuen-idolmaster_home_analysis_index.md) / [根拠画像](home/assets/analysis-r10-e1-wireframe.png)
+- [Homeの分析](home/gakuen-idolmaster_home_analysis_index.md) / [根拠画像](home/assets/analysis-r10-e2-wireframe.png)
 
 ## 人物と製品情報の並列から縦順への切替
 
@@ -146,16 +146,15 @@ Home・Systemでは、Desktopの末尾で配信・仕様面と人物窓が横に
 
 **根拠**
 
-- [homeの分析](home/gakuen-idolmaster_home_analysis.md) / [根拠画像](home/assets/analysis-r06-e3-wireframe.png)
-- [homeの分析](home/gakuen-idolmaster_home_analysis.md) / [根拠画像](home/assets/analysis-r06-e7-wireframe.png)
-- [systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r06-e5-wireframe.png)
-- [Homeの分析](home/gakuen-idolmaster_home_analysis.md) / [根拠画像](home/assets/analysis-r10-e2-wireframe.png)
-- [Homeの分析](home/gakuen-idolmaster_home_analysis.md) / [根拠画像](home/assets/analysis-r10-e1-wireframe.png)
-- [Systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r10-e2-wireframe.png)
-- [Idolの分析](idol/gakuen-idolmaster_idol_analysis.md) / [根拠画像](idol/assets/analysis-r07-e2-wireframe.png)
-- [Mediaの分析](media/gakuen-idolmaster_media_analysis.md) / [根拠画像](media/assets/analysis-r09-e2-wireframe.png)
-- [Road to A+の分析](road-to-a-plus/gakuen-idolmaster_road-to-a-plus_analysis.md) / [根拠画像](road-to-a-plus/assets/analysis-r05-e2-wireframe.png)
-
+- [homeの分析](home/gakuen-idolmaster_home_analysis_index.md) / [根拠画像](home/assets/analysis-r06-e3-wireframe.png)
+- [homeの分析](home/gakuen-idolmaster_home_analysis_index.md) / [根拠画像](home/assets/analysis-r06-e7-wireframe.png)
+- [systemの分析](system/gakuen-idolmaster_system_analysis_index.md) / [根拠画像](system/assets/analysis-r06-e5-wireframe.png)
+- [Homeの分析](home/gakuen-idolmaster_home_analysis_index.md) / [根拠画像](home/assets/analysis-r10-e2-wireframe.png)
+- [Homeの分析](home/gakuen-idolmaster_home_analysis_index.md) / [根拠画像](home/assets/analysis-r10-e1-wireframe.png)
+- [Systemの分析](system/gakuen-idolmaster_system_analysis_index.md) / [根拠画像](system/assets/analysis-r10-e2-wireframe.png)
+- [Idolの分析](idol/gakuen-idolmaster_idol_analysis_index.md) / [根拠画像](idol/assets/analysis-r07-e2-wireframe.png)
+- [Mediaの分析](media/gakuen-idolmaster_media_analysis_index.md) / [根拠画像](media/assets/analysis-r09-e2-wireframe.png)
+- [Road to A+の分析](road-to-a-plus/gakuen-idolmaster_road-to-a-plus_analysis_index.md) / [根拠画像](road-to-a-plus/assets/analysis-r05-e2-wireframe.png)
 
 ## 背景面と間隔で章ナビへの切替を示す
 
@@ -179,11 +178,10 @@ Homeでは橙のSNSと次の橙ナビを約120 pxの白い間隔と外端の差�
 
 **根拠**
 
-- [Homeの分析](home/gakuen-idolmaster_home_analysis.md) / [根拠画像](home/assets/analysis-r10-e2-layout-map.png)
-- [Systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r10-e1-wireframe.png)
-- [Mediaの分析](media/gakuen-idolmaster_media_analysis.md) / [根拠画像](media/assets/analysis-r09-e2-wireframe.png)
-- [Road to A+の分析](road-to-a-plus/gakuen-idolmaster_road-to-a-plus_analysis.md) / [根拠画像](road-to-a-plus/assets/analysis-r05-e1-wireframe.png)
-
+- [Homeの分析](home/gakuen-idolmaster_home_analysis_index.md) / [根拠画像](home/assets/analysis-r10-e2-layout-map.png)
+- [Systemの分析](system/gakuen-idolmaster_system_analysis_index.md) / [根拠画像](system/assets/analysis-r10-e1-wireframe.png)
+- [Mediaの分析](media/gakuen-idolmaster_media_analysis_index.md) / [根拠画像](media/assets/analysis-r09-e2-wireframe.png)
+- [Road to A+の分析](road-to-a-plus/gakuen-idolmaster_road-to-a-plus_analysis_index.md) / [根拠画像](road-to-a-plus/assets/analysis-r05-e1-wireframe.png)
 
 ## 高さの違う列を全幅の索引帯へつなぐ
 
@@ -207,9 +205,8 @@ Idol初期表示の事例。文章量と素材の種類が異なる人物、項�
 
 **根拠**
 
-- [Idolの分析](idol/gakuen-idolmaster_idol_analysis.md) / [根拠画像](idol/assets/analysis-r07-e1-layout-map.png)
-- [Idolの分析](idol/gakuen-idolmaster_idol_analysis.md) / [根拠画像](idol/assets/analysis-r07-e2-wireframe.png)
-
+- [Idolの分析](idol/gakuen-idolmaster_idol_analysis_index.md) / [根拠画像](idol/assets/analysis-r07-e1-layout-map.png)
+- [Idolの分析](idol/gakuen-idolmaster_idol_analysis_index.md) / [根拠画像](idol/assets/analysis-r07-e2-wireframe.png)
 ---
 
 <details>

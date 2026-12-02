@@ -8,6 +8,11 @@
 |---|:---:|:---:|---|
 | [Home](home/bluearchive_home.md) | あり | あり | CAPTURED |
 
+## ページ別分析
+
+| ページ / 分析Index | Layout | UI | Effect | Visual Design | 主な分析対象 |
+|---|---|---|---|---|---|
+| [Home](home/bluearchive_home_analysis_index.md) | [Layout](home/bluearchive_home_layout.md) | [UI](home/bluearchive_home_ui.md) | [Effect](home/bluearchive_home_effect.md) | [Visual Design](home/bluearchive_home_visual-design.md) | 濃紺の帯とシアンのナビゲーション印 / 空と支柱を横断する青い網点 / 軌道線を通したシアンと白のロゴ / 耳先のシルエットと背後の光輪 / 明朝調の縦書きコピーと薄い六角形 / シアンのチャージボタンと暗色の入手バッジ |
 ---
 
 <details>

@@ -1,8 +1,8 @@
-# 学園アイドルマスター — Visual Effects
+# 学園アイドルマスター — Effect
 
 [タイトル一覧](gakuen-idolmaster_index.md)
 
-確認範囲は根拠に示す通常画面の静止PNG。
+確認範囲は学園アイドルマスター公式サイト5ページの通常状態と、本文で明示した過去の初回告知。技法ごとの適用範囲は根拠に示す。静止PNGの観測に限る。
 
 ## ぼけた照明と白縁写真の奥行き
 
@@ -28,11 +28,10 @@ Systemの後半では、暗い大判のステージ背景に光のにじみと�
 
 **根拠**
 
-- [systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r05-03-photo-collage-e2.png)
-- [systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r05-03-photo-collage-e5.png)
-- [Systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r08-03-photo-collage-e2.png)
-- [Systemの分析](system/gakuen-idolmaster_system_analysis.md) / [根拠画像](system/assets/analysis-r08-03-photo-collage-e5.png)
-
+- [systemの分析](system/gakuen-idolmaster_system_analysis_index.md) / [根拠画像](system/assets/analysis-r05-03-photo-collage-e2.png)
+- [systemの分析](system/gakuen-idolmaster_system_analysis_index.md) / [根拠画像](system/assets/analysis-r05-03-photo-collage-e5.png)
+- [Systemの分析](system/gakuen-idolmaster_system_analysis_index.md) / [根拠画像](system/assets/analysis-r08-03-photo-collage-e2.png)
+- [Systemの分析](system/gakuen-idolmaster_system_analysis_index.md) / [根拠画像](system/assets/analysis-r08-03-photo-collage-e5.png)
 ---
 
 <details>
@@ -43,8 +42,8 @@ Systemの後半では、暗い大判のステージ背景に光のにじみと�
 | schema_version | `2` |
 | kind | `"design-knowledge"` |
 | source_id | `"ae416716-c8a8-4227-989e-82b9692487ec"` |
-| genre | `"visual-effects"` |
-| title | `"学園アイドルマスター — Visual Effects"` |
+| genre | `"effect"` |
+| title | `"学園アイドルマスター — Effect"` |
 | items | `[{"id":"soft-light-behind-sharp-photo-collage","name":"ぼけた照明と白縁写真の奥行き","scope":"page","evidence":[{"page":"system","resource_id":"ef21d5ec-f4c6-4195-b25c-92f9d2bd66e5","run_id":"2f378358-3840-4520-853f-35388f8c89a4","path":"assets/analysis-r05-03-photo-collage-e2.png","sha256":"66ea2e3cdb6916309cf9527b2322d8944410f4075cc61b63a560eed9818f3c18"},{"page":"system","resource_id":"ef21d5ec-f4c6-4195-b25c-92f9d2bd66e5","run_id":"2f378358-3840-4520-853f-35388f8c89a4","path":"assets/analysis-r05-03-photo-collage-e5.png","sha256":"3f52e28fe1e0c344628352961d1dc296c5c467d877e80a3110c06e1b6f3bef39"},{"page":"system","resource_id":"ef21d5ec-f4c6-4195-b25c-92f9d2bd66e5","run_id":"385e98af-2d81-4247-b1bd-eae732d42075","path":"assets/analysis-r08-03-photo-collage-e2.png","sha256":"66ea2e3cdb6916309cf9527b2322d8944410f4075cc61b63a560eed9818f3c18"},{"page":"system","resource_id":"ef21d5ec-f4c6-4195-b25c-92f9d2bd66e5","run_id":"385e98af-2d81-4247-b1bd-eae732d42075","path":"assets/analysis-r08-03-photo-collage-e5.png","sha256":"3f52e28fe1e0c344628352961d1dc296c5c467d877e80a3110c06e1b6f3bef39"}]}]` |
 
 </details>
