@@ -11,6 +11,7 @@ from designmemory import ROOT, require, now, timestamp, sha, uuid4, string_list,
 from markdown_format import (read_md, md_bytes, resource_name, analysis_name, analysis_file,
                              nav_name, render_source, visible)
 from analysis_projection import FORMAT, project_documents, legacy_text, validate_projection
+import dynamic_analysis as dynamic
 from visual_elements import (validate_manifest, generate, verify_run, legacy_body,
                              render_document)
 
@@ -77,7 +78,15 @@ def check_document(folder, resource):
         timestamp(run.get("analyzed_at"))
         require(nonempty(run.get("analyst")) and (run.get("model") is None or nonempty(run["model"]))
                 and isinstance(run.get("source_commit"), str) and COMMIT.fullmatch(run["source_commit"])
-                and run.get("coverage") == "static-image", "invalid run provenance")
+                and run.get("coverage") == ("recorded-sequence" if run.get("analysis_version")==4 else "static-image"), "invalid run provenance")
+        if run.get("analysis_version")==4:
+            m=run.get("temporal_manifest")
+            require(isinstance(m,dict) and m.get("analysis_version")==4 and manifest_digest(m)==digest
+                    and run.get("recipe_version")==1 and run.get("evidence")==[]
+                    and m.get("source_commit")==run["source_commit"] and m.get("analyst")==run["analyst"]
+                    and m.get("model")==run.get("model"), "temporal manifest provenance mismatch")
+            dynamic.verify(folder,resource,run,number,decode=True)
+            continue
         validate_evidence(folder, resource, run.get("evidence"))
         if run.get("analysis_version") in (2, 3):
             m = run.get("element_manifest")
@@ -121,7 +130,7 @@ def manifest_digest(m):
                                       separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
-def append(root, manifest, apply=False):
+def append(root, manifest, apply=False, clip=None):
     state = validate(root)
     m = json.loads(manifest.read_text(encoding="utf-8"))
     require(isinstance(m, dict), "manifest must be an object")
@@ -135,7 +144,13 @@ def append(root, manifest, apply=False):
     require(target is not None, "registered Web resource not found")
     folder, path, resource, resource_body = target
     require(resource["assets"], "URL_ONLY: no registered image evidence")
-    images = validate_manifest(folder, resource, m)
+    temporal = m.get("analysis_version")==4
+    require(temporal == (clip is not None), "v4 requires --clip; static analysis forbids it")
+    if temporal:
+        dynamic.input_args(clip)
+        require(dynamic.sha(clip.read_bytes())==m.get("capture",{}).get("sha256"), "recording hash mismatch")
+    else:
+        images = validate_manifest(folder, resource, m)
     old_path = analysis_file(folder)
     previous = check_document(folder, resource)
     dest = folder / analysis_name(folder)
@@ -153,23 +168,28 @@ def append(root, manifest, apply=False):
              "title": title, "runs": []}
         legacy = ""
         require(f"]({dest.name})" not in resource_body, "stale analysis link")
-    require(m.get("analysis_version") == 3, "new analysis requires version 3 layout; v2 is read-only")
-    roles = {v[2] for v in images.values()}
-    available = {x.get("role") for x in resource["assets"]}
-    require(not ({"desktop", "mobile"} <= available) or {"desktop", "mobile"} <= roles,
-            "both registered Desktop and Mobile evidence required")
     uid = str(uuid.uuid4())
-    derived, pictures = generate(m,images,len(d["runs"])+1,recipe_version=3)
+    number = len(d["runs"])+1
+    if temporal:
+        media, derived, pictures = dynamic.make_run(resource,m,clip,number,d["runs"])
+        record = {"coverage":"recorded-sequence","evidence":[],"analysis_version":4,"recipe_version":1,
+                  "temporal_manifest":m,"media":media}
+    else:
+        require(m.get("analysis_version") == 3, "new analysis requires version 3 layout; v2 is read-only")
+        roles = {v[2] for v in images.values()}
+        available = {x.get("role") for x in resource["assets"]}
+        require(not ({"desktop", "mobile"} <= available) or {"desktop", "mobile"} <= roles,
+                "both registered Desktop and Mobile evidence required")
+        derived, pictures = generate(m,images,number,recipe_version=3)
+        record = {"coverage":"static-image","evidence":m["evidence"],"analysis_version":3,
+                  "recipe_version":3,"element_manifest":m}
     writes = {}
     for name, data in pictures.items():
         target = folder / name
         require(not target.exists() and not target.is_symlink(), "derived filename collision")
         writes[target] = data
-    d["runs"].append({"run_id": uid, "analyzed_at": now(), "analyst": m["analyst"],
-                      "model": m.get("model"), "source_commit": m["source_commit"],
-                      "coverage": "static-image", "evidence": m["evidence"],
-                      "input_sha256": digest, "analysis_version": 3, "recipe_version": 3,
-                      "element_manifest": m, "derived": derived})
+    d["runs"].append({"run_id":uid,"analyzed_at":now(),"analyst":m["analyst"],"model":m.get("model"),
+                      "source_commit":m["source_commit"],"input_sha256":digest,"derived":derived,**record})
     d["document_format"] = FORMAT
     d.setdefault("genre_overrides", {})
     index_body, genres = project_documents(folder, d, legacy)
@@ -215,7 +235,7 @@ def append(root, manifest, apply=False):
             raise
     return {"status": "APPENDED" if apply else "PLAN", "run_id": uid,
             "resource_id": resource["id"], "path": dest.relative_to(root).as_posix(),
-            "evidence": m["evidence"], "derived": derived,
+            "evidence": record["evidence"], "derived": derived,
             "changed": [p.relative_to(root).as_posix() for p in writes]}
 
 
@@ -227,10 +247,11 @@ def main():
     cmd = sub.add_parser("append")
     cmd.add_argument("--manifest", type=Path, required=True)
     cmd.add_argument("--apply", action="store_true")
+    cmd.add_argument("--clip", type=Path, help="reviewed local MP4/WebM for analysis_version 4")
     args = parser.parse_args()
     try:
         root = args.root.resolve()
-        result = validate_all(root) if args.command == "validate" else append(root, args.manifest, args.apply)
+        result = validate_all(root) if args.command == "validate" else append(root, args.manifest, args.apply, args.clip)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
     except Exception as e:

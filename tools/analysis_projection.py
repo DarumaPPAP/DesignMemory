@@ -3,6 +3,7 @@ import re
 from markdown_format import (GENRES, GENRE_LABELS, analysis_name, analysis_file, resource_name,
                              page_genre_name, read_md, md_bytes, visible)
 from visual_elements import render_element_run, header, LEGACY, legacy_body
+from dynamic_analysis import render_run
 
 FORMAT = "genre-v1"
 DEFAULT_GENRE = {"web-ui": "ui", "embedded-game-ui": "ui", "overlay": "ui",
@@ -86,10 +87,15 @@ def project_documents(folder, meta, legacy):
     for number, run in enumerate(runs, 1):
         if run.get("analysis_version") in (2, 3):
             projected[number] = split_run(run, number, meta["genre_overrides"].get(run["run_id"], {}))
+        elif run.get("analysis_version")==4:
+            projected[number]=(render_run(run),[])
     docs = {}
     index_name = analysis_name(folder)
     body = header(meta["title"], resource_name(folder)).rstrip()
     body += "\n\n最新から過去へ、ジャンルとRunを選択できます。実画像・派生画像は既存assets/を参照します。静止画像のみ。Motion・操作・音声の時間変化は未観測。\n"
+    has_temporal = any(r.get("analysis_version")==4 for r in runs)
+    if has_temporal:
+        body=body.replace("静止画像のみ。Motion・操作・音声の時間変化は未観測。","静止画Runと録画Runを区別する。動的観測は対応する録画の範囲に限る。")
     genres = {}
     for genre in GENRES:
         numbers = [n for n in reversed(projected) if projected[n][0][genre]]
@@ -99,6 +105,8 @@ def project_documents(folder, meta, legacy):
         name = page_genre_name(folder, genre)
         title = meta["title"] + " — " + GENRE_LABELS[genre]
         content = "# " + visible(title) + "\n\n[分析Index](" + index_name + ")\n\n静止画像の観測に基づく。Run別の取得範囲・制約・分析マップは分析Indexを参照。\n"
+        if any(runs[n-1].get("analysis_version")==4 for n in numbers):
+            content=content.replace("静止画像の観測に基づく。","静止画または録画の観測に基づく。録画の時間は先頭動画フレーム基準。")
         for n in numbers:
             content += "\n## Run " + str(n) + "\n\n" + "\n\n".join(projected[n][0][genre]) + "\n"
         genre_meta = {"schema_version": 2, "kind": "page-analysis", "resource_id": meta["resource_id"],
@@ -114,6 +122,8 @@ def project_documents(folder, meta, legacy):
             links = " / ".join(f"[{GENRE_LABELS[g]}]({page_genre_name(folder,g)}#run-{n})"
                                for g in genres if n in genres[g])
             evidence = " / ".join(f"[{visible(e['path'].split('/')[-1])}]({e['path']})" for e in run["evidence"])
+            if run.get("analysis_version")==4:
+                evidence=f"[元動画]({run['media']['path']}) · 録画 · {run['media']['duration_ms']} ms"
             body += f"| {n} | {links} | {evidence} |\n"
         body += "\n## Run別の分析マップ・検索語・制約\n"
         for n in reversed(projected):
@@ -122,6 +132,8 @@ def project_documents(folder, meta, legacy):
             maps = [f"[{d['evidence_id']} — Element Map]({d['path']})" for d in run["derived"] if d["kind"] == "map"]
             if maps:
                 body += " / ".join(maps) + "\n\n"
+            if run.get("analysis_version")==4:
+                body += "録画Run。時系列観測と制約は各ジャンル本文を参照。\\n\\n".replace("\\n","\n")
             body += "\n\n".join(projected[n][1]) + "\n\n</details>\n"
     if legacy:
         body += "\n" + LEGACY + legacy.strip() + "\n\n</details>\n"

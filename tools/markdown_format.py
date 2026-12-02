@@ -122,8 +122,8 @@ def page_genre_name(folder, genre):
 DEFAULT_GENRE = {"web-ui":"ui","embedded-game-ui":"ui","overlay":"ui","layout":"layout",
                  "illustration":"visual-design","background":"visual-design"}
 CAPTURE_STATE_LABEL = {"current":"最新取得","mixed":"新旧混在",
-                       "historical":"過去取得","unknown":"取得世代不明"}
-CAPTURE_RANK = {"current":0,"mixed":1,"unknown":2,"historical":3}
+                       "historical":"過去取得","unknown":"取得世代不明","recorded":"別録画"}
+CAPTURE_RANK = {"current":0,"recorded":1,"mixed":2,"unknown":3,"historical":4}
 
 
 def run_capture_state(run, resource):
@@ -140,6 +140,12 @@ def run_capture_state(run, resource):
 def genre_run_catalog(meta, resource):
     catalog = {g:[] for g in GENRES}
     for n,run in reversed(list(enumerate(meta["runs"],1))):
+        if run.get("analysis_version")==4:
+            for genre in GENRES:
+                names=[e["name"] for e in run["temporal_manifest"]["elements"] if e["genre"]==genre]
+                if names:
+                    catalog[genre].append({"number":n,"state":"recorded","names":list(dict.fromkeys(names))})
+            continue
         if run.get("analysis_version") not in (2,3):
             continue
         m = run["element_manifest"]

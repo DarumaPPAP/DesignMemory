@@ -6,6 +6,7 @@ from PIL import Image, ImageChops, ImageDraw
 
 from markdown_format import analysis_file, read_md, visible, GENRES
 from visual_layout import validate_layout, layout_recipes, render_layout, render_groups
+from dynamic_analysis import verify as verify_dynamic
 
 ASPECTS = {"layout", "ui", "shape", "color", "texture", "surface", "typography",
            "decoration", "depth", "lighting", "imagery", "composition", "identity"}
@@ -220,8 +221,23 @@ def derived_paths(folder, resource):
     runs = data.get("runs")
     require(isinstance(runs,list) and runs, "invalid analysis runs")
     paths = set()
-    for run in runs:
+    recording_owners = {}
+    for number,run in enumerate(runs,1):
         require(isinstance(run,dict), "invalid analysis run")
+        if run.get("analysis_version")==4:
+            require(run.get("recipe_version")==1,"unknown dynamic recipe")
+            owned=verify_dynamic(folder,resource,run,number)
+            media=run["media"]["path"]
+            prior=recording_owners.get(media)
+            if prior is None:
+                require(media.startswith(f"assets/analysis-r{number:02d}-recording."),"recording owner mismatch")
+                recording_owners[media]=run["media"]["sha256"]
+            else:
+                require(prior==run["media"]["sha256"],"reused recording hash mismatch")
+                owned.remove(media)
+            require(not owned.intersection(paths) and not owned.intersection(originals),"duplicate dynamic asset")
+            paths.update(owned)
+            continue
         if run.get("analysis_version") is None:
             require("derived" not in run and "element_manifest" not in run, "legacy run has derived data")
             continue
