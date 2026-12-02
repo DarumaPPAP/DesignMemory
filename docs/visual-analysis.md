@@ -1,4 +1,6 @@
-# デザイン分析Skill — Layout / UI / Effect / Visual Design
+# 視覚デザイン分析 — Layout / UI / Effect / Visual Design
+
+[説明書の目次](docs_index.md) / [前の章](web-registration.md) / [次の章](dynamic-analysis.md)
 
 ## 責務
 
@@ -39,11 +41,7 @@ Metadataのkindはanalysis、resource_idは既存UUID、runsは時系列の分�
 
 登録Validatorは元画像と派生画像の所有・SHA-256・未登録ファイルを確認。分析ValidatorはManifest、要素・領域座標、領域参照・グループ参照、派生レシピ、実画像由来の描画結果とのピクセル一致、Markdown本文との対応を検証する。CLIは記述の意味・目視精度を保証しない。Agentは全Layout Map・Wireframe・要素マップ・Crop・元画像を開き、説明と番号・位置が対応することを確認する。視線や内部CSSは測定せずに断定しない。
 
-[Skill](../.agents/skills/designmemory-analyze/SKILL.md) / [分析テンプレート](../templates/analysis-template.md) / [CLI](../tools/readme.md)
-
-## 初期検証
-
-再登録後にPC/Mobileそれぞれの実画像で再分析し、登録Metadata・元画像を維持する。未観測事項を明示する。同一Manifestの再適用、範囲外座標、派生ファイル改変、URL_ONLYを検証する。
+[Skill](../.agents/skills/designmemory-analyze/SKILL.md) / [分析テンプレート](../templates/readme.md) / [CLI](../tools/readme.md)
 
 ## タイトル横断の知識整理
 
@@ -55,7 +53,7 @@ Metadataのkindはanalysis、resource_idは既存UUID、runsは時系列の分�
 
 ## ジャンル別生成とIndex
 
-分析Indexは `kind:analysis`、`document_format:"genre-v1"`、`runs`、`genre_overrides` を保持する。各ジャンルは `kind:page-analysis`、`resource_id`、`genre`、`title`、`run_ids` を持つCLI生成ビュー。Manifest v3のelements[].genreで主ジャンルを指定する（旧Runはscopeから割当、既存の静的演出等はIndexのgenre_overridesで個別割当可能）。旧Manifest・Hash・Run ID・派生レシピは改変しない。Macro/MesoはLayout、全体的な視覚特徴はVisual Design、個別要素は主ジャンルへ1回だけ出力する。番号付きElement Map・検索語・制約はIndexから参照する。各ジャンルのRun見出しは `## Run N`、直接リンクは `#run-N`。空ジャンルは生成しない。タイトルIndexから目的のページとジャンルを直接選ぶ。実ファイルやRunを別のEvidenceフォルダに複製しない。
+分析Indexは `kind:analysis`、`document_format:"genre-v1"`、`runs`、`genre_overrides` を保持する。各ジャンルは `kind:page-analysis`、`resource_id`、`genre`、`title`、`run_ids` を持つCLI生成ビュー。Manifest v3のelements[].genreで主ジャンルを指定する（旧Runはscopeから割当、既存の静的演出等はIndexのgenre_overridesで個別割当可能）。旧Manifest・Hash・Run ID・派生レシピは改変しない。Macro/MesoはLayout、全体的な視覚特徴はVisual Design、個別要素は主ジャンルへ1回だけ出力する。番号付きElement Map・検索語・制約はIndexから参照する。現行genre-v1のRun見出しは `## Run N`、直接リンクは `#run-N`。C案では具体的な要素・領域・演出名を主見出しにする。生成・互換性の対応状況は[開発メモ](development-notes.md)を参照。空ジャンルは生成しない。タイトルIndexから目的のページとジャンルを直接選ぶ。実ファイルやRunを別のEvidenceフォルダに複製しない。
 
 Validatorは生成本文・ジャンルの所属とRun ID、Indexのリンクと対象、画像のHashとレシピを検証する。ジャンルへの意味的な割当の適切さはAgent/人間が確認する。旧v1本文は改変せずIndexに残す。
 

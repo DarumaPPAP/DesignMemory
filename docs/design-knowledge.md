@@ -1,5 +1,7 @@
 # タイトル別デザイン知識
 
+[説明書の目次](docs_index.md) / [前の章](dynamic-analysis.md)
+
 ## 採用方式
 
 Reference: Device & Source & Page First（Web）。Analysis: Device & Source & Page & Genre。Knowledge: Device & Source & Genre。Indexから直接参照する。
@@ -49,7 +51,7 @@ pc/gakuen-idolmaster/
 
 ## Markdown・Metadata
 
-[テンプレート](../templates/design-knowledge-template.md)に従う。タイトルIndexから存在するジャンル資料に各1リンクを設ける。各知識資料の先頭にタイトルIndexへのリンクと対象範囲、各項目に代表画像、観測、解釈、応用、制約、根拠リンクを置く。
+[テンプレート](../templates/template_ui.md)に従う。タイトルIndexから存在するジャンル資料に各1リンクを設ける。各知識資料の先頭にタイトルIndexへのリンクと対象範囲、各項目に代表画像、観測、解釈、応用、制約、根拠リンクを置く。
 
 文末の閉じたMetadataはschema_version:2、kind:design-knowledge、source_id（親のUUID）、genre、title、items。登録資産数に含めない。itemsの各レコードは id（タイトル内全ジャンルで一意な安定小文字slug）、name（節見出し）、scope（page / cross-page）、evidence（配列）。evidenceは page（同タイトルのページslug）、resource_id、run_id、path（ページ相対の分析派生PNG）、sha256。元分析のRunに属する実画像を参照する。scopeは根拠ページ数による分類であり、タイトル全体への普遍化を意味しない。分析履歴はページ側に保持し、知識資料に複製しない。
 
@@ -57,7 +59,7 @@ pc/gakuen-idolmaster/
 
 登録Validatorがファイル名、所属、Indexリンク、技法ID・見出し、根拠ページ・Run・画像Hash、相対リンクを検証する。分析Validatorが参照先Runのレシピと実画像を検証する。文章の妥当性・意味的重複は自動判定しない。
 
-初期版は [designmemory-distill](../.agents/skills/designmemory-distill/SKILL.md) による手動編集のみ。専用生成CLI・検索DB・自動統合は導入しない。学園アイドルマスターの既存20技法は4ジャンルへ統合済み。既存証拠と知識の差分をレビューし、運用上の必要が明確になった時に拡張する。
+[designmemory-distill](../.agents/skills/designmemory-distill/SKILL.md) による手動編集を行う。専用生成CLI・検索DB・自動統合は未実装。元分析との対応と技法の意味的な差異は人間・Agentがレビューする。
 
 全体Layoutの知識はFull Pageに由来する全体Macro Runの派生画像を優先する。個別UI・質感はDetail由来のCropを優先。Full Page未取得時は観測範囲と制約を明記する。
 

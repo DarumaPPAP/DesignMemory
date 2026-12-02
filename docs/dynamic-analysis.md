@@ -1,5 +1,7 @@
 # 動的デザイン分析
 
+[説明書の目次](docs_index.md) / [前の章](visual-analysis.md) / [次の章](design-knowledge.md)
+
 ## 対象と完了条件
 
 対象は登録済みWebページでユーザーに保存許可のある短尺の通常画面録画。登録先のdevice=pcにはcapture.device=desktop、device=mobileにはcapture.device=mobileのみ許可する。静的画像のv3を置き換えない。独立ジャンル・Evidenceフォルダを増設しない。UI・Effect・Layout・Visual Designの責務に従い、動的要素を一つの主ジャンルに分類する。
@@ -9,7 +11,7 @@
 - Layout：操作に伴う領域構成の変化。
 - Visual Design：キービジュアルや背景等の時間的変化。
 
-初期実装は録画済みローカル素材の取り込みと観測の記録。Playwrightや画面録画による取得自動化、音声収録の自動化、音声認識、Easingフィッティング、操作ログの自動同期、全画面の自動状態探索は行わない。時間軸は先頭動画フレームのbest effort PTSを0 msとする。整数msは丸め値であり、入力遅延・描画フレーム・音声時刻の精密測定ではない。
+対象は録画済みローカル素材の取り込みと観測の記録。Playwrightや画面録画による取得自動化、音声収録の自動化、音声認識、Easingフィッティング、操作ログの自動同期、全画面の自動状態探索は行わない。時間軸は先頭動画フレームのbest effort PTSを0 msとする。整数msは丸め値であり、入力遅延・描画フレーム・音声時刻の精密測定ではない。
 
 ## 保存契約
 

@@ -1,4 +1,8 @@
-# 共通処理・Web登録
+# CLI操作リファレンス
+
+[説明書](../docs/docs_index.md) / [資料テンプレート](../templates/readme.md)
+
+C案の書式はテンプレートに集約しています。以下は現行CLIの操作仕様であり、生成書式の移行状況は[開発メモ](../docs/development-notes.md)に記載します。
 
 Python 3.10以降。Repositoryルートから実行する。
 

@@ -3,7 +3,7 @@
 - 作業前に [基本方針](docs/design-principles.md) と [登録規約](docs/library-structure.md) を読む。
 - [登録規約](docs/library-structure.md#物理構造必須) の Source & Page First（案3、Webのみ端末階層を追加）だけを正式な保存構造とする。案1・案2・案4・混在方式は禁止。登録カテゴリは Metadata と参照専用Indexに限る。タイトル直下の所定ジャンル別知識資料は、[知識統合規約](docs/design-knowledge.md) に従う場合のみ許可する。
 - 出典・プロジェクトと個別リソースの所定階層、ファイル名、配置を厳守する。AI Agent は独自の保存ルート、カテゴリフォルダ、ID起点フォルダ、分析分割などの例外を作らない。規約に収まらない場合は登録を中止し、ユーザーの明示承認による規約変更を先に行う。
-- 登録は [templates](templates/readme.md) をレイアウト契約として参照する。WebはCLIの生成処理を使用する。テンプレート自体は登録・検索対象に含めない。
+- 資料の書式見本・Metadata例は [templates](templates/readme.md) に一元管理する。別のテンプレートフォルダ・一時フォルダをGit管理しない。Webは現行CLIの生成処理を使用する。C案の新書式と現行CLIの差分は[開発メモ](docs/development-notes.md)で管理し、未実装の新書式をCLI実装済みと扱わない。テンプレート自体は登録・検索対象に含めない。
 - Resource ID は固定 UUID v4。実ファイルの内容ハッシュは SHA-256（64桁小文字16進数）。GitのオブジェクトIDとは区別する。
 - 本人の嗜好、観測事実、AIの解釈、制作者本人の主張を混同しない。不明情報は捏造しない。
 - 元データを意図せず変更・削除しない。差分とリンクを確認する。
@@ -34,4 +34,4 @@
 
 - 動的Run（analysis_version:4）は元動画とCLI生成フレームを同一assets/直下に保持し、既存分析Indexに追記する。静的Runはv3を維持。録画の時刻・操作ログ・試聴記録の根拠を区別し、画像だけから音声や動きの正確な時間を断定しない。録画・音声の収録許可、個人情報・認証情報、正常画面を確認する。
 
-- Webは `library/references/web/pc/<source>/<page>/` と `library/references/web/mobile/<source>/<page>/` のみ。端末別にsource・resource UUID、取得状態、分析、Distillを独立させる。登録Manifestのdeviceはpc/mobile必須。録画のdevice（desktop/mobile）は登録先と一致させる。別端末の素材・Runを混入させない。PC/Mobile比較は双方の資料を参照する比較作業として行い、一方のRunへ混在させない。ユーザーの2026-12-02の明示指示による初期化以降の新規データには従来の保持規則を適用する。
+- Webは `library/references/web/pc/<source>/<page>/` と `library/references/web/mobile/<source>/<page>/` のみ。端末別にsource・resource UUID、取得状態、分析、Distillを独立させる。登録Manifestのdeviceはpc/mobile必須。録画のdevice（desktop/mobile）は登録先と一致させる。別端末の素材・Runを混入させない。PC/Mobile比較は双方の資料を参照する比較作業として行い、一方のRunへ混在させない。既存ID・素材・Runを保持する。

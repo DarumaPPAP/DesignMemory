@@ -1,26 +1,31 @@
 # DesignMemory
 
-自分のデザイン経験・嗜好と、他者の設計思想・制作ノウハウを、現在と未来のAIが学習・参照できる形で蓄積する個人用デザイン資産基盤です。
+デザインの実物、観測した視覚表現、制作に再利用できる技法を蓄積し、人間とAIが参照するための個人用デザイン資産基盤です。
 
-## 基本方針
+## できること
 
-- 正式な保存方式は Source & Page First（案3、WebはPC/Mobile別）のみ。カテゴリ別・ID起点の保存や混在方式は禁止する。
-- 視覚表現は実物・画像・動画を優先し、言語化を強制しない。
-- AIによるニュアンス分析は補助情報として保存し、元データと本人の判断を区別する。
-- 他者の思想・ノウハウは出典付きで言語化する。
-- モデル非依存の資産管理と再分析を可能にする。
-- 小さな足場から始め、実際の運用価値に応じて拡張する。
+| 機能 | 内容 |
+|---|---|
+| Webリファレンス登録 | PC/Mobileを独立して取得・保存。Full PageとDetailの両方を保持 |
+| デザイン分析 | Layout / UI / Effect / Visual Designの4ジャンルで実画像を分析 |
+| 動的デザイン分析 | 取得済み短尺録画から操作・時系列・演出を観測 |
+| デザイン知識の統合 | ページ別分析を根拠に、タイトル別の再利用可能な技法を整理 |
+| 選択的な参照 | 各Indexと検索CLIで、必要なページ・ジャンル・Runを選択 |
 
 ## 利用入口
 
-- [ライブラリ](library/library_index.md)
-- [横断検索用インデックス](indexes/readme.md)
-- [登録テンプレート](templates/readme.md)
-- [ファイル構造・登録規約](docs/library-structure.md)
-- [プロダクトの基本方針](docs/design-principles.md)
+| 目的 | 入口 |
+|---|---|
+| 資料を見る | [ライブラリ](library/library_index.md) · [PC](library/references/web/pc/pc_index.md) · [Mobile](library/references/web/mobile/mobile_index.md) |
+| 仕組みと使い方を知る | [説明書](docs/docs_index.md) |
+| 資料の書式を確認する | [テンプレート](templates/readme.md) |
+| CLIを使う | [操作リファレンス](tools/readme.md) |
+| 開発状況を確認する | [開発メモ](docs/development-notes.md) |
 
-Web登録Skillと登録・検証CLIを用意しています。[Web登録の使い方](tools/readme.md)。実URLのWork検証で登録・分析を確認しています。[デザイン分析Skill](docs/visual-analysis.md) は登録済みWebの静止画像に対応し、Layout / UI / Effect / Visual Design のページ別資料を生成します。[知識統合Skill](docs/design-knowledge.md) は既存分析から同じ4ジャンルのタイトル別知識を整理します。[動的デザイン分析](docs/dynamic-analysis.md) は録画済みの短尺MP4/WebMから時系列観測・操作・試聴記録を整理します。自動録画・音声収録・実サイト動的分析のE2E検証は未対応です。検索・活用Skill、Web Portal、自動一括分析は未実装です。
+## 基本方針
+
+実物を優先し、元素材と本人の判断を保持します。観測事実、AIの解釈、作者の主張は区別します。登録・分析・知識はSource & Page Firstの構造で管理し、PC/Mobileは同一URLでも別のResourceとして扱います。
+
+自動録画、音声収録、Web Portal、横断検索DBは未実装です。C案の書式見本はテンプレートで確認でき、現行CLIへの反映状況は開発メモに記載します。
 
 このリポジトリは非公開の個人用資産基盤です。第三者の素材・文章・コードには元の権利と利用条件が適用されます。リポジトリ全体に共通の再配布ライセンスは設定しません。
-
-Webの登録・分析・知識は [PC](library/references/web/pc/pc_index.md) / [Mobile](library/references/web/mobile/mobile_index.md) で独立します。同一URLも別のResourceとして扱います。

@@ -1,5 +1,7 @@
 # ファイル構造・登録規約
 
+[説明書の目次](docs_index.md) / [前の章](design-principles.md) / [次の章](web-registration.md)
+
 ## 物理構造（必須）
 
 Source & Page First（案3）を唯一の正式な保存構造とする。Webのみ Device → Source → Page とする（PC/Mobileの独立登録）。
@@ -49,7 +51,7 @@ web/
 - 個別リソース直下は個別Markdown、任意の assets/、Webでは分析Indexと4ジャンルのうち内容が存在する分析Markdownのみ。旧 *_analysis.md は移行前の読み取り互換に限り、Indexと併存禁止。他種別の分析形式は変更しない。
 - assets/ は実ファイルがある場合だけ作成し、直下に格納する。空フォルダ・空分析は作らない。
 - 案1（Category First）、案2（Source Firstのカテゴリ分割）、案4（ID起点）、混在方式、独自例外は禁止。登録分類はMetadataと参照用Indexのみ。タイトル別デザイン知識の所定ジャンル資料は例外でなく、以下の明示規約に従う補助資料。UUIDは識別子であって保存階層ではない。
-- 管理用の docs/、templates/、indexes/、schemas/、.agents/skills/、tools/ は登録先ではない。構造変更にはユーザーの明示承認が必要。
+- 管理用の docs/、templates/、schemas/、.agents/skills/、tools/ は登録先ではない。構造変更にはユーザーの明示承認が必要。
 
 ## 命名
 
@@ -100,7 +102,7 @@ Assetsのpathは当該資料からの相対パス assets/<filename> のみ。sha
 
 再登録は既存URL・ID・素材・人間の評価を保持する。異なるキャプチャを追加し、分析の対象Hashを保持する。AI分析は対応する *_analysis_index.md と内容のあるジャンル資料をCLIで生成する。分析主体・モデル・日時・対象・観点を記録し、観測と推論を分離する。
 
-サイトIndexはCLIでページ資料から生成する。indexes/ は再生成可能な参照専用情報。正本は個別Markdownと実物。原典の思想と要約・応用を区別する。
+サイトIndexはCLIでページ資料から生成する。検索はライブラリ内のIndexと選択的参照CLIを使う。正本は個別Markdownと実物。専用の横断検索フォルダ・Evidence複製は作らない。原典の思想と要約・応用を区別する。
 
 第三者の利用条件を確認し、保存不能ならURLのみと理由を記録する。秘密情報・認証情報を登録しない。大容量素材・外部Storageの方針は別途決定する。
 
@@ -128,7 +130,7 @@ Assetsのpathは当該資料からの相対パス assets/<filename> のみ。sha
 
 assets/直下に desktop-scroll-001.png / mobile-scroll-001.png 等、原則取得するdesktop-full/mobile-fullを許可（短いページは先頭を兼用、取得不能時は理由を報告）。capture_geometry（path→実測y/document_height）、latest_capture（最新の一式）、scroll_coverage（Viewport別連続範囲）を個別Metadataに記録する。新規のcapture_statusは最新一式のみで算出。対象端末のViewportの連続範囲が末尾まで揃う場合CAPTURED。旧素材は証拠として保持する。
 
-最新プレビューは全体画像を先に表示し、その後にViewport別Detailを並べる。Full PageとDetailは同じ取得一式。既存Metadata・ID・Hash・CAPTUREDの範囲判定を維持する。
+取得素材はFull Pageを先に表示し、その後にViewport別Detailを並べる。C案の代表画像付きポータル表示は[テンプレート](../templates/home/template_home.md)を参照する。現行CLIとの差分は[開発メモ](development-notes.md)に記載する。Full PageとDetailは同じ取得一式。既存Metadata・ID・Hash・CAPTUREDの範囲判定を維持する。
 
 ## 動的分析（Webのみ）
 
@@ -139,4 +141,4 @@ assets/直下に desktop-scroll-001.png / mobile-scroll-001.png 等、原則取�
 - sourceの識別キーは(device, origin)、pageは(device, 正規化済み最終URL)。同一URLでもPC/Mobileで別UUID・別Metadataを持つ。IDは全体で一意。
 - `pc` はdesktop系role、`mobile` はmobile系roleのみ。Full Page・Detail・動画・分析・タイトル別知識も端末内に閉じる。別端末の取得不足は当該端末の状態に影響しない。
 - 端末Indexにはその端末のサイトだけを掲載。Web IndexはPC/Mobileの入口。旧web/<source>/<page>は新規登録不可。比較は両資料への参照で行い、既存Runを混在させない。
-- 初期化は今回限りのユーザー承認による登録データ削除。以降の再登録では旧素材を保持する。
+- 再登録では旧素材を保持する。
