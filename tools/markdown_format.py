@@ -102,7 +102,8 @@ def legacy_analysis_name(folder, kind="reference"):
 
 
 def analysis_name(folder, kind="reference"):
-    if kind == "reference" and folder.parent.parent.name == "web":
+    if (kind == "reference" and folder.parent.parent.name in ("pc", "mobile")
+            and folder.parent.parent.parent.name == "web"):
         return resource_stem(folder, kind) + "_analysis_index.md"
     return legacy_analysis_name(folder, kind)
 
