@@ -1,11 +1,11 @@
 # サイト名
 
-[Web一覧](../web_index.md) / [公式サイト](https://example.com/)
+[PC一覧](../pc_index.md) / [公式サイト](https://example.com/)
 
 ## 登録ページ一覧
 
-| ページ | Desktop | Mobile | 取得状態 |
-|---|:---:|:---:|---|
+| ページ | 取得範囲 | 取得状態 |
+|---|:---:|---|
 | [Home](home/example_home.md) | あり | — | PARTIAL |
 
 ---
@@ -21,5 +21,6 @@
 | title | `""` |
 | domain | `"web"` |
 | source_url | `null` |
+| device | `"pc"` |
 
 </details>

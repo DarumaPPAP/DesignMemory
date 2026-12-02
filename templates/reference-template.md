@@ -29,6 +29,7 @@
 | title | `""` |
 | source_id | `null` |
 | source_url | `null` |
+| device | `"pc"` |
 | registered_at | `null` |
 | page_label | `""` |
 | original_title | `""` |

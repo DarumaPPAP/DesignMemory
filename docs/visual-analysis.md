@@ -16,7 +16,7 @@ Visual Firstを維持し、実画像の全体構成（Macro）、領域同士の
 ## 保存
 
 ```text
-library/references/web/<source>/<page>/
+library/references/web/<device>/<source>/<page>/
 ├── <source>_<page>.md
 ├── <source>_<page>_analysis_index.md
 ├── <source>_<page>_layout.md
@@ -25,7 +25,6 @@ library/references/web/<source>/<page>/
 ├── <source>_<page>_visual-design.md
 └── assets/
     ├── desktop.png
-    ├── mobile.png
     ├── analysis-r01-e1-layout-map.png
     ├── analysis-r01-e1-wireframe.png
     ├── analysis-r01-e1-map.png
@@ -34,7 +33,7 @@ library/references/web/<source>/<page>/
 
 案3・小文字・1ページ1分析Indexを維持し、内容が存在するジャンル資料のみ生成する。元画像と登録Metadata・本人評価は不変。派生PNGは分析Runに帰属し、登録Assetsとは別に管理。CLIが元画像のピクセルと宣言された領域から生成し、source_path/source_sha256、box（Cropのみ）、evidence_id、element_id（Cropのみ）、path/sha256を記録。番号は各Run内の要素順。ファイル名はRun番号で過去画像との衝突を防ぐ。画像生成AIは使用しない。
 
-Metadataのkindはanalysis、resource_idは既存UUID、runsは時系列の分析記録。新規静的Runはanalysis_version:3、recipe_version:3、element_manifest（layoutを含む）、derivedに再現可能な情報を持つ。v2/recipe_version:1の過去Runと描画方式は変更しない。Layout MapとWireframeはregion配列、原画像Hashを保持する。両画像の登録があれば両方を新規分析する。過去Runは削除しない。旧v1本文は分析Indexの閉じたdetailsに保持。v2/v3本文はジャンル別に全Runを最新順で生成し、Indexから直接該当Runへリンクする。旧単一Markdownは移行前の読み取り互換のみ。Run UUIDは新形式の見出しに出さない。
+Metadataのkindはanalysis、resource_idは既存UUID、runsは時系列の分析記録。新規静的Runはanalysis_version:3、recipe_version:3、element_manifest（layoutを含む）、derivedに再現可能な情報を持つ。v2/recipe_version:1の過去Runと描画方式は変更しない。Layout MapとWireframeはregion配列、原画像Hashを保持する。対象端末の画像だけを分析する。PC/Mobile比較は別々のRunを参照し、単一Runに混在させない。過去Runは削除しない。旧v1本文は分析Indexの閉じたdetailsに保持。v2/v3本文はジャンル別に全Runを最新順で生成し、Indexから直接該当Runへリンクする。旧単一Markdownは移行前の読み取り互換のみ。Run UUIDは新形式の見出しに出さない。
 
 ## 検証
 
@@ -44,7 +43,7 @@ Metadataのkindはanalysis、resource_idは既存UUID、runsは時系列の分�
 
 ## 初期検証
 
-bluearchive/home、gakuen-idolmaster/home、gakuen-idolmaster/systemの既存画像で再分析し、旧Run・登録Metadata・元画像を維持する。未観測事項を明示する。同一Manifestの再適用、範囲外座標、派生ファイル改変、URL_ONLYを検証する。
+再登録後にPC/Mobileそれぞれの実画像で再分析し、登録Metadata・元画像を維持する。未観測事項を明示する。同一Manifestの再適用、範囲外座標、派生ファイル改変、URL_ONLYを検証する。
 
 ## タイトル横断の知識整理
 
@@ -52,7 +51,7 @@ bluearchive/home、gakuen-idolmaster/home、gakuen-idolmaster/systemの既存画
 
 ## Full Page First + Detail Capture
 
-最新承認済みFull PageをMacroの主根拠として全体Layout Map / Wireframeを作成する。MesoはFull PageとDetailを照合、Micro・固定UI・質感はDetailとCropを根拠にする。短いページは先頭を兼用。取得不能なら理由と範囲を明記。分析v3・1Run最大8画像・両先頭role必須条件・既存履歴を維持する。全体Macro Runと詳細Runの所在を報告する。
+最新承認済みFull PageをMacroの主根拠として全体Layout Map / Wireframeを作成する。MesoはFull PageとDetailを照合、Micro・固定UI・質感はDetailとCropを根拠にする。短いページは先頭を兼用。取得不能なら理由と範囲を明記。分析v3・1Run最大8画像・既存履歴を維持する。全体Macro Runと詳細Runの所在を報告する。
 
 ## ジャンル別生成とIndex
 

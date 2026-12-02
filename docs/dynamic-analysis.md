@@ -2,7 +2,7 @@
 
 ## 対象と完了条件
 
-対象は登録済みWebページでユーザーに保存許可のある短尺の通常画面録画。静的画像のv3を置き換えない。独立ジャンル・Evidenceフォルダを増設しない。UI・Effect・Layout・Visual Designの責務に従い、動的要素を一つの主ジャンルに分類する。
+対象は登録済みWebページでユーザーに保存許可のある短尺の通常画面録画。登録先のdevice=pcにはcapture.device=desktop、device=mobileにはcapture.device=mobileのみ許可する。静的画像のv3を置き換えない。独立ジャンル・Evidenceフォルダを増設しない。UI・Effect・Layout・Visual Designの責務に従い、動的要素を一つの主ジャンルに分類する。
 
 - UI：操作・状態変化・Motion・Feedback・ナビゲーション。
 - Effect：VFX、SFX、Screen Effect、映像Transition、操作連動演出。

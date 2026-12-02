@@ -2,12 +2,12 @@
 
 ## 採用方式
 
-Reference: Source & Page First。Analysis: Source & Page & Genre。Knowledge: Source & Genre。Indexから直接参照する。
+Reference: Device & Source & Page First（Web）。Analysis: Device & Source & Page & Genre。Knowledge: Device & Source & Genre。Indexから直接参照する。
 
-実物・登録・ページ分析は従来の案3を維持する。追加するタイトル別資料は登録資産ではなく、既存分析を根拠に再利用可能な技法を整理した補助資料である。AIが参照すべき知識と根拠の責務を分離する。
+実物・登録・ページ分析は端末別の案3を維持する。タイトルとは同一端末内のタイトルを指す。PC/Mobileを横断した根拠や知識の混在は禁止。追加するタイトル別資料は登録資産ではなく、既存分析を根拠に再利用可能な技法を整理した補助資料である。AIが参照すべき知識と根拠の責務を分離する。
 
 ```text
-gakuen-idolmaster/
+pc/gakuen-idolmaster/
 ├── gakuen-idolmaster_index.md
 ├── gakuen-idolmaster_layout.md
 ├── gakuen-idolmaster_ui.md

@@ -2,14 +2,15 @@
 
 ## 物理構造（必須）
 
-Source & Page First（案3）を唯一の正式な保存構造とする。
+Source & Page First（案3）を唯一の正式な保存構造とする。Webのみ Device → Source → Page とする（PC/Mobileの独立登録）。
 
 ```text
 library/
 ├── library_index.md
 ├── references/
 │   ├── references_index.md
-│   ├── web/<source>/<page>/
+│   ├── web/pc/<source>/<page>/
+│   ├── web/mobile/<source>/<page>/
 │   ├── game/<source>/<screen-or-scene>/
 │   ├── graphics/<source>/<work>/
 │   └── video/<source>/<work-or-scene>/
@@ -22,18 +23,27 @@ library/
 ```text
 web/
 ├── web_index.md
-└── bluearchive/
-    ├── bluearchive_index.md
-    └── home/
-        ├── bluearchive_home.md
-        ├── assets/
-        │   ├── desktop.png
-        │   └── mobile.png
-        ├── bluearchive_home_analysis_index.md  # 分析済みの場合のみ
-        ├── bluearchive_home_layout.md
-        ├── bluearchive_home_ui.md
-        ├── bluearchive_home_effect.md
-        └── bluearchive_home_visual-design.md
+├── pc/
+│   ├── pc_index.md
+│   └── bluearchive/
+│       ├── bluearchive_index.md
+│       └── home/
+│           ├── bluearchive_home.md
+│           ├── assets/
+│           │   └── desktop.png
+│           ├── bluearchive_home_analysis_index.md
+│           ├── bluearchive_home_layout.md
+│           ├── bluearchive_home_ui.md
+│           ├── bluearchive_home_effect.md
+│           └── bluearchive_home_visual-design.md
+└── mobile/
+    ├── mobile_index.md
+    └── bluearchive/
+        ├── bluearchive_index.md
+        └── home/
+            ├── bluearchive_home.md
+            └── assets/
+                └── mobile.png
 ```
 
 - 個別リソース直下は個別Markdown、任意の assets/、Webでは分析Indexと4ジャンルのうち内容が存在する分析Markdownのみ。旧 *_analysis.md は移行前の読み取り互換に限り、Indexと併存禁止。他種別の分析形式は変更しない。
@@ -51,7 +61,7 @@ web/
 
 ## Markdownのレイアウト
 
-サイトIndexはサイト名・原典リンク・登録ページ一覧、ページ別分析Index・各ジャンルへの直接リンクと主な分析対象、存在するタイトル別デザイン知識への案内に専念する。ページ名そのものを個別資料へのリンクとし、取得状態とDesktop/Mobileの有無を表示する。
+サイトIndexはサイト名・原典リンク・登録ページ一覧、ページ別分析Index・各ジャンルへの直接リンクと主な分析対象、存在するタイトル別デザイン知識への案内に専念する。ページ名そのものを個別資料へのリンクとし、対象端末の取得状態・取得範囲を表示する。
 
 個別資料は簡潔なタイトル、サイト一覧/原典へのリンク、実物のプレビュー（ある場合のみ）、取得情報、任意の評価・補足・分析リンクの順。テンプレートの作業指示、空見出し、仮値を生成しない。取得不能の理由は個別資料に保持する。画像がないときはプレビューを生成しない。
 
@@ -72,6 +82,7 @@ web/
 | source_id | reference / creation に必須、親のUUID |
 | domain | sourceに必須、web / game / graphics / video / creation |
 | source_url | 原典URL。WebはHTTP(S)必須 |
+| device | Webのsource/referenceに必須。pc / mobile。親フォルダ・親Metadataと一致 |
 | registered_at | 個別資産の初回登録日時（ISO 8601、timezone付き） |
 | page_label / original_title | Webの簡潔なページ名 / 元の取得タイトル |
 | categories / tags | 確認できる分類・検索語（文字列配列）。不明な視覚特徴を捏造しない |
@@ -115,10 +126,17 @@ Assetsのpathは当該資料からの相対パス assets/<filename> のみ。sha
 
 ## Webスクロール画像
 
-assets/直下に desktop-scroll-001.png / mobile-scroll-001.png 等、原則取得するdesktop-full/mobile-fullを許可（短いページは先頭を兼用、取得不能時は理由を報告）。capture_geometry（path→実測y/document_height）、latest_capture（最新の一式）、scroll_coverage（Viewport別連続範囲）を個別Metadataに記録する。新規のcapture_statusは最新一式のみで算出。両Viewportの連続範囲が末尾まで揃う場合CAPTURED。旧素材は証拠として保持する。
+assets/直下に desktop-scroll-001.png / mobile-scroll-001.png 等、原則取得するdesktop-full/mobile-fullを許可（短いページは先頭を兼用、取得不能時は理由を報告）。capture_geometry（path→実測y/document_height）、latest_capture（最新の一式）、scroll_coverage（Viewport別連続範囲）を個別Metadataに記録する。新規のcapture_statusは最新一式のみで算出。対象端末のViewportの連続範囲が末尾まで揃う場合CAPTURED。旧素材は証拠として保持する。
 
 最新プレビューは全体画像を先に表示し、その後にViewport別Detailを並べる。Full PageとDetailは同じ取得一式。既存Metadata・ID・Hash・CAPTUREDの範囲判定を維持する。
 
 ## 動的分析（Webのみ）
 
 既存の登録済みページに限り、analysis_version:4 のRunを分析Indexへ追記する。元動画 `assets/analysis-rNN-recording.mp4` または `.webm` と、対応する `analysis-rNN-frame-NNNN.png` を許可する。Runのmediaとderivedが唯一の所有記録。録画は登録Assets・静的取得状態とは分離し、同じ元動画の再分析は既存動画を参照する。フレームの時刻は実際の動画フレームPTSから算出する。新しいフォルダ・ジャンルは作らない。[動的分析規約](dynamic-analysis.md) を参照。
+
+## Web端末分離
+
+- sourceの識別キーは(device, origin)、pageは(device, 正規化済み最終URL)。同一URLでもPC/Mobileで別UUID・別Metadataを持つ。IDは全体で一意。
+- `pc` はdesktop系role、`mobile` はmobile系roleのみ。Full Page・Detail・動画・分析・タイトル別知識も端末内に閉じる。別端末の取得不足は当該端末の状態に影響しない。
+- 端末Indexにはその端末のサイトだけを掲載。Web IndexはPC/Mobileの入口。旧web/<source>/<page>は新規登録不可。比較は両資料への参照で行い、既存Runを混在させない。
+- 初期化は今回限りのユーザー承認による登録データ削除。以降の再登録では旧素材を保持する。
