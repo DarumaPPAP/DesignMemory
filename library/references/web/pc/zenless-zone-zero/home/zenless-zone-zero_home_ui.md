@@ -4,15 +4,146 @@
 
 ## 概要
 
-静止画像のみ。時間変化・操作・内部実装は未観測。
+静止画または録画の観測に基づく。録画の時間は先頭動画フレーム基準。
 
 | 分析対象 | 根拠 |
 |---|---|
+| [右端の章番号ナビの状態変化](#run-3-item-1) | [Run 3](zenless-zone-zero_home_analysis_index.md#run-3) |
+| [ヘッダーロゴの大・小表示の切替](#run-3-item-2) | [Run 3](zenless-zone-zero_home_analysis_index.md#run-3) |
 | [黒いストア導線の密集グリッド](#run-1-item-1) | [Run 1](zenless-zone-zero_home_analysis_index.md#run-1) |
 | [02の人物と横長選択列](#run-1-item-2) | [Run 1](zenless-zone-zero_home_analysis_index.md#run-1) |
 | [注目ニュースのドットと詳細導線](#run-1-item-3) | [Run 1](zenless-zone-zero_home_analysis_index.md#run-1) |
 | [Drip Festの蛍光帯と小さい端末風画像](#run-1-item-4) | [Run 1](zenless-zone-zero_home_analysis_index.md#run-1) |
 | [SNSアイコンが反復する黒い帯](#run-1-item-5) | [Run 1](zenless-zone-zero_home_analysis_index.md#run-1) |
+
+<a name="run-3"></a>
+<a name="run-3-item-1"></a>
+
+## 右端の章番号ナビの状態変化
+
+[Run 3・根拠と観測範囲](zenless-zone-zero_home_analysis_index.md#run-3)
+
+[元動画](assets/analysis-r03-recording.webm) · desktop · 10000 ms
+
+サンプルフレームのみ確認。連続挙動は未観測。
+
+遷移元URL：https://zenless.hoyoverse.com/ja-jp/main
+
+録画終了時URL：https://zenless.hoyoverse.com/ja-jp/main
+
+### 発火条件・操作記録
+
+未記録。因果関係は断定しない。
+
+### 時系列観測（動画先頭フレーム基準）
+
+観測区間：0–5600 ms（差 5600 ms。実装Durationではない）
+
+#### 0 ms / frame 0
+
+![右端の章番号ナビの状態変化](assets/analysis-r03-frame-0000.png)
+
+右端の黒い縦長ナビで01の数字が蛍光黄緑、次の番号が下側に見える。
+
+#### 1600 ms / frame 40
+
+![右端の章番号ナビの状態変化](assets/analysis-r03-frame-0040.png)
+
+下方向に画面構成が変わった状態。01が白で表示され、下側に02の蛍光黄緑表示が見える。
+
+#### 1800 ms / frame 45
+
+![右端の章番号ナビの状態変化](assets/analysis-r03-frame-0045.png)
+
+右端の同じ黒いナビ枠内で01と02の位置関係が変化している。02は蛍光黄緑。
+
+#### 3000 ms / frame 75
+
+![右端の章番号ナビの状態変化](assets/analysis-r03-frame-0075.png)
+
+02が枠の中央寄りで蛍光黄緑、03が下端で白。キャラクター紹介の表示状態と対応する。
+
+#### 5600 ms / frame 140
+
+![右端の章番号ナビの状態変化](assets/analysis-r03-frame-0140.png)
+
+車両の冒頭画面に戻り、01が蛍光黄緑の表示へ戻っている。
+
+### 解釈（仮説）
+
+長いページで現在の章を強調する表示と考えられる。画面遷移と同じ色・章番号を使うことで現在位置と本文を対応づける。
+
+### 応用方法
+
+章の識別子と選択状態を別レイヤーで表示し、現在の章を色と位置の両方で示す。逆方向に戻った場合も状態を復元できるようにする。
+
+### 適用上の注意
+
+右端UIへのクリックやキーボード操作は実施していない。スクロールとの対応は観測された状態の相関で、内部の閾値・イベント・因果関係・アクセシビリティは未検証。
+
+<a name="run-3-item-2"></a>
+
+## ヘッダーロゴの大・小表示の切替
+
+[Run 3・根拠と観測範囲](zenless-zone-zero_home_analysis_index.md#run-3)
+
+[元動画](assets/analysis-r03-recording.webm) · desktop · 10000 ms
+
+サンプルフレームのみ確認。連続挙動は未観測。
+
+遷移元URL：https://zenless.hoyoverse.com/ja-jp/main
+
+録画終了時URL：https://zenless.hoyoverse.com/ja-jp/main
+
+### 発火条件・操作記録
+
+未記録。因果関係は断定しない。
+
+### 時系列観測（動画先頭フレーム基準）
+
+観測区間：0–5600 ms（差 5600 ms。実装Durationではない）
+
+#### 0 ms / frame 0
+
+![ヘッダーロゴの大・小表示の切替](assets/analysis-r03-frame-0000.png)
+
+左上の大きな白いZ形ロゴが黒いヘッダー下へ張り出している。
+
+#### 1600 ms / frame 40
+
+![ヘッダーロゴの大・小表示の切替](assets/analysis-r03-frame-0040.png)
+
+スクロール後も大きなロゴの張り出しが残っている。
+
+#### 1800 ms / frame 45
+
+![ヘッダーロゴの大・小表示の切替](assets/analysis-r03-frame-0045.png)
+
+大きなロゴは縮小した見え方となり、周辺に暗い重なりが見える。
+
+#### 3000 ms / frame 75
+
+![ヘッダーロゴの大・小表示の切替](assets/analysis-r03-frame-0075.png)
+
+ヘッダー内に小さいZ形ロゴと横長の文字ロゴが収まり、本文への張り出しはない。
+
+#### 5600 ms / frame 140
+
+![ヘッダーロゴの大・小表示の切替](assets/analysis-r03-frame-0140.png)
+
+冒頭の大きなロゴ表示に戻っている。
+
+### 解釈（仮説）
+
+冒頭のブランド演出とスクロール中の省スペースなナビゲーション表現を区別していると考えられる。
+
+### 応用方法
+
+Hero用の大きいロゴと常設ナビ用の小さいロゴを状態別に設計し、コンテンツを読む段階ではヘッダー内に収める。戻り状態も確認する。
+
+### 適用上の注意
+
+フレーム単位の外観差のみ。Scale・Opacityの正確な値、ロゴの入れ替え方式、クリック領域、遷移時間は未測定。
 
 <a name="run-1"></a>
 <a name="run-1-item-1"></a>
@@ -197,6 +328,6 @@
 | resource_id | `"642d65f7-5d84-4dde-8eea-b9ef7a73c6c8"` |
 | genre | `"ui"` |
 | title | `"UI — ゼンレスゾーンゼロ — Home：デザイン分析"` |
-| run_ids | `["4791e1b0-469a-435d-a9a4-43063ba03052"]` |
+| run_ids | `["aea95b36-6459-4447-a70a-d3d5ca913287","4791e1b0-469a-435d-a9a4-43063ba03052"]` |
 
 </details>

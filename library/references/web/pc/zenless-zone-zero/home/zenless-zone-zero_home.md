@@ -17,6 +17,10 @@
 
 [分析対象・根拠・履歴](zenless-zone-zero_home_analysis_index.md)
 
+### 録画・Motion
+
+- [元録画](assets/analysis-r03-recording.webm) · 10000 ms · [Run 3](zenless-zone-zero_home_analysis_index.md#run-3)
+
 ## 取得素材
 
 ### Full Page
