@@ -138,6 +138,18 @@ class BrowserCaptureQualityTest(unittest.TestCase):
         self.assertIsNone(cookie_action(self.page,"manual",allow_accept=True))
         self.assertTrue(probe(self.page)["cookie"])
 
+    def test_reject_choice_after_eight_other_controls(self):
+        extras="".join(f'<button>Details {i}</button>' for i in range(9))
+        self.content('<main>Normal</main><div style="position:fixed;bottom:0">Cookie consent <button onclick="this.parentElement.remove()">OK</button>'+extras+'<button onclick="this.parentElement.remove()">Reject all</button></div>')
+        self.assertEqual(cookie_action(self.page,"auto",allow_accept=True),"rejected")
+        self.assertFalse(probe(self.page)["cookie"])
+
+    def test_nested_cookie_cannot_override_protected_dialog(self):
+        self.content('<main>Normal</main><div role="dialog" style="position:fixed;bottom:0">Terms of service <div style="position:absolute;bottom:0">Cookie consent <button onclick="this.parentElement.remove()">OK</button></div></div>')
+        self.assertIsNone(cookie_action(self.page,"auto",allow_accept=True))
+        self.assertTrue(self.page.get_by_role("button",name="OK",exact=True).is_visible())
+        self.assertTrue(probe(self.page)["modal"])
+
     def test_auto_dismiss_only_nonessential_promotion(self):
         self.content('<main>Normal</main><div role="dialog" style="position:fixed;bottom:0">キャンペーン <button onclick="this.parentElement.remove()">閉じる</button></div>')
         session=NoticeSession()

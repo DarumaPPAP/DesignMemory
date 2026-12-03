@@ -56,7 +56,7 @@ PROBE = r"""(full) => {
   const noticeControls = (kind) => {
     const notices=containers.filter(e=>classify(e)===kind);
     const controls=[...new Set(notices.flatMap(e=>[...e.querySelectorAll('button,[role="button"],input[type="button"],input[type="submit"],a')]
-      .filter(visible).map(b=>(b.innerText||b.value||b.getAttribute('aria-label')||'').trim()).filter(Boolean)))].slice(0,8);
+      .filter(visible).map(b=>(b.innerText||b.value||b.getAttribute('aria-label')||'').trim()).filter(Boolean)))];
     return {present:notices.length>0,controls};
   };
   const cookies=noticeControls('cookie'), promotions=noticeControls('promotion');
@@ -125,14 +125,18 @@ def known_blocker(state):
 
 
 BUTTON_SCOPE = r"""(e,kind) => {""" + SCOPE + r"""
-  // An unrelated dialog (even nested in a consent container) is a hard boundary.
+  // A nested cookie panel must not override an enclosing protected dialog.
+  let found=false;
   for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){
-    if (protectedText.test(textOf(p)) || p.querySelector('input[type="password"],input[type="email"],input[type="date"]')) return false;
-    const actual=classify(p);
-    if (actual) return actual===kind;
-    if (modalLike(p)) return false;
+    if (!found || modalLike(p)) {
+      if (protectedText.test(textOf(p)) || p.querySelector('input[type="password"],input[type="email"],input[type="date"]')) return false;
+      const actual=classify(p);
+      if (actual && actual!==kind) return false;
+      if (modalLike(p) && actual!==kind) return false;
+      if (actual===kind) found=true;
+    }
   }
-  return false;
+  return found;
 }"""
 
 
