@@ -4,137 +4,176 @@ import ipaddress
 import json
 import socket
 import sys
+import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from designmemory import now, origin, public_url, sha, MAX_IMAGE
-from scroll_capture import traverse, measure, capture_full_after_scroll, MAX_FRAMES
+from scroll_capture import traverse, capture_full_after_scroll, MAX_FRAMES, MAX_SECONDS, CaptureGeometryChanged
+from capture_quality import VIEWPORT, context_options, wait_ready, check_after_capture, checked_png
 
 
 def public_network(url):
-    normalized = public_url(url)
-    host = urlsplit(normalized).hostname
-    addresses = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+    normalized=public_url(url)
+    host=urlsplit(normalized).hostname
+    addresses=socket.getaddrinfo(host,None,type=socket.SOCK_STREAM)
     if not addresses or not all(ipaddress.ip_address(x[4][0]).is_global for x in addresses):
         raise ValueError("hostname resolves to a non-public address")
     return normalized
 
 
-def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=True, *, device):
+def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=True, *, device,
+            reject=False, ready_selector=None, loading_selector=None):
     from playwright.sync_api import sync_playwright
-
-    if device not in ("pc", "mobile"):
+    if device not in VIEWPORT:
         raise ValueError("device must be pc or mobile")
-    requested = public_network(url)
-    output.mkdir(parents=True, exist_ok=False)
-    manifest = {"device": device, "requested_url": requested, "url": requested, "site_title": None,
-                "page_title": None, "assets": [], "errors": [], "candidates": []}
+    requested=public_network(url)
+    output.mkdir(parents=True,exist_ok=False)
+    manifest={"device":device,"requested_url":requested,"url":requested,"site_title":None,
+              "page_title":None,"assets":[],"errors":[],"candidates":[]}
+    role="desktop" if device=="pc" else "mobile"
+    expected=VIEWPORT[device]
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=not interactive)
+        browser=p.chromium.launch(headless=not interactive)
         try:
-            for role, width, height in ((("desktop", 1440, 900),) if device == "pc" else (("mobile", 390, 844),)):
-                context = browser.new_context(viewport={"width": width, "height": height},
-                                              device_scale_factor=1, is_mobile=role == "mobile",
-                                              has_touch=role == "mobile", service_workers="block")
-                try:
-                    # Guard against obvious non-public HTTP requests. This is not a
-                    # network sandbox; execute only in an isolated browser environment.
-                    allowed = {}
-                    def route_request(route):
-                        try:
-                            target = route.request.url
-                            host = urlsplit(target).netloc
-                            if host not in allowed:
-                                allowed[host] = public_network(target)
-                            route.continue_()
-                        except Exception:
-                            route.abort()
-                    context.route("http://**/*", route_request)
-                    context.route("https://**/*", route_request)
-                    page = context.new_page()
-                    response = page.goto(requested, wait_until="domcontentloaded", timeout=30000)
-                    if response is None or not response.ok:
-                        raise ValueError(f"navigation failed: {response.status if response else 'no response'}")
-                    page.wait_for_timeout(800)
-                    if interactive:
-                        print(f"{role}: Cookie/初回告知を正規UIで解消し、対象ページを確認してください。", file=sys.stderr)
-                        input("通常画面を表示した状態でEnter（画像の最終承認は別途必要）: ")
-                    final = public_network(page.url)
-                    if manifest["assets"] and final != manifest["url"]:
-                        raise ValueError("viewport redirected to a different URL; not merged")
-                    manifest["url"] = final
-                    manifest["site_title"] = urlsplit(final).netloc
-                    manifest["page_title"] = page.title() or final
-                    def screenshot(kind, measured, full=False):
-                        name = kind + ".png"
-                        page.screenshot(path=str(output / name), full_page=full, scale="css", timeout=15000)
-                        if public_url(page.url) != final or measure(page) != measured:
-                            (output / name).unlink(missing_ok=True)
-                            raise ValueError("page URL or geometry changed during capture")
-                        if (output / name).stat().st_size > MAX_IMAGE:
-                            (output / name).unlink(missing_ok=True)
-                            raise ValueError("PNG exceeds registration size limit")
-                        manifest["assets"].append({"path": name, "role": kind, "captured_at": now(),
-                                                   "viewport": {"width": measured["width"], "height": measured["height"]},
-                                                   "scroll": {"y": measured["y"], "document_height": measured["document_height"]},
-                                                   "visual_review": {"state": "pending",
-                                                       "sha256": sha((output / name).read_bytes()),
-                                                       "url": final, "cookie": "unknown",
-                                                       "overlay": "unknown", "note": ""}})
-                    bottom = None
+            context=browser.new_context(**context_options(p,device))
+            try:
+                allowed={}
+                def route_request(route):
                     try:
-                        bottom = traverse(page,role,screenshot,max_frames=max_frames)
-                    except Exception as e:
-                        manifest["errors"].append(role+" scroll: "+str(e)[:300])
-                    if bottom is None:
-                        manifest["errors"].append(role+"-full: traversal incomplete")
-                    elif not full_page:
-                        if bottom["document_height"] != bottom["height"]:
+                        target=route.request.url
+                        host=urlsplit(target).netloc
+                        if host not in allowed:
+                            allowed[host]=public_network(target)
+                        route.continue_()
+                    except Exception:
+                        route.abort()
+                context.route("http://**/*",route_request)
+                context.route("https://**/*",route_request)
+                page=context.new_page()
+                response=page.goto(requested,wait_until="domcontentloaded",timeout=30000)
+                if response is None or not response.ok:
+                    raise ValueError(f"navigation failed: {response.status if response else 'no response'}")
+                # Resolve a normal client redirect before pinning the final URL.
+                page.wait_for_timeout(1000)
+                if interactive:
+                    print(f"{role}: Cookie/初回告知を正規UIで解消し、対象ページを確認してください。",file=sys.stderr)
+                    input("通常画面を表示した状態でEnter（画像の最終承認は別途必要）: ")
+                final=public_network(page.url)
+                if origin(final)!=origin(requested):
+                    raise ValueError("cross-origin navigation; manual review required")
+                manifest["url"]=final
+                manifest["site_title"]=urlsplit(final).netloc
+                manifest["page_title"]=page.title() or final
+
+                def ready(page,full=False,initial=False,timeout=30):
+                    return wait_ready(page,expected,final,public_url,full=full,initial=initial,
+                                      ready_selector=ready_selector,loading_selector=loading_selector,
+                                      reject=reject,timeout=timeout)
+                ready(page,initial=True)
+                started=time.monotonic()
+
+                def settle(page):
+                    remaining=MAX_SECONDS-(time.monotonic()-started)
+                    if remaining<=0:
+                        raise ValueError("scroll capture time limit")
+                    return ready(page,timeout=min(30,remaining))
+
+                def screenshot(kind,measured,full=False):
+                    if full:
+                        # After actual traversal, also check images throughout the full document.
+                        if ready(page,full=True)!=measured:
+                            raise CaptureGeometryChanged("full page geometry changed before screenshot")
+                    check_after_capture(page,measured,expected,final,public_url,full=full)
+                    data=page.screenshot(full_page=full,scale="css",timeout=15000)
+                    check_after_capture(page,measured,expected,final,public_url,full=full)
+                    checked_png(data,kind,measured,MAX_IMAGE)
+                    name=kind+".png"
+                    (output/name).write_bytes(data)
+                    manifest["assets"].append({"path":name,"role":kind,"captured_at":now(),
+                        "viewport":{"width":measured["width"],"height":measured["height"]},
+                        "scroll":{"y":measured["y"],"document_height":measured["document_height"]},
+                        "visual_review":{"state":"pending","sha256":sha(data),"url":final,
+                                         "cookie":"unknown","overlay":"unknown","note":""}})
+
+                def discard_batch():
+                    for a in manifest["assets"]:
+                        (output/a["path"]).unlink(missing_ok=True)
+                    manifest["assets"].clear()
+
+                # A single bounded restart can recover from lazy content changing document height.
+                # Never combine screenshots from different geometry generations.
+                for attempt in range(2):
+                    bottom=None
+                    try:
+                        remaining=MAX_SECONDS-(time.monotonic()-started)
+                        if remaining<=0:
+                            raise ValueError("scroll capture time limit")
+                        bottom=traverse(page,role,screenshot,max_frames=max_frames,max_seconds=remaining,settle_fn=settle)
+                        if full_page:
+                            capture_full_after_scroll(page,role,bottom,screenshot,settle_fn=settle)
+                        elif bottom["document_height"]!=bottom["height"]:
                             manifest["errors"].append(role+"-full: explicitly disabled; detail fallback")
-                    else:
-                        try:
-                            capture_full_after_scroll(page,role,bottom,screenshot)
-                        except Exception as e:
-                            manifest["errors"].append(role+"-full: "+str(e)[:300])
-                    if role in ("desktop", "mobile"):
-                        try:
-                            links = page.locator("a[href]").evaluate_all("(as) => as.map(a => a.href).slice(0, 100)")
-                            for link in links:
-                                try:
-                                    u = public_url(link)
-                                    if origin(u) == origin(final) and u != final and u not in manifest["candidates"]:
-                                        manifest["candidates"].append(u)
-                                except ValueError:
-                                    pass
-                                if len(manifest["candidates"]) == 8:
-                                    break
-                        except Exception:
-                            pass
-                except Exception as e:
-                    manifest["errors"].append(role + ": " + str(e)[:300])
-                finally:
-                    context.close()
+                        break
+                    except CaptureGeometryChanged as exc:
+                        discard_batch()
+                        if attempt==0 and time.monotonic()-started<MAX_SECONDS:
+                            continue
+                        manifest["errors"].append(role+": "+str(exc)[:260])
+                    except Exception as exc:
+                        # A navigation change invalidates the entire batch. Other failures keep only
+                        # already validated pending Detail frames; never treat them as approved.
+                        if public_url(page.url)!=final:
+                            discard_batch()
+                        manifest["errors"].append((role+"-full: " if bottom else role+" scroll: ")+str(exc)[:260])
+                        if bottom is None:
+                            manifest["errors"].append(role+"-full: traversal incomplete")
+                        break
+
+                if public_url(page.url)==final:
+                    try:
+                        links=page.locator("a[href]").evaluate_all("(as) => as.map(a => a.href).slice(0, 100)")
+                        for link in links:
+                            try:
+                                u=public_url(link)
+                                if origin(u)==origin(final) and u!=final and u not in manifest["candidates"]:
+                                    manifest["candidates"].append(u)
+                            except ValueError:
+                                pass
+                            if len(manifest["candidates"])==8:
+                                break
+                    except Exception:
+                        pass
+            except Exception as exc:
+                manifest["errors"].append(role+": "+str(exc)[:260])
+            finally:
+                context.close()
         finally:
             browser.close()
-    path = output / "manifest.json"
-    path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    path=output/"manifest.json"
+    path.write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
     return path
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+if __name__=="__main__":
+    parser=argparse.ArgumentParser()
     parser.add_argument("url")
-    parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--device", required=True, choices=("pc", "mobile"))
-    parser.add_argument("--interactive", action="store_true")
-    parser.add_argument("--max-frames", type=int, choices=range(1,MAX_FRAMES+1), default=MAX_FRAMES, metavar="1-40")
-    full = parser.add_mutually_exclusive_group()
-    full.add_argument("--full-page", dest="full_page", action="store_true", help="capture full page (default)")
-    full.add_argument("--no-full-page", dest="full_page", action="store_false", help="explicit detail-only fallback")
+    parser.add_argument("--output",required=True,type=Path)
+    parser.add_argument("--device",required=True,choices=("pc","mobile"))
+    parser.add_argument("--interactive",action="store_true")
+    parser.add_argument("--reject-cookies",action="store_true",help="only explicit rejection/necessary-only controls; never accept")
+    parser.add_argument("--ready-selector",help="observed main content selector that must be visible")
+    parser.add_argument("--loading-selector",help="observed loader selector that must be hidden")
+    parser.add_argument("--max-frames",type=int,choices=range(1,MAX_FRAMES+1),default=MAX_FRAMES,metavar="1-40")
+    full=parser.add_mutually_exclusive_group()
+    full.add_argument("--full-page",dest="full_page",action="store_true")
+    full.add_argument("--no-full-page",dest="full_page",action="store_false")
     parser.set_defaults(full_page=True)
-    args = parser.parse_args()
+    args=parser.parse_args()
     try:
-        print(capture(args.url,args.output,args.interactive,args.max_frames,args.full_page,device=args.device))
+        print(capture(args.url,args.output,args.interactive,args.max_frames,args.full_page,
+                      device=args.device,reject=args.reject_cookies,ready_selector=args.ready_selector,
+                      loading_selector=args.loading_selector))
     except Exception as e:
-        print(f"Capture failed: {e}", file=sys.stderr)
+        print(f"Capture failed: {e}",file=sys.stderr)
         sys.exit(1)
