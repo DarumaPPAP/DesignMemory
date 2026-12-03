@@ -365,7 +365,7 @@ class AnalysisTest(unittest.TestCase):
 
     def test_c_format_direct_links_and_legacy_genre_v1(self):
         from analysis_projection import project_documents
-        from markdown_format import md_bytes, render_source, update_page_analysis
+        from markdown_format import md_bytes, render_source
         self.run_append()
         meta, body = read_md(self.analysis_path)
         original_runs = meta["runs"]
@@ -393,6 +393,10 @@ class AnalysisTest(unittest.TestCase):
         self.analysis_path.write_bytes(md_bytes(meta,index_body))
         for name,data in docs.items():
             (self.folder/name).write_bytes(data)
+        source = self.folder.parent
+        source_index = source/nav_name(source)
+        sd, source_body = read_md(source_index)
+        source_index.write_bytes(md_bytes(sd,render_source(sd,source,[(self.folder,self.resource)],source_body)))
         self.assertEqual(validate_all(self.root)["runs"],1)
         old=select(self.root,self.folder.parent.name,self.folder.name,"ui",run=1,detail=True,device="pc")
         self.assertIn("## Run 1",old["matches"][0]["markdown"])
