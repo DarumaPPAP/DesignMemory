@@ -29,6 +29,6 @@ CLIは形式・ファイルと通常画面の確認記録を検証するが、�
 
 全スクロール画像を開いて末尾・連続性・実際の表示を確認する。scroll_coverageの各範囲・枚数・状態を報告する。旧画像で不足を補わない。
 
-Full Page品質Gate: Desktop/Mobile別に全体画像の有無、実寸法、先頭/途中/末尾の一致、遅延ロード・切断・固定UI差を確認する。短いページは先頭画像を兼用。取得不能時は理由とDetailの代替範囲を報告する。CAPTUREDは既存のスクロール範囲判定であり、Full Page取得成功と同義ではない。
+Full Page品質Gate: Desktop/Mobile別に全体画像の有無、実寸法、先頭/途中/末尾の一致、遅延ロード・切断・固定UI差を確認する。短いページは先頭画像を兼用。Native不正時は検証付き合成を試す。合成は全継ぎ目・固定UI反復・遮蔽を目視し、単一時刻の画像と誤認しない。両方式が取得不能なら理由とDetailの代替範囲、全体Layout品質Gate未達を報告する。登録CLIのfull_page（native / stitched / viewport-equivalent / missing）を確認する。CAPTUREDは既存のスクロール範囲判定であり、Full Page取得成功と同義ではない。
 
 検証対象は指定したdeviceのIndex・source・pageのみ。両端末を依頼された場合も結果・UUID・取得状態を分けて報告する。

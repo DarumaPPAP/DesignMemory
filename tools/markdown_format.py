@@ -3,6 +3,7 @@ import html
 import json
 import re
 from scroll_capture import resource_status, base_role
+from capture_composition import full_page_state
 
 MARKER = "<details>\n<summary>Metadata / 登録情報</summary>\n\n"
 HEADER = "| 項目 | 値 |\n|---|---|\n"
@@ -295,6 +296,8 @@ def render_page(d, folder, previous=""):
     reviews,geometry = d.get("capture_reviews",{}), d.get("capture_geometry",{})
     def caption(a):
         status = "通常画面の目視確認済み。" if a["path"] in reviews else "旧取得画像（通常画面の確認記録なし）。"
+        if "composition" in reviews.get(a["path"],{}):
+            status += " 実スクロール画像の合成（単一時刻の撮影ではない）。全体Layout用。固定UI・細部はDetail参照。"
         if a["path"] in geometry:
             g = geometry[a["path"]]
             end = g["document_height"] if a["role"].endswith("-full") else g["y"]+a["viewport"]["height"]
@@ -344,6 +347,12 @@ def render_page(d, folder, previous=""):
             lines.append(f"| {role.title()} 縦方向 | {item['state']} · {item['frames']}枚 · {ranges} / {height} CSS px |")
     else:
         lines.append("| 通常画面・縦方向 | 旧取得（範囲確認記録なし） |")
+    if "latest_capture" in d:
+        batch=[a for a in d["assets"] if a["path"] in d["latest_capture"]]
+        state=full_page_state(batch,geometry,reviews)
+        label={"native":"Native","stitched":"Stitched（実スクロール合成）",
+               "viewport-equivalent":"Viewport兼用","missing":"未取得（全体Layout品質Gate未達）"}[state]
+        lines.append(f"| Full Page | {label} |")
     if d.get("categories"):
         lines.append("| カテゴリ | " + visible(", ".join(d["categories"])) + " |")
     if d.get("tags"):

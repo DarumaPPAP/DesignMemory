@@ -20,6 +20,7 @@ from visual_elements import derived_paths
 from analysis_projection import validate_projection
 from design_knowledge import knowledge_names, validate_source
 from scroll_capture import valid_role, validate_geometry, coverage, resource_status, status_for, base_role, DEVICE_ROLES
+from capture_composition import validate_recipe, verify_composition, full_page_state
 
 DOMAINS = ("web", "game", "graphics", "video")
 ROLES = {"desktop", "mobile", "desktop-full"}
@@ -98,9 +99,11 @@ def children(path, fixed):
 
 def validate_capture_review(review, digest, url):
     """Check a visual review attestation, not the meaning of pixels."""
-    require(isinstance(review, dict) and set(review) == {
-        "state", "sha256", "url", "cookie", "overlay", "note"},
+    fields={"state", "sha256", "url", "cookie", "overlay", "note"}
+    require(isinstance(review, dict) and set(review) in (fields,fields|{"composition"}),
         "capture requires per-image visual_review")
+    if "composition" in review:
+        validate_recipe(review["composition"])
     require(review["state"] == "normal", "capture is not an approved normal page")
     require(review["sha256"] == digest, "visual review image hash mismatch")
     require(review["url"] == url, "visual review target URL mismatch")
@@ -190,6 +193,15 @@ def validate(root):
                 asset = by_path[path]
                 with Image.open(folder/path) as im:
                     validate_geometry(asset["role"],asset["viewport"],geometry_record,im.size)
+            composed = [path for path,review in reviews.items() if "composition" in review]
+            if composed:
+                available = {a["sha256"]:{**a,"scroll":geometry[a["path"]]} for a in assets
+                             if a["path"] in geometry and a["path"] in reviews
+                             and not a["role"].endswith("-full")}
+                for path in composed:
+                    target={**by_path[path],"scroll":geometry[path]}
+                    verify_composition(reviews[path]["composition"],target,(folder/path).read_bytes(),
+                                       available,lambda a:(folder/a["path"]).read_bytes())
             if "latest_capture" in d:
                 latest = d["latest_capture"]
                 require(string_list(latest) and len(latest)==len(set(latest))
@@ -343,6 +355,7 @@ def register(root, manifest, apply=False, allow_url_only=False):
     roles = set()
     latest = []
     duplicates = []
+    inputs = {}
     for a in assets:
         require(isinstance(a, dict) and valid_role(a.get("role")), "invalid capture role")
         role = a["role"]
@@ -372,6 +385,7 @@ def register(root, manifest, apply=False, allow_url_only=False):
                 "invalid viewport")
         geometry = a.get("scroll")
         validate_geometry(role,viewport,geometry,size)
+        inputs[digest]={**a,"sha256":digest}
         if digest in by_hash:
             previous = by_hash[digest]
             require(previous["role"] == role, "same image bytes registered under a different role")
@@ -380,7 +394,9 @@ def register(root, manifest, apply=False, allow_url_only=False):
             require(previous["path"] not in stored or stored[previous["path"]]==geometry,
                     "same image has conflicting scroll geometry")
             stored[previous["path"]] = geometry
-            d.setdefault("capture_reviews", {}).setdefault(previous["path"], review)
+            old_review=d.setdefault("capture_reviews", {}).setdefault(previous["path"], review)
+            require(old_review.get("composition")==review.get("composition"),
+                    "same image has conflicting composition provenance")
             latest.append(previous["path"])
             reused += 1
             continue
@@ -398,6 +414,14 @@ def register(root, manifest, apply=False, allow_url_only=False):
         new += 1
         if digest in state["hashes"]:
             duplicates.append({"sha256": digest, "existing": state["hashes"][digest]})
+    for a in inputs.values():
+        recipe=a["visual_review"].get("composition")
+        if recipe is not None:
+            available={key:record for key,record in inputs.items()
+                       if not record["role"].endswith("-full")}
+            require(set(recipe["sources"])==set(available),"composition sources must be the current Detail set")
+            verify_composition(recipe,a,(manifest.parent/a["path"]).read_bytes(),available,
+                               lambda record:(manifest.parent/record["path"]).read_bytes())
     d.setdefault("capture_geometry", {})
     d["latest_capture"] = latest
     batch = [a for a in d["assets"] if a["path"] in latest]
@@ -439,7 +463,8 @@ def register(root, manifest, apply=False, allow_url_only=False):
     return {"status": status, "applied": apply, "changed": [p.relative_to(root).as_posix() for p in writes],
             "url": url, "device": device, "resource_id": d["id"], "path": page.relative_to(root).as_posix(),
             "roles": sorted(roles), "new_assets": new, "reused_assets": reused,
-            "cross_resource_duplicates": duplicates, "errors": errors, "scroll_coverage": report}
+            "cross_resource_duplicates": duplicates, "errors": errors, "scroll_coverage": report,
+            "full_page": full_page_state(batch,d["capture_geometry"],d.get("capture_reviews",{}))}
 
 
 def main():

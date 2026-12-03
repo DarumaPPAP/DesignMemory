@@ -128,7 +128,7 @@ Assetsのpathは当該資料からの相対パス assets/<filename> のみ。sha
 
 ## Webスクロール画像
 
-assets/直下に desktop-scroll-001.png / mobile-scroll-001.png 等、原則取得するdesktop-full/mobile-fullを許可（短いページは先頭を兼用、取得不能時は理由を報告）。capture_geometry（path→実測y/document_height）、latest_capture（最新の一式）、scroll_coverage（Viewport別連続範囲）を個別Metadataに記録する。新規のcapture_statusは最新一式のみで算出。対象端末のViewportの連続範囲が末尾まで揃う場合CAPTURED。旧素材は証拠として保持する。
+assets/直下に desktop-scroll-001.png / mobile-scroll-001.png 等、原則取得するdesktop-full/mobile-fullを許可（短いページは先頭を兼用、取得不能時は理由を報告）。capture_geometry（path→実測y/document_height）、latest_capture（最新の一式）、scroll_coverage（Viewport別連続範囲）を個別Metadataに記録する。新規のcapture_statusは最新一式のみで算出。対象端末のViewportの連続範囲が末尾まで揃う場合CAPTURED。旧素材は証拠として保持する。Native Full Pageが不正な場合に限り、同一取得一式のDetailによる検証付きscroll-stitch-v1合成を同じfull roleで許可する。capture_reviews[path].compositionにmethod・元Detail SHA-256のsources・絶対CSS yのcutsを記録し、Validatorで画素を照合する。Nativeとは区別して表示し、元Detailを維持する。
 
 取得素材はFull Pageを先に表示し、その後にViewport別Detailを並べる。C案の代表画像付きポータル表示は[テンプレート](../templates/home/template_home.md)を参照する。登録CLIは代表画像、存在する分析ジャンルへの直接リンク、Full Page、Detail、取得情報の順に生成する。代表画像は同じギャラリーで重複埋込せずリンクする。元録画は分析リンク欄の「録画・Motion」に同一素材を一度だけ掲載し、Runの所有関係を維持する。旧genre-v1では対応するジャンル資料のRunアンカーへ、genre-v2では分析IndexのRunアンカーへリンクする。Full PageとDetailは同じ取得一式。既存Metadata・ID・Hash・CAPTUREDの範囲判定を維持する。
 

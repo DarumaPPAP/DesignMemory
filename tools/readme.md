@@ -52,7 +52,7 @@ capture_web.pyは表示・可視画像・フォント・寸法の安定を待ち
 
 ## 縦長ページ
 
-capture_web.pyは指定端末のViewportで約20%重複のスクロール撮影を実行。--interactiveは通常UI操作後に同一コンテキストで撮影。--max-frames 1〜40。最下部到達後に先頭へ戻りFull Pageを既定で撮影する。--full-pageは互換、--no-full-pageは明示例外。短いページは先頭画像を兼用。暫定予算は最大24,000,000画素・各辺32,767 CSS px・既存PNG上限20 MiB。各PNGにscroll/viewportを記録し、CLIが最新一式の連続範囲を検証する。全PNGはpendingのため目視承認必須。
+capture_web.pyは指定端末のViewportで約20%重複のスクロール撮影を実行。--interactiveは通常UI操作後に同一コンテキストで撮影。--max-frames 1〜40。最下部到達後に先頭へ戻りFull Pageを既定で撮影する。--full-pageは互換、--no-full-pageは明示例外。短いページは先頭画像を兼用。Nativeが不正なら同一Detailの検証付き合成を試す。目視拒否後は `python tools/capture_composition.py <manifest.json> --reject-native "実際の欠落理由"`。合成もpendingで、固定UI・継ぎ目・欠落の目視が必要。登録結果のfull_pageを独立確認する。暫定予算は最大24,000,000画素・各辺32,767 CSS px・既存PNG上限20 MiB。各PNGにscroll/viewportを記録し、CLIが最新一式の連続範囲を検証する。全PNGはpendingのため目視承認必須。
 
 4ジャンル構造の検証では登録Validatorがジャンル本文とIndexリンクをManifestから再生成して照合し、分析Validatorが従来のRun・派生画像のピクセルを検証する。短尺の目視確認済み録画を取り込むv4の時系列分析に対応。ブラウザ録画自動化・音声収録自動化は未実装。
 

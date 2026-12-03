@@ -9,6 +9,7 @@ from capture_quality import (VIEWPORT, context_options, geometry_issue, known_bl
                              checked_png, wait_ready, reject_cookies, probe, check_after_capture,
                              NoticeSession, cookie_action, full_page_conflicts)
 from scroll_capture import traverse, CaptureGeometryChanged, measure
+from capture_composition import compose, digest
 
 
 def png(size):
@@ -115,6 +116,21 @@ class BrowserCaptureQualityTest(unittest.TestCase):
         self.page.wait_for_timeout(200)
         full=self.page.screenshot(full_page=True,scale="css")
         self.assertEqual(full_page_conflicts(full,[("mobile-scroll-001",844,detail)]),["mobile-scroll-001"])
+
+    def test_composition_preserves_scroll_dependent_subject(self):
+        self.content('<main style="height:1500px;background:white"><div id="subject" style="position:absolute;top:1000px;left:30px;width:330px;height:400px;background:black;visibility:hidden"></div></main><script>addEventListener("scroll",()=>{document.querySelector("#subject").style.visibility=scrollY>400?"visible":"hidden"})</script>')
+        frames=[]
+        def emit(role,g):
+            self.page.wait_for_timeout(200)
+            data=self.page.screenshot(scale="css")
+            frames.append({"role":role,"viewport":{"width":g["width"],"height":g["height"]},
+                           "scroll":{"y":g["y"],"document_height":g["document_height"]},
+                           "sha256":digest(data),"data":data})
+        traverse(self.page,"mobile",emit)
+        canvas,cuts=compose(frames,lambda a:a["data"])
+        self.assertEqual(canvas.size,(390,1500))
+        self.assertEqual(canvas.getpixel((100,1200)),(0,0,0))
+        self.assertTrue(cuts)
 
     def test_actual_mobile_profile_and_delayed_loader(self):
         self.content('<div id="loading">NOW LOADING</div><main hidden>Ready</main><script>setTimeout(()=>{document.querySelector("#loading").remove();document.querySelector("main").hidden=false},1800)</script>')

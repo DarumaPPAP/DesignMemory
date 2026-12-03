@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 from designmemory import now, origin, public_url, sha, MAX_IMAGE
 from scroll_capture import traverse, capture_full_after_scroll, MAX_FRAMES, MAX_SECONDS, CaptureGeometryChanged
 from capture_quality import VIEWPORT, context_options, wait_ready, check_after_capture, checked_png, NoticeSession, full_page_conflicts
+from capture_composition import add_composition
 
 
 def public_network(url):
@@ -110,7 +111,7 @@ def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=Tru
                                  for a in manifest["assets"] if not a["role"].endswith("-full"))
                         conflicts=full_page_conflicts(data,details)
                         if conflicts:
-                            # Keep the valid Details. Never stitch or modify the source DOM.
+                            # Reject native candidate; retain Details for bounded composition.
                             raise ValueError("native Full Page differs from actual Detail states: "+", ".join(conflicts))
                     name=kind+".png"
                     (output/name).write_bytes(data)
@@ -175,6 +176,13 @@ def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=Tru
                 context.close()
         finally:
             browser.close()
+    if full_page and not any(a["role"].endswith("-full") for a in manifest["assets"]):
+        details = manifest["assets"]
+        if details and details[0]["scroll"]["document_height"] > details[0]["viewport"]["height"]:
+            try:
+                add_composition(manifest,output)
+            except Exception as exc:
+                manifest["errors"].append(role+"-full composition: "+str(exc)[:260])
     path=output/"manifest.json"
     path.write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
     return path
