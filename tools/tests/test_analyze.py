@@ -650,6 +650,22 @@ class AnalysisTest(unittest.TestCase):
                 self.append_temporal(clip,bad)
         self.assertFalse(self.analysis_path.exists())
 
+    def test_dynamic_cookie_accepted_requires_normal_review(self):
+        clip,m=self.temporal_fixture(audio=False,extension=".webm")
+        m["capture"]["review"]["cookie"]="accepted"
+        m["capture"]["review"]["note"]="synthetic fixture: scoped cookie consent, normal screen"
+        self.assertEqual(self.append_temporal(clip,m,False)["status"],"PLAN")
+        for state,cookie,overlay in (("pending","accepted","absent"),
+                                     ("normal","unknown","absent"),
+                                     ("normal","accepted","unknown")):
+            import copy
+            bad=copy.deepcopy(m)
+            bad["capture"]["review"].update(state=state,cookie=cookie,overlay=overlay)
+            with self.assertRaises(ValueError):
+                self.append_temporal(clip,bad,False)
+        self.assertEqual(self.append_temporal(clip,m)["status"],"APPENDED")
+        self.assertEqual(validate_all(self.root)["runs"],1)
+
     def test_dynamic_webm(self):
         clip,m=self.temporal_fixture(audio=False,extension=".webm")
         self.append_temporal(clip,m)

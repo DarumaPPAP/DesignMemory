@@ -152,7 +152,7 @@ def validate_manifest(resource, m, info):
             "capture timestamp must include timezone")
     review = c["review"]
     require(fields(review,("state","cookie","overlay","note")) and review["state"]=="normal"
-            and review["cookie"] in ("absent","rejected","necessary-only","closed")
+            and review["cookie"] in ("absent","rejected","necessary-only","closed","accepted")
             and review["overlay"] in ("absent","dismissed") and text(review["note"]),
             "normal recording review required")
     require(not c["audio_reviewed"] or info["audio"], "audio reviewed but recording has no audio")
