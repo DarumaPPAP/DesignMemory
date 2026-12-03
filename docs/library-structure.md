@@ -124,7 +124,7 @@ Assetsのpathは当該資料からの相対パス assets/<filename> のみ。sha
 
 ## Web通常画面の確認記録
 
-新規Web画像の登録には、各最終PNGに対する visual_review（state:normal / sha256 / url / cookie / overlay / note）が必要。登録後は個別Metadataの capture_reviews に登録画像相対pathをキーとして保存する。旧資料に存在しない場合は通常画面未確認として扱い、既存ID・画像・分析は維持する。旧資料のcapture_statusはroleの存在を表すだけで、通常画面承認を保証しない。詳細は[通常画面の取得Gate](../.agents/skills/designmemory-register-web/references/normal-page-gate.md)。
+新規Web画像の登録には、各最終PNGに対する visual_review（state:normal / sha256 / url / cookie / overlay / note）が必要。cookieは absent / rejected / necessary-only / closed / accepted（Cookie同意のみ）を許容する。登録後は個別Metadataの capture_reviews に登録画像相対pathをキーとして保存する。旧資料に存在しない場合は通常画面未確認として扱い、既存ID・画像・分析は維持する。旧資料のcapture_statusはroleの存在を表すだけで、通常画面承認を保証しない。詳細は[通常画面の取得Gate](../.agents/skills/designmemory-register-web/references/normal-page-gate.md)。
 
 ## Webスクロール画像
 

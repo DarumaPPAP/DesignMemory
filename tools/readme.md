@@ -48,7 +48,7 @@ python tools/analyze.py validate
 
 ## 通常画面の取得確認
 
-capture_web.pyの出力画像は visual_review.state=pending。登録前に[通常画面の取得Gate](../.agents/skills/designmemory-register-web/references/normal-page-gate.md)に従い、正規UIでCookie案内・初回告知を解消して再撮影し、最終PNGごとに目視確認、実SHA-256、最終URL、cookie/overlayの状態、具体的なnoteを記録する。CLIは承認記録なし・pending・未解消・Hash/URL不一致を拒否する。意味判定はAgentが行う。実画像を開けない場合は承認しない。
+capture_web.pyは表示・可視画像・フォント・寸法の安定を待ち、既知の遮蔽と不一致PNGを除外する。必要に応じ `--ready-selector` / `--loading-selector`、既定で専用一時コンテキストのCookie自動同意（拒否・必須Cookie優先）と非必須告知の閉じる操作に対応する。`--reject-cookies` はCookie拒否のみ、`--no-auto-consent` / `--interactive` は自動クリックなし。出力画像は visual_review.state=pending。登録前に[通常画面の取得Gate](../.agents/skills/designmemory-register-web/references/normal-page-gate.md)に従い、正規UIでCookie案内・初回告知を解消して再撮影し、最終PNGごとに目視確認、実SHA-256、最終URL、cookie/overlayの状態、具体的なnoteを記録する。CLIは承認記録なし・pending・未解消・Hash/URL不一致を拒否する。意味判定はAgentが行う。実画像を開けない場合は承認しない。
 
 ## 縦長ページ
 

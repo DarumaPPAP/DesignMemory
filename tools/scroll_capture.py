@@ -94,22 +94,32 @@ def settle(page):
     raise ValueError("scroll geometry did not settle")
 
 
-def traverse(page,role,emit,max_frames=MAX_FRAMES,max_seconds=MAX_SECONDS):
+class CaptureGeometryChanged(ValueError):
+    pass
+
+
+def traverse(page,role,emit,max_frames=MAX_FRAMES,max_seconds=MAX_SECONDS,*,settle_fn=settle):
     require(role in VIEWPORTS and 1<=max_frames<=MAX_FRAMES,"invalid traversal options")
     started=time.monotonic()
     page.evaluate("window.scrollTo({top: 0, left: 0, behavior: 'instant'})")
     previous=-1
+    first=None
     for n in range(max_frames):
         if time.monotonic()-started>=max_seconds:
             raise ValueError("scroll capture time limit")
-        current=settle(page)
+        current=settle_fn(page)
+        if first is None:
+            first=current
+        elif any(current[k]!=first[k] for k in ("width","height","document_height")):
+            raise CaptureGeometryChanged("scroll document geometry changed; restart required")
         y,h,vh=current["y"],current["document_height"],current["height"]
         require(vh>0 and current["width"]>0 and h>=vh,"invalid measured viewport")
         require((n==0 and y==0) or (n>0 and y>previous),"scroll blocked or did not advance")
         if previous>=0:
             require(y<=previous+previous_height,"scroll jumped over content")
         emit(role if n==0 else f"{role}-scroll-{n:03d}",current)
-        require(measure(page)==current,"scroll geometry changed during screenshot")
+        if measure(page)!=current:
+            raise CaptureGeometryChanged("scroll geometry changed during screenshot")
         if y+vh>=h:
             return current
         previous,previous_height=y,vh
@@ -118,16 +128,16 @@ def traverse(page,role,emit,max_frames=MAX_FRAMES,max_seconds=MAX_SECONDS):
     raise ValueError("scroll capture frame limit; bottom not reached")
 
 
-def capture_full_after_scroll(page, role, bottom, emit):
+def capture_full_after_scroll(page, role, bottom, emit, *, settle_fn=settle):
     """A native full-page screenshot after successful traversal, not a stitched image."""
     require(role in VIEWPORTS, "invalid full-page role")
     require(bottom["y"] + bottom["height"] == bottom["document_height"],
             "full page requires completed traversal")
     page.evaluate("window.scrollTo({top: 0, left: 0, behavior: 'instant'})")
-    top = settle(page)
+    top = settle_fn(page)
     require(top["y"] == 0, "full page top unreachable")
-    require(all(top[k] == bottom[k] for k in ("width", "height", "document_height")),
-            "full page geometry changed after traversal")
+    if any(top[k] != bottom[k] for k in ("width", "height", "document_height")):
+        raise CaptureGeometryChanged("full page geometry changed after traversal")
     w, h = top["width"], top["document_height"]
     require(w > 0 and h > 0, "invalid full-page geometry")
     if h == top["height"]:
@@ -135,5 +145,6 @@ def capture_full_after_scroll(page, role, bottom, emit):
     require(max(w, h) <= MAX_FULL_EDGE and w*h <= MAX_FULL_PIXELS,
             "full page exceeds pixel/edge budget")
     emit(role+"-full", top, True)
-    require(measure(page) == top, "full page geometry changed during screenshot")
+    if measure(page) != top:
+        raise CaptureGeometryChanged("full page geometry changed during screenshot")
     return "captured"
