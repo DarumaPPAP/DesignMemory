@@ -1,0 +1,41 @@
+name: Static quality replay on Zenless
+on:
+  pull_request:
+    branches: [feature/static-analysis-quality]
+    paths: ['.github/workflows/static-quality-replay.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    if: github.head_ref == 'test/static-analysis-quality-replay'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6.0.3
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: zenless-*
+          path: ${{ runner.temp }}/captures
+          github-token: ${{ github.token }}
+          run-id: 47083141314
+      - name: Replay identical manifests in a disposable copy
+        env:
+          REPLAY_ROOT: ${{ runner.temp }}/replay
+          CAPTURE_DIR: ${{ runner.temp }}/captures
+        run: |
+          set -eu
+          git fetch --depth=1 origin a9cf42a93ca27dbcde364066076c5aa0e4e5b29e1214f3ace18289539805916e
+          test "$(git rev-parse FETCH_HEAD)" = "a9cf42a93ca27dbcde364066076c5aa0e4e5b29e1214f3ace18289539805916e"
+          mkdir -p "$REPLAY_ROOT"
+          git archive FETCH_HEAD library | tar -x -C "$REPLAY_ROOT"
+          python tools/static-quality-replay.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zenless-optimized-preview
+          path: ${{ runner.temp }}/replay/library/
+          retention-days: 2
