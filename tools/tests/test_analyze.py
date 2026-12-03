@@ -311,8 +311,14 @@ class AnalysisTest(unittest.TestCase):
         c_text=text
         for label in ("観測した特徴","抽出した技法（解釈）","応用方法","適用上の注意","根拠"):
             c_text=c_text.replace("**"+label+"**","### "+label)
+        c_text=c_text.replace("[Analysis]("+analysis+")","[Analysis]("+analysis+"#run-1)")
+        direct=folder.name+"/"+page_genre_name(folder,"layout")+"#run-1-item-1"
+        c_text+="\n[Direct]("+direct+")\n"
         doc.write_bytes(md_bytes(meta,c_text))
         self.assertEqual(validate_source(source,sd),1)
+        doc.write_bytes(md_bytes(meta,c_text.replace("#run-1-item-1","#run-1-item-999")))
+        with self.assertRaisesRegex(ValueError,"unknown/broken design knowledge link"):
+            validate_source(source,sd)
         doc.write_bytes(md_bytes(meta,c_text.replace("### 応用方法\n\nFixture.","### 応用方法")))
         with self.assertRaisesRegex(ValueError,"empty technique section"):
             validate_source(source,sd)

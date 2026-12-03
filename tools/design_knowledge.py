@@ -2,7 +2,7 @@
 import hashlib
 import re
 from markdown_format import (read_md, visible, nav_name, resource_name, analysis_file, SLUG,
-                             GENRES, GENRE_LABELS as LABELS)
+                             GENRES, GENRE_LABELS as LABELS, page_genre_name)
 
 
 def require(ok, message):
@@ -105,7 +105,8 @@ def validate_source(source, sd):
                     cache[page]=(resource,record)
                 resource,record=cache[page]
                 require(ref["resource_id"]==resource["id"], "evidence resource mismatch")
-                run=next((r for r in record["runs"] if r["run_id"]==ref["run_id"]),None)
+                numbered=next(((n,r) for n,r in enumerate(record["runs"],1) if r["run_id"]==ref["run_id"]),None)
+                run=numbered[1] if numbered else None
                 require(run is not None and run.get("analysis_version") in (2,3,4),
                         "unknown evidence run")
                 rel=ref["path"]
@@ -123,9 +124,29 @@ def validate_source(source, sd):
                 pages.add(page)
                 image_link=page+"/"+rel
                 analysis_link=page+"/"+analysis_file(folder).name
-                require(image_link in section_links and analysis_link in section_links,
+                n = numbered[0]
+                index_links = {analysis_link}
+                if record.get("document_format") == "genre-v2":
+                    index_links.add(analysis_link+f"#run-{n}")
+                require(image_link in section_links and bool(index_links.intersection(section_links)),
                         "missing technique evidence link")
-                allowed.update((image_link,analysis_link))
+                allowed.update(index_links | {image_link})
+                # Optional direct links must resolve to the referenced Run and a real section.
+                if record.get("document_format") in ("genre-v1","genre-v2"):
+                    from analysis_projection import primary_genre
+                    from visual_analysis_format import sections_for_run, item_anchor
+                    overrides=record.get("genre_overrides",{}).get(run["run_id"],{})
+                    sections=sections_for_run(run,overrides,primary_genre)
+                    for g, entries in sections.items():
+                        if not entries:
+                            continue
+                        genre_path=page_genre_name(folder,g)
+                        if not (folder/genre_path).is_file():
+                            continue
+                        prefix=page+"/"+genre_path
+                        allowed.add(prefix+f"#run-{n}")
+                        if record.get("document_format")=="genre-v2":
+                            allowed.update(prefix+"#"+item_anchor(n,i) for i in range(1,len(entries)+1))
                 if run.get("analysis_version")==4:
                     clip_link=page+"/"+run["media"]["path"]
                     require(clip_link in section_links,"dynamic technique needs original recording link")
@@ -136,6 +157,7 @@ def validate_source(source, sd):
                     "technique scope does not match evidence pages")
             count+=1
         for link in re.findall(r"\]\(([^)\n]+)\)",body):
-            require(link in allowed and (source/link).is_file() and not (source/link).is_symlink(),
+            target = source/link.split("#",1)[0]
+            require(link in allowed and target.is_file() and not target.is_symlink(),
                     "unknown/broken design knowledge link: "+link)
     return count
