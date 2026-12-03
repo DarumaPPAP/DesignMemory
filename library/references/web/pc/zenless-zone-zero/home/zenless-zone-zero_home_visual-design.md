@@ -8,9 +8,21 @@
 
 | 分析対象 | 根拠 |
 |---|---|
+| [全体的な視覚特徴](#run-2-item-1) | [Run 2](zenless-zone-zero_home_analysis_index.md#run-2) |
 | [全体的な視覚特徴](#run-1-item-1) | [Run 1](zenless-zone-zero_home_analysis_index.md#run-1) |
 | [背景枠を飛び出す車両の構図](#run-1-item-2) | [Run 1](zenless-zone-zero_home_analysis_index.md#run-1) |
 | [映像03下端のフィルム穴装飾](#run-1-item-3) | [Run 1](zenless-zone-zero_home_analysis_index.md#run-1) |
+
+<a name="run-2"></a>
+<a name="run-2-item-1"></a>
+
+## 全体的な視覚特徴
+
+[Run 2・根拠と観測範囲](zenless-zone-zero_home_analysis_index.md#run-2)
+
+![観測画像](assets/desktop-full.png)
+
+1440×4835の実スクロール合成では、車両の導入からキャラクター02、映像03、ニュース04、設定05、ゲーム特徴06、黒いフッターへ続く縦方向の構成が一枚で確認できる。白灰の地、黒の斜線帯、蛍光黄緑の見出し面を反復し、見出しと画像の左右を入れ替えて章の変化を出している。
 
 <a name="run-1"></a>
 <a name="run-1-item-1"></a>
@@ -103,6 +115,6 @@
 | resource_id | `"642d65f7-5d84-4dde-8eea-b9ef7a73c6c8"` |
 | genre | `"visual-design"` |
 | title | `"Visual Design — ゼンレスゾーンゼロ — Home：デザイン分析"` |
-| run_ids | `["4791e1b0-469a-435d-a9a4-43063ba03052"]` |
+| run_ids | `["c35e87d9-17a2-4634-988e-f612a839964e","4791e1b0-469a-435d-a9a4-43063ba03052"]` |
 
 </details>
