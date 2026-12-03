@@ -1,0 +1,45 @@
+name: Apply static quality to reviewed Zenless analysis
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/apply-static-quality.yml']
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: github.head_ref == 'test/apply-static-quality'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/requirements.txt
+      - name: Regenerate only pending recipe 3 analysis
+        run: |
+          set -eu
+          cp tools/apply-static-quality.py "$RUNNER_TEMP/apply.py"
+          git checkout --detach 5fa8b791053244ad7921885347e41ae214b259489ff3e4b18b2a58ac206ddf9a
+          test "$(git rev-parse HEAD)" = "5fa8b791053244ad7921885347e41ae214b259489ff3e4b18b2a58ac206ddf9a"
+          git merge-base --is-ancestor c1fefd4f07ff0ca5b808ce69b0985dfcfb34de4c5e2054493854cc5809c3ce2b HEAD
+          git merge-base --is-ancestor 9512659eee6bd8ac798414fafc6da452f561d65451cc65dd3a77fda244b4102c HEAD
+          # Script imports the merged implementation from the working directory.
+          REPLAY_ROOT="$PWD" python "$RUNNER_TEMP/apply.py"
+          python tools/designmemory.py validate
+          python tools/analyze.py validate
+          git add library/
+          git diff --cached --stat
+          git diff --cached --name-only | grep -v '^library/' && exit 1 || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Regenerate the twelve unmerged Zenless analyses using recipe 4"
+          git push origin HEAD:refs/heads/test/static-quality-applied
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zenless-final-recipe4
+          path: library/
+          retention-days: 2
