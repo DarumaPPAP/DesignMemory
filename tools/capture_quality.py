@@ -291,3 +291,31 @@ def checked_png(data, role, measured, max_bytes):
         validate_geometry(role, {"width":measured["width"],"height":measured["height"]},
                           {"y":measured["y"],"document_height":measured["document_height"]}, im.size)
         im.verify()
+
+
+# Compare the native Full Page with the actual viewport states captured during
+# traversal. This is a coarse *rejection* heuristic, never a visual approval.
+# Exclude the outer edges where ordinary fixed UI can legitimately differ.
+def full_page_conflicts(data, details):
+    """Return inconsistent detail roles; no images/diagnostics are persisted."""
+    conflicts=[]
+    with Image.open(io.BytesIO(data)) as full_image:
+        full=full_image.convert("RGB")
+        for role,y,detail_data in details:
+            with Image.open(io.BytesIO(detail_data)) as detail_image:
+                detail=detail_image.convert("RGB")
+                w,h=detail.size
+                if w!=full.width or y<0 or y+h>full.height:
+                    raise ValueError("full/detail geometry mismatch")
+                x0,x1=int(w*0.10),int(w*0.90)
+                y0,y1=int(h*0.15),int(h*0.80)
+                if x1<=x0 or y1<=y0:
+                    raise ValueError("full/detail viewport too small")
+                aa=detail.crop((x0,y0,x1,y1)).resize((16,12),Image.Resampling.LANCZOS)
+                bb=full.crop((x0,y+y0,x1,y+y1)).resize((16,12),Image.Resampling.LANCZOS)
+                scores=[sum(abs(x-z) for x,z in zip(a,b))/3
+                        for a,b in zip(aa.getdata(),bb.getdata())]
+                # Broad content changes, not a single changed icon or edge.
+                if sum(scores)/len(scores)>=25 and sum(s>35 for s in scores)/len(scores)>=0.30:
+                    conflicts.append(role)
+    return conflicts

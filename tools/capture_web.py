@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 
 from designmemory import now, origin, public_url, sha, MAX_IMAGE
 from scroll_capture import traverse, capture_full_after_scroll, MAX_FRAMES, MAX_SECONDS, CaptureGeometryChanged
-from capture_quality import VIEWPORT, context_options, wait_ready, check_after_capture, checked_png, NoticeSession
+from capture_quality import VIEWPORT, context_options, wait_ready, check_after_capture, checked_png, NoticeSession, full_page_conflicts
 
 
 def public_network(url):
@@ -105,6 +105,13 @@ def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=Tru
                     check_after_capture(page,measured,expected,final,public_url,full=full,
                                         ready_selector=ready_selector,loading_selector=loading_selector)
                     checked_png(data,kind,measured,MAX_IMAGE)
+                    if full:
+                        details=((a["role"],a["scroll"]["y"],(output/a["path"]).read_bytes())
+                                 for a in manifest["assets"] if not a["role"].endswith("-full"))
+                        conflicts=full_page_conflicts(data,details)
+                        if conflicts:
+                            # Keep the valid Details. Never stitch or modify the source DOM.
+                            raise ValueError("native Full Page differs from actual Detail states: "+", ".join(conflicts))
                     name=kind+".png"
                     (output/name).write_bytes(data)
                     manifest["assets"].append({"path":name,"role":kind,"captured_at":now(),

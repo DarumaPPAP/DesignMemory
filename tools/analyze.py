@@ -176,9 +176,9 @@ def append(root, manifest, apply=False, clip=None):
                   "temporal_manifest":m,"media":media}
     else:
         require(m.get("analysis_version") == 3, "new analysis requires version 3 layout; v2 is read-only")
-        derived, pictures = generate(m,images,number,recipe_version=3)
+        derived, pictures = generate(m,images,number,recipe_version=4)
         record = {"coverage":"static-image","evidence":m["evidence"],"analysis_version":3,
-                  "recipe_version":3,"element_manifest":m}
+                  "recipe_version":4,"element_manifest":m}
     writes = {}
     for name, data in pictures.items():
         target = folder / name

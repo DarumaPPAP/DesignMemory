@@ -35,13 +35,19 @@ def interpretation(observed, meaning, application, constraints, limitations=()):
                  h("未観測事項", bullets(limitations)) if limitations else "")
 
 
-def static_sections(run, overrides, primary_genre):
+def static_sections(run, overrides, primary_genre, *, expand_groups=False):
     m = run["element_manifest"]
     out = {g: [] for g in GENRES}
     paths = {e["id"]: e["path"] for e in m["evidence"]}
     refs = {}
+    compact=run.get("recipe_version")==4
     if m.get("layout"):
-        for view in m["layout"]["views"]:
+        views=m["layout"]["views"]
+        # Keep one Macro illustration inline. Detail illustrations remain reachable
+        # from the same document, without loading every map in the reading flow.
+        primary=next((v["evidence_id"] for v in views if "-full" in paths[v["evidence_id"]]),views[0]["evidence_id"])
+        by_id={v["evidence_id"]:v for v in views}
+        for view in views:
             eid = view["evidence_id"]
             path = paths[eid]
             rows = ["| 番号 | 領域 | 役割 |", "|---:|---|---|"]
@@ -52,9 +58,12 @@ def static_sections(run, overrides, primary_genre):
             for o in view["observations"]:
                 names = " / ".join(visible(refs[(eid, rid)]) for rid in o["regions"])
                 obs.append(f"- **{ASPECTS[o['aspect']]}：** {visible(o['statement'])}（{names}）")
-            content = interpretation(block(link("元画像", path),
-                h("Layout Map", image("実画像の領域", record(run,"layout-map",evidence_id=eid)["path"])),
-                h("Wireframe", image("領域の抽象化", record(run,"wireframe",evidence_id=eid)["path"])),
+            map_path=record(run,"layout-map",evidence_id=eid)["path"]
+            wire_path=record(run,"wireframe",evidence_id=eid)["path"]
+            maps=(h("Layout Map",image("実画像の領域",map_path)) + "\n\n" +
+                  h("Wireframe",image("領域の抽象化",wire_path))) if not compact or eid==primary else (
+                  link("Layout Map",map_path)+" / "+link("Wireframe",wire_path))
+            content = interpretation(block(link("元画像", path),maps,
                 h("領域一覧", "\n".join(rows)), h("配置・整列・余白の観測", "\n".join(obs))),
                 view["interpretation"], view["application"], view["constraints"], view["limitations"])
             aliases = [r["name"] for r in view["regions"]] + (["Full Page"] if "-full" in path else [])
@@ -63,8 +72,19 @@ def static_sections(run, overrides, primary_genre):
         for group in m["layout"]["groups"]:
             links = " / ".join(link(refs[(member["evidence_id"], member["region_id"])],
                                     paths[member["evidence_id"]]) for member in group["members"])
-            content = interpretation(block(links, h("領域間の関係", visible(group["observation"]))),
-                                     group["interpretation"], group["application"], group["constraints"])
+            # Do not duplicate identical Macro observations in the Meso view.
+            # Selective retrieval can expand the original group when requested.
+            member_views={member["evidence_id"] for member in group["members"]}
+            view=by_id[next(iter(member_views))] if len(member_views)==1 else None
+            duplicate=(compact and not expand_groups and view is not None
+                       and group["observation"] in [o["statement"] for o in view["observations"]]
+                       and all(group[k]==view[k] for k in ("interpretation","application","constraints")))
+            if duplicate:
+                content=block(links,"観測・解釈・応用・制約は「全体構成 — "+
+                              visible(paths[view["evidence_id"]].split("/")[-1])+"」の同一記述を参照。")
+            else:
+                content = interpretation(block(links, h("領域間の関係", visible(group["observation"]))),
+                                         group["interpretation"], group["application"], group["constraints"])
             if group["element_ids"]:
                 content = block(content, "関連する個別要素："+" / ".join(visible(elements[e]) for e in group["element_ids"]))
             out["layout"].append((group["name"], [], content))
@@ -122,11 +142,11 @@ def temporal_sections(run):
     return out
 
 
-def sections_for_run(run, overrides, primary_genre):
+def sections_for_run(run, overrides, primary_genre, *, expand_groups=False):
     if run.get("analysis_version") == 4:
         return temporal_sections(run)
     if run.get("analysis_version") in (2,3):
-        return static_sections(run,overrides,primary_genre)
+        return static_sections(run,overrides,primary_genre,expand_groups=expand_groups)
     return {g:[] for g in GENRES}
 
 
