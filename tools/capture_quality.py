@@ -25,8 +25,8 @@ PROBE = r"""(full) => {
   const visible = e => {
     const r=e.getBoundingClientRect(), s=getComputedStyle(e);
     return r.width>0 && r.height>0 && s.visibility!=='hidden' && s.display!=='none' &&
-      Number(s.opacity)>0 && r.right>0 && r.left<innerWidth &&
-      (full || (r.bottom>0 && r.top<innerHeight));
+      Number(s.opacity)>0 && (!e.checkVisibility || e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})) &&
+      r.right>0 && r.left<innerWidth && (full || (r.bottom>0 && r.top<innerHeight));
   };
   const cookie = /cookie|クッキー/i;
   const containers = [...document.querySelectorAll('body *')].filter(e => {
@@ -61,6 +61,7 @@ PROBE = r"""(full) => {
     geometry:{y:Math.round(root.scrollTop),document_height:Math.max(root.scrollHeight,innerHeight),
               width:innerWidth,height:innerHeight},
     documentWidth: Math.max(root.scrollWidth,document.documentElement.scrollWidth),
+    clientWidth:document.documentElement.clientWidth,
     scrollX:window.scrollX, visualWidth:vv?vv.width:innerWidth, scale:vv?vv.scale:1
   };
 }"""
@@ -84,7 +85,9 @@ def geometry_issue(state, expected):
     g=state["geometry"]
     if (g["width"],g["height"])!=(expected["width"],expected["height"]):
         return f"viewport mismatch: actual {g['width']}x{g['height']}; expected {expected['width']}x{expected['height']}"
-    if abs(state["visualWidth"]-expected["width"])>1 or abs(state["scale"]-1)>0.01:
+    # Native desktop scrollbars can reduce the visual viewport but not the capture width.
+    visual_expected = state.get("clientWidth",expected["width"])
+    if abs(state["visualWidth"]-visual_expected)>1 or abs(state["scale"]-1)>0.01:
         return "visual viewport width/scale differs from CSS viewport"
     if state["documentWidth"]>expected["width"] or abs(state["scrollX"])>0.5:
         return f"horizontal overflow: document {state['documentWidth']}px; viewport {expected['width']}px"
@@ -109,10 +112,9 @@ def reject_cookies(page):
     for label in SAFE_COOKIE_LABELS:
         if label not in state["controls"]:
             continue
-        for role in ("button","link"):
-            loc=page.get_by_role(role,name=label,exact=True)
-            if loc.count()==1 and loc.is_visible() and loc.is_enabled():
-                candidates.append(loc)
+        loc=page.get_by_role("button",name=label,exact=True)
+        if loc.count()==1 and loc.is_visible() and loc.is_enabled():
+            candidates.append(loc)
     if len(candidates)!=1:
         return False
     # Recheck membership on the actual locator, not just elsewhere on the page.
@@ -127,6 +129,16 @@ def reject_cookies(page):
         return False
     candidates[0].click(timeout=3000)
     return True
+
+
+def content_issue(page,state,ready_selector=None,loading_selector=None):
+    if not state["ready"] or not state["fonts"] or not state["hasBody"] or state["loader"] or state["pendingImages"]:
+        return "document/fonts/visible images or loading indicator not ready"
+    if ready_selector and not page.locator(ready_selector).first.is_visible():
+        return "required content is not visible"
+    if loading_selector and any(l.is_visible() for l in page.locator(loading_selector).all()):
+        return "specified loading indicator still visible"
+    return None
 
 
 def wait_ready(page, expected, final_url, normalize, *, full=False, initial=False,
@@ -144,22 +156,17 @@ def wait_ready(page, expected, final_url, normalize, *, full=False, initial=Fals
         state=probe(page,full)
         blocker=known_blocker(state)
         if blocker and state["cookie"] and reject and not tried:
-            tried=True
+            # A safe control can be rendered after the notice first appears.
             if reject_cookies(page):
+                tried=True
                 previous=None
                 stable=0
                 page.wait_for_timeout(SAMPLE_MS)
                 continue
-        if blocker:
-            reason=blocker
-        elif geometry_issue(state,expected):
-            reason=geometry_issue(state,expected)
-        elif not state["ready"] or not state["fonts"] or not state["hasBody"] or state["loader"] or state["pendingImages"]:
-            reason="document/fonts/visible images or loading indicator not ready"
-        elif ready_selector and not page.locator(ready_selector).first.is_visible():
-            reason="required content is not visible"
-        elif loading_selector and any(l.is_visible() for l in page.locator(loading_selector).all()):
-            reason="specified loading indicator still visible"
+        issue=geometry_issue(state,expected)
+        readiness=content_issue(page,state,ready_selector,loading_selector)
+        if blocker or issue or readiness:
+            reason="; ".join(x for x in (blocker,issue,readiness) if x)
         else:
             g=state["geometry"]
             stable=stable+1 if g==previous else 1
@@ -175,7 +182,8 @@ def wait_ready(page, expected, final_url, normalize, *, full=False, initial=Fals
     raise ValueError("capture readiness timeout: "+reason)
 
 
-def check_after_capture(page, measured, expected, final_url, normalize, *, full=False):
+def check_after_capture(page, measured, expected, final_url, normalize, *, full=False,
+                        ready_selector=None,loading_selector=None):
     if normalize(page.url)!=final_url:
         raise ValueError("page URL changed during capture")
     s=probe(page,full)
@@ -184,8 +192,9 @@ def check_after_capture(page, measured, expected, final_url, normalize, *, full=
     issue=geometry_issue(s,expected) or known_blocker(s)
     if issue:
         raise ValueError(issue)
-    if not s["ready"] or not s["fonts"] or not s["hasBody"] or s["loader"] or s["pendingImages"]:
-        raise ValueError("content became unready during capture")
+    issue=content_issue(page,s,ready_selector,loading_selector)
+    if issue:
+        raise ValueError("content became unready during capture: "+issue)
 
 
 def checked_png(data, role, measured, max_bytes):

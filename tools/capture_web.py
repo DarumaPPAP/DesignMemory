@@ -81,6 +81,7 @@ def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=Tru
                     manifest["url"]=final
                     manifest["page_title"]=page.title() or final
                     ready(page,initial=True)
+                manifest["page_title"]=page.title() or final
                 started=time.monotonic()
 
                 def settle(page):
@@ -97,9 +98,11 @@ def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=Tru
                             raise ValueError("scroll capture time limit")
                         if ready(page,full=True,timeout=min(30,remaining))!=measured:
                             raise CaptureGeometryChanged("full page geometry changed before screenshot")
-                    check_after_capture(page,measured,expected,final,public_url,full=full)
+                    check_after_capture(page,measured,expected,final,public_url,full=full,
+                                        ready_selector=ready_selector,loading_selector=loading_selector)
                     data=page.screenshot(full_page=full,scale="css",timeout=15000)
-                    check_after_capture(page,measured,expected,final,public_url,full=full)
+                    check_after_capture(page,measured,expected,final,public_url,full=full,
+                                        ready_selector=ready_selector,loading_selector=loading_selector)
                     checked_png(data,kind,measured,MAX_IMAGE)
                     name=kind+".png"
                     (output/name).write_bytes(data)
