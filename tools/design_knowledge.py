@@ -55,9 +55,7 @@ def validate_source(source, sd):
         require(len(parts) == len(items)+1 and f"]({nav_name(source)})" in parts[0],
                 "design knowledge item headings/index mismatch")
         shared_links = {nav_name(source)} | existing
-        for link in re.findall(r"\]\(([^)\n]+)\)",parts[0]):
-            require(link in shared_links and (source/link).is_file() and not (source/link).is_symlink(),
-                    "unknown/broken design knowledge link: "+link)
+        document_links = set(shared_links)
         for item, section in zip(items,parts[1:]):
             allowed = set(shared_links)
             require(isinstance(item,dict) and set(item)=={"id","name","scope","evidence"},
@@ -168,5 +166,11 @@ def validate_source(source, sd):
                 target = source/link.split("#",1)[0]
                 require(link in allowed and target.is_file() and not target.is_symlink(),
                         "unknown/broken design knowledge link: "+link)
+            document_links.update(allowed)
             count+=1
+        # A document-level overview may reference any of its declared evidence.
+        for link in re.findall(r"\]\(([^)\n]+)\)",parts[0]):
+            target = source/link.split("#",1)[0]
+            require(link in document_links and target.is_file() and not target.is_symlink(),
+                    "unknown/broken design knowledge link: "+link)
     return count

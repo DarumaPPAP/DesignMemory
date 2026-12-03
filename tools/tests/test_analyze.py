@@ -479,6 +479,7 @@ class AnalysisTest(unittest.TestCase):
             for label in ("観測した特徴","抽出した技法（解釈）","応用方法","適用上の注意"):
                 content.extend(["### "+label,"Fixture."])
             content.extend(["### 根拠","[Analysis]("+analysis+") / [Image]("+img+") / [Direct]("+direct+")"])
+        content.insert(2,"![Overview]("+self.folder.name+"/"+meta["items"][0]["evidence"][0]["path"]+")")
         valid="\n\n".join(content)+"\n"
         doc.write_bytes(md_bytes(meta,valid))
         index.write_bytes(md_bytes(sd,body+"\n## デザイン知識\n\n[Layout]("+doc.name+")\n"))
