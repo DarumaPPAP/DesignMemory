@@ -1,0 +1,43 @@
+name: Analyze reviewed Zenless PC Home motion
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/zenless-home-motion-analysis.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  apply:
+    if: github.head_ref == 'test/zenless-home-motion-analysis'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/requirements.txt
+      - run: command -v ffmpeg && command -v ffprobe || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47110637889
+          name: zenless-home-motion-review
+          path: ${{ runner.temp }}/motion-source
+      - name: Apply reviewed dynamic manifest
+        run: |
+          set -eu
+          cp tools/zenless-home-motion-analysis.py "$RUNNER_TEMP/apply.py"
+          git checkout --detach 5b4900f81b57ec4c716699e236a5abdebcc732fd7b2b2d6b6688703e57d817d4
+          test "$(git rev-parse HEAD)" = "5b4900f81b57ec4c716699e236a5abdebcc732fd7b2b2d6b6688703e57d817d4"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          REPLAY_ROOT="$PWD" python "$RUNNER_TEMP/apply.py"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zenless-home-motion-analysis-review
+          path: ${{ runner.temp }}/motion-analysis-review/
+          retention-days: 2
