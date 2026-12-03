@@ -38,7 +38,15 @@ jobs:
             mkdir -p "$dir"
             screen=1600x1100x24
             if [ "$width" = wide ]; then screen=2100x1200x24; fi
-            xvfb-run -a -s "-screen $screen -nolisten tcp" timeout 90 python tools/human-reference-30fps.py "$dir" gesture "$fps" measure "$codec" "$width" || failed=1
+            xvfb-run -a -e "$dir/xvfb.log" -s "-screen 0 $screen -nolisten tcp" bash -c '
+              set -eu
+              for i in $(seq 1 20); do
+                if xdpyinfo >/dev/null 2>&1; then break; fi
+                sleep .25
+              done
+              xdpyinfo > "$1/display.txt"
+              exec timeout 90 python tools/human-reference-30fps.py "$1" gesture "$2" measure "$3" "$4"
+            ' bash "$dir" "$fps" "$codec" "$width" || failed=1
           done
           exit "$failed"
       - uses: actions/upload-artifact@v4
