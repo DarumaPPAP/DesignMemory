@@ -72,13 +72,7 @@
 
 [元画像](assets/desktop.png)
 
-### Layout Map
-
-![実画像の領域](assets/analysis-r01-e2-layout-map.png)
-
-### Wireframe
-
-![領域の抽象化](assets/analysis-r01-e2-wireframe.png)
+[Layout Map](assets/analysis-r01-e2-layout-map.png) / [Wireframe](assets/analysis-r01-e2-wireframe.png)
 
 ### 領域一覧
 
@@ -120,21 +114,7 @@
 
 [01. 明灰と黒斜面の背景](assets/desktop-full.png) / [02. 章番号02](assets/desktop-full.png) / [03. スターライト・ビリーの全身](assets/desktop-full.png) / [04. 名前・CV・プロフィール](assets/desktop-full.png) / [05. 斜めのキャラクター選択列](assets/desktop-full.png) / [06. 右の縦並び陣営カード](assets/desktop-full.png)
 
-### 領域間の関係
-
-人物の縦長シルエットと右側の余白を持つ文章面が並び、右端に細い陣営ナビを置く。
-
-### 解釈（仮説）
-
-大きい人物画を主役とし、プロフィールと他キャラクターへの導線を周辺にまとめていると考えられる。
-
-### 応用方法
-
-人物とテキストを別のまとまりとして設計し、識別色は角・番号・選択枠など限定箇所へ置く。
-
-### 適用上の注意
-
-人物の立体モデル、実際のスクロール・キャラクター切替は未観測。
+観測・解釈・応用・制約は「全体構成 — desktop-full.png」の同一記述を参照。
 
 関連する個別要素：斜めに傾いた選択サムネイル列
 
@@ -146,21 +126,7 @@
 
 [01. 白灰背景と斜面](assets/desktop.png) / [02. スターライト・ビリーの全身](assets/desktop.png) / [03. 名前とCV・プロフィール](assets/desktop.png) / [04. 色付き章番号02](assets/desktop.png) / [05. 右側の陣営ナビ](assets/desktop.png)
 
-### 領域間の関係
-
-人物のシルエットを灰色地から分離し、名前は黒く太い文字、説明は細く淡い文字。章番号の赤橙色が人物情報と背景を区切る。
-
-### 解釈（仮説）
-
-人物の造形をまず見せ、情報の優先度を文字のウェイトとサイズで示す構成と考えられる。
-
-### 応用方法
-
-立ち絵を先行して見せ、名前・役割・文章のコントラスト階層を変える。
-
-### 適用上の注意
-
-名前・CV・説明の正確なフォントや読み上げ・音声操作は未観測。
+観測・解釈・応用・制約は「全体構成 — desktop.png」の同一記述を参照。
 
 関連する個別要素：スターライト・ビリーのシルエットと斜め背景 / 黒い名前と縁取りCV表示
 

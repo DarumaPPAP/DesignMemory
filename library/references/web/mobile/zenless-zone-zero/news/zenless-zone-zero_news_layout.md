@@ -69,13 +69,7 @@ Full Pageの小さな文字はDetailを根拠にする。下層の追加一覧�
 
 [元画像](assets/mobile.png)
 
-### Layout Map
-
-![実画像の領域](assets/analysis-r01-e2-layout-map.png)
-
-### Wireframe
-
-![領域の抽象化](assets/analysis-r01-e2-wireframe.png)
+[Layout Map](assets/analysis-r01-e2-layout-map.png) / [Wireframe](assets/analysis-r01-e2-wireframe.png)
 
 ### 領域一覧
 
@@ -115,21 +109,7 @@ Full Pageの小さな文字はDetailを根拠にする。下層の追加一覧�
 
 [01. ニュースの章見出し・分類](assets/mobile-full.png) / [02. 縦一列のニュース一覧](assets/mobile-full.png) / [03. さらに表示](assets/mobile-full.png)
 
-### 領域間の関係
-
-大きい横長画像と文章の小ブロックの繰返しが縦スクロールのリズムを作る。
-
-### 解釈（仮説）
-
-幅が限られた画面で情報の閲覧単位を一定にし、章ラベルと一覧を分けていると考えられる。
-
-### 応用方法
-
-ニュースなど文章を伴う項目は横幅を広く取り、画像→日付→見出し→補足の順で縦に並べる。
-
-### 適用上の注意
-
-Full Pageの小さな文字はDetailを根拠にする。下層の追加一覧・操作結果は未確認。
+観測・解釈・応用・制約は「全体構成 — mobile-full.png」の同一記述を参照。
 
 関連する個別要素：黒斜面と蛍光の章ラベル04
 
@@ -141,21 +121,7 @@ Full Pageの小さな文字はDetailを根拠にする。下層の追加一覧�
 
 [01. 斜めの章見出し](assets/mobile.png) / [02. 分類タブ](assets/mobile.png) / [03. 先頭の縦長記事列](assets/mobile.png)
 
-### 領域間の関係
-
-画像は左右に小さい余白を残してほぼ全幅、各カード間の垂直余白が区切りとなる。
-
-### 解釈（仮説）
-
-縦の閲覧リズムが画像の違いを整理する。
-
-### 応用方法
-
-見出しと画像の整列軸を統一し、列数をコンテンツの文字量に応じて選ぶ。
-
-### 適用上の注意
-
-タブやカードの操作・追加読み込みは未観測。
+観測・解釈・応用・制約は「全体構成 — mobile.png」の同一記述を参照。
 
 関連する個別要素：1列の記事カード / 斜辺を使ったカテゴリタブ
 

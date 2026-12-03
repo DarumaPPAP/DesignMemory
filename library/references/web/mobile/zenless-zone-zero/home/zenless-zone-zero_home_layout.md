@@ -74,13 +74,7 @@ Full Pageは撮影時の固定UIやカルーセル状態を含む。一時的な
 
 [元画像](assets/mobile.png)
 
-### Layout Map
-
-![実画像の領域](assets/analysis-r01-e2-layout-map.png)
-
-### Wireframe
-
-![領域の抽象化](assets/analysis-r01-e2-wireframe.png)
+[Layout Map](assets/analysis-r01-e2-layout-map.png) / [Wireframe](assets/analysis-r01-e2-wireframe.png)
 
 ### 領域一覧
 
@@ -120,13 +114,7 @@ Full Pageは撮影時の固定UIやカルーセル状態を含む。一時的な
 
 [元画像](assets/mobile-scroll-002.png)
 
-### Layout Map
-
-![実画像の領域](assets/analysis-r01-e3-layout-map.png)
-
-### Wireframe
-
-![領域の抽象化](assets/analysis-r01-e3-wireframe.png)
+[Layout Map](assets/analysis-r01-e3-layout-map.png) / [Wireframe](assets/analysis-r01-e3-wireframe.png)
 
 ### 領域一覧
 
@@ -167,21 +155,7 @@ Full Pageは撮影時の固定UIやカルーセル状態を含む。一時的な
 
 [01. 車両のキービジュアル](assets/mobile-full.png) / [02. 02 キャラクター](assets/mobile-full.png) / [03. 03 映像資料](assets/mobile-full.png) / [04. 04 ニュース](assets/mobile-full.png) / [05. 05 設定ファイル](assets/mobile-full.png) / [06. 06 ゲームの特徴](assets/mobile-full.png)
 
-### 領域間の関係
-
-白灰地と黒地を交互に使い、映像03とニュース04の間にはフィルム穴のような白い反復を置く。
-
-### 解釈（仮説）
-
-章ごとの内容差を番号と斜面のリズムで統一する構成と考えられる。
-
-### 応用方法
-
-異なる画面内容を共通の斜線、番号、角丸の面でつなぎ、セクションごとに左右の配置を変える。
-
-### 適用上の注意
-
-Full Pageは撮影時の固定UIやカルーセル状態を含む。一時的なUIと各Detailの状態差に留意。
+観測・解釈・応用・制約は「全体構成 — mobile-full.png」の同一記述を参照。
 
 関連する個別要素：フィルム穴で区切る黒いセクション帯
 
@@ -193,21 +167,7 @@ Full Pageは撮影時の固定UIやカルーセル状態を含む。一時的な
 
 [01. 車両のキービジュアル](assets/mobile.png) / [02. キャラクター02](assets/mobile.png) / [03. 下部の黄緑ダウンロード導線](assets/mobile.png)
 
-### 領域間の関係
-
-車の一部が背景の角丸矩形の外に張り出し、下部のボタンはコンテンツと別の黒い帯に置かれる。
-
-### 解釈（仮説）
-
-人物・車の立体的な構図と導線を、重なりで分離していると考えられる。
-
-### 応用方法
-
-背景画像の枠を越える人物・物体を手前に置き、操作面は強い配色と独立した領域で保持する。
-
-### 適用上の注意
-
-固定表示の正確な挙動・ユーザー操作は未確認。
+観測・解釈・応用・制約は「全体構成 — mobile.png」の同一記述を参照。
 
 関連する個別要素：黄緑のダウンロード2ボタン / 車の張り出しと背景の角丸枠
 
@@ -219,21 +179,7 @@ Full Pageは撮影時の固定UIやカルーセル状態を含む。一時的な
 
 [01. ゲーム特徴06の画像と番号](assets/mobile-scroll-002.png) / [02. 画像下の矢印](assets/mobile-scroll-002.png) / [03. SNS・言語切替](assets/mobile-scroll-002.png)
 
-### 領域間の関係
-
-青い光が強い掲載画像と蛍光色の番号を主にし、フッターは黒地と小さな白文字に切り替える。
-
-### 解釈（仮説）
-
-訴求内容と事務的情報の終端を明暗と密度で区切っている。
-
-### 応用方法
-
-最後の訴求画像の直後で画面の色調を切り替え、フッターのリンクを整列する。
-
-### 適用上の注意
-
-ゲーム画像はWebの掲載素材。操作やゲーム内VFXの時間・実装は未観測。
+観測・解釈・応用・制約は「全体構成 — mobile-scroll-002.png」の同一記述を参照。
 
 関連する個別要素：掲載ゲーム画像内の青い弧状の光
 

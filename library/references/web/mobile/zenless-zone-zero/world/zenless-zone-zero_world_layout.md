@@ -70,13 +70,7 @@
 
 [元画像](assets/mobile.png)
 
-### Layout Map
-
-![実画像の領域](assets/analysis-r01-e2-layout-map.png)
-
-### Wireframe
-
-![領域の抽象化](assets/analysis-r01-e2-wireframe.png)
+[Layout Map](assets/analysis-r01-e2-layout-map.png) / [Wireframe](assets/analysis-r01-e2-wireframe.png)
 
 ### 領域一覧
 
@@ -117,21 +111,7 @@
 
 [01. ぼかされた街の背景](assets/mobile-full.png) / [02. 設定ファイル05](assets/mobile-full.png) / [03. 左右の暗いカード断片](assets/mobile-full.png) / [04. 中央BANGBOOカード](assets/mobile-full.png)
 
-### 領域間の関係
-
-中央カードの両脇に隣接カードの断片が見え、画面幅を超えない範囲で重心を中央に寄せる。
-
-### 解釈（仮説）
-
-背景は世界観を伝えつつ、文字を持つ黒いカードの読みやすさを優先する階層と考えられる。
-
-### 応用方法
-
-背景の細部を弱め、中央の黒い面・見出し・斜め画像帯に視線を集約する。
-
-### 適用上の注意
-
-カード遷移・ぼかしの実装方法・他カードの全内容は未確認。
+観測・解釈・応用・制約は「全体構成 — mobile-full.png」の同一記述を参照。
 
 関連する個別要素：暗い斜面と設定ファイル05
 
@@ -143,21 +123,7 @@
 
 [01. 街の背景](assets/mobile.png) / [02. 左右のカード](assets/mobile.png) / [03. 中央カード](assets/mobile.png) / [04. 章見出し](assets/mobile.png)
 
-### 領域間の関係
-
-中央だけ大きく、白いタイトルと斜めの画像帯が強い。隣は黒い面積が多く読ませ方が異なる。
-
-### 解釈（仮説）
-
-サイズと明暗差で現在の注目対象を示すと解釈できる。
-
-### 応用方法
-
-カードの外形を統一しつつ、中央カードのみ大きさと明度を強める。
-
-### 適用上の注意
-
-選択状態やスライド操作・実際のZ順は静止画から断定しない。
+観測・解釈・応用・制約は「全体構成 — mobile.png」の同一記述を参照。
 
 関連する個別要素：斜め画像帯のBANGBOOカード / 街のぼかし背景
 
