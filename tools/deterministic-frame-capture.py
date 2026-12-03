@@ -2,7 +2,7 @@
 Use native virtual time rather than replacing page JavaScript APIs.
 No library writes. Calibration failure blocks external-site capture.
 """
-import base64, hashlib, io, json, math, statistics, subprocess, sys, time
+import base64, hashlib, io, json, math, statistics, subprocess, sys, time, faulthandler
 from pathlib import Path
 from urllib.parse import urlsplit
 from PIL import Image, ImageDraw
@@ -22,6 +22,11 @@ FLAGS=["--deterministic-mode","--enable-begin-frame-control","--disable-new-cont
 R={"fps":FPS,"source":"offline simulated time, not wall-clock video","fixture":{},"site":{}}
 def save():
     (OUT/"report.json").write_text(json.dumps(R,ensure_ascii=False,indent=2))
+def checkpoint(stage,**fields):
+    R["site"].update({"stage":stage,**fields})
+    save()
+    print("SITE",stage,fields,flush=True)
+
 def percentile(xs,q):
     return sorted(xs)[min(len(xs)-1,math.ceil(len(xs)*q)-1)] if xs else None
 
@@ -198,19 +203,36 @@ def site(browser,p):
     assert public_url(page.url)==URL
     R["site"].update({"cookie":notice.cookie,"geometry":probe(page)["geometry"],
                        "input":"programmatic smoothstep scroll path; not native human input"})
+    checkpoint("ready")
+    faulthandler.dump_traceback_later(40,repeat=True)
+    # Establish a real composited reference before freezing the virtual clock.
+    checkpoint("reference-beginFrame")
+    reference=cdp.send("HeadlessExperimental.beginFrame",{"interval":1000/60,"screenshot":{"format":"png"}})
+    assert reference.get("screenshotData"),"reference missing"
+    (OUT/"site-ready.png").write_bytes(base64.b64decode(reference["screenshotData"],validate=True))
+    checkpoint("reference-captured")
     clock=Clock(page,cdp);w=None;rows=[];wall=[]
+    checkpoint("clock-paused")
     try:
         w=Writer(OUT/"site.mp4")
+        previous_y=0
         for n in range(4*FPS):
-            if n:clock.advance()
+            if n:
+                if n<3:checkpoint("advance",frame=n)
+                clock.advance()
             t=n/FPS
             u=max(0,min(1,(t-.5)/1.5))
             y=round(720*u*u*(3-2*u))
             # Do not patch site clock, CSS or assets. This deliberately simulates a
             # known trajectory rather than claiming a real wheel/touch gesture.
-            page.evaluate("(y)=>window.scrollTo({top:y,behavior:'instant'})",y)
+            if y!=previous_y:
+                if n<3 or previous_y==0:checkpoint("scroll",frame=n,y=y)
+                page.evaluate("(y)=>window.scrollTo({top:y,behavior:'instant'})",y)
+                previous_y=y
+            if n<3 or n%FPS==0:checkpoint("draw",frame=n)
             started=time.monotonic()
             data=clock.draw()
+            if n<3 or n%FPS==0:checkpoint("draw-complete",frame=n)
             wall.append((time.monotonic()-started)*1000)
             state=page.evaluate("() => ({y:scrollY,t:performance.now()})")
             if n==0:
@@ -219,6 +241,7 @@ def site(browser,p):
                 (OUT/"site-last.png").write_bytes(data)
             rows.append({"frame":n,"virtual_ms":t*1000,"intended_y":y,"actual_y":state["y"],"page_ms":state["t"]})
             w.write(data)
+            if n<3 or n%FPS==0:checkpoint("frame-written",frame=n)
         meta=w.close()
         R["site"].update({"rows":rows,"media":meta,"draw_wall_p95_ms":percentile(wall,.95),
              "end_url":public_url(page.url),"end_geometry":probe(page)["geometry"],"page_errors":errors,
@@ -238,11 +261,14 @@ def site(browser,p):
             draw.text((x+5,y+4),f"{n/FPS:.3f}s | virtual frame {n}",fill="white")
         sheet.save(OUT/"site-contact.jpg",quality=90)
         R["site"]["gate"]="numeric PASS; visual/real-time fidelity not established"
+        checkpoint("complete")
     except Exception:
         R["site"].setdefault("rows",rows);R["site"]["gate"]="FAIL"
+        save()
         if w:w.abort()
         raise
     finally:
+        faulthandler.cancel_dump_traceback_later()
         try:clock.close()
         except Exception:pass
         ctx.close()

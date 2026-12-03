@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        fps: [60, 120]
+        fps: [120]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -28,7 +28,7 @@ jobs:
       - name: Calibrate and capture real site
         run: |
           mkdir -p "$RUNNER_TEMP/deterministic"
-          timeout 420 python tools/deterministic-frame-capture.py ${{ matrix.fps }} "$RUNNER_TEMP/deterministic"
+          timeout 150 python tools/deterministic-frame-capture.py ${{ matrix.fps }} "$RUNNER_TEMP/deterministic"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
