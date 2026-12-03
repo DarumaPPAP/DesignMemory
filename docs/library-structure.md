@@ -130,7 +130,7 @@ Assetsのpathは当該資料からの相対パス assets/<filename> のみ。sha
 
 assets/直下に desktop-scroll-001.png / mobile-scroll-001.png 等、原則取得するdesktop-full/mobile-fullを許可（短いページは先頭を兼用、取得不能時は理由を報告）。capture_geometry（path→実測y/document_height）、latest_capture（最新の一式）、scroll_coverage（Viewport別連続範囲）を個別Metadataに記録する。新規のcapture_statusは最新一式のみで算出。対象端末のViewportの連続範囲が末尾まで揃う場合CAPTURED。旧素材は証拠として保持する。
 
-取得素材はFull Pageを先に表示し、その後にViewport別Detailを並べる。C案の代表画像付きポータル表示は[テンプレート](../templates/home/template_home.md)を参照する。現行CLIとの差分は[開発メモ](development-notes.md)に記載する。Full PageとDetailは同じ取得一式。既存Metadata・ID・Hash・CAPTUREDの範囲判定を維持する。
+取得素材はFull Pageを先に表示し、その後にViewport別Detailを並べる。C案の代表画像付きポータル表示は[テンプレート](../templates/home/template_home.md)を参照する。登録CLIは代表画像、存在する分析ジャンルへの直接リンク、Full Page、Detail、取得情報の順に生成する。代表画像は同じギャラリーで重複埋込せずリンクする。Full PageとDetailは同じ取得一式。既存Metadata・ID・Hash・CAPTUREDの範囲判定を維持する。
 
 ## 動的分析（Webのみ）
 

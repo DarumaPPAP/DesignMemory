@@ -129,6 +129,12 @@ def sections_for_run(run, overrides, primary_genre):
     return {g:[] for g in GENRES}
 
 
+def run_limits(run):
+    temporal = run.get("analysis_version") == 4
+    m = run["temporal_manifest"] if temporal else run["element_manifest"]
+    return [visible(x) for x in dict.fromkeys(([] if temporal else [STATIC_LIMIT])+m["limitations"])]
+
+
 def item_anchor(n,i):
     return f"run-{n}-item-{i}"
 

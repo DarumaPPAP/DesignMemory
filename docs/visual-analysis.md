@@ -53,7 +53,7 @@ Metadataのkindはanalysis、resource_idは既存UUID、runsは時系列の分�
 
 ## ジャンル別生成とIndex
 
-分析Indexは `kind:analysis`、`document_format:"genre-v1"`、`runs`、`genre_overrides` を保持する。各ジャンルは `kind:page-analysis`、`resource_id`、`genre`、`title`、`run_ids` を持つCLI生成ビュー。Manifest v3のelements[].genreで主ジャンルを指定する（旧Runはscopeから割当、既存の静的演出等はIndexのgenre_overridesで個別割当可能）。旧Manifest・Hash・Run ID・派生レシピは改変しない。Macro/MesoはLayout、全体的な視覚特徴はVisual Design、個別要素は主ジャンルへ1回だけ出力する。番号付きElement Map・検索語・制約はIndexから参照する。現行genre-v1のRun見出しは `## Run N`、直接リンクは `#run-N`。C案では具体的な要素・領域・演出名を主見出しにする。生成・互換性の対応状況は[開発メモ](development-notes.md)を参照。空ジャンルは生成しない。タイトルIndexから目的のページとジャンルを直接選ぶ。実ファイルやRunを別のEvidenceフォルダに複製しない。
+分析Indexは `kind:analysis`、`document_format:"genre-v2"`、`runs`、`genre_overrides` を保持する。旧genre-v1も読み取り・検証できる。各ジャンルは `kind:page-analysis`、`resource_id`、`genre`、`title`、`run_ids` を持つCLI生成ビュー。Manifest v3のelements[].genreで主ジャンルを指定する（旧Runはscopeから割当、既存の静的演出等はIndexのgenre_overridesで個別割当可能）。旧Manifest・Hash・Run ID・派生レシピは改変しない。Macro/MesoはLayout、全体的な視覚特徴はVisual Design、個別要素は主ジャンルへ1回だけ出力する。番号付きElement Map・検索語・制約はIndexから参照する。genre-v2では具体的な要素・領域・演出名をH2とし、固定アンカー `#run-N` と `#run-N-item-M` を付ける。分析対象一覧から直接移動し、Runの制約・履歴は分析Indexへ集約する。新規追加時は過去Runも同じ書式へ再生成するが、元Manifest・ID・素材は変えない。同一Manifestの再適用はUNCHANGEDを維持する。空ジャンルは生成しない。タイトルIndexから目的のページとジャンルを直接選ぶ。実ファイルやRunを別のEvidenceフォルダに複製しない。
 
 Validatorは生成本文・ジャンルの所属とRun ID、Indexのリンクと対象、画像のHashとレシピを検証する。ジャンルへの意味的な割当の適切さはAgent/人間が確認する。旧v1本文は改変せずIndexに残す。
 

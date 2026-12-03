@@ -15,7 +15,7 @@ description: Analyze registered DesignMemory Web screenshots at macro layout, me
 4. [保存手順](references/analysis-record.md)に従ってanalysis_version: 3 Manifestを作成。各要素に主ジャンルgenre（layout / ui / effect / visual-design）を指定し、観測、ニュアンス、応用方法、制約を揃える。tools/analyze.py append をdry-runして --apply。CLIが実PNGからLayout Map・Wireframe・番号付き要素マップ・切り抜きを生成する。
 5. 生成した全マップと全切り抜きを実際に開いて、番号、位置、領域凡例、前後関係、要素の範囲、説明が一致するか確認。Wireframeに未観測の画面を補完しない。ずれや不足はPR提出前に隔離作業環境で修正し、確定したManifestから作り直す。旧Runは消さない。
 6. 登録・分析Validator、同一Manifest再適用、Git差分を確認。元画像・登録Metadata・本人評価は不変。許可変更は対象の分析Index・ジャンル別分析Markdown・タイトルIndexのページ別分析欄、初回または旧形式移行時の登録資料への分析リンク、分析派生PNGのみ。
-7. 人間が画像と分析を容易に対応づけられるか、一般論を除いてもその資料固有の技法が残るかをレビュー。確認した根拠と限界を報告しPRを作成。Mergeしない。
+7. [C案テンプレート](../../../templates/readme.md)と照合。genre-v2の具体的要素・領域・演出名のH2、観測・解釈・応用のH3/H4、画像・元Runリンク、分析対象一覧・取得制約を確認する。観測していないPalette値やAnatomy番号・状態を作らない。人間が画像と分析を容易に対応づけられるか、一般論を除いてもその資料固有の技法が残るかをレビュー。確認した根拠と限界を報告しPRを作成。Mergeしない。
 
 ## 禁止
 

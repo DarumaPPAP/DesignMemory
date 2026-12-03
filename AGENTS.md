@@ -3,7 +3,7 @@
 - 作業前に [基本方針](docs/design-principles.md) と [登録規約](docs/library-structure.md) を読む。
 - [登録規約](docs/library-structure.md#物理構造必須) の Source & Page First（案3、Webのみ端末階層を追加）だけを正式な保存構造とする。案1・案2・案4・混在方式は禁止。登録カテゴリは Metadata と参照専用Indexに限る。タイトル直下の所定ジャンル別知識資料は、[知識統合規約](docs/design-knowledge.md) に従う場合のみ許可する。
 - 出典・プロジェクトと個別リソースの所定階層、ファイル名、配置を厳守する。AI Agent は独自の保存ルート、カテゴリフォルダ、ID起点フォルダ、分析分割などの例外を作らない。規約に収まらない場合は登録を中止し、ユーザーの明示承認による規約変更を先に行う。
-- 資料の書式見本・Metadata例は [templates](templates/readme.md) に一元管理する。別のテンプレートフォルダ・一時フォルダをGit管理しない。Webは現行CLIの生成処理を使用する。C案の新書式と現行CLIの差分は[開発メモ](docs/development-notes.md)で管理し、未実装の新書式をCLI実装済みと扱わない。テンプレート自体は登録・検索対象に含めない。
+- 資料の書式見本・Metadata例は [templates](templates/readme.md) に一元管理する。別のテンプレートフォルダ・一時フォルダをGit管理しない。WebはCLIのC案（Visual Analysis型）の生成処理を使用する。要素・領域・演出名をH2、観測・解釈・応用等をH3/H4とする。新規Runはgenre-v2、旧genre-v1は読み取り・検証互換。既存のRun・登録Metadata・素材は維持する。テンプレート自体は登録・検索対象に含めない。
 - Resource ID は固定 UUID v4。実ファイルの内容ハッシュは SHA-256（64桁小文字16進数）。GitのオブジェクトIDとは区別する。
 - 本人の嗜好、観測事実、AIの解釈、制作者本人の主張を混同しない。不明情報は捏造しない。
 - 元データを意図せず変更・削除しない。差分とリンクを確認する。

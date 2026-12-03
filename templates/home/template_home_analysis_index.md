@@ -43,9 +43,9 @@
 | resource_id | `null` |
 | title | `"Template — Home：分析Index"` |
 | runs | `[]` |
-| document_format | `"genre-v1"` |
+| document_format | `"genre-v2"` |
 | genre_overrides | `{}` |
 
-document_formatは現行CLIの値です。新書式の形式変更・互換性は開発メモの検証課題です。
+document_formatはC案の生成書式。旧genre-v1は読み取り・検証互換として保持します。
 
 </details>

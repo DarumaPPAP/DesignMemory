@@ -43,6 +43,6 @@ UIの状態変化そのものはUI、状態変化を際立たせる独立した�
 
 既存のRun ID、Manifest、素材のHash、派生Recipe、PC/Mobile分離、過去Runは保持する。要素・領域・演出の名前から探せる構造とし、根拠Runへの参照を維持する。異なる取得世代や観測を混ぜない。
 
-現行CLIから新書式への変更状況と検証課題は[開発メモ](../docs/development-notes.md)を参照する。GitHub上の目視確認と機械検証は区別する。Token削減率は実測なしに断定しない。
+新規Runの追加時はgenre-v2を生成する。Runの固定リンクは`#run-N`、各分析対象は`#run-N-item-M`。見本は表示契約であり、実際の資料は既存Manifestの観測項目がある節だけを生成する。過去Runの観測・素材は維持し、Run番号だけを主見出しにしない。検証課題は[開発メモ](../docs/development-notes.md)を参照する。GitHub上の目視確認と機械検証は区別する。Token削減率は実測なしに断定しない。
 
 [テンプレート一覧](readme.md)

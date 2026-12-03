@@ -51,7 +51,7 @@ pc/gakuen-idolmaster/
 
 ## Markdown・Metadata
 
-[テンプレート](../templates/template_ui.md)に従う。タイトルIndexから存在するジャンル資料に各1リンクを設ける。各知識資料の先頭にタイトルIndexへのリンクと対象範囲、各項目に代表画像、観測、解釈、応用、制約、根拠リンクを置く。
+[テンプレート](../templates/template_ui.md)に従う。タイトルIndexから存在するジャンル資料に各1リンクを設ける。各知識資料の先頭にタイトルIndexへのリンクと対象範囲、H2の技法名、代表画像、H3の「観測した特徴」「抽出した技法（解釈）」「応用方法」「適用上の注意」「根拠」をこの順で置く。旧太字ラベル形式は読み取り互換として検証する。
 
 文末の閉じたMetadataはschema_version:2、kind:design-knowledge、source_id（親のUUID）、genre、title、items。登録資産数に含めない。itemsの各レコードは id（タイトル内全ジャンルで一意な安定小文字slug）、name（節見出し）、scope（page / cross-page）、evidence（配列）。evidenceは page（同タイトルのページslug）、resource_id、run_id、path（ページ相対の分析派生PNG）、sha256。元分析のRunに属する実画像を参照する。scopeは根拠ページ数による分類であり、タイトル全体への普遍化を意味しない。分析履歴はページ側に保持し、知識資料に複製しない。
 

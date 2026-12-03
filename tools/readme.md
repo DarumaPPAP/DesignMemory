@@ -2,7 +2,7 @@
 
 [説明書](../docs/docs_index.md) / [資料テンプレート](../templates/readme.md)
 
-C案の書式はテンプレートに集約しています。以下は現行CLIの操作仕様であり、生成書式の移行状況は[開発メモ](../docs/development-notes.md)に記載します。
+C案の書式はテンプレートに集約しています。新規分析はgenre-v2、旧genre-v1は読み取り・検証互換。既存Runへの新規追加で新書式を再生成し、同一ManifestではUNCHANGEDです。
 
 Python 3.10以降。Repositoryルートから実行する。
 
@@ -63,7 +63,7 @@ python tools/read_analysis.py --device pc --source gakuen-idolmaster --page idol
 python tools/read_analysis.py --device pc --source gakuen-idolmaster --page idol --genre ui --run 7 --detail
 ```
 
-検索対象は観測済み要素・領域・グループ名。全Run Metadataではなく該当Run番号・取得世代・要素名・リンクを返す。--detailは明示したRunのみ本文を返す。検索語の意味的同義語展開は未対応。新規静的Runの描画はrecipe 3、既存recipe 1/2はそのまま検証。
+検索対象は観測済み要素・領域・グループ名。全Run Metadataではなく該当Run番号・取得世代・要素名・リンクを返す。--detailは明示したRunのみ本文を返す。genre-v2では検索語に一致する要素・領域の節だけを返し、固定アンカーとRun全体の観測制約を付ける。複数の語がRun内の別々の節に一致する場合はRun全体にフォールバックしたことを明示する。検索語の意味的同義語展開は未対応。新規静的Runの描画はrecipe 3、既存recipe 1/2はそのまま検証。
 
 ## 動的分析（v4）
 
