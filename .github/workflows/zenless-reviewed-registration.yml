@@ -1,0 +1,49 @@
+name: Apply reviewed Zenless registration
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/zenless-reviewed-registration.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  registration:
+    if: github.head_ref == 'test/zenless-main-capture'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: zenless-*
+          path: ${{ runner.temp }}/zenless-reviewed
+          github-token: ${{ github.token }}
+          run-id: 47083141314
+      - name: Register only reviewed images using the pinned CLI
+        env:
+          CAPTURE_DIR: ${{ runner.temp }}/zenless-reviewed
+          BASE: '393ad993c2645d52e9470b8015723bf19ff3698bcbaab33ebf40144122065750'
+        run: |
+          set -eu
+          cp tools/zenless-review-registration.py "$RUNNER_TEMP/register-reviewed.py"
+          git checkout --detach "$BASE"
+          python "$RUNNER_TEMP/register-reviewed.py"
+          python tools/designmemory.py validate
+          python tools/analyze.py validate
+          git add library/
+          git diff --cached --stat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Register visually reviewed Zenless PC and Mobile references"
+          git push origin HEAD:refs/heads/data/zenless-reviewed-registration
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zenless-registered-library
+          path: library/
+          retention-days: 2
