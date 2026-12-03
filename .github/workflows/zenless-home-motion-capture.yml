@@ -1,0 +1,33 @@
+name: Record Zenless Home motion for review
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/zenless-home-motion-capture.yml']
+permissions:
+  contents: read
+jobs:
+  capture:
+    if: github.head_ref == 'test/zenless-home-motion-capture'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: command -v ffmpeg && command -v ffprobe && command -v xvfb-run || (sudo apt-get update && sudo apt-get install -y ffmpeg xvfb)
+      - name: Record real browser after normal-page gate
+        run: |
+          mkdir -p "$RUNNER_TEMP/motion-review"
+          xvfb-run -a -s "-screen 0 1440x900x24 -nolisten tcp" python tools/zenless-home-motion-capture.py "$RUNNER_TEMP/motion-review"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zenless-home-motion-review
+          path: ${{ runner.temp }}/motion-review/
+          retention-days: 2
