@@ -197,7 +197,7 @@ def append(root, manifest, apply=False, clip=None):
     marker = b"\n---\n\n<details>\n<summary>Metadata / " + "登録情報</summary>".encode("utf-8")
     require(raw.count(marker) == 1, "invalid registration metadata")
     _, suffix = raw.split(marker, 1)
-    registration = update_page_analysis(resource_body,folder,set(genres)).rstrip().encode("utf-8")+b"\n"+marker+suffix
+    registration = update_page_analysis(resource_body,folder,set(genres),d).rstrip().encode("utf-8")+b"\n"+marker+suffix
     if registration != raw:
         writes[path] = registration
     if previous and old_path != dest:

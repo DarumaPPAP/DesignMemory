@@ -171,7 +171,7 @@ def validate_projection(folder, resource):
     if meta["document_format"] == FORMAT:
         _, registration_body = read_md(folder / resource_name(folder))
         sections = [s for s in custom_sections(registration_body,set()) if s.startswith("## デザイン分析\n")]
-        require(sections == [page_analysis_section(folder,set(docs))], "page genre navigation mismatch")
+        require(sections == [page_analysis_section(folder,set(docs),meta=meta)], "page genre navigation mismatch")
     for name, data in docs.items():
         p = folder/name
         require(p.is_file() and not p.is_symlink() and p.read_bytes() == data, "analysis genre content mismatch: " + name)

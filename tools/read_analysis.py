@@ -42,7 +42,7 @@ def select(root,source,page,genre,query=None,run=None,limit=5,detail=False,*,dev
             if detail:
                 match["markdown"] = render_sections(sections, n, analysis_file(folder).name, selected or None)
                 match["markdown"] += "\n\n未観測・限界（Run全体）\n\n" + "\n".join("- "+x for x in run_limits(record))
-                match["selection"] = "matched-items" if selected else "whole-run-fallback"
+                match["selection"] = ("whole-run" if not terms else "matched-items" if selected else "whole-run-fallback")
         return result
     if detail:
         _,body=read_md(path)

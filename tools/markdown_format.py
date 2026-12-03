@@ -155,8 +155,13 @@ def genre_run_catalog(meta, resource):
         if m.get("layout"):
             names["layout"].extend(g["name"] for g in m["layout"]["groups"])
             names["layout"].extend(r["name"] for v in m["layout"]["views"] for r in v["regions"])
+            if meta.get("document_format") == "genre-v2":
+                paths = {e["id"]:e["path"] for e in run["evidence"]}
+                names["layout"].extend("全体構成 — "+paths[v["evidence_id"]].split("/")[-1] for v in m["layout"]["views"])
             if any("-full" in e["path"] for e in run["evidence"]):
                 names["layout"].insert(0,"Full Page")
+        if meta.get("document_format") == "genre-v2" and m.get("responsive"):
+            names["layout"].append("Desktop・Mobileの配置比較")
         if run["analysis_version"] == 3 or meta.get("document_format") == "genre-v2":
             names["visual-design"].append("全体的な視覚特徴")
         for e in m["elements"]:
@@ -222,7 +227,17 @@ def custom_sections(body, generated):
             and any(line.strip() for line in p.splitlines()[1:])]
 
 
-def page_analysis_section(folder, names, index_name=None):
+def recording_links(meta):
+    """Unique original recordings remain owned by their first analysis Run."""
+    recordings = {}
+    for n, run in enumerate(meta.get("runs",[]),1):
+        if run.get("analysis_version")==4:
+            media = run["media"]
+            recordings.setdefault(media["path"], (n,media["duration_ms"]))
+    return recordings
+
+
+def page_analysis_section(folder, names, index_name=None, meta=None):
     index_name = index_name or analysis_name(folder)
     rows = ["| ジャンル | 資料 |", "|---|---|"]
     for genre in GENRES:
@@ -230,15 +245,21 @@ def page_analysis_section(folder, names, index_name=None):
         if name in names:
             rows.append(f"| {GENRE_LABELS[genre]} | [分析資料]({name}) |")
     body = ["## デザイン分析", "", *rows, ""] if len(rows)>2 else ["## デザイン分析", ""]
-    return "\n".join(body + [f"[分析対象・根拠・履歴]({index_name})"])
+    body += [f"[分析対象・根拠・履歴]({index_name})"]
+    recordings = recording_links(meta or {})
+    if recordings:
+        body += ["","### 録画・Motion",""]
+        for path,(n,duration) in recordings.items():
+            body.append(f"- [元録画]({path}) · {duration} ms · [Run {n}]({index_name}#run-{n})")
+    return "\n".join(body)
 
 
-def update_page_analysis(body, folder, names):
+def update_page_analysis(body, folder, names, meta=None):
     """Replace generated navigation only, retaining all other registration text."""
     parts = re.split(r"(?m)(?=^## )", body)
     parts = [part for i,part in enumerate(parts)
              if not i or part.splitlines()[0] not in ("## 分析","## デザイン分析")]
-    nav = page_analysis_section(folder,names)
+    nav = page_analysis_section(folder,names,meta=meta)
     at = next((i for i,part in enumerate(parts) if part.startswith("## 取得素材\n")), len(parts))
     parts.insert(at, nav)
     return "\n\n".join(part.rstrip() for part in parts if part.strip()) + "\n"
@@ -276,7 +297,8 @@ def render_page(d, folder, previous=""):
         lines += [f"![{visible(label_for(representative))}]({representative['path']})", "",caption(representative),""]
     if analysis_file(folder).is_file():
         names = {page_genre_name(folder,g) for g in GENRES if (folder/page_genre_name(folder,g)).is_file()}
-        lines += [page_analysis_section(folder,names,analysis_file(folder).name),""]
+        analysis_meta,_ = read_md(analysis_file(folder))
+        lines += [page_analysis_section(folder,names,analysis_file(folder).name,analysis_meta),""]
     if d["assets"]:
         lines += ["## 取得素材",""]
         latest = set(d.get("latest_capture",[a["path"] for a in d["assets"]]))

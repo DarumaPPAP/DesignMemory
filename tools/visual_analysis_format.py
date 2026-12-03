@@ -72,19 +72,20 @@ def static_sections(run, overrides, primary_genre):
         out["layout"].append(("Desktop・Mobileの配置比較", [], visible(m["responsive"])))
     out["visual-design"].append(("全体的な視覚特徴", [],
                                  block(image("観測画像",m["evidence"][0]["path"]), visible(m["overview"]))))
-    for el in m["elements"]:
+    for number, el in enumerate(m["elements"],1):
         genre = primary_genre(el, overrides)
         crops = []
         for region in el["regions"]:
             d = record(run,"crop",element_id=el["id"],evidence_id=region["evidence_id"])
-            crops.append(block(image(el["name"],d["path"]),link("元画像",d["source_path"])+" の切り抜き"))
+            map_path = record(run,"map",evidence_id=region["evidence_id"])["path"]
+            crops.append(block(image(el["name"],d["path"]),link("元画像",d["source_path"])+" の切り抜き / "+link(f"Element Map {number:02d}",map_path)))
         aspects = {}
         for feature in el["features"]:
             aspects.setdefault(feature["aspect"],[]).append(feature["statement"])
         label = {"ui":"Anatomy / 観測した表現","layout":"配置の観測",
                  "effect":"静止画で観測した演出表現","visual-design":"造形・配色・質感の観測"}[genre]
         obs = block(*(h(ASPECT_LABELS[a],bullets(v),4) for a,v in aspects.items()))
-        content = interpretation(block(SCOPE_LABELS[el["scope"]],*crops,h(label,obs)),
+        content = interpretation(block(f"要素番号 {number:02d} · "+SCOPE_LABELS[el["scope"]],*crops,h(label,obs)),
                                  el["nuance"],el["application"],el["constraints"],el.get("limitations",[]))
         out[genre].append((el["name"], [], content))
     return out

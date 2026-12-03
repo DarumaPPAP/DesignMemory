@@ -97,6 +97,9 @@ class AnalysisTest(unittest.TestCase):
         self.assertIn("## 全体構成", layout)
         self.assertIn("### Layout Map", layout)
         self.assertIn("### Wireframe", layout)
+        lookup=select(self.root,self.folder.parent.name,self.folder.name,"layout",query="全体構成",run=2,detail=True,device="pc")
+        self.assertEqual(lookup["status"],"OK")
+        self.assertIn("### Layout Map",lookup["matches"][0]["markdown"])
         self.assertIn("## Row", layout)
         self.assertIn("### 領域間の関係", layout)
         self.assertIn("## Panel", ui)
@@ -375,6 +378,8 @@ class AnalysisTest(unittest.TestCase):
         self.assertIn('<a name="run-1"></a>',text)
         self.assertIn("[Panel](#run-1-item-1)",text)
         self.assertIn("flat blue",text)
+        self.assertIn("要素番号 01",text)
+        self.assertIn("[Element Map 01]",text)
         self.assertNotIn("## Run ",text)
         # Portal links are part of the canonical projection contract.
         original = self.resource_path.read_bytes()
@@ -491,6 +496,9 @@ class AnalysisTest(unittest.TestCase):
         self.append_temporal(clip,m)
         current=read_md(self.analysis_path)[0]["runs"]
         self.assertEqual(current[1]["media"],current[2]["media"])
+        _, portal=read_md(self.resource_path)
+        self.assertIn("### 録画・Motion",portal)
+        self.assertEqual(portal.count("]("+current[1]["media"]["path"]+")"),1)
         self.assertEqual(len(list((self.folder/"assets").glob("*.mp4"))),1)
         self.data["model"]="static after dynamic"
         self.run_append()
