@@ -250,7 +250,12 @@ def page_analysis_section(folder, names, index_name=None, meta=None):
     if recordings:
         body += ["","### 録画・Motion",""]
         for path,(n,duration) in recordings.items():
-            body.append(f"- [元録画]({path}) · {duration} ms · [Run {n}]({index_name}#run-{n})")
+            # genre-v1 has Run headings in the genre files, not the analysis Index.
+            # Preserve its old Index without advertising a nonexistent fragment.
+            target = index_name
+            if meta.get("document_format") == "genre-v2":
+                target += f"#run-{n}"
+            body.append(f"- [元録画]({path}) · {duration} ms · [Run {n}]({target})")
     return "\n".join(body)
 
 

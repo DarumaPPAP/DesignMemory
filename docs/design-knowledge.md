@@ -51,7 +51,7 @@ pc/gakuen-idolmaster/
 
 ## Markdown・Metadata
 
-[テンプレート](../templates/template_ui.md)に従う。タイトルIndexから存在するジャンル資料に各1リンクを設ける。各知識資料の先頭にタイトルIndexへのリンクと対象範囲、H2の技法名、代表画像、H3の「観測した特徴」「抽出した技法（解釈）」「応用方法」「適用上の注意」「根拠」をこの順で置く。旧太字ラベル形式は読み取り互換として検証する。根拠の分析Indexにはgenre-v2のRunアンカー（`#run-N`）も使用できる。具体的な分析への追加リンクは同じ根拠Runのジャンル資料・固定要素アンカー（`#run-N-item-M`）に限定し、存在しないアンカーを拒否する。
+[テンプレート](../templates/template_ui.md)に従う。タイトルIndexから存在するジャンル資料に各1リンクを設ける。各知識資料の先頭にタイトルIndexへのリンクと対象範囲、H2の技法名、代表画像、H3の「観測した特徴」「抽出した技法（解釈）」「応用方法」「適用上の注意」「根拠」をこの順で置く。旧太字ラベル形式は読み取り互換として検証する。根拠の分析Indexにはgenre-v2のRunアンカー（`#run-N`）も使用できる。具体的な分析への追加リンクは同じ根拠Runのジャンル資料・固定要素アンカー（`#run-N-item-M`）に限定し、存在しないアンカーを拒否する。根拠リンクの許可範囲は技法ごとに判定し、他の技法だけが参照するRun・素材を根拠として流用しない。
 
 文末の閉じたMetadataはschema_version:2、kind:design-knowledge、source_id（親のUUID）、genre、title、items。登録資産数に含めない。itemsの各レコードは id（タイトル内全ジャンルで一意な安定小文字slug）、name（節見出し）、scope（page / cross-page）、evidence（配列）。evidenceは page（同タイトルのページslug）、resource_id、run_id、path（ページ相対の分析派生PNG）、sha256。元分析のRunに属する実画像を参照する。scopeは根拠ページ数による分類であり、タイトル全体への普遍化を意味しない。分析履歴はページ側に保持し、知識資料に複製しない。
 

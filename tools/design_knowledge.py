@@ -54,8 +54,12 @@ def validate_source(source, sd):
         parts = re.split(r"(?m)(?=^## )", body)
         require(len(parts) == len(items)+1 and f"]({nav_name(source)})" in parts[0],
                 "design knowledge item headings/index mismatch")
-        allowed = {nav_name(source)} | existing
+        shared_links = {nav_name(source)} | existing
+        for link in re.findall(r"\]\(([^)\n]+)\)",parts[0]):
+            require(link in shared_links and (source/link).is_file() and not (source/link).is_symlink(),
+                    "unknown/broken design knowledge link: "+link)
         for item, section in zip(items,parts[1:]):
+            allowed = set(shared_links)
             require(isinstance(item,dict) and set(item)=={"id","name","scope","evidence"},
                     "invalid design knowledge item")
             key,name=item["id"],item["name"]
@@ -133,10 +137,15 @@ def validate_source(source, sd):
                 allowed.update(index_links | {image_link})
                 # Optional direct links must resolve to the referenced Run and a real section.
                 if record.get("document_format") in ("genre-v1","genre-v2"):
-                    from analysis_projection import primary_genre
+                    from analysis_projection import primary_genre, split_run
                     from visual_analysis_format import sections_for_run, item_anchor
+                    from dynamic_analysis import render_run
                     overrides=record.get("genre_overrides",{}).get(run["run_id"],{})
-                    sections=sections_for_run(run,overrides,primary_genre)
+                    if record["document_format"]=="genre-v1":
+                        sections=(render_run(run) if run.get("analysis_version")==4
+                                  else split_run(run,n,overrides)[0])
+                    else:
+                        sections=sections_for_run(run,overrides,primary_genre)
                     for g, entries in sections.items():
                         if not entries:
                             continue
@@ -155,9 +164,9 @@ def validate_source(source, sd):
             require(representative, "technique needs a representative image")
             require(item["scope"]==("cross-page" if len(pages)>1 else "page"),
                     "technique scope does not match evidence pages")
+            for link in section_links:
+                target = source/link.split("#",1)[0]
+                require(link in allowed and target.is_file() and not target.is_symlink(),
+                        "unknown/broken design knowledge link: "+link)
             count+=1
-        for link in re.findall(r"\]\(([^)\n]+)\)",body):
-            target = source/link.split("#",1)[0]
-            require(link in allowed and target.is_file() and not target.is_symlink(),
-                    "unknown/broken design knowledge link: "+link)
     return count

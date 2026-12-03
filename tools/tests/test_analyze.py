@@ -430,6 +430,67 @@ class AnalysisTest(unittest.TestCase):
         self.assertNotIn("flat blue",detail)
         self.assertNotIn("## Panel",detail)
 
+    def test_legacy_recording_portal_does_not_emit_broken_index_anchor(self):
+        from analysis_projection import project_documents
+        from markdown_format import md_bytes, render_source
+        clip, manifest = self.temporal_fixture(audio=False)
+        self.append_temporal(clip,manifest)
+        meta,_ = read_md(self.analysis_path)
+        meta["document_format"] = "genre-v1"
+        body,docs=project_documents(self.folder,meta,"")
+        self.analysis_path.write_bytes(md_bytes(meta,body))
+        for name,data in docs.items():
+            (self.folder/name).write_bytes(data)
+        source=self.folder.parent
+        idx=source/nav_name(source)
+        sd,sb=read_md(idx)
+        idx.write_bytes(md_bytes(sd,render_source(sd,source,[(self.folder,self.resource)],sb)))
+        validate_all(self.root)
+        register(self.root,self.capture/"manifest.json",True)
+        _,portal=read_md(self.resource_path)
+        self.assertIn("### 録画・Motion",portal)
+        self.assertIn("[Run 1]("+self.analysis_path.name+")",portal)
+        self.assertNotIn(self.analysis_path.name+"#run-1",portal)
+        self.assertEqual(validate_all(self.root)["runs"],1)
+
+    def test_distill_links_are_scoped_to_each_technique(self):
+        from markdown_format import md_bytes
+        from design_knowledge import validate_source
+        first=self.run_append()
+        self.data["model"]="second model"
+        second=self.run_append()
+        source=self.folder.parent
+        index=source/nav_name(source)
+        sd,body=read_md(index)
+        doc=source/(source.name+"_layout.md")
+        meta={"schema_version":2,"kind":"design-knowledge","source_id":sd["id"],
+              "genre":"layout","title":sd["title"]+" — Layout","items":[]}
+        content=["# "+meta["title"],"[Title]("+index.name+")"]
+        for n,result in enumerate((first,second),1):
+            d=next(r for r in result["derived"] if r["kind"]=="wireframe")
+            name="Technique "+str(n)
+            img=self.folder.name+"/"+d["path"]
+            analysis=self.folder.name+"/"+self.analysis_path.name+f"#run-{n}"
+            direct=self.folder.name+"/"+page_genre_name(self.folder,"layout")+f"#run-{n}-item-1"
+            meta["items"].append({"id":f"technique-{n}","name":name,"scope":"page",
+                "evidence":[{"page":self.folder.name,"resource_id":self.resource["id"],
+                             "run_id":result["run_id"],"path":d["path"],"sha256":d["sha256"]}]})
+            content.extend(["## "+name,"![Image]("+img+")"])
+            for label in ("観測した特徴","抽出した技法（解釈）","応用方法","適用上の注意"):
+                content.extend(["### "+label,"Fixture."])
+            content.extend(["### 根拠","[Analysis]("+analysis+") / [Image]("+img+") / [Direct]("+direct+")"])
+        valid="\n\n".join(content)+"\n"
+        doc.write_bytes(md_bytes(meta,valid))
+        index.write_bytes(md_bytes(sd,body+"\n## デザイン知識\n\n[Layout]("+doc.name+")\n"))
+        self.assertEqual(validate_source(source,sd),2)
+        # Both targets exist, but technique 2 may not borrow technique 1's Run.
+        bad=valid.replace("#run-2-item-1","#run-1-item-1")
+        doc.write_bytes(md_bytes(meta,bad))
+        with self.assertRaisesRegex(ValueError,"unknown/broken design knowledge link"):
+            validate_source(source,sd)
+        doc.write_bytes(md_bytes(meta,valid))
+        self.assertEqual(validate_all(self.root)["runs"],2)
+
     def test_invalid_primary_genre(self):
         self.data["elements"][0]["genre"] = "motion"
         with self.assertRaisesRegex(ValueError,"primary analysis genre"):
