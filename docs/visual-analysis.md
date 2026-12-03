@@ -35,7 +35,7 @@ library/references/web/<device>/<source>/<page>/
 
 案3・小文字・1ページ1分析Indexを維持し、内容が存在するジャンル資料のみ生成する。元画像と登録Metadata・本人評価は不変。派生PNGは分析Runに帰属し、登録Assetsとは別に管理。CLIが元画像のピクセルと宣言された領域から生成し、source_path/source_sha256、box（Cropのみ）、evidence_id、element_id（Cropのみ）、path/sha256を記録。番号は各Run内の要素順。ファイル名はRun番号で過去画像との衝突を防ぐ。画像生成AIは使用しない。
 
-Metadataのkindはanalysis、resource_idは既存UUID、runsは時系列の分析記録。新規静的Runはanalysis_version:3、recipe_version:3、element_manifest（layoutを含む）、derivedに再現可能な情報を持つ。v2/recipe_version:1の過去Runと描画方式は変更しない。Layout MapとWireframeはregion配列、原画像Hashを保持する。対象端末の画像だけを分析する。PC/Mobile比較は別々のRunを参照し、単一Runに混在させない。過去Runは削除しない。旧v1本文は分析Indexの閉じたdetailsに保持。v2/v3本文はジャンル別に全Runを最新順で生成し、Indexから直接該当Runへリンクする。旧単一Markdownは移行前の読み取り互換のみ。Run UUIDは新形式の見出しに出さない。
+Metadataのkindはanalysis、resource_idは既存UUID、runsは時系列の分析記録。新規静的Runはanalysis_version:3、recipe_version:4、element_manifest（layoutを含む）、derivedに再現可能な情報を持つ。v2/recipe_version:1の過去Runと描画方式は変更しない。Layout MapとWireframeはregion配列、原画像Hashを保持する。対象端末の画像だけを分析する。PC/Mobile比較は別々のRunを参照し、単一Runに混在させない。過去Runは削除しない。旧v1本文は分析Indexの閉じたdetailsに保持。v2/v3本文はジャンル別に全Runを最新順で生成し、Indexから直接該当Runへリンクする。旧単一Markdownは移行前の読み取り互換のみ。Run UUIDは新形式の見出しに出さない。
 
 ## 検証
 
@@ -59,7 +59,7 @@ Validatorは生成本文・ジャンルの所属とRun ID、Indexのリンクと
 
 ## 取得世代と選択的な参照
 
-タイトルIndexはページ×ジャンルごとに、最新取得のみ／新旧混在／過去取得／取得世代不明のRunを直接リンクする。最新取得は登録済みセットであり、ライブサイトの現在状態を保証しない。代表要素は最新取得を優先し、同じ世代内では反復の少ない観測済み名称を優先する。検索CLIは全要素名を対象とし、指定Runだけを返せる。新規描画recipe 3では右側番号を対応領域の中心付近に分散し、既存recipe 1/2のピクセル検証は維持する。既存PNGの再描画は行わない。
+タイトルIndexはページ×ジャンルごとに、最新取得のみ／新旧混在／過去取得／取得世代不明のRunを直接リンクする。最新取得は登録済みセットであり、ライブサイトの現在状態を保証しない。代表要素は最新取得を優先し、同じ世代内では反復の少ない観測済み名称を優先する。検索CLIは全要素名を対象とし、指定Runだけを返せる。新規描画recipe 4はMap・Wireframeの元画像プレビューを最大960×1600px（番号用の右側railを除く）に等比縮小し、縮小後に番号を描画する。元座標・元PNG・原寸Cropを保持し、PNGは可逆圧縮。主根拠のMap/Wireframeのみ本文に展開し、その他は直接リンク。Macroと完全一致するMesoの4記述は参照に置き換え、要素検索で必要なら正本から展開する。旧recipe 1/2/3のピクセル検証と書式は維持。既存PNGの再描画は行わない。
 
 ## 動的Run
 

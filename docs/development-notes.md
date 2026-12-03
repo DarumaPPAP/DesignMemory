@@ -41,3 +41,7 @@ PR #21をMerge（基点 `a4ee2799e078cfc9ec15c07997dfe6efc1f4e057ec415ee501c7cf1
 ## 2026-12-03 — Capture品質改善
 
 PR #23で読み込み途中、Mobile幅不一致、Cookie案内を検出。取得時Gate・端末プロファイル・表示安定待機・限定再試行を追加。既存Manifest/Metadata/資料構造・画像枚数上限を維持。当初はCookieの不明な同意を操作しなかった。ユーザー承認により、専用一時コンテキストでのCookie自動同意（拒否・必須Cookie優先）に変更。既存cookieにacceptedを追加し、目視承認は必須。実サイトの再検証結果は実施した範囲のみPRに記録する。
+
+## 2026-12-03 — 静的分析の実運用改善
+
+Zenlessの正式登録・静的分析で発見したネイティブFull Pageの状態差、縦長図の番号、Layout表示量、派生PNG容量を改善。取得時のDetail照合を追加し、不一致Full Pageのみ除外。新規v3静的Runはrecipe 4。縮小プレビュー・原寸Crop・可逆PNG、完全同一のMacro/Meso記述の表示重複除去。旧Run・元PNG・登録Metadata・保存構造・Manifest項目は変更しない。Token実測は別途。
