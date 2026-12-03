@@ -1,0 +1,41 @@
+name: Native recorder scroll speed comparison
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/native-scroll-speed.yml','tools/native-scroll-speed.py']
+permissions:
+  contents: read
+jobs:
+  capture:
+    if: github.head_ref == 'test/native-scroll-speed-comparison'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: command -v ffmpeg && command -v ffprobe && command -v xvfb-run || (sudo apt-get update && sudo apt-get install -y ffmpeg xvfb)
+      - name: Capture four scroll speeds
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/native-speed"
+          mkdir -p "$out"
+          failed=0
+          for speed in 480 1440 960 2160; do
+            dir="$out/speed-$speed"
+            mkdir -p "$dir"
+            xvfb-run -a -s "-screen 0 1600x1100x24 -nolisten tcp" timeout 90 python tools/native-scroll-speed.py "$dir" gesture 60 measure native "$speed" || failed=1
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-scroll-speed
+          path: ${{ runner.temp }}/native-speed/
+          retention-days: 2

@@ -1,0 +1,273 @@
+"""One-off real page capture; no library writes, no audio or persistent storage."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+import hashlib
+import base64
+import statistics
+import math
+import re
+from PIL import ImageDraw
+import io
+from PIL import Image, ImageChops, ImageStat
+from datetime import datetime,timezone
+from urllib.parse import urlsplit
+
+from playwright.sync_api import sync_playwright
+from capture_web import public_network
+from capture_quality import VIEWPORT, context_options, wait_ready, NoticeSession, probe, known_blocker
+from designmemory import public_url
+from dynamic_analysis import inspect, sample_frames
+
+url="https://zenless.hoyoverse.com/ja-jp/main"
+out=Path(sys.argv[1])
+mode=sys.argv[2]
+fps=int(sys.argv[3])
+measure=sys.argv[4]=="measure"
+assert mode=="gesture" and fps in (0,30,60,120)
+codec=sys.argv[5]
+assert codec in ("baseline","x11","native")
+assert (fps==0)==(codec=="baseline")
+assert measure
+speed=int(sys.argv[6])
+assert codec=="native" and fps==60 and speed in (480,960,1440,2160)
+out.mkdir(exist_ok=True)
+report={"url":url,"device":"desktop","viewport":VIEWPORT["pc"],
+        "method":"headed Chromium kiosk under Xvfb, FFmpeg x11grab; no audio",
+        "actions":[],"capture_started":None,"errors":[], "mode":mode,"fps_requested":fps,"measure":measure,"codec":codec,"target_seconds":7,"speed_px_s":speed}
+def save():
+    (out/"capture.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+def stamp():
+    return datetime.now(timezone.utc).isoformat()
+rec=None
+native_active=False
+cdp=None
+MAX_BYTES=20*1024*1024
+def start_native(cdp,fps):
+    return cdp.send("Page.startScreenRecording",{"audio":False,"maxWidth":1440,"maxHeight":900,"frameRate":fps,"captureArea":"target"})
+def stop_native(cdp,dest):
+    t=time.monotonic()
+    handle=cdp.send("Page.stopScreenRecording")["stream"]
+    finalize=(time.monotonic()-t)*1000
+    count=0
+    tmp=dest.with_suffix(".partial")
+    try:
+        with tmp.open("xb") as f:
+            while True:
+                chunk=cdp.send("IO.read",{"handle":handle,"size":262144})
+                data=base64.b64decode(chunk["data"],validate=True) if chunk.get("base64Encoded") else chunk["data"].encode("utf8")
+                count+=len(data)
+                if count>MAX_BYTES:raise ValueError("recording exceeds existing 20 MiB budget")
+                f.write(data)
+                if chunk.get("eof"):break
+                if not data:raise ValueError("empty non-EOF stream chunk")
+        assert count>0
+        tmp.rename(dest)
+    finally:
+        cdp.send("IO.close",{"handle":handle})
+        if tmp.exists():tmp.unlink()
+    return {"finalize_ms":finalize,"drain_ms":(time.monotonic()-t)*1000-finalize,"bytes":count}
+try:
+    public_network(url)
+    with sync_playwright() as p:
+        browser=p.chromium.launch(headless=False,args=["--kiosk","--window-position=0,0","--window-size=1448,985","--mute-audio"])
+        ctx=browser.new_context(**context_options(p,"pc"))
+        allowed={}
+        def route(route):
+            try:
+                host=urlsplit(route.request.url).netloc
+                if host not in allowed:
+                    allowed[host]=public_network(route.request.url)
+                route.continue_()
+            except Exception:
+                route.abort()
+        ctx.route("http://**/*",route)
+        ctx.route("https://**/*",route)
+        page=ctx.new_page()
+        response=page.goto(url,wait_until="domcontentloaded",timeout=30000)
+        assert response and response.ok
+        notice=NoticeSession("auto")
+        wait_ready(page,VIEWPORT["pc"],url,public_url,initial=True,notices=notice,timeout=30)
+        assert public_url(page.url)==url
+        report["cookie_operation"]=notice.cookie
+        report["promotion_dismissed"]=notice.promotion
+        report["initial_geometry"]=probe(page)["geometry"]
+        report["browser_version"]=browser.version
+        report["method"]="CDP compositor recording" if codec=="native" else "X11 H.264" if codec=="x11" else "no recording"
+        report["browser_executable"]=p.chromium.executable_path
+        # Browser must occupy screen and viewport; no other desktop content.
+        report["window"]=page.evaluate("() => ({innerWidth,innerHeight,outerWidth,outerHeight,screenX,screenY,screenWidth:screen.width,screenHeight:screen.height})")
+        page.screenshot(path=out/"before.png",scale="css")
+        # Native capture targets the tab, no desktop crop or x11grab needed.
+        reference=Image.open(out/"before.png").convert("RGB")
+        assert reference.size==(1440,900)
+        def compare(a,b,box):
+            aa=a.crop(box).resize((240,80),Image.Resampling.BOX)
+            bb=b.crop(box).resize((240,80),Image.Resampling.BOX)
+            return sum(ImageStat.Stat(ImageChops.difference(aa,bb)).mean)/3
+        report["ffmpeg"]=subprocess.check_output(["ffmpeg","-version"],text=True).splitlines()[0]
+        report["ffprobe"]=subprocess.check_output(["ffprobe","-version"],text=True).splitlines()[0]
+        # A single browser-native gesture request instead of host-side wheel steps.
+        # smooth-control is deliberately programmatic, never a normal-input candidate.
+        cdp=ctx.new_cdp_session(page)
+        page.mouse.move(720,450)
+        if measure:
+            page.evaluate("""() => {
+              const rows=[]; let active=true;
+              const tick=(t)=>{if(!active)return; rows.push([t,scrollY]); requestAnimationFrame(tick)};
+              requestAnimationFrame(tick);
+              window.__dmBenchmark={rows,stop:()=>{active=false}};
+            }""")
+        def btime():
+            return page.evaluate("() => performance.now()")
+        clip=out/"recording.mp4"
+        report["capture_started"]=stamp()
+        t0=time.monotonic()
+        report["launch_epoch_us"]=time.time_ns()//1000
+        log=(out/"ffmpeg.log").open("w")
+        if codec=="native":
+            report["native_start"]=start_native(cdp,fps)
+            native_active=True
+        elif codec=="x11":
+            rec=subprocess.Popen(["ffmpeg","-hide_banner","-loglevel","warning","-y","-f","x11grab",
+                                  "-framerate",str(fps),"-video_size","1440x900","-draw_mouse","0",
+                                  "-i",display,"-an","-c:v","libx264","-preset","ultrafast","-tune","zerolatency",
+                                  "-crf","23","-bf","0","-pix_fmt","yuv420p","-threads","2",
+                                  "-enc_time_base","1:1000","-fps_mode","passthrough","-t","7",str(clip)],
+                                 stdin=subprocess.DEVNULL,stdout=log,stderr=log)
+        # Time origin is after the native start response; not synchronized with video PTS.
+        t0=time.monotonic()
+        def until(sec):
+            while time.monotonic()-t0<sec:
+                page.wait_for_timeout(min(100,max(1,(sec-(time.monotonic()-t0))*1000)))
+        def scroll(label,direction,at):
+            until(at)
+            before=page.evaluate("() => ({t:performance.now(),y:scrollY})")
+            begin=time.monotonic()-t0
+            if mode=="gesture":
+                cdp.send("Input.synthesizeScrollGesture",{"x":720,"y":450,"yDistance":-direction*720,
+                          "speed":speed,"gestureSourceType":"mouse","preventFling":True})
+            else:
+                page.evaluate("(dy)=>window.scrollBy({top:dy,behavior:'smooth'})",direction*720)
+            finish=time.monotonic()-t0
+            after=page.evaluate("() => ({t:performance.now(),y:scrollY})")
+            until(at+2.4)
+            settled=page.evaluate("() => ({t:performance.now(),y:scrollY})")
+            report["actions"].append({"id":label,"before":before,"after":after,"settled":settled,
+                 "host_begin_ms":begin*1000,"host_end_ms":finish*1000})
+        scroll("down",1,0.8)
+        scroll("up",-1,3.7)
+        until(7.0)
+        if native_active:
+            report["native_stop"]=stop_native(cdp,clip)
+            native_active=False
+            save()
+        if measure:
+            report["raf"]=page.evaluate("() => {window.__dmBenchmark.stop();return window.__dmBenchmark.rows}")
+        report["end_url"]=public_url(page.url)
+        report["final_geometry"]=probe(page)["geometry"]
+        assert report["end_url"]==url
+        assert not known_blocker(probe(page))
+        if rec:
+            while rec.poll() is None and time.monotonic()-t0<25:
+                page.wait_for_timeout(100)
+            assert rec.poll()==0,"recording did not exit successfully"
+        log.close()
+        ctx.close()
+        browser.close()
+    def percentile(xs,q):
+        if not xs:return None
+        a=sorted(xs);return a[min(len(a)-1,math.ceil(len(a)*q)-1)]
+    report["metrics"]=[]
+    for a in report["actions"]:
+        direction=1 if a["id"]=="down" else -1
+        y0=a["before"]["y"]; t0=a["before"]["t"]
+        pts=[(t-t0,direction*(y-y0)) for t,y in report.get("raf",[])
+             if t0<=t<=a["settled"]["t"]]
+        jumps=[abs(y-b[1]) for b,(t,y) in zip([(0,0)]+pts,pts)]
+        gaps=[b[0]-a[0] for a,b in zip(pts,pts[1:])]
+        actual=direction*(a["settled"]["y"]-y0)
+        threshold=lambda q:next((round(t,3) for t,y in pts if y>=720*q),None)
+        moving=[(t,y) for t,y in pts if 0<y<720]
+        t10,t90,t95=threshold(.1),threshold(.9),threshold(.95)
+        report["metrics"].append({"direction":a["id"],"actual_travel_px":actual,
+          "t10_ms":t10,"t90_ms":t90,"t95_ms":t95,
+          "t10_to_90_ms":None if t10 is None or t90 is None else round(t90-t10,3),
+          "max_observed_step_px":max(jumps,default=None),
+          "distinct_intermediate_y":len({y for t,y in moving}) if measure else None,
+          "raf_gap_median_ms":statistics.median(gaps) if gaps else None,
+          "raf_gap_p95_ms":percentile(gaps,.95),"raf_gap_max_ms":max(gaps,default=None),
+          "host_call_ms":a["host_end_ms"]-a["host_begin_ms"]})
+    if fps:
+        report["sha256"]=hashlib.sha256(clip.read_bytes()).hexdigest()
+        report["stream_info"]=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(clip)]))
+        stream=next(x for x in report["stream_info"]["streams"] if x["codec_type"]=="video")
+        assert (stream["width"],stream["height"])==(1440,900),"viewport dimensions mismatch"
+        report["bytes"]=clip.stat().st_size
+        raw_probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0",
+                 "-show_frames","-show_entries","frame=best_effort_timestamp_time","-of","json",str(clip)],timeout=60))
+        times=[round(float(f["best_effort_timestamp_time"])*1000,3) for f in raw_probe["frames"]]
+        gaps=[b-a for a,b in zip(times,times[1:])]
+        assert len(times)>1
+        report["video_metrics"]={"frames":len(times),"effective_fps":(len(times)-1)*1000/(times[-1]-times[0]),
+              "pts_gap_median_ms":statistics.median(gaps),"pts_gap_p95_ms":percentile(gaps,.95),
+              "pts_gap_max_ms":max(gaps),"nonincreasing_pts":sum(g<=0 for g in gaps),
+              "gaps_over_1_5_nominal":sum(g>1500/fps for g in gaps),
+              "expected_frames":fps*7}
+        try:
+            info=inspect(clip)
+            report["media"]={k:v for k,v in info.items() if k!="times_ms"}
+            report["validator"]="PASS"
+        except Exception as exc:
+            report["validator"]="FAIL"
+            report["validation_error"]=str(exc)
+            info=None
+        # Diagnostic decoded frames even if the official timestamp gate rejected.
+        raw=subprocess.check_output(["ffmpeg","-v","error","-threads","2","-i",str(clip),"-vf","scale=160:100:flags=area",
+              "-pix_fmt","rgb24","-fps_mode","passthrough","-f","rawvideo","-"],timeout=90)
+        frames=[raw[i:i+48000] for i in range(0,len(raw),48000)]
+        assert len(frames)==len(times)
+        diffs=[sum(abs(x-y) for x,y in zip(a,b))/48000 for a,b in zip(frames,frames[1:])]
+        report["video_metrics"].update({"exact_duplicate_reduced_frames":sum(a==b for a,b in zip(frames,frames[1:])),
+             "rgb_mae_max":max(diffs),"rgb_mae_p95":percentile(diffs,.95)})
+        # Movement window uses host launch-relative approximate times; no PTS synchronization claim.
+        for a in report["actions"]:
+            low,high=a["host_begin_ms"],a["host_end_ms"]
+            within=[d for i,d in enumerate(diffs) if low<=times[i]-times[0]<=high]
+            a["approx_video_change_frames"]=sum(d>=1 for d in within)
+            a["approx_video_interval_frames"]=len(within)
+        if info:
+            wanted=[0,800,1000,1250,1500,1800,2200,2800,3700,4200,5000,6500]
+            indices=sorted({min(range(len(times)),key=lambda i:abs(times[i]-times[0]-ms)) for ms in wanted})
+            decoded=sample_frames(clip,indices,info)
+            sheet=Image.new("RGB",(1440,249*3),"#202020")
+            draw=ImageDraw.Draw(sheet)
+            for i,(n,data) in enumerate(decoded.items()):
+                im=Image.open(io.BytesIO(data)).convert("RGB")
+                if i==0:
+                    report["recorded_header_mae"]=compare(reference,im,(0,0,1440,55))
+                    report["recorded_full_mae"]=compare(reference,im,(0,0,1440,900))
+                x=(i%4)*360;y=(i//4)*249
+                sheet.paste(im.resize((360,225),Image.Resampling.LANCZOS),(x,y+24))
+                draw.text((x+5,y+5),f"{speed} px/s | {info['times_ms'][n]} ms | frame {n}",fill="white")
+            sheet.save(out/"contact.jpg",quality=90)
+            report["samples"]=[{"frame":n,"ms":info["times_ms"][n]} for n in indices]
+            assert report["recorded_header_mae"]<15 and report["recorded_full_mae"]<20,"recording viewport mismatch"
+    save()
+    print(json.dumps({k:v for k,v in report.items() if k!="raf"},ensure_ascii=False,indent=2),flush=True)
+except Exception as exc:
+    report["errors"].append(str(exc))
+    save()
+    raise
+finally:
+    if native_active and cdp is not None:
+        try:
+            h=cdp.send("Page.stopScreenRecording").get("stream")
+            if h:cdp.send("IO.close",{"handle":h})
+        except Exception:pass
+    if rec is not None and rec.poll() is None:
+        rec.terminate()
+        rec.wait(timeout=10)
