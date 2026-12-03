@@ -4,8 +4,9 @@ import io
 import re
 from PIL import Image, ImageChops, ImageDraw
 
-from markdown_format import analysis_name, read_md, visible
+from markdown_format import analysis_file, read_md, visible, GENRES
 from visual_layout import validate_layout, layout_recipes, render_layout, render_groups
+from dynamic_analysis import verify as verify_dynamic
 
 ASPECTS = {"layout", "ui", "shape", "color", "texture", "surface", "typography",
            "decoration", "depth", "lighting", "imagery", "composition", "identity"}
@@ -86,12 +87,15 @@ def validate_manifest(folder, resource, manifest):
     require(texts(manifest.get("keywords", [])), "invalid keywords")
     require(manifest.get("responsive") is None or text(manifest["responsive"]), "invalid comparison")
     if manifest.get("responsive"):
+        require(not resource.get("device"), "cross-device comparison is not a single-device Run")
         require({"desktop", "mobile"} <= {v[2] for v in images.values()},
                 "responsive comparison needs Desktop and Mobile evidence")
     used, names = set(), set()
     for el in elements:
         require(isinstance(el, dict) and set(el) <= {"id", "name", "scope", "regions",
-                "features", "nuance", "application", "constraints", "limitations"}, "invalid element fields")
+                "features", "nuance", "application", "constraints", "limitations", "genre"}, "invalid element fields")
+        require("genre" not in el or (manifest["analysis_version"] == 3 and el["genre"] in GENRES),
+                "invalid primary analysis genre")
         key = el.get("id")
         require(isinstance(key, str) and SLUG.fullmatch(key) and len(key) <= 48
                 and key not in names, "invalid/duplicate element slug")
@@ -153,7 +157,7 @@ def png_bytes(image):
     return out.getvalue()
 
 
-def recipes(manifest, images, run_number):
+def recipes(manifest, images, run_number, recipe_version=None):
     """Yield deterministic name, provenance and RGB pixel data (crop never modified)."""
     prefix = f"assets/analysis-r{run_number:02d}-"
     elements = manifest["elements"]
@@ -192,12 +196,12 @@ def recipes(manifest, images, run_number):
         yield {"kind":"map","path":prefix+eid+"-map.png","evidence_id":eid,
                "source_path":e["path"],"source_sha256":e["sha256"]}, annotated
     if manifest["analysis_version"] == 3:
-        yield from layout_recipes(manifest, images, run_number)
+        yield from layout_recipes(manifest, images, run_number, recipe_version=recipe_version or 2)
 
 
-def generate(manifest, images, run_number):
+def generate(manifest, images, run_number, recipe_version=None):
     records, writes = [], {}
-    for record, image in recipes(manifest, images, run_number):
+    for record, image in recipes(manifest, images, run_number, recipe_version):
         data = png_bytes(image)
         record["sha256"] = sha(data)
         records.append(record)
@@ -207,7 +211,7 @@ def generate(manifest, images, run_number):
 
 def derived_paths(folder, resource):
     """Registration validator: allow only owned, hashed, flat derived files."""
-    path = folder / analysis_name(folder)
+    path = analysis_file(folder)
     if not path.exists() and not path.is_symlink():
         return set()
     require(path.is_file() and not path.is_symlink(), "invalid analysis file")
@@ -218,12 +222,27 @@ def derived_paths(folder, resource):
     runs = data.get("runs")
     require(isinstance(runs,list) and runs, "invalid analysis runs")
     paths = set()
-    for run in runs:
+    recording_owners = {}
+    for number,run in enumerate(runs,1):
         require(isinstance(run,dict), "invalid analysis run")
+        if run.get("analysis_version")==4:
+            require(run.get("recipe_version")==1,"unknown dynamic recipe")
+            owned=verify_dynamic(folder,resource,run,number)
+            media=run["media"]["path"]
+            prior=recording_owners.get(media)
+            if prior is None:
+                require(media.startswith(f"assets/analysis-r{number:02d}-recording."),"recording owner mismatch")
+                recording_owners[media]=run["media"]["sha256"]
+            else:
+                require(prior==run["media"]["sha256"],"reused recording hash mismatch")
+                owned.remove(media)
+            require(not owned.intersection(paths) and not owned.intersection(originals),"duplicate dynamic asset")
+            paths.update(owned)
+            continue
         if run.get("analysis_version") is None:
             require("derived" not in run and "element_manifest" not in run, "legacy run has derived data")
             continue
-        require((run.get("analysis_version"), run.get("recipe_version")) in ((2,1),(3,2)),
+        require((run.get("analysis_version"), run.get("recipe_version")) in ((2,1),(3,2),(3,3)),
                 "unknown analysis/recipe version")
         records = run.get("derived")
         require(isinstance(records,list) and records, "missing derived assets")
@@ -245,7 +264,7 @@ def verify_run(folder, resource, run, number):
     manifest=run.get("element_manifest")
     images=validate_manifest(folder,resource,manifest)
     records=run["derived"]
-    expected=list(recipes(manifest,images,number))
+    expected=list(recipes(manifest,images,number,run['recipe_version']))
     require(len(records)==len(expected), "derived count mismatch")
     for actual,(recipe,pixels) in zip(records,expected):
         require({k:v for k,v in actual.items() if k!="sha256"}==recipe, "derived recipe mismatch")

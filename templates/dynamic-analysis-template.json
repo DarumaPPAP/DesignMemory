@@ -1,0 +1,66 @@
+{
+  "analysis_version": 4,
+  "resource_id": "REPLACE_WITH_REGISTERED_UUID",
+  "source_commit": "REPLACE_WITH_FIXED_SHA",
+  "analyst": "REPLACE",
+  "model": null,
+  "capture": {
+    "sha256": "REPLACE_WITH_CLIP_SHA256",
+    "url": "https://example.com/",
+    "captured_at": "2026-12-02T00:00:00Z",
+    "device": "desktop",
+    "method": "REPLACE_WITH_RECORDING_METHOD",
+    "review": {
+      "state": "normal",
+      "cookie": "absent",
+      "overlay": "absent",
+      "note": "REPLACE_WITH_ACTUAL_REVIEW"
+    },
+    "audio_reviewed": false,
+    "end_url": null,
+    "playback_reviewed": false
+  },
+  "samples": [
+    0,
+    10,
+    20
+  ],
+  "actions": [
+    {
+      "id": "open",
+      "ms": 0,
+      "action": "REPLACE_WITH_OBSERVED_ACTION",
+      "target": "REPLACE_WITH_TARGET",
+      "basis": "visible"
+    }
+  ],
+  "elements": [
+    {
+      "id": "ui-transition",
+      "name": "REPLACE_WITH_OBSERVED_ELEMENT",
+      "genre": "ui",
+      "trigger": "open",
+      "states": [
+        {
+          "frame": 0,
+          "observation": "REPLACE_WITH_OBSERVATION"
+        },
+        {
+          "frame": 10,
+          "observation": "REPLACE_WITH_OBSERVATION"
+        },
+        {
+          "frame": 20,
+          "observation": "REPLACE_WITH_OBSERVATION"
+        }
+      ],
+      "audio_observation": null,
+      "interpretation": "REPLACE_WITH_HYPOTHESIS",
+      "application": "REPLACE_WITH_TECHNIQUE",
+      "constraints": "REPLACE_WITH_CONSTRAINTS"
+    }
+  ],
+  "limitations": [
+    "REPLACE_WITH_UNOBSERVED_SCOPE"
+  ]
+}

@@ -23,9 +23,6 @@ desktop.ini
 # Dependencies
 node_modules/
 
-# Generated search artifacts only
-/indexes/generated/
-
 # Keep library assets, Markdown, analysis and preference data tracked.
 
 # Python local artifacts

@@ -13,10 +13,13 @@ import ipaddress
 
 from PIL import Image
 from markdown_format import (read_md, md_bytes, nav_name, resource_name, analysis_name,
-                             capture_status, render_page, render_source, render_web, SLUG)
+                             render_page, render_source, render_web, SLUG,
+                             legacy_analysis_name, analysis_file, page_genre_name, GENRES,
+                             analysis_navigation, custom_sections)
 from visual_elements import derived_paths
+from analysis_projection import validate_projection
 from design_knowledge import knowledge_names, validate_source
-from scroll_capture import valid_role, validate_geometry, coverage, resource_status, status_for
+from scroll_capture import valid_role, validate_geometry, coverage, resource_status, status_for, base_role, DEVICE_ROLES
 
 DOMAINS = ("web", "game", "graphics", "video")
 ROLES = {"desktop", "mobile", "desktop-full"}
@@ -131,11 +134,13 @@ def validate(root):
         count += 1
         return d
 
-    def leaf(folder, kind, parent=None, web_origin=None):
+    def leaf(folder, kind, parent=None, web_origin=None, device=None):
         directory(folder)
         require(SLUG.fullmatch(folder.name), f"invalid folder name: {folder}")
-        require({x.name for x in folder.iterdir()} <= {resource_name(folder, kind), "assets", analysis_name(folder, kind)},
-                f"forbidden resource layout: {folder}")
+        allowed = {resource_name(folder, kind), "assets", legacy_analysis_name(folder, kind)}
+        if web_origin:
+            allowed |= {analysis_name(folder), *(page_genre_name(folder, g) for g in GENRES)}
+        require({x.name for x in folder.iterdir()} <= allowed, f"forbidden resource layout: {folder}")
         d = record(folder / resource_name(folder, kind), kind)
         if parent:
             require(d.get("source_id") == parent, f"wrong source_id: {folder}")
@@ -145,8 +150,9 @@ def validate(root):
         require(d.get("favorite") is None or type(d["favorite"]) is bool, f"favorite: {folder}")
         if web_origin:
             u = public_url(d.get("source_url"))
-            require(origin(u) == web_origin and u not in web_pages, f"wrong/duplicate URL: {folder}")
-            web_pages[u] = folder
+            require(d.get("device") == device, f"wrong page device: {folder}")
+            require(origin(u) == web_origin and (device, u) not in web_pages, f"wrong/duplicate URL: {folder}")
+            web_pages[(device, u)] = folder
             require(isinstance(d.get("page_label"), str) and d["page_label"].strip(), f"page_label: {folder}")
             require(string_list(d.get("capture_notes", [])), f"capture_notes: {folder}")
             require(string_list(d.get("requested_urls", [])), f"requested_urls: {folder}")
@@ -168,6 +174,8 @@ def validate(root):
                 timestamp(a["captured_at"])
             hashes.setdefault(digest, []).append(target.relative_to(root).as_posix())
         if web_origin:
+            require(all(valid_role(a.get("role")) and base_role(a["role"]) == DEVICE_ROLES[device]
+                        for a in assets), f"cross-device asset: {folder}")
             reviews = d.get("capture_reviews", {})
             require(isinstance(reviews, dict), "invalid capture_reviews")
             registered = {a["path"]: a["sha256"] for a in assets}
@@ -189,8 +197,9 @@ def validate(root):
                         "invalid latest capture references")
                 batch = [by_path[path] for path in latest]
                 require(len({a["role"] for a in batch})==len(batch), "duplicate latest capture role")
-                require(d.get("scroll_coverage")==coverage(batch,geometry), "scroll coverage mismatch")
+                require(d.get("scroll_coverage")==coverage(batch,geometry,device), "scroll coverage mismatch")
             expected.update(derived_paths(folder, d))
+            validate_projection(folder, d)
         ad = folder / "assets"
         if ad.exists() or ad.is_symlink():
             directory(ad)
@@ -198,14 +207,16 @@ def validate(root):
                     f"unlisted/empty assets: {folder}")
         else:
             require(not expected, f"missing assets: {folder}")
-        if (folder / analysis_name(folder, kind)).exists() or (folder / analysis_name(folder, kind)).is_symlink():
-            regular(folder / analysis_name(folder, kind))
+        if not web_origin:
+            legacy = folder / legacy_analysis_name(folder, kind)
+            if legacy.exists() or legacy.is_symlink():
+                regular(legacy)
         if web_origin:
             require(d.get("capture_status") == resource_status(d), f"capture_status: {folder}")
             require(d.get("capture_status") != "URL_ONLY" or d.get("capture_notes"), f"URL-only reason missing: {folder}")
         return d
 
-    def group(parent, domain):
+    def group(parent, domain, device=None):
         directory(parent)
         regular(parent / nav_name(parent))
         for source in sorted(parent.iterdir()):
@@ -218,17 +229,30 @@ def validate(root):
             w = None
             if domain == "web":
                 w = origin(s.get("source_url"))
-                require(w not in web_sources, f"duplicate site origin: {source}")
-                web_sources[w] = source
+                require(s.get("device") == device, f"wrong source device: {source}")
+                require((device, w) not in web_sources, f"duplicate site origin: {source}")
+                web_sources[(device, w)] = source
             genre_files = knowledge_names(source) if domain == "web" else set()
+            page_records = []
             for page in sorted(source.iterdir()):
                 if page.name != nav_name(source) and page.name not in genre_files:
-                    leaf(page, "creation" if domain == "creation" else "reference", s["id"], w)
+                    record_data = leaf(page, "creation" if domain == "creation" else "reference", s["id"], w, device)
+                    page_records.append((page, record_data))
             if domain == "web":
                 validate_source(source, s)
+                _, index_body = read_md(source/nav_name(source))
+                nav_sections = [s for s in custom_sections(index_body, set()) if s.startswith("## ページ別分析\n")]
+                expected_nav = analysis_navigation(page_records)
+                require(nav_sections == ([expected_nav] if expected_nav else []), "page analysis index mismatch")
 
+    web = refs / "web"
+    children(web, ("web_index.md", *DEVICE_ROLES))
+    regular(web / "web_index.md")
+    for device in DEVICE_ROLES:
+        group(web / device, "web", device)
     for domain in DOMAINS:
-        group(refs / domain, domain)
+        if domain != "web":
+            group(refs / domain, domain)
     group(lib / "creations", "creation")
     knowledge = lib / "knowledge"
     directory(knowledge)
@@ -270,8 +294,10 @@ def register(root, manifest, apply=False, allow_url_only=False):
     errors = m.get("errors", [])
     require(isinstance(assets, list) and string_list(errors), "invalid manifest arrays")
     require(assets or (allow_url_only and errors), "no images; explicit URL-only fallback and reason required")
-    web = root / "library/references/web"
-    source = state["sources"].get(site)
+    device = m.get("device")
+    require(isinstance(device, str) and device in DEVICE_ROLES, "manifest device must be pc or mobile")
+    web = root / "library/references/web" / device
+    source = state["sources"].get((device, site))
     if source:
         sd, sb = read_md(source / nav_name(source))
     else:
@@ -280,9 +306,9 @@ def register(root, manifest, apply=False, allow_url_only=False):
         source = available(web, source_slug, site)
         sd = {"schema_version": 2, "kind": "source", "id": str(uuid.uuid4()),
               "title": title(m.get("site_title"), urlsplit(site).netloc),
-              "domain": "web", "source_url": site}
+              "domain": "web", "device": device, "source_url": site}
         sb = ""
-    page = state["pages"].get(url)
+    page = state["pages"].get((device, url))
     if page:
         d, body = read_md(page / resource_name(page))
         require(page.parent == source, "existing page under unexpected source")
@@ -297,7 +323,7 @@ def register(root, manifest, apply=False, allow_url_only=False):
         original = title(m.get("page_title"), url)
         d = {"schema_version": 2, "kind": "reference", "id": str(uuid.uuid4()),
              "title": sd["title"] + " — " + label, "source_id": sd["id"],
-             "source_url": url, "registered_at": now(), "page_label": label,
+             "source_url": url, "device": device, "registered_at": now(), "page_label": label,
              "original_title": original, "categories": ["web"], "tags": [],
              "favorite": None, "assets": [], "related_ids": [], "capture_notes": [],
              "requested_urls": []}
@@ -320,6 +346,7 @@ def register(root, manifest, apply=False, allow_url_only=False):
     for a in assets:
         require(isinstance(a, dict) and valid_role(a.get("role")), "invalid capture role")
         role = a["role"]
+        require(base_role(role) == DEVICE_ROLES[device], "cross-device capture role")
         require(role not in roles, f"duplicate role: {role}")
         roles.add(role)
         name = a.get("path")
@@ -374,17 +401,17 @@ def register(root, manifest, apply=False, allow_url_only=False):
     d.setdefault("capture_geometry", {})
     d["latest_capture"] = latest
     batch = [a for a in d["assets"] if a["path"] in latest]
-    report = coverage(batch,d["capture_geometry"])
+    report = coverage(batch,d["capture_geometry"],device)
     d["scroll_coverage"] = report
-    d["capture_status"] = status_for(batch,report)
+    d["capture_status"] = status_for(batch,report,device)
     pages = [(p, read_md(p / resource_name(p))[0]) for p in state["pages"].values()
              if p.parent == source and p != page] + [(page, d)]
     sources = [(p, read_md(p / nav_name(p))[0],
                 sum(q.parent == p for q in state["pages"].values()))
-               for p in state["sources"].values() if p != source] + [(source, sd, len(pages))]
+               for p in state["sources"].values() if p != source and p.parent == web] + [(source, sd, len(pages))]
     writes[source / nav_name(source)] = md_bytes(sd, render_source(sd, source, pages, sb))
     writes[page / resource_name(page)] = md_bytes(d, render_page(d, page, body))
-    writes[web / nav_name(web)] = render_web(sources).encode("utf-8")
+    writes[web / nav_name(web)] = render_web(sources, device).encode("utf-8")
     writes = {p: data for p, data in writes.items() if not p.exists() or p.read_bytes() != data}
     status = d["capture_status"]
     if apply and writes:
@@ -410,7 +437,7 @@ def register(root, manifest, apply=False, allow_url_only=False):
                     folder.rmdir()
             raise
     return {"status": status, "applied": apply, "changed": [p.relative_to(root).as_posix() for p in writes],
-            "url": url, "resource_id": d["id"], "path": page.relative_to(root).as_posix(),
+            "url": url, "device": device, "resource_id": d["id"], "path": page.relative_to(root).as_posix(),
             "roles": sorted(roles), "new_assets": new, "reused_assets": reused,
             "cross_resource_duplicates": duplicates, "errors": errors, "scroll_coverage": report}
 

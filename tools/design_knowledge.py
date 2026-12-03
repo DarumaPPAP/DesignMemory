@@ -1,11 +1,8 @@
 """Validate title-level distilled design knowledge; page analyses remain the evidence."""
 import hashlib
 import re
-from markdown_format import read_md, visible, nav_name, resource_name, analysis_name, SLUG
-
-GENRES = ("layout", "ui-design", "texture-material", "visual-identity", "visual-effects")
-LABELS = {"layout": "Layout", "ui-design": "UI Design", "texture-material": "Texture & Material",
-          "visual-identity": "Visual Identity", "visual-effects": "Visual Effects"}
+from markdown_format import (read_md, visible, nav_name, resource_name, analysis_file, SLUG,
+                             GENRES, GENRE_LABELS as LABELS)
 
 
 def require(ok, message):
@@ -86,7 +83,7 @@ def validate_source(source, sd):
                 folder=source/page
                 require(folder.is_dir() and not folder.is_symlink(), "missing evidence page")
                 if page not in cache:
-                    reg, analysis = folder/resource_name(folder), folder/analysis_name(folder)
+                    reg, analysis = folder/resource_name(folder), analysis_file(folder)
                     require(reg.is_file() and not reg.is_symlink() and analysis.is_file()
                             and not analysis.is_symlink(), "missing evidence analysis")
                     resource,_=read_md(reg)
@@ -97,7 +94,7 @@ def validate_source(source, sd):
                 resource,record=cache[page]
                 require(ref["resource_id"]==resource["id"], "evidence resource mismatch")
                 run=next((r for r in record["runs"] if r["run_id"]==ref["run_id"]),None)
-                require(run is not None and run.get("analysis_version") in (2,3),
+                require(run is not None and run.get("analysis_version") in (2,3,4),
                         "unknown evidence run")
                 rel=ref["path"]
                 require(isinstance(rel,str) and re.fullmatch(r"assets/analysis-r[0-9]{2,}-[a-z0-9-]+\.png",rel),
@@ -113,10 +110,14 @@ def validate_source(source, sd):
                 seen.add(pair)
                 pages.add(page)
                 image_link=page+"/"+rel
-                analysis_link=page+"/"+analysis_name(folder)
+                analysis_link=page+"/"+analysis_file(folder).name
                 require(image_link in section_links and analysis_link in section_links,
                         "missing technique evidence link")
                 allowed.update((image_link,analysis_link))
+                if run.get("analysis_version")==4:
+                    clip_link=page+"/"+run["media"]["path"]
+                    require(clip_link in section_links,"dynamic technique needs original recording link")
+                    allowed.add(clip_link)
                 representative |= bool(re.search(r"!\[[^\n]*?\]\("+re.escape(image_link)+r"\)",section))
             require(representative, "technique needs a representative image")
             require(item["scope"]==("cross-page" if len(pages)>1 else "page"),

@@ -3,6 +3,7 @@ import re
 import time
 
 VIEWPORTS = ("desktop", "mobile")
+DEVICE_ROLES = {"pc": "desktop", "mobile": "mobile"}
 MAX_FRAMES = 40
 MAX_SECONDS = 120
 MAX_FULL_PIXELS = 24_000_000
@@ -38,9 +39,9 @@ def validate_geometry(role, viewport, geometry, size=None):
                 "PNG size differs from CSS capture geometry")
 
 
-def coverage(assets, geometry):
+def coverage(assets, geometry, device=None):
     result={}
-    for role in VIEWPORTS:
+    for role in ((DEVICE_ROLES[device],) if device is not None else VIEWPORTS):
         shots=[a for a in assets if base_role(a["role"])==role and not a["role"].endswith("-full")]
         if not shots:
             result[role]={"state":"missing","frames":0,"document_height":None,"ranges":[]}
@@ -60,17 +61,18 @@ def coverage(assets, geometry):
     return result
 
 
-def status_for(assets, report):
-    return "URL_ONLY" if not assets else ("CAPTURED" if all(report[r]["state"]=="complete" for r in VIEWPORTS) else "PARTIAL")
+def status_for(assets, report, device=None):
+    roles = (DEVICE_ROLES[device],) if device is not None else VIEWPORTS
+    return "URL_ONLY" if not assets else ("CAPTURED" if all(report[r]["state"]=="complete" for r in roles) else "PARTIAL")
 
 
 def resource_status(resource):
     if "latest_capture" in resource:
         paths=set(resource["latest_capture"])
         batch=[a for a in resource["assets"] if a["path"] in paths]
-        return status_for(batch,coverage(batch,resource["capture_geometry"]))
+        return status_for(batch,coverage(batch,resource["capture_geometry"],resource.get("device")),resource.get("device"))
     roles={a["role"] for a in resource["assets"]}
-    return "CAPTURED" if set(VIEWPORTS)<=roles else ("PARTIAL" if roles else "URL_ONLY")
+    return "CAPTURED" if set((DEVICE_ROLES[resource["device"]],) if "device" in resource else VIEWPORTS)<=roles else ("PARTIAL" if roles else "URL_ONLY")
 
 
 def measure(page):

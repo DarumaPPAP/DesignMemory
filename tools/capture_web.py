@@ -20,17 +20,19 @@ def public_network(url):
     return normalized
 
 
-def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=True):
+def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=True, *, device):
     from playwright.sync_api import sync_playwright
 
+    if device not in ("pc", "mobile"):
+        raise ValueError("device must be pc or mobile")
     requested = public_network(url)
     output.mkdir(parents=True, exist_ok=False)
-    manifest = {"requested_url": requested, "url": requested, "site_title": None,
+    manifest = {"device": device, "requested_url": requested, "url": requested, "site_title": None,
                 "page_title": None, "assets": [], "errors": [], "candidates": []}
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=not interactive)
         try:
-            for role, width, height in (("desktop", 1440, 900), ("mobile", 390, 844)):
+            for role, width, height in ((("desktop", 1440, 900),) if device == "pc" else (("mobile", 390, 844),)):
                 context = browser.new_context(viewport={"width": width, "height": height},
                                               device_scale_factor=1, is_mobile=role == "mobile",
                                               has_touch=role == "mobile", service_workers="block")
@@ -94,7 +96,7 @@ def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=Tru
                             capture_full_after_scroll(page,role,bottom,screenshot)
                         except Exception as e:
                             manifest["errors"].append(role+"-full: "+str(e)[:300])
-                    if role == "desktop":
+                    if role in ("desktop", "mobile"):
                         try:
                             links = page.locator("a[href]").evaluate_all("(as) => as.map(a => a.href).slice(0, 100)")
                             for link in links:
@@ -123,6 +125,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("url")
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--device", required=True, choices=("pc", "mobile"))
     parser.add_argument("--interactive", action="store_true")
     parser.add_argument("--max-frames", type=int, choices=range(1,MAX_FRAMES+1), default=MAX_FRAMES, metavar="1-40")
     full = parser.add_mutually_exclusive_group()
@@ -131,7 +134,7 @@ if __name__ == "__main__":
     parser.set_defaults(full_page=True)
     args = parser.parse_args()
     try:
-        print(capture(args.url,args.output,args.interactive,args.max_frames,args.full_page))
+        print(capture(args.url,args.output,args.interactive,args.max_frames,args.full_page,device=args.device))
     except Exception as e:
         print(f"Capture failed: {e}", file=sys.stderr)
         sys.exit(1)

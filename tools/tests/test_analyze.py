@@ -3,13 +3,15 @@ import tempfile
 import unittest
 from pathlib import Path
 import sys
+import subprocess
 
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from designmemory import register, sha, validate
-from markdown_format import read_md, resource_name, analysis_name
+from markdown_format import read_md, resource_name, analysis_name, legacy_analysis_name, page_genre_name, nav_name
 from analyze import append, validate_all
+from read_analysis import select
 from capture_fixture import approve_fixture
 
 
@@ -19,6 +21,7 @@ class AnalysisTest(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name) / "repo"
         for rel in ("library", "library/references", "library/references/web",
+                    "library/references/web/pc", "library/references/web/mobile",
                     "library/references/game", "library/references/graphics",
                     "library/references/video", "library/creations", "library/knowledge"):
             folder = self.root / rel
@@ -28,7 +31,7 @@ class AnalysisTest(unittest.TestCase):
         self.capture.mkdir()
         Image.new("RGB", (20, 10), "blue").save(self.capture / "desktop.png")
         manifest = self.capture / "manifest.json"
-        manifest.write_text(json.dumps(approve_fixture({"requested_url": "https://example.com/",
+        manifest.write_text(json.dumps(approve_fixture({"device": "pc", "requested_url": "https://example.com/",
                                        "url": "https://example.com/",
                                        "site_title": "Example", "page_label": "Home",
                                        "assets": [{"path": "desktop.png", "role": "desktop"}],
@@ -84,15 +87,28 @@ class AnalysisTest(unittest.TestCase):
         self.run_append()
         d, body = read_md(self.analysis_path)
         self.assertEqual(len(d["runs"]), 2)
-        self.assertIn("過去の要素別分析", body)
+        self.assertIn("## Run一覧", body)
         self.assertNotIn(a["run_id"], body)
         self.assertEqual(d["runs"][0]["run_id"], a["run_id"])
         self.assertTrue(all((self.folder / x["path"]).exists() for x in a["derived"]))
         self.assertEqual(validate_all(self.root)["runs"], 2)
-        self.assertIn("全体Layout分析（Macro）", body)
-        self.assertIn("グループ・セクション分析（Meso）", body)
-        self.assertIn("個別デザイン要素の分析（Micro）", body)
-        self.assertLess(body.index("全体Layout分析"), body.index("個別デザイン要素の分析（Micro）"))
+        layout = (self.folder/page_genre_name(self.folder,"layout")).read_text(encoding="utf-8")
+        ui = (self.folder/page_genre_name(self.folder,"ui")).read_text(encoding="utf-8")
+        self.assertIn("全体Layout分析（Macro）", layout)
+        self.assertIn("グループ・セクション分析（Meso）", layout)
+        self.assertIn("個別デザイン要素の分析（Micro）", ui)
+        self.assertNotIn("個別デザイン要素の分析（Micro）", layout)
+        self.assertIn("#run-2", body)
+        self.assertFalse((self.folder/page_genre_name(self.folder,"effect")).exists())
+
+    def test_selective_run_retrieval(self):
+        self.run_append()
+        result=select(self.root,self.folder.parent.name,self.folder.name,"ui",device="pc",query="Panel",run=1,detail=True)
+        self.assertEqual(result["status"],"OK")
+        self.assertEqual(result["matched_runs"],1)
+        self.assertIn("## Run 1",result["matches"][0]["markdown"])
+        self.assertNotIn("Metadata / 登録情報",result["matches"][0]["markdown"])
+        self.assertEqual(select(self.root,self.folder.parent.name,self.folder.name,"ui",device="pc",query="missing")["status"],"NO_MATCH")
 
     def test_reject_wrong_hash_and_unregistered_evidence(self):
         self.data["evidence"][0]["sha256"] = "0" * 64
@@ -150,18 +166,20 @@ class AnalysisTest(unittest.TestCase):
               "runs":[{"run_id":old_id,"analyzed_at":"2026-12-01T00:00:00Z","analyst":"test",
                        "model":None,"source_commit":"a"*64,"coverage":"static-image",
                        "evidence":self.data["evidence"],"input_sha256":"b"*64}]}
-        self.analysis_path.write_bytes(md_bytes(data,old_body))
-        link=("\n## 分析\n\n[詳細分析]("+self.analysis_path.name+")\n").encode()
+        legacy_path = self.folder/legacy_analysis_name(self.folder)
+        legacy_path.write_bytes(md_bytes(data,old_body))
+        link=("\n## 分析\n\n[詳細分析]("+legacy_path.name+")\n").encode()
         self.resource_path.write_bytes(raw.replace(marker,link+marker,1))
         validate_all(self.root)
         before=self.resource_path.read_bytes()
         self.run_append()
-        self.assertEqual(self.resource_path.read_bytes(),before)
+        self.assertEqual(self.resource_path.read_bytes(),before.replace(legacy_path.name.encode(),self.analysis_path.name.encode()))
+        self.assertFalse(legacy_path.exists())
         new,body=read_md(self.analysis_path)
         self.assertEqual(new["runs"][0],data["runs"][0])
         self.assertIn("旧形式の分析記録（比較用）",body)
         self.assertIn("旧分析本文。",body)
-        self.assertLess(body.index("要素別分析"),body.index("旧形式の分析記録"))
+        self.assertLess(body.index("Run一覧"),body.index("旧形式の分析記録"))
         self.assertEqual(validate_all(self.root)["runs"],2)
 
     def test_layout_required_and_bounds(self):
@@ -233,17 +251,19 @@ class AnalysisTest(unittest.TestCase):
         title=self.resource["title"]+"：デザイン分析"
         meta={"schema_version":2,"kind":"analysis","resource_id":self.resource["id"],"title":title,"runs":[run]}
         body=render_document(title,self.resource_path.name,[run],"")
-        self.analysis_path.write_bytes(md_bytes(meta,body))
+        legacy_path = self.folder/legacy_analysis_name(self.folder)
+        legacy_path.write_bytes(md_bytes(meta,body))
         raw=self.resource_path.read_text(encoding="utf-8")
         marker="\n---\n\n<details>\n<summary>Metadata / 登録情報</summary>"
-        self.resource_path.write_text(raw.replace(marker,"\n## 分析\n\n[詳細分析]("+self.analysis_path.name+")\n"+marker,1),encoding="utf-8")
+        self.resource_path.write_text(raw.replace(marker,"\n## 分析\n\n[詳細分析]("+legacy_path.name+")\n"+marker,1),encoding="utf-8")
         validate_all(self.root)
         self.manifest.write_text(json.dumps(old),encoding="utf-8")
         self.assertEqual(append(self.root,self.manifest,True)["status"],"UNCHANGED")
         self.run_append()
         d,body=read_md(self.analysis_path)
         self.assertEqual(d["runs"][0],run)
-        self.assertIn("過去の要素別分析",body)
+        self.assertIn("Run一覧",body)
+        self.assertFalse(legacy_path.exists())
         self.assertTrue(all((self.folder/k).read_bytes()==v for k,v in data.items()))
         self.assertEqual(validate_all(self.root)["runs"],2)
 
@@ -298,9 +318,170 @@ class AnalysisTest(unittest.TestCase):
         doc.write_bytes(before)
         self.assertEqual(validate_all(self.root)["runs"],1)
 
+    def test_genre_projection_and_source_index_integrity(self):
+        self.data["elements"][0]["genre"] = "effect"
+        self.run_append()
+        effect = self.folder/page_genre_name(self.folder, "effect")
+        self.assertTrue(effect.is_file())
+        self.assertFalse((self.folder/page_genre_name(self.folder, "ui")).exists())
+        meta, body = read_md(self.analysis_path)
+        self.assertEqual(meta["document_format"], "genre-v1")
+        self.assertIn(effect.name+"#run-1", body)
+        index = self.folder.parent/nav_name(self.folder.parent)
+        self.assertIn(effect.name, index.read_text(encoding="utf-8"))
+        original = effect.read_bytes()
+        effect.write_bytes(original.replace(b"fixture use", b"unverified use"))
+        with self.assertRaisesRegex(ValueError,"genre content mismatch"):
+            validate(self.root)
+        effect.write_bytes(original)
+        old = index.read_bytes()
+        index.write_bytes(old.replace(effect.name.encode(), b"missing.md"))
+        with self.assertRaisesRegex(ValueError,"page analysis index mismatch"):
+            validate(self.root)
+        index.write_bytes(old)
+        self.assertEqual(validate_all(self.root)["runs"],1)
+
+    def test_invalid_primary_genre(self):
+        self.data["elements"][0]["genre"] = "motion"
+        with self.assertRaisesRegex(ValueError,"primary analysis genre"):
+            self.run_append()
+
+    def temporal_fixture(self, audio=True, extension=".mp4"):
+        from dynamic_analysis import inspect, sha
+        clip=self.capture/("recording"+extension)
+        argv=["ffmpeg","-v","error","-nostdin","-y","-f","lavfi","-i",
+              "testsrc2=size=64x48:rate=10:duration=1"]
+        if audio:
+            argv+=["-f","lavfi","-i","sine=frequency=440:duration=1"]
+        argv+=["-c:v","libvpx-vp9","-pix_fmt","yuv420p"] if extension==".webm" else ["-c:v","mpeg4","-q:v","4"]
+        if audio:
+            argv+=["-c:a","libopus" if extension==".webm" else "aac","-shortest"]
+        subprocess.run([*argv,str(clip)],check=True,capture_output=True,timeout=30)
+        info=inspect(clip)
+        self.assertEqual(info["frame_count"],10)
+        self.assertEqual(info["times_ms"],list(range(0,1000,100)))
+        self.assertEqual(info["audio"],audio)
+        manifest={"analysis_version":4,"resource_id":self.resource["id"],"source_commit":"a"*64,
+                  "analyst":"synthetic test","model":None,
+                  "capture":{"sha256":sha(clip.read_bytes()),"url":self.resource["source_url"],"end_url":"https://example.com/next",
+                             "captured_at":"2026-12-02T00:00:00Z","device":"desktop",
+                             "method":"synthetic test recording","review":{"state":"normal","cookie":"absent",
+                             "overlay":"absent","note":"synthetic fixture; no real website"},
+                             "playback_reviewed":False,"audio_reviewed":audio},
+                  "samples":[0,3,9],
+                  "actions":[{"id":"start","ms":0,"action":"test event","target":"fixture","basis":"recorded-log"}],
+                  "elements":[{"id":"transition","name":"Fixture transition","genre":"ui","trigger":"start",
+                               "states":[{"frame":0,"observation":"first synthetic frame"},
+                                         {"frame":3,"observation":"middle synthetic frame"},
+                                         {"frame":9,"observation":"last synthetic frame"}],
+                               "audio_observation":None,
+                               "interpretation":"test hypothesis","application":"test application","constraints":"fixture only"},
+                              {"id":"sound","name":"Fixture sound","genre":"effect","trigger":None,
+                               "states":[{"frame":0,"observation":"first frame"},{"frame":9,"observation":"last frame"}],
+                               "audio_observation":{"start_ms":0,"end_ms":900,"statement":"synthetic tone declared by fixture"} if audio else None,
+                               "interpretation":"fixture hypothesis","application":"fixture use","constraints":"fixture only"}],
+                  "limitations":["synthetic recording only; no real website observation"]}
+        return clip,manifest
+
+    def append_temporal(self,clip,m,apply=True):
+        self.manifest.write_text(json.dumps(m),encoding="utf-8")
+        return append(self.root,self.manifest,apply,clip)
+
+    def test_dynamic_projection_retrieval_and_history(self):
+        self.run_append()
+        before=read_md(self.analysis_path)[0]["runs"][0]
+        registration=self.resource_path.read_bytes()
+        clip,m=self.temporal_fixture()
+        self.assertEqual(self.append_temporal(clip,m,False)["status"],"PLAN")
+        self.assertEqual(len(read_md(self.analysis_path)[0]["runs"]),1)
+        result=self.append_temporal(clip,m)
+        self.assertEqual(result["status"],"APPENDED")
+        meta,body=read_md(self.analysis_path)
+        self.assertEqual(meta["runs"][0],before)
+        self.assertEqual(self.resource_path.read_bytes(),registration)
+        run=meta["runs"][1]
+        self.assertEqual(run["coverage"],"recorded-sequence")
+        self.assertEqual((self.folder/run["media"]["path"]).read_bytes(),clip.read_bytes())
+        self.assertEqual([d["ms"] for d in run["derived"]],[0,300,900])
+        self.assertIn("元動画",body)
+        match=select(self.root,self.folder.parent.name,self.folder.name,"ui",device="pc",query="Fixture transition",run=2,detail=True)
+        self.assertEqual(match["matches"][0]["state"],"recorded")
+        self.assertIn("300 ms / frame 3",match["matches"][0]["markdown"])
+        self.assertIn("連続挙動は未観測",match["matches"][0]["markdown"])
+        self.assertIn("https://example.com/next",match["matches"][0]["markdown"])
+        self.assertIn("音声の観測", (self.folder/page_genre_name(self.folder,"effect")).read_text(encoding="utf-8"))
+        self.assertEqual(self.append_temporal(clip,m)["status"],"UNCHANGED")
+        m["model"]="second analyst"
+        self.append_temporal(clip,m)
+        current=read_md(self.analysis_path)[0]["runs"]
+        self.assertEqual(current[1]["media"],current[2]["media"])
+        self.assertEqual(len(list((self.folder/"assets").glob("*.mp4"))),1)
+        self.data["model"]="static after dynamic"
+        self.run_append()
+        self.assertEqual(validate_all(self.root)["runs"],4)
+
+    def test_dynamic_rejects_invalid_timing_review_audio_and_hash(self):
+        clip,m=self.temporal_fixture(audio=False)
+        import copy
+        cases=[]
+        bad=copy.deepcopy(m)
+        bad["capture"]["audio_reviewed"]=True
+        cases.append(bad)
+        bad=copy.deepcopy(m)
+        bad["capture"]["review"]["state"]="pending"
+        cases.append(bad)
+        bad=copy.deepcopy(m)
+        bad["actions"][0]["ms"]=1001
+        cases.append(bad)
+        bad=copy.deepcopy(m)
+        bad["elements"][0]["states"][1]["frame"]=7
+        cases.append(bad)
+        bad=copy.deepcopy(m)
+        bad["capture"]["sha256"]="0"*64
+        cases.append(bad)
+        bad=copy.deepcopy(m)
+        bad["capture"]["end_url"]="https://other.example/next"
+        cases.append(bad)
+        bad=copy.deepcopy(m)
+        bad["capture"]["device"]="mobile"
+        cases.append(bad)
+        for bad in cases:
+            with self.assertRaises(ValueError):
+                self.append_temporal(clip,bad)
+        self.assertFalse(self.analysis_path.exists())
+
+    def test_dynamic_webm(self):
+        clip,m=self.temporal_fixture(audio=False,extension=".webm")
+        self.append_temporal(clip,m)
+        run=read_md(self.analysis_path)[0]["runs"][0]
+        self.assertTrue(run["media"]["path"].endswith(".webm"))
+        self.assertEqual([d["ms"] for d in run["derived"]],[0,300,900])
+        self.assertEqual(validate_all(self.root)["runs"],1)
+
+    def test_dynamic_audio_interval(self):
+        clip,m=self.temporal_fixture()
+        m["elements"][1]["audio_observation"]["end_ms"]=30000
+        with self.assertRaisesRegex(ValueError,"valid interval"):
+            self.append_temporal(clip,m)
+        self.assertFalse(self.analysis_path.exists())
+
+    def test_dynamic_detects_frame_hash_and_pixel_tampering(self):
+        from dynamic_analysis import verify
+        clip,m=self.temporal_fixture(audio=False)
+        self.append_temporal(clip,m)
+        run=read_md(self.analysis_path)[0]["runs"][0]
+        frame=run["derived"][0]
+        path=self.folder/frame["path"]
+        Image.new("RGB",(64,48),"black").save(path)
+        with self.assertRaisesRegex(ValueError,"dynamic frame hash mismatch"):
+            validate(self.root)
+        frame["sha256"]=sha(path.read_bytes())
+        with self.assertRaisesRegex(ValueError,"pixels differ"):
+            verify(self.folder,self.resource,run,1,decode=True)
+
     def test_url_only_rejected(self):
         manifest = self.capture / "url-only.json"
-        manifest.write_text(json.dumps({"requested_url": "https://example.com/news",
+        manifest.write_text(json.dumps({"device": "pc", "requested_url": "https://example.com/news",
                                         "url": "https://example.com/news",
                                         "assets": [], "errors": ["unavailable"]}), encoding="utf-8")
         r = register(self.root, manifest, True, True)

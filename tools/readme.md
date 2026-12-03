@@ -1,4 +1,8 @@
-# 共通処理・Web登録
+# CLI操作リファレンス
+
+[説明書](../docs/docs_index.md) / [資料テンプレート](../templates/readme.md)
+
+C案の書式はテンプレートに集約しています。以下は現行CLIの操作仕様であり、生成書式の移行状況は[開発メモ](../docs/development-notes.md)に記載します。
 
 Python 3.10以降。Repositoryルートから実行する。
 
@@ -12,7 +16,7 @@ python -m unittest discover -s tools/tests -v
 
 ```sh
 python -m playwright install chromium
-python tools/capture_web.py "https://example.com/" --output .cache/web-capture/run-001
+python tools/capture_web.py "https://example.com/" --device pc --output .cache/web-capture/run-001
 python tools/designmemory.py register-web --manifest .cache/web-capture/run-001/manifest.json
 python tools/designmemory.py register-web --manifest .cache/web-capture/run-001/manifest.json --apply
 python tools/designmemory.py validate
@@ -34,9 +38,9 @@ python tools/analyze.py append --manifest .cache/analysis/run-001.json --apply
 python tools/analyze.py validate
 ```
 
-分析CLIはWebの登録済みPNGのみ対応。既存Run・素材・登録Metadataを維持する。CLIはEvidenceの整合性を検証するが、観測文章の正しさは実画像と照合する。
+静的分析CLIはWebの登録済みPNGに対応。既存Run・素材・登録Metadataを維持する。CLIはEvidenceの整合性を検証するが、観測文章の正しさは実画像と照合する。
 
-新規分析は analysis_version:3 のMacro/Meso/Micro Manifestを使用する。Layout Map、Wireframe、番号付き要素マップとCropはCLIが生成する。v2の既存Runは変更せず検証する。旧分析は読み取り互換で保持し、新規分析には使用しない。派生画像は登録Assets表から分離し、分析Validatorはピクセルとレシピを照合する。
+新規静的分析は analysis_version:3 のMacro/Meso/Micro Manifestを使用する。Layout Map、Wireframe、番号付き要素マップとCropはCLIが生成する。v2の既存Runは変更せず検証する。旧Runは保持し、新規静的分析はv3のみ。CLIは *_analysis_index.md と内容がある *_layout.md / *_ui.md / *_effect.md / *_visual-design.md、タイトルIndexのページ別分析欄を生成する。ジャンル資料はRunの本文ビューで、Indexのrunsが正本。既存画像は複製しない。派生画像は登録Assets表から分離し、分析Validatorはピクセルとレシピを照合する。
 
 ## タイトル別デザイン知識
 
@@ -48,4 +52,31 @@ capture_web.pyの出力画像は visual_review.state=pending。登録前に[通�
 
 ## 縦長ページ
 
-capture_web.pyは両Viewportで約20%重複のスクロール撮影を実行。--interactiveは通常UI操作後に同一コンテキストで撮影。--max-frames 1〜40。最下部到達後に先頭へ戻りFull Pageを既定で撮影する。--full-pageは互換、--no-full-pageは明示例外。短いページは先頭画像を兼用。暫定予算は最大24,000,000画素・各辺32,767 CSS px・既存PNG上限20 MiB。各PNGにscroll/viewportを記録し、CLIが最新一式の連続範囲を検証する。全PNGはpendingのため目視承認必須。
+capture_web.pyは指定端末のViewportで約20%重複のスクロール撮影を実行。--interactiveは通常UI操作後に同一コンテキストで撮影。--max-frames 1〜40。最下部到達後に先頭へ戻りFull Pageを既定で撮影する。--full-pageは互換、--no-full-pageは明示例外。短いページは先頭画像を兼用。暫定予算は最大24,000,000画素・各辺32,767 CSS px・既存PNG上限20 MiB。各PNGにscroll/viewportを記録し、CLIが最新一式の連続範囲を検証する。全PNGはpendingのため目視承認必須。
+
+4ジャンル構造の検証では登録Validatorがジャンル本文とIndexリンクをManifestから再生成して照合し、分析Validatorが従来のRun・派生画像のピクセルを検証する。短尺の目視確認済み録画を取り込むv4の時系列分析に対応。ブラウザ録画自動化・音声収録自動化は未実装。
+
+## 選択的な分析参照
+
+```bash
+python tools/read_analysis.py --device pc --source gakuen-idolmaster --page idol --genre ui --query プロフィール
+python tools/read_analysis.py --device pc --source gakuen-idolmaster --page idol --genre ui --run 7 --detail
+```
+
+検索対象は観測済み要素・領域・グループ名。全Run Metadataではなく該当Run番号・取得世代・要素名・リンクを返す。--detailは明示したRunのみ本文を返す。検索語の意味的同義語展開は未対応。新規静的Runの描画はrecipe 3、既存recipe 1/2はそのまま検証。
+
+## 動的分析（v4）
+
+FFmpeg/ffprobeをPATHに用意（録画Runの生成・分析Validator・動的テストに必要）。外部メディアの取得は行わない。録画は許可済みWebページを通常UI操作して取得したローカルMP4/WebMを入力する。
+
+```sh
+python tools/dynamic_analysis.py --clip .cache/motion/clip.mp4 --output .cache/motion/samples --frames 0,4,10,20
+python tools/analyze.py append --manifest .cache/motion/analysis.json --clip .cache/motion/clip.mp4
+python tools/analyze.py append --manifest .cache/motion/analysis.json --clip .cache/motion/clip.mp4 --apply
+python tools/designmemory.py validate
+python tools/analyze.py validate
+```
+
+フレーム番号は実際の録画の範囲内を選ぶ。最初は --frames なしで均等サンプルを取得し、必要な範囲を精査する。観測Manifestは [動的観測手順](../.agents/skills/designmemory-analyze/references/dynamic-observation.md) に従う。動画20 MiB、30秒、最大1920×1080相当、1,800フレーム、2〜12サンプルは暫定予算。音声の有無はprobeで検査するが内容の判断は試聴必須。登録・分析Validatorを両方実行する。
+
+端末は `--device pc` または `--device mobile` を必須とする。両方を取得する場合は出力ディレクトリを分けて2回実行し、各Manifestを独立して登録する。Manifestのdeviceとroleが一致しない場合は拒否される。検索CLIも端末指定必須。分析・Distillは対象端末のResource UUIDと根拠のみを使用する。

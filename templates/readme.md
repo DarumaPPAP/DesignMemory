@@ -1,20 +1,37 @@
-# 登録テンプレート
+# 資料テンプレート
 
-資料のレイアウト契約です。Web登録ではCLIが対応するMarkdownを生成します。仮値・空セクション・説明コメントを登録データへ残しません。
+> C案（Visual Analysis型）の共通書式。以下は登録・分析・知識整理の完成イメージです。
 
-| テンプレート | 登録先 |
+## 完成イメージ
+
+![書式見本のヒーロー](home/assets/hero.svg)
+
+同じ共通の合成図を題材に、ページ概要から各分析へ移動できます。図は書式検討用に作成したSVGであり、実サイトの取得画像・実測したMotionではありません。
+
+| 資料 | 役割 |
 |---|---|
-| [source-template.md](source-template.md) | 出典・プロジェクトの `<source>_index.md` |
-| [reference-template.md](reference-template.md) | 個別リファレンスの `<source>_<page>.md` |
-| [creation-template.md](creation-template.md) | 成果物の `<project>_<creation>.md` |
-| [knowledge-template.md](knowledge-template.md) | 知識資料の `<document>.md` |
-| [analysis-template.md](analysis-template.md) | 対応する `*_analysis.md` |
-| [design-knowledge-template.md](design-knowledge-template.md) | タイトル直下の `<source>_<genre>.md` |
+| [サイトIndex](template_index.md) | ページとタイトル単位の知識を探す |
+| [Home](home/template_home.md) | ページの入口、代表画像、4ジャンル、取得素材 |
+| [分析Index](home/template_home_analysis_index.md) | 分析対象・根拠・履歴を選ぶ |
+| [Layout](home/template_home_layout.md) | 全体像、図解、領域間の関係 |
+| [UI](home/template_home_ui.md) | 要素別のAnatomy・状態・応用 |
+| [Effect](home/template_home_effect.md) | 操作・時間変化・演出の読み方 |
+| [Visual Design](home/template_home_visual-design.md) | 配色、文字、造形、質感 |
+| [タイトル別の知識](template_ui.md) | 再利用技法と元分析への導線 |
 
-Metadata v2は文書末尾の折りたたみ表のみ。値はインラインJSONで型を保持します。実登録時は実データのある節のみを生成します。テンプレート内の画像・リンク・仮値は説明用です。
+## 利用方法
 
-[登録規約](../docs/library-structure.md)
+[書式の設計・採用条件](review-guide.md)を参照してください。見本の画像・値・説明は書式確認用であり、登録時は実素材・観測・実Metadataに置き換えます。空項目は生成しません。
 
-分析テンプレートはレイアウトの説明用。実際のWeb分析は tools/analyze.py が観測Manifestから生成し、仮値を残さない。詳しくは [分析規約](../docs/visual-analysis.md)。
+## その他のひな形
 
-分析テンプレートはMacro/Meso/Micro。Layout Map、Wireframe、要素マップ・切り抜きはCLI生成、旧分析は履歴として保持する。
+| 資料 | 用途 |
+|---|---|
+| [成果物](creation-template.md) | 自分の制作物・経験 |
+| [外部知識](knowledge-template.md) | 原典に基づく知識・ノウハウ |
+| [動的分析Manifest](dynamic-analysis-template.json) | 録画Runの入力JSON（実測値へ置換） |
+| [Metadata規約](../docs/library-structure.md#metadata-v2唯一の正本) | ID・Hash・Run・Assets等のデータ契約 |
+
+**実装状況：** 本ディレクトリは採用済みの表示設計を示します。現行Web CLIは旧表示（genre-v1）を生成します。新表示のCLI・Validator反映前は正式登録を旧CLIで行い、見本を実データとして登録しないでください。
+
+参考：[Carbon Grid](https://carbondesignsystem.com/guidelines/2x-grid/overview/) / [Carbon Tile](https://www.carbondesignsystem.com/building-blocks/core/components/tile/guidelines) / [Atlassian Motion](https://atlassian.design/foundations/motion/applying-motion) / [GOV.UK Accordion](https://design-system.service.gov.uk/components/accordion/)
