@@ -6,7 +6,8 @@ from pathlib import Path
 from PIL import Image
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from capture_quality import (VIEWPORT, context_options, geometry_issue, known_blocker,
-                             checked_png, wait_ready, reject_cookies, probe, check_after_capture)
+                             checked_png, wait_ready, reject_cookies, probe, check_after_capture,
+                             NoticeSession, cookie_action)
 from scroll_capture import traverse, CaptureGeometryChanged, measure
 
 
@@ -106,7 +107,47 @@ class BrowserCaptureQualityTest(unittest.TestCase):
         self.assertFalse(reject_cookies(self.page))
         self.assertTrue(probe(self.page)["cookie"])
         with self.assertRaisesRegex(ValueError,"cookie notice unresolved"):
-            wait_ready(self.page,VIEWPORT["mobile"],"about:blank",lambda x:x,timeout=1,reject=True)
+            wait_ready(self.page,VIEWPORT["mobile"],"about:blank",lambda x:x,timeout=1,notices=NoticeSession("reject"))
+
+    def test_default_auto_cookie_ok_and_preference(self):
+        self.content('<main>Normal</main><div style="position:fixed;bottom:0">Cookie consent <button onclick="this.parentElement.remove()">OK</button></div>')
+        session=NoticeSession()
+        self.ready(notices=session)
+        self.assertEqual(session.cookie,"accepted")
+        self.assertFalse(probe(self.page)["cookie"])
+        self.content('<main>Normal</main><div style="position:fixed;bottom:0">Cookie consent <button onclick="this.parentElement.remove()">Necessary only</button><button onclick="this.parentElement.remove()">OK</button></div>')
+        session=NoticeSession()
+        self.ready(notices=session)
+        self.assertEqual(session.cookie,"necessary-only")
+        self.content('<main>Normal</main><div style="position:fixed;bottom:0">Cookie consent <button>Reject all</button><button onclick="this.parentElement.remove()">OK</button></div>')
+        self.assertEqual(cookie_action(self.page,"auto",allow_accept=True),"rejected")
+        self.assertTrue(probe(self.page)["cookie"])
+
+    def test_auto_cookie_does_not_click_protected_or_ambiguous_controls(self):
+        for notice in (
+            '<div role="dialog" style="position:fixed;bottom:0">Cookie consent and terms of service <button onclick="this.parentElement.remove()">OK</button></div>',
+            '<div role="dialog" style="position:fixed;bottom:0">ログイン <button onclick="this.parentElement.remove()">OK</button></div>',
+            '<div style="position:fixed;bottom:0">Cookie consent <button onclick="this.parentElement.remove()">OK</button><button>OK</button></div>',
+            '<div style="position:fixed;bottom:0">Cookie consent <button disabled>Reject all</button><button onclick="this.parentElement.remove()">OK</button></div>',
+        ):
+            with self.subTest(notice=notice):
+                self.content('<main>Normal</main>'+notice)
+                self.assertIsNone(cookie_action(self.page,"auto",allow_accept=True))
+                self.assertTrue(self.page.get_by_role("button",name="OK",exact=True).first.is_visible())
+        self.content('<main>Normal</main><div style="position:fixed;bottom:0">Cookie consent <button onclick="this.parentElement.remove()">OK</button></div>')
+        self.assertIsNone(cookie_action(self.page,"manual",allow_accept=True))
+        self.assertTrue(probe(self.page)["cookie"])
+
+    def test_auto_dismiss_only_nonessential_promotion(self):
+        self.content('<main>Normal</main><div role="dialog" style="position:fixed;bottom:0">キャンペーン <button onclick="this.parentElement.remove()">閉じる</button></div>')
+        session=NoticeSession()
+        self.ready(notices=session)
+        self.assertTrue(session.promotion)
+        self.assertFalse(probe(self.page)["modal"])
+        self.content('<main>Normal</main><div role="dialog" style="position:fixed;bottom:0">年齢確認 キャンペーン <button onclick="this.parentElement.remove()">閉じる</button></div>')
+        with self.assertRaisesRegex(ValueError,"modal dialog unresolved"):
+            wait_ready(self.page,VIEWPORT["mobile"],"about:blank",lambda x:x,timeout=1,notices=NoticeSession())
+        self.assertTrue(self.page.get_by_role("button",name="閉じる",exact=True).is_visible())
 
     def test_actual_horizontal_overflow(self):
         self.content('<main style="width:1280px;height:1400px">Wide page</main>')
@@ -116,7 +157,7 @@ class BrowserCaptureQualityTest(unittest.TestCase):
 
     def test_late_rejection_and_selector_recheck(self):
         self.content('<main>Normal</main><div style="position:fixed;bottom:0">Cookie consent <button>OK</button><script>setTimeout(()=>{const b=document.createElement("button");b.textContent="Reject all";b.onclick=()=>b.parentElement.remove();document.querySelector("main+div").append(b)},1000)</script></div>')
-        g=self.ready(reject=True,ready_selector="main")
+        g=self.ready(notices=NoticeSession("reject"),ready_selector="main")
         self.assertFalse(probe(self.page)["cookie"])
         self.page.locator("main").evaluate("e=>e.hidden=true")
         with self.assertRaisesRegex(ValueError,"unready"):

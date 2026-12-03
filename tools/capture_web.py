@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 
 from designmemory import now, origin, public_url, sha, MAX_IMAGE
 from scroll_capture import traverse, capture_full_after_scroll, MAX_FRAMES, MAX_SECONDS, CaptureGeometryChanged
-from capture_quality import VIEWPORT, context_options, wait_ready, check_after_capture, checked_png
+from capture_quality import VIEWPORT, context_options, wait_ready, check_after_capture, checked_png, NoticeSession
 
 
 def public_network(url):
@@ -23,10 +23,11 @@ def public_network(url):
 
 
 def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=True, *, device,
-            reject=False, ready_selector=None, loading_selector=None):
+            cookie_policy="auto", ready_selector=None, loading_selector=None):
     from playwright.sync_api import sync_playwright
     if device not in VIEWPORT:
         raise ValueError("device must be pc or mobile")
+    notices=NoticeSession("manual" if interactive else cookie_policy)
     requested=public_network(url)
     output.mkdir(parents=True,exist_ok=False)
     manifest={"device":device,"requested_url":requested,"url":requested,"site_title":None,
@@ -69,13 +70,13 @@ def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=Tru
                 def ready(page,full=False,initial=False,timeout=30):
                     return wait_ready(page,expected,final,public_url,full=full,initial=initial,
                                       ready_selector=ready_selector,loading_selector=loading_selector,
-                                      reject=reject,timeout=timeout)
+                                      notices=notices,timeout=timeout)
                 # One same-origin pre-capture client redirect is allowed; no assets exist yet.
                 try:
                     ready(page,initial=True)
                 except ValueError:
                     redirected=public_network(page.url)
-                    if redirected==final or origin(redirected)!=origin(requested):
+                    if notices.cookie is not None or notices.promotion or redirected==final or origin(redirected)!=origin(requested):
                         raise
                     final=redirected
                     manifest["url"]=final
@@ -110,7 +111,8 @@ def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=Tru
                         "viewport":{"width":measured["width"],"height":measured["height"]},
                         "scroll":{"y":measured["y"],"document_height":measured["document_height"]},
                         "visual_review":{"state":"pending","sha256":sha(data),"url":final,
-                                         "cookie":"unknown","overlay":"unknown","note":""}})
+                                         "cookie":notices.cookie or "unknown",
+                                         "overlay":"dismissed" if notices.promotion else "unknown","note":""}})
 
                 def discard_batch():
                     for a in manifest["assets"]:
@@ -177,7 +179,12 @@ if __name__=="__main__":
     parser.add_argument("--output",required=True,type=Path)
     parser.add_argument("--device",required=True,choices=("pc","mobile"))
     parser.add_argument("--interactive",action="store_true")
-    parser.add_argument("--reject-cookies",action="store_true",help="only explicit rejection/necessary-only controls; never accept")
+    consent=parser.add_mutually_exclusive_group()
+    consent.add_argument("--reject-cookies",dest="cookie_policy",action="store_const",const="reject",
+                         help="reject/necessary-only; never accept")
+    consent.add_argument("--no-auto-consent",dest="cookie_policy",action="store_const",const="manual",
+                         help="no automatic notice clicks")
+    parser.set_defaults(cookie_policy="auto")
     parser.add_argument("--ready-selector",help="observed main content selector that must be visible")
     parser.add_argument("--loading-selector",help="observed loader selector that must be hidden")
     parser.add_argument("--max-frames",type=int,choices=range(1,MAX_FRAMES+1),default=MAX_FRAMES,metavar="1-40")
@@ -188,7 +195,7 @@ if __name__=="__main__":
     args=parser.parse_args()
     try:
         print(capture(args.url,args.output,args.interactive,args.max_frames,args.full_page,
-                      device=args.device,reject=args.reject_cookies,ready_selector=args.ready_selector,
+                      device=args.device,cookie_policy=args.cookie_policy,ready_selector=args.ready_selector,
                       loading_selector=args.loading_selector))
     except Exception as e:
         print(f"Capture failed: {e}",file=sys.stderr)

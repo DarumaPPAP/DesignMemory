@@ -104,7 +104,7 @@ def validate_capture_review(review, digest, url):
     require(review["state"] == "normal", "capture is not an approved normal page")
     require(review["sha256"] == digest, "visual review image hash mismatch")
     require(review["url"] == url, "visual review target URL mismatch")
-    require(review["cookie"] in ("absent", "rejected", "necessary-only", "closed"),
+    require(review["cookie"] in ("absent", "rejected", "necessary-only", "closed", "accepted"),
             "cookie notice unresolved")
     require(review["overlay"] in ("absent", "dismissed"), "initial overlay unresolved")
     require(isinstance(review["note"], str) and review["note"].strip(),

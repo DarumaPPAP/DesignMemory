@@ -235,6 +235,25 @@ class RegistrationTest(unittest.TestCase):
         self.assertIn("通常画面の目視確認済み", body)
         self.assertFalse((folder / "assets/mobile.png").exists())
 
+    def test_accepted_cookie_still_requires_visual_review(self):
+        review=self.data["assets"][0]["visual_review"]
+        review["cookie"]="accepted"
+        review["state"]="pending"
+        with self.assertRaisesRegex(ValueError,"approved normal"):
+            self.run_register()
+        review["state"]="normal"
+        review["overlay"]="visible"
+        with self.assertRaisesRegex(ValueError,"initial overlay unresolved"):
+            self.run_register()
+        review["overlay"]="absent"
+        result=self.run_register()
+        self.assertEqual(result["status"],"CAPTURED")
+        folder=self.root/result["path"]
+        d,_=read_md(folder/resource_name(folder))
+        self.assertEqual(d["capture_reviews"]["assets/desktop.png"]["cookie"],"accepted")
+        self.assertEqual(validate(self.root)["entries"],2)
+        self.assertEqual(self.run_register()["changed"],[])
+
     def test_review_bound_to_bytes_and_url(self):
         review = self.data["assets"][0]["visual_review"]
         digest = review["sha256"]
