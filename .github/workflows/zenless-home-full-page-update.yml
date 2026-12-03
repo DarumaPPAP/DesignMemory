@@ -1,0 +1,35 @@
+name: Update reviewed Zenless PC Home full page and macro analysis
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/zenless-home-full-page-update.yml']
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: github.head_ref == 'test/zenless-home-full-page-update'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/requirements.txt
+      - name: Apply registration and analysis using pinned CLI
+        run: |
+          set -eu
+          cp tools/zenless-home-full-page-update.py "$RUNNER_TEMP/apply.py"
+          git checkout --detach b0da0c79cef0e0ddc62252b786c50f8911c7c163e5d342b8768411f91c17eaf9
+          test "$(git rev-parse HEAD)" = "b0da0c79cef0e0ddc62252b786c50f8911c7c163e5d342b8768411f91c17eaf9"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          REPLAY_ROOT="$PWD" python "$RUNNER_TEMP/apply.py"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zenless-home-full-page-review
+          path: ${{ runner.temp }}/zenless-home-review/
+          retention-days: 2
