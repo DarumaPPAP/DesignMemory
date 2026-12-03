@@ -417,10 +417,10 @@ def register(root, manifest, apply=False, allow_url_only=False):
     for a in inputs.values():
         recipe=a["visual_review"].get("composition")
         if recipe is not None:
-            available={key:record for key,record in inputs.items()
-                       if not record["role"].endswith("-full")}
-            require(set(recipe["sources"])==set(available),"composition sources must be the current Detail set")
-            verify_composition(recipe,a,(manifest.parent/a["path"]).read_bytes(),available,
+            detail_inputs={key:record for key,record in inputs.items()
+                           if not record["role"].endswith("-full")}
+            require(set(recipe["sources"])==set(detail_inputs),"composition sources must be the current Detail set")
+            verify_composition(recipe,a,(manifest.parent/a["path"]).read_bytes(),detail_inputs,
                                lambda record:(manifest.parent/record["path"]).read_bytes())
     d.setdefault("capture_geometry", {})
     d["latest_capture"] = latest
