@@ -5,6 +5,8 @@ import re
 from pathlib import Path
 from markdown_format import GENRES, analysis_file, page_genre_name, read_md, resource_name, genre_run_catalog
 from designmemory import ROOT
+from analysis_projection import FORMAT, primary_genre
+from visual_analysis_format import sections_for_run, render_sections, item_anchor
 
 
 def select(root,source,page,genre,query=None,run=None,limit=5,detail=False,*,device):
@@ -28,6 +30,18 @@ def select(root,source,page,genre,query=None,run=None,limit=5,detail=False,*,dev
         raise ValueError("missing genre document")
     result={"status":"OK","path":path.relative_to(root).as_posix(),"matched_runs":len(records),
             "matches":[{**r,"anchor":"#run-"+str(r["number"])} for r in records[:limit]]}
+    if meta.get("document_format") == FORMAT:
+        for match in result["matches"]:
+            n = match["number"]
+            record = meta["runs"][n-1]
+            sections = sections_for_run(record, meta["genre_overrides"].get(record["run_id"], {}), primary_genre)[genre]
+            terms = query.casefold().split() if query else []
+            selected = [i for i, (name, aliases, _) in enumerate(sections, 1)
+                        if all(term in " ".join([name, *aliases]).casefold() for term in terms)]
+            match["items"] = [{"name": sections[i-1][0], "anchor": "#" + item_anchor(n,i)} for i in selected]
+            if detail:
+                match["markdown"] = render_sections(sections, n, analysis_file(folder).name, selected or None)
+        return result
     if detail:
         _,body=read_md(path)
         sections={int(s.splitlines()[0].split()[-1]):s.rstrip() for s in

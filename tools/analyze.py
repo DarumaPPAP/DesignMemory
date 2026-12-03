@@ -10,7 +10,7 @@ from pathlib import Path
 from designmemory import ROOT, require, now, timestamp, sha, uuid4, string_list, validate
 from markdown_format import (read_md, md_bytes, resource_name, analysis_name, analysis_file,
                              nav_name, render_source, visible)
-from analysis_projection import FORMAT, project_documents, legacy_text, validate_projection
+from analysis_projection import FORMAT, FORMATS, project_documents, legacy_text, validate_projection
 import dynamic_analysis as dynamic
 from visual_elements import (validate_manifest, generate, verify_run, legacy_body,
                              render_document)
@@ -103,7 +103,7 @@ def check_document(folder, resource):
     headings = re.findall(r"(?m)^## 分析記録 — ([0-9a-f-]+)$", legacy)
     require(headings == [r["run_id"] for r in runs if r.get("analysis_version") is None],
             "legacy run/body mismatch")
-    if d.get("document_format") == FORMAT:
+    if d.get("document_format") in FORMATS:
         validate_projection(folder, resource)
     elif any(r.get("analysis_version") in (2,3) for r in runs):
         require(body==render_document(d["title"],resource_name(folder),runs,legacy),

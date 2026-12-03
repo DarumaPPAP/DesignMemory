@@ -65,11 +65,23 @@ def validate_source(source, sd):
             used_ids.add(key)
             used_titles.add(name)
             require(section.splitlines()[0]=="## "+visible(name), "technique heading mismatch")
-            for label in ("観測した特徴","抽出した技法（解釈）","応用方法","適用上の注意","根拠"):
-                marker="**"+label+"**"
-                require(section.count(marker)==1, "missing or duplicate technique section: "+label)
-                after=section.split(marker,1)[1].strip()
-                require(after and not after.startswith("**"), "empty technique section: "+label)
+            labels = ("観測した特徴","抽出した技法（解釈）","応用方法","適用上の注意","根拠")
+            if re.search(r"(?m)^### ", section):
+                parts_c = re.split(r"(?m)(?=^### )", section)
+                require([part.splitlines()[0][4:] for part in parts_c[1:]] == list(labels),
+                        "invalid technique section order or headings")
+                require(all("\n" in part and part.split("\n",1)[1].strip() for part in parts_c[1:]),
+                        "empty technique section")
+                require(not re.search(r"(?m)^#{4,6} ", section), "unexpected technique heading depth")
+            else:
+                markers = ["**"+label+"**" for label in labels]
+                require(all(section.count(marker)==1 for marker in markers),
+                        "missing or duplicate technique section")
+                offsets = [section.index(marker) for marker in markers]
+                require(offsets == sorted(offsets), "invalid technique section order")
+                for i, marker in enumerate(markers):
+                    after = section[offsets[i]+len(marker):offsets[i+1] if i+1<len(markers) else len(section)].strip()
+                    require(after, "empty technique section: "+labels[i])
             refs=item["evidence"]
             require(isinstance(refs,list) and refs, "technique needs evidence")
             seen,pages=set(),set()

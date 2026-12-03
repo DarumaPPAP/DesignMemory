@@ -157,7 +157,7 @@ def genre_run_catalog(meta, resource):
             names["layout"].extend(r["name"] for v in m["layout"]["views"] for r in v["regions"])
             if any("-full" in e["path"] for e in run["evidence"]):
                 names["layout"].insert(0,"Full Page")
-        if run["analysis_version"] == 3:
+        if run["analysis_version"] == 3 or meta.get("document_format") == "genre-v2":
             names["visual-design"].append("全体的な視覚特徴")
         for e in m["elements"]:
             genre = overrides.get(e["id"],e.get("genre",DEFAULT_GENRE[e["scope"]]))
@@ -191,7 +191,7 @@ def analysis_navigation(pages,overrides=None):
                 continue
             meta,_=read_md(index)
             names={page_genre_name(path,g) for g in GENRES if (path/page_genre_name(path,g)).is_file()}
-        if meta.get("document_format")!="genre-v1":
+        if meta.get("document_format") not in ("genre-v1", "genre-v2"):
             continue
         catalog=genre_run_catalog(meta,d)
         for genre in GENRES:
