@@ -8,7 +8,8 @@ from urllib.parse import urlsplit
 from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
 from capture_web import public_network
-from capture_quality import VIEWPORT, context_options, wait_ready, NoticeSession, probe, known_blocker
+from capture_quality import (VIEWPORT, context_options, wait_ready, NoticeSession, probe, known_blocker,
+    choose_button, REJECT_LABELS, NECESSARY_LABELS, ACCEPT_LABELS, DISMISS_LABELS, ACCEPT_GRACE_SECONDS)
 from designmemory import public_url
 from dynamic_analysis import inspect, sample_frames
 
@@ -129,6 +130,49 @@ def fixture(browser,p):
         except Exception:pass
         ctx.close()
 
+def prepare_site(page,cdp):
+    # BeginFrame control stalls Playwright's automatic two-rAF stability check.
+    # Keep the existing scoped notice/label selection policy; perform a genuine
+    # mouse click only after two rendered frames and hit-testing the same button.
+    def pump():
+        cdp.send("HeadlessExperimental.beginFrame",{"interval":1000/60})
+        page.wait_for_timeout(60)
+    def snapshot(loc):
+        return loc.evaluate("""e => {const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,h=document.elementFromPoint(x,y);
+        return {x,y,w:r.width,h:r.height,hit:!!h&&(h===e||e.contains(h))}}""")
+    def click_scoped(loc):
+        a=snapshot(loc);pump();b=snapshot(loc)
+        if not a["hit"] or not b["hit"] or not loc.is_visible() or not loc.is_enabled():return False
+        if max(abs(a[k]-b[k]) for k in ("x","y","w","h"))>.5:return False
+        page.mouse.click(b["x"],b["y"])
+        pump()
+        return True
+    notice=NoticeSession("auto")
+    deadline=time.monotonic()+30
+    while time.monotonic()<deadline:
+        pump()
+        state=probe(page)
+        assert public_url(page.url)==URL
+        if state["cookie"] and state["ready"]:
+            if notice.cookie is not None:continue
+            if notice.cookie_seen is None:notice.cookie_seen=time.monotonic()
+            for labels,result in ((REJECT_LABELS,"rejected"),(NECESSARY_LABELS,"necessary-only"),(ACCEPT_LABELS,"accepted")):
+                if result=="accepted" and time.monotonic()-notice.cookie_seen<ACCEPT_GRACE_SECONDS:break
+                if not any(label in state["controls"] for label in labels):continue
+                candidates=choose_button(page,labels,"cookie",state["controls"])
+                if len(candidates)==1 and click_scoped(candidates[0]):notice.cookie=result
+                break
+            continue
+        if state.get("promotion") and state["ready"] and not notice.promotion:
+            candidates=choose_button(page,DISMISS_LABELS,"promotion",state["promotionControls"])
+            if len(candidates)==1 and click_scoped(candidates[0]):notice.promotion=True
+            continue
+        if not known_blocker(state) and state["ready"] and state["fonts"] and state["hasBody"] and not state["loader"] and not state["pendingImages"]:
+            break
+    # Preserve the existing gate; do not click unknown notices, terms or login.
+    wait_ready(page,VIEWPORT["pc"],URL,public_url,initial=True,notices=NoticeSession("manual"),timeout=15)
+    return notice
+
 def site(browser,p):
     public_network(URL)
     ctx=browser.new_context(**context_options(p,"pc"))
@@ -150,8 +194,7 @@ def site(browser,p):
     for _ in range(15):
         cdp.send("HeadlessExperimental.beginFrame",{"interval":1000/60})
         page.wait_for_timeout(100)
-    notice=NoticeSession("auto")
-    wait_ready(page,VIEWPORT["pc"],URL,public_url,initial=True,notices=notice,timeout=30)
+    notice=prepare_site(page,cdp)
     assert public_url(page.url)==URL
     R["site"].update({"cookie":notice.cookie,"geometry":probe(page)["geometry"],
                        "input":"programmatic smoothstep scroll path; not native human input"})
