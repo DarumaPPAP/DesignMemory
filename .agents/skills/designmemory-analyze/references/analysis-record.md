@@ -85,4 +85,4 @@ CLIは元画像からLayout Map・Wireframe・要素マップとCropを生成す
 
 Full Page First: v3契約のまま最新Full Pageを全体Macro Runのevidenceに含め、元PNG全高でlayout.views/regionsを指定する。1Run最大8画像、対象端末の素材だけを使用し、全evidenceに実際に観測した要素とlayout.viewsを対応させる。詳細Runは全体Macroの代替ではない。全体Macro Runと詳細Runの範囲を報告し、既存レシピと履歴は維持する。
 
-新規v3 Runの描画recipe 3は縦方向に番号を分散する。旧Runの画像・座標・recipeは不変。取得世代はタイトルIndexから確認する。
+新規v3 Runの描画recipe 4は等比縮小したMap・Wireframe上に番号を描く。Cropは元解像度、PNGは可逆圧縮。本文は主根拠の図を展開し、Detail図はリンクで参照できる。完全に同一のMacro/Meso記述は重複表示しない。旧Runの画像・座標・recipeは不変。取得世代はタイトルIndexから確認する。

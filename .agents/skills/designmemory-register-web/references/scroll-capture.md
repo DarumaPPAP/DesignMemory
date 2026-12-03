@@ -17,7 +17,7 @@ Full Pageはページ全体のLayout、セクション順序、余白、情報�
 
 assets/直下に desktop-full.png / mobile-full.png、先頭 desktop.png / mobile.png、続き desktop-scroll-001.png / mobile-scroll-001.png 等を保存。衝突時は既存のHash suffix。旧素材で最新範囲を補わない。画像連結、DOM/CSS改変、固定UI強制削除は禁止。
 
-自動Detail取得は各Viewport最大40枚・120秒の探索予算（個別操作timeoutは別）。文書寸法の変化時は旧pending画像を破棄し、同じ予算内で1回だけ先頭から再試行する。取得直後にPNGの形式・バイト数・実寸法を照合し、不正画像はManifestへ追加しない。Full Pageの標準安全予算は最大24,000,000画素・各辺32,767 CSS px以下・既存の登録PNG上限20 MiB。これらはDesignMemoryの暫定予算でPlaywrightの保証上限ではない。超過や表示不安定の場合は無理に撮影せず理由を報告。CLIの幾何学検証は実画像の意味や動的状態を保証しない。
+自動Detail取得は各Viewport最大40枚・120秒の探索予算（個別操作timeoutは別）。文書寸法の変化時は旧pending画像を破棄し、同じ予算内で1回だけ先頭から再試行する。取得直後にPNGの形式・バイト数・実寸法を照合し、不正画像はManifestへ追加しない。Full Pageの標準安全予算は最大24,000,000画素・各辺32,767 CSS px以下・既存の登録PNG上限20 MiB。これらはDesignMemoryの暫定予算でPlaywrightの保証上限ではない。超過や表示不安定の場合は無理に撮影せず理由を報告。CLIはネイティブFull PageとDetailの中央領域を縮小比較し、広範囲に大きな差があればFull Pageだけ除外する。固定UIの端部差を減らすためのヒューリスティックであり、動画等の状態差でも除外され得る。検出漏れもあり、通常画面・意味の一致は目視必須。画像連結やDOM変更で補完しない。
 
 ```sh
 python tools/capture_web.py "https://example.com/" --device pc --output .cache/web-capture/run-001 --interactive
