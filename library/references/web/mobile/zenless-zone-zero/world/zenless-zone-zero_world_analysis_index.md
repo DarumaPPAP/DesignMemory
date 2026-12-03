@@ -1,0 +1,57 @@
+# ゼンレスゾーンゼロ — 設定ファイル：デザイン分析
+
+[登録資料](zenless-zone-zero_world.md)
+
+ジャンルと分析対象から参照できます。素材は既存assets/を使用します。
+
+## ジャンル別分析
+
+| ジャンル | 分析対象 |
+|---|---|
+| [Layout](zenless-zone-zero_world_layout.md) | 4件 · 1 Run |
+| [UI](zenless-zone-zero_world_ui.md) | 1件 · 1 Run |
+| [Visual Design](zenless-zone-zero_world_visual-design.md) | 3件 · 1 Run |
+
+## Run一覧
+
+| Run | 分析ジャンル | 観測素材 |
+|---|---|---|
+| [1](#run-1) | [Layout](zenless-zone-zero_world_layout.md#run-1) / [UI](zenless-zone-zero_world_ui.md#run-1) / [Visual Design](zenless-zone-zero_world_visual-design.md#run-1) | [mobile-full.png](assets/mobile-full.png) / [mobile.png](assets/mobile.png) |
+
+## 分析マップ・観測範囲
+
+<a name="run-1"></a>
+
+<details>
+<summary>Run 1 — 根拠・制約</summary>
+
+[e1 — Element Map](assets/analysis-r01-e1-map.png) / [e2 — Element Map](assets/analysis-r01-e2-map.png)
+
+#### 検索語
+
+縦長カード, 斜め画像帯, ぼかし背景, BANGBOO
+
+#### 未観測・限界
+
+- 静止画像のみ。時間変化・操作・内部実装は未観測。
+- 静止画のみ。操作・時系列・音声・内部実装・作者意図は未観測。
+- Full PageをMacro、選択したDetailをMeso/Microの根拠とする。その他の登録Detailは通常画面の確認のみ。色値・フォント名は未計測。
+
+</details>
+
+---
+
+<details>
+<summary>Metadata / 登録情報</summary>
+
+| 項目 | 値 |
+|---|---|
+| schema_version | `2` |
+| kind | `"analysis"` |
+| resource_id | `"77888d1f-50cf-44b1-8a77-00e574cdb6e8"` |
+| title | `"ゼンレスゾーンゼロ — 設定ファイル：デザイン分析"` |
+| runs | `[{"run_id":"10d35fda-fb85-4521-9723-b086e6b4dec9","analyzed_at":"2026-12-03T10:22:44.070992+00:00","analyst":"ChatGPT","model":"GPT-6.2","source_commit":"c5da2fff69d3c23f8ed3df8d686145c18497afb1f19a567b8e8008e28f311847","input_sha256":"9b3eefce5dee8844b3450d10bc56e4d7ef2c2d08ff113b895e7ea24b43e2810b","derived":[{"kind":"crop","path":"assets/analysis-r01-01-chapter-05-e1.png","evidence_id":"e1","element_id":"chapter-05","source_path":"assets/mobile-full.png","source_sha256":"839a9bbfbb0828f48ffc958a725cb8fa807071e7fe106122991447570d2f082a","box":[0,58,390,218],"sha256":"2ffaf570fe383c7cf1254a399102ba123d81d67ebda39d7578c8d3225706c1ac"},{"kind":"map","path":"assets/analysis-r01-e1-map.png","evidence_id":"e1","source_path":"assets/mobile-full.png","source_sha256":"839a9bbfbb0828f48ffc958a725cb8fa807071e7fe106122991447570d2f082a","sha256":"e8bdbf292e18af1aa8d19b746ee572d98bf270c7324773d5d0d7a5831e47b9e6"},{"kind":"crop","path":"assets/analysis-r01-02-bangboo-card-e2.png","evidence_id":"e2","element_id":"bangboo-card","source_path":"assets/mobile.png","source_sha256":"ba5c0f799d61151c247e479c0af3b36149c4f541f708e7abbc7d53fabc99e58c","box":[55,215,335,725],"sha256":"7dbb46285920a418b9365af28f6ca01a9cc4772a279538005060709f523ea500"},{"kind":"crop","path":"assets/analysis-r01-03-blurred-background-e2.png","evidence_id":"e2","element_id":"blurred-background","source_path":"assets/mobile.png","source_sha256":"ba5c0f799d61151c247e479c0af3b36149c4f541f708e7abbc7d53fabc99e58c","box":[30,730,365,842],"sha256":"9d5591541e5482ea25e3070f6c17f05bf7f3c0e4eb2ede81805404dffe686c2c"},{"kind":"map","path":"assets/analysis-r01-e2-map.png","evidence_id":"e2","source_path":"assets/mobile.png","source_sha256":"ba5c0f799d61151c247e479c0af3b36149c4f541f708e7abbc7d53fabc99e58c","sha256":"36dc860806e9df4836e162970349ee8bb26c7cee36c49f8142ae590c5fbfde1a"},{"kind":"layout-map","path":"assets/analysis-r01-e1-layout-map.png","evidence_id":"e1","source_path":"assets/mobile-full.png","source_sha256":"839a9bbfbb0828f48ffc958a725cb8fa807071e7fe106122991447570d2f082a","regions":[{"id":"back","name":"ぼかされた街の背景","kind":"background","box":[0,55,390,905]},{"id":"heading","name":"設定ファイル05","kind":"heading","box":[0,58,390,240]},{"id":"side","name":"左右の暗いカード断片","kind":"content","box":[0,260,390,690]},{"id":"focus","name":"中央BANGBOOカード","kind":"content","box":[55,215,335,725]},{"id":"footer","name":"SNS・権利表記フッター","kind":"navigation","box":[0,905,390,1624]},{"id":"header","name":"ロゴ・ダウンロードの黒いヘッダー","kind":"navigation","box":[0,0,390,58]}],"sha256":"e5a4ca00d3e83a5e8bb2fab9efc390480b393d6581d7fcb6b4ab559a10c4a256"},{"kind":"wireframe","path":"assets/analysis-r01-e1-wireframe.png","evidence_id":"e1","source_path":"assets/mobile-full.png","source_sha256":"839a9bbfbb0828f48ffc958a725cb8fa807071e7fe106122991447570d2f082a","regions":[{"id":"back","name":"ぼかされた街の背景","kind":"background","box":[0,55,390,905]},{"id":"heading","name":"設定ファイル05","kind":"heading","box":[0,58,390,240]},{"id":"side","name":"左右の暗いカード断片","kind":"content","box":[0,260,390,690]},{"id":"focus","name":"中央BANGBOOカード","kind":"content","box":[55,215,335,725]},{"id":"footer","name":"SNS・権利表記フッター","kind":"navigation","box":[0,905,390,1624]},{"id":"header","name":"ロゴ・ダウンロードの黒いヘッダー","kind":"navigation","box":[0,0,390,58]}],"sha256":"08d272130208ae0a58f353fd4adde7bec064aaa899346bdd44b580769246d8a7"},{"kind":"layout-map","path":"assets/analysis-r01-e2-layout-map.png","evidence_id":"e2","source_path":"assets/mobile.png","source_sha256":"ba5c0f799d61151c247e479c0af3b36149c4f541f708e7abbc7d53fabc99e58c","regions":[{"id":"back","name":"街の背景","kind":"background","box":[0,58,390,844]},{"id":"side","name":"左右のカード","kind":"content","box":[0,290,390,650]},{"id":"focus","name":"中央カード","kind":"content","box":[55,215,335,725]},{"id":"heading","name":"章見出し","kind":"heading","box":[0,58,390,230]},{"id":"header","name":"ロゴ・ダウンロードの黒いヘッダー","kind":"navigation","box":[0,0,390,58]}],"sha256":"aed1d23aa2073d013d7eaa2ef078cdb6385d12bb100d99a004c1f3f3ee4b5048"},{"kind":"wireframe","path":"assets/analysis-r01-e2-wireframe.png","evidence_id":"e2","source_path":"assets/mobile.png","source_sha256":"ba5c0f799d61151c247e479c0af3b36149c4f541f708e7abbc7d53fabc99e58c","regions":[{"id":"back","name":"街の背景","kind":"background","box":[0,58,390,844]},{"id":"side","name":"左右のカード","kind":"content","box":[0,290,390,650]},{"id":"focus","name":"中央カード","kind":"content","box":[55,215,335,725]},{"id":"heading","name":"章見出し","kind":"heading","box":[0,58,390,230]},{"id":"header","name":"ロゴ・ダウンロードの黒いヘッダー","kind":"navigation","box":[0,0,390,58]}],"sha256":"b11f65ea2f559f662dd42aafd48ec977dca773f076fdc1ba95ff551ff12eb9df"}],"coverage":"static-image","evidence":[{"id":"e1","path":"assets/mobile-full.png","sha256":"839a9bbfbb0828f48ffc958a725cb8fa807071e7fe106122991447570d2f082a"},{"id":"e2","path":"assets/mobile.png","sha256":"ba5c0f799d61151c247e479c0af3b36149c4f541f708e7abbc7d53fabc99e58c"}],"analysis_version":3,"recipe_version":4,"element_manifest":{"analysis_version":3,"resource_id":"77888d1f-50cf-44b1-8a77-00e574cdb6e8","source_commit":"c5da2fff69d3c23f8ed3df8d686145c18497afb1f19a567b8e8008e28f311847","analyst":"ChatGPT","model":"GPT-6.2","evidence":[{"id":"e1","path":"assets/mobile-full.png","sha256":"839a9bbfbb0828f48ffc958a725cb8fa807071e7fe106122991447570d2f082a"},{"id":"e2","path":"assets/mobile.png","sha256":"ba5c0f799d61151c247e479c0af3b36149c4f541f708e7abbc7d53fabc99e58c"}],"overview":"黒い斜面と蛍光の05、街をぼかした背景、斜めに切り抜いた画像を持つ黒いカード群。中央のBANGBOOカードは隣より大きく明るく、背景との差が明確。","layout":{"views":[{"evidence_id":"e1","regions":[{"id":"back","name":"ぼかされた街の背景","kind":"background","box":[0,55,390,905]},{"id":"heading","name":"設定ファイル05","kind":"heading","box":[0,58,390,240]},{"id":"side","name":"左右の暗いカード断片","kind":"content","box":[0,260,390,690]},{"id":"focus","name":"中央BANGBOOカード","kind":"content","box":[55,215,335,725]},{"id":"footer","name":"SNS・権利表記フッター","kind":"navigation","box":[0,905,390,1624]},{"id":"header","name":"ロゴ・ダウンロードの黒いヘッダー","kind":"navigation","box":[0,0,390,58]}],"observations":[{"aspect":"structure","statement":"背景の上に章見出しとカード群を置き、中央の大きいカードを主役にする。下は黒地のフッターに切り替わる。","regions":["back","heading","side","focus","footer","header"]},{"aspect":"layers","statement":"中央カードの両脇に隣接カードの断片が見え、画面幅を超えない範囲で重心を中央に寄せる。","regions":["back","heading","side","focus","footer","header"]}],"interpretation":"背景は世界観を伝えつつ、文字を持つ黒いカードの読みやすさを優先する階層と考えられる。","application":"背景の細部を弱め、中央の黒い面・見出し・斜め画像帯に視線を集約する。","constraints":"カード遷移・ぼかしの実装方法・他カードの全内容は未確認。","limitations":["矩形は実画像を縮小表示して観測した概算の外接範囲。CSS寸法・未表示部分は断定しない。"]},{"evidence_id":"e2","regions":[{"id":"back","name":"街の背景","kind":"background","box":[0,58,390,844]},{"id":"side","name":"左右のカード","kind":"content","box":[0,290,390,650]},{"id":"focus","name":"中央カード","kind":"content","box":[55,215,335,725]},{"id":"heading","name":"章見出し","kind":"heading","box":[0,58,390,230]},{"id":"header","name":"ロゴ・ダウンロードの黒いヘッダー","kind":"navigation","box":[0,0,390,58]}],"observations":[{"aspect":"structure","statement":"中央の黒いBANGBOOカードに対して左右のカードが画面端で一部だけ見える。","regions":["back","side","focus","heading","header"]},{"aspect":"hierarchy","statement":"中央だけ大きく、白いタイトルと斜めの画像帯が強い。隣は黒い面積が多く読ませ方が異なる。","regions":["back","side","focus","heading","header"]}],"interpretation":"サイズと明暗差で現在の注目対象を示すと解釈できる。","application":"カードの外形を統一しつつ、中央カードのみ大きさと明度を強める。","constraints":"選択状態やスライド操作・実際のZ順は静止画から断定しない。","limitations":["矩形は実画像を縮小表示して観測した概算の外接範囲。CSS寸法・未表示部分は断定しない。"]}],"groups":[{"id":"group-1","name":"mobile-full：主要領域の関係","members":[{"evidence_id":"e1","region_id":"back"},{"evidence_id":"e1","region_id":"heading"},{"evidence_id":"e1","region_id":"side"},{"evidence_id":"e1","region_id":"focus"}],"element_ids":["chapter-05"],"observation":"中央カードの両脇に隣接カードの断片が見え、画面幅を超えない範囲で重心を中央に寄せる。","interpretation":"背景は世界観を伝えつつ、文字を持つ黒いカードの読みやすさを優先する階層と考えられる。","application":"背景の細部を弱め、中央の黒い面・見出し・斜め画像帯に視線を集約する。","constraints":"カード遷移・ぼかしの実装方法・他カードの全内容は未確認。"},{"id":"group-2","name":"mobile：主要領域の関係","members":[{"evidence_id":"e2","region_id":"back"},{"evidence_id":"e2","region_id":"side"},{"evidence_id":"e2","region_id":"focus"},{"evidence_id":"e2","region_id":"heading"}],"element_ids":["bangboo-card","blurred-background"],"observation":"中央だけ大きく、白いタイトルと斜めの画像帯が強い。隣は黒い面積が多く読ませ方が異なる。","interpretation":"サイズと明暗差で現在の注目対象を示すと解釈できる。","application":"カードの外形を統一しつつ、中央カードのみ大きさと明度を強める。","constraints":"選択状態やスライド操作・実際のZ順は静止画から断定しない。"}]},"elements":[{"id":"chapter-05","name":"暗い斜面と設定ファイル05","scope":"layout","genre":"visual-design","features":[{"aspect":"shape","statement":"黒い大きな斜面に蛍光色の番号面が重なる。"},{"aspect":"depth","statement":"背景はボケた街並みで、見出しの黒い面は前景にある。"}],"nuance":"街の案内標識と資料ファイルが混ざる印象。","application":"章ラベルの強い形を背景のトーンから分離して固定する。","constraints":"背景の情報量が大きい場合は文字の明暗差を確保する。","regions":[{"evidence_id":"e1","box":[0,58,390,218]}]},{"id":"bangboo-card","name":"斜め画像帯のBANGBOOカード","scope":"web-ui","genre":"ui","features":[{"aspect":"shape","statement":"縦長の丸角黒い矩形に、右下から左上方向へ切り込む斜めの画像帯。"},{"aspect":"typography","statement":"白い太い英字の見出しと黄緑の短い日本語ラベル。"},{"aspect":"surface","statement":"黒地の中に複数の細い斜め線で画像を分節する。"}],"nuance":"ファイルの表紙や街頭広告のような資料性がある。","application":"黒いカード面に斜めマスクした画像を重ね、タイトルとアクセント色は画像帯の外に配置する。","constraints":"背景画像の主役が帯の外に隠れないようトリミングを確認する。","regions":[{"evidence_id":"e2","box":[55,215,335,725]}]},{"id":"blurred-background","name":"街のぼかし背景","scope":"background","genre":"visual-design","features":[{"aspect":"depth","statement":"背景の街並みは輪郭がぼやけ、前景カードは輪郭と文字が明瞭。"},{"aspect":"color","statement":"背景は青灰・黄系の色が広く混ざり、黒いカードの色面と対照になる。"}],"nuance":"前景と背景の情報密度に差があり、中央に視線を誘導しやすいと考えられる。","application":"カードの背後のイラストだけ細部を弱め、前景の輪郭を保つ。","constraints":"実際のぼかし処理や動的な深度表現は未観測。","regions":[{"evidence_id":"e2","box":[30,730,365,842]}]}],"keywords":["縦長カード","斜め画像帯","ぼかし背景","BANGBOO"],"limitations":["静止画のみ。操作・時系列・音声・内部実装・作者意図は未観測。","Full PageをMacro、選択したDetailをMeso/Microの根拠とする。その他の登録Detailは通常画面の確認のみ。色値・フォント名は未計測。"]}}]` |
+| document_format | `"genre-v2"` |
+| genre_overrides | `{}` |
+
+</details>

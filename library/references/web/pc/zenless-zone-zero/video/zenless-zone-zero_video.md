@@ -6,6 +6,16 @@
 
 通常画面の目視確認済み。 取得範囲：0–900 / 2033 CSS px
 
+## デザイン分析
+
+| ジャンル | 資料 |
+|---|---|
+| Layout | [分析資料](zenless-zone-zero_video_layout.md) |
+| UI | [分析資料](zenless-zone-zero_video_ui.md) |
+| Visual Design | [分析資料](zenless-zone-zero_video_visual-design.md) |
+
+[分析対象・根拠・履歴](zenless-zone-zero_video_analysis_index.md)
+
 ## 取得素材
 
 ### Full Page
