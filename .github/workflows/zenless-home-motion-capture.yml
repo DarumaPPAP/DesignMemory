@@ -24,7 +24,7 @@ jobs:
       - name: Record real browser after normal-page gate
         run: |
           mkdir -p "$RUNNER_TEMP/motion-review"
-          xvfb-run -a -s "-screen 0 1440x900x24 -nolisten tcp" python tools/zenless-home-motion-capture.py "$RUNNER_TEMP/motion-review"
+          xvfb-run -a -s "-screen 0 1600x1100x24 -nolisten tcp" python tools/zenless-home-motion-capture.py "$RUNNER_TEMP/motion-review"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

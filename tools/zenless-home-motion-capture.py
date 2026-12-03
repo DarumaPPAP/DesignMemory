@@ -6,6 +6,8 @@ import subprocess
 import sys
 import time
 import hashlib
+import io
+from PIL import Image, ImageChops, ImageStat
 from datetime import datetime,timezone
 from urllib.parse import urlsplit
 
@@ -29,7 +31,7 @@ rec=None
 try:
     public_network(url)
     with sync_playwright() as p:
-        browser=p.chromium.launch(headless=False,args=["--kiosk","--window-position=0,0","--window-size=1440,900","--mute-audio"])
+        browser=p.chromium.launch(headless=False,args=["--kiosk","--window-position=0,0","--window-size=1448,985","--mute-audio"])
         ctx=browser.new_context(**context_options(p,"pc"))
         allowed={}
         def route(route):
@@ -55,6 +57,41 @@ try:
         # Browser must occupy screen and viewport; no other desktop content.
         report["window"]=page.evaluate("() => ({innerWidth,innerHeight,outerWidth,outerHeight,screenX,screenY,screenWidth:screen.width,screenHeight:screen.height})")
         page.screenshot(path=out/"before.png",scale="css")
+        # The browser may retain its own chrome even with kiosk requested under Xvfb.
+        # Match the actual CSS viewport to a real desktop frame and record only that
+        # rectangle at the input, never crop or edit the saved original video.
+        root_png=subprocess.check_output(["ffmpeg","-v","error","-f","x11grab",
+                                         "-video_size","1600x1100","-draw_mouse","0",
+                                         "-i",os.environ["DISPLAY"]+"+0,0","-frames:v","1",
+                                         "-c:v","png","-threads","1","-f","image2pipe","-"])
+        screen=Image.open(io.BytesIO(root_png)).convert("RGB")
+        reference=Image.open(out/"before.png").convert("RGB")
+        assert screen.size==(1600,1100) and reference.size==(1440,900)
+        points=[(x,y,reference.getpixel((x,y))) for x in range(21,1420,47)
+                for y in (12,27,45,75,150,290,440,590,740,880)]
+        def score(x,y):
+            return sum(sum(abs(a-b) for a,b in zip(screen.getpixel((x+px,y+py)),rgb))
+                       for px,py,rgb in points)/(3*len(points))
+        coarse=sorted((score(x,y),x,y) for x in range(0,161,4) for y in range(0,201,4))[:6]
+        candidates={(x,y) for _,cx,cy in coarse for x in range(max(0,cx-4),min(160,cx+4)+1)
+                    for y in range(max(0,cy-4),min(200,cy+4)+1)}
+        def compare(a,b,box):
+            aa=a.crop(box).resize((240,80),Image.Resampling.BOX)
+            bb=b.crop(box).resize((240,80),Image.Resampling.BOX)
+            return sum(ImageStat.Stat(ImageChops.difference(aa,bb)).mean)/3
+        top=sorted((score(x,y),x,y) for x,y in candidates)[:20]
+        best=[]
+        for _,x,y in top:
+            crop=screen.crop((x,y,x+1440,y+900))
+            header=compare(reference,crop,(0,0,1440,55))
+            full=compare(reference,crop,(0,0,1440,900))
+            best.append((header+full,header,full,x,y))
+        _,header,full,x,y=min(best)
+        assert header<10 and full<15,(header,full,x,y)
+        report["capture_rect"]={"x":x,"y":y,"width":1440,"height":900,
+                                "reference_header_mae":header,"reference_full_mae":full}
+        report["method"]="headed Chromium under Xvfb, FFmpeg x11grab actual matched viewport rectangle; no audio"
+        display=os.environ["DISPLAY"]+f"+{x},{y}"
         report["ffmpeg"]=subprocess.check_output(["ffmpeg","-version"],text=True).splitlines()[0]
         report["ffprobe"]=subprocess.check_output(["ffprobe","-version"],text=True).splitlines()[0]
         # Capture real displayed frames directly into the original WebM.
@@ -65,7 +102,7 @@ try:
         with (out/"ffmpeg.log").open("w") as log:
             rec=subprocess.Popen(["ffmpeg","-hide_banner","-loglevel","warning","-y","-f","x11grab",
                                   "-framerate","25","-video_size","1440x900","-draw_mouse","0",
-                                  "-i",os.environ["DISPLAY"]+"+0,0","-an","-c:v","libvpx-vp9",
+                                  "-i",display,"-an","-c:v","libvpx-vp9",
                                   "-deadline","realtime","-cpu-used","6","-crf","30","-b:v","0",
                                   "-pix_fmt","yuv420p","-threads","4","-t","10",str(clip)],
                                  stdin=subprocess.DEVNULL,stdout=log,stderr=log)
@@ -115,6 +152,10 @@ try:
             if not any(x["frame"]==n for x in frames):
                 frames.append({"frame":n,"ms":times[n],"path":name})
     report["samples"]=sorted(frames,key=lambda x:x["frame"])
+    first=Image.open(out/report["samples"][0]["path"]).convert("RGB")
+    report["recorded_header_mae"]=compare(reference,first,(0,0,1440,55))
+    report["recorded_full_mae"]=compare(reference,first,(0,0,1440,900))
+    assert report["recorded_header_mae"]<15 and report["recorded_full_mae"]<20,"recording viewport mismatch"
     save()
     print(json.dumps(report,ensure_ascii=False,indent=2),flush=True)
 except Exception as exc:
