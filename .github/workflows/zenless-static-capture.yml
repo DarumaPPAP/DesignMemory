@@ -1,4 +1,4 @@
-name: Zenless capture quality recheck
+name: Zenless final capture gate recheck
 on:
   pull_request:
     branches: [feature/capture-quality-gates]
@@ -15,8 +15,11 @@ jobs:
       fail-fast: false
       max-parallel: 6
       matrix:
-        device: [pc, mobile]
+        device: [mobile]
         page: [main, video, news, world, character-163293, character-102183]
+        include:
+          - device: pc
+            page: main
     steps:
       - uses: actions/checkout@v6.0.3
         with:

@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import Image
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from capture_quality import (VIEWPORT, context_options, geometry_issue, known_blocker,
-                             checked_png, wait_ready, reject_cookies, probe)
+                             checked_png, wait_ready, reject_cookies, probe, check_after_capture)
 from scroll_capture import traverse, CaptureGeometryChanged, measure
 
 
@@ -113,6 +113,19 @@ class BrowserCaptureQualityTest(unittest.TestCase):
         self.assertIsNotNone(geometry_issue(probe(self.page),VIEWPORT["mobile"]))
         with self.assertRaisesRegex(ValueError,"viewport|overflow"):
             wait_ready(self.page,VIEWPORT["mobile"],"about:blank",lambda x:x,timeout=1)
+
+    def test_late_rejection_and_selector_recheck(self):
+        self.content('<main>Normal</main><div style="position:fixed;bottom:0">Cookie consent <button>OK</button><script>setTimeout(()=>{const b=document.createElement("button");b.textContent="Reject all";b.onclick=()=>b.parentElement.remove();document.querySelector("main+div").append(b)},1000)</script></div>')
+        g=self.ready(reject=True,ready_selector="main")
+        self.assertFalse(probe(self.page)["cookie"])
+        self.page.locator("main").evaluate("e=>e.hidden=true")
+        with self.assertRaisesRegex(ValueError,"unready"):
+            check_after_capture(self.page,g,VIEWPORT["mobile"],"about:blank",lambda x:x,ready_selector="main")
+
+    def test_hidden_loading_parent_is_not_a_blocker(self):
+        self.content('<main>Normal</main><div style="opacity:0"><span>NOW LOADING</span></div>')
+        self.assertFalse(probe(self.page)["loader"])
+        self.ready()
 
     def test_full_document_and_detail_geometry(self):
         self.content('<main style="height:1600px">Full page</main>')
