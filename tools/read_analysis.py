@@ -34,7 +34,8 @@ def select(root,source,page,genre,query=None,run=None,limit=5,detail=False,*,dev
         for match in result["matches"]:
             n = match["number"]
             record = meta["runs"][n-1]
-            sections = sections_for_run(record, meta["genre_overrides"].get(record["run_id"], {}), primary_genre)[genre]
+            sections = sections_for_run(record, meta["genre_overrides"].get(record["run_id"], {}), primary_genre,
+                                        expand_groups=detail)[genre]
             terms = query.casefold().split() if query else []
             selected = [i for i, (name, aliases, _) in enumerate(sections, 1)
                         if all(term in " ".join([name, *aliases]).casefold() for term in terms)]

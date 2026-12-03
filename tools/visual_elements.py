@@ -5,7 +5,7 @@ import re
 from PIL import Image, ImageChops, ImageDraw
 
 from markdown_format import analysis_file, read_md, visible, GENRES
-from visual_layout import validate_layout, layout_recipes, render_layout, render_groups
+from visual_layout import validate_layout, layout_recipes, render_layout, render_groups, map_preview, preview_box
 from dynamic_analysis import verify as verify_dynamic
 
 ASPECTS = {"layout", "ui", "shape", "color", "texture", "surface", "typography",
@@ -151,9 +151,9 @@ def draw_number(draw, x, y, number, scale):
                 draw.rectangle((xx, yy, xx+scale-1, yy+scale-1), fill="white")
 
 
-def png_bytes(image):
+def png_bytes(image, *, optimize=False):
     out = io.BytesIO()
-    image.save(out, format="PNG", optimize=False)
+    image.save(out, format="PNG", optimize=optimize)
     return out.getvalue()
 
 
@@ -162,17 +162,18 @@ def recipes(manifest, images, run_number, recipe_version=None):
     prefix = f"assets/analysis-r{run_number:02d}-"
     elements = manifest["elements"]
     for eid, (e, source, _) in images.items():
-        annotated = source.copy()
+        annotated = map_preview(source) if recipe_version==4 else source.copy()
         draw = ImageDraw.Draw(annotated)
-        w, h = source.size
-        scale = max(1, min(3, min(w, h)//200))
+        w, h = annotated.size
+        scale = (max(3,min(5,w//100)) if min(w,h)>=100 else max(1,min(3,min(w,h)//200))) if recipe_version==4 else max(1, min(3, min(w, h)//200))
         bw, bh = 9*scale, 7*scale
         used_labels = []
         for n, el in enumerate(elements, 1):
             for region in el["regions"]:
                 if region["evidence_id"] != eid:
                     continue
-                x0,y0,x1,y1 = region["box"]
+                x0,y0,x1,y1 = (preview_box(region["box"],source.size,annotated.size)
+                                 if recipe_version==4 else region["box"])
                 draw.rectangle((x0,y0,x1-1,y1-1), outline="#ffffff", width=max(1,scale*3))
                 draw.rectangle((x0,y0,x1-1,y1-1), outline="#15334d", width=max(1,scale))
                 candidates = [(x0,y0-bh), (x0,y0), (x1-bw,y0-bh), (x1-bw,y1),
@@ -202,7 +203,7 @@ def recipes(manifest, images, run_number, recipe_version=None):
 def generate(manifest, images, run_number, recipe_version=None):
     records, writes = [], {}
     for record, image in recipes(manifest, images, run_number, recipe_version):
-        data = png_bytes(image)
+        data = png_bytes(image,optimize=recipe_version==4)
         record["sha256"] = sha(data)
         records.append(record)
         writes[record["path"]] = data
@@ -242,7 +243,7 @@ def derived_paths(folder, resource):
         if run.get("analysis_version") is None:
             require("derived" not in run and "element_manifest" not in run, "legacy run has derived data")
             continue
-        require((run.get("analysis_version"), run.get("recipe_version")) in ((2,1),(3,2),(3,3)),
+        require((run.get("analysis_version"), run.get("recipe_version")) in ((2,1),(3,2),(3,3),(3,4)),
                 "unknown analysis/recipe version")
         records = run.get("derived")
         require(isinstance(records,list) and records, "missing derived assets")

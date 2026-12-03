@@ -30,7 +30,7 @@
 
 - Webの正式分析・統合知識ジャンルは Layout / UI / Effect / Visual Design の4つのみ。Motion・Texture・Material・Typography等は観点であり独立ファイルにしない。各要素は主ジャンルを1つ選択し、同じ分析本文を複製しない。実画像は既存assets/、Runの正本は分析Indexに置く。動的分析は登録済みWebページの目視確認済み短尺MP4/WebMに限定し、[動的分析規約](docs/dynamic-analysis.md) に従う。
 
-- タイトルIndexのRun取得世代は最新登録セットとの照合結果を示す。ページ別・ジャンル別の代表要素から直接参照し、全MetadataをAIへ返す必要がない場合は tools/read_analysis.py を使う。新規v3は描画recipe_version:3。旧描画recipe_version:1/2は変更しない。
+- タイトルIndexのRun取得世代は最新登録セットとの照合結果を示す。ページ別・ジャンル別の代表要素から直接参照し、全MetadataをAIへ返す必要がない場合は tools/read_analysis.py を使う。新規v3は描画recipe_version:4。Map・Wireframeは縮小プレビュー、Cropは原寸。旧描画recipe_version:1/2/3は変更しない。
 
 - 動的Run（analysis_version:4）は元動画とCLI生成フレームを同一assets/直下に保持し、既存分析Indexに追記する。静的Runはv3を維持。録画の時刻・操作ログ・試聴記録の根拠を区別し、画像だけから音声や動きの正確な時間を断定しない。録画・音声の収録許可、個人情報・認証情報、正常画面を確認する。
 
