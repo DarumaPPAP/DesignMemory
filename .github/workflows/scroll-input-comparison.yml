@@ -1,0 +1,39 @@
+name: Compare real scrolling input profiles
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/scroll-input-comparison.yml','tools/scroll-input-comparison.py']
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.head_ref == 'test/scroll-input-comparison'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: command -v ffmpeg && command -v ffprobe && command -v xvfb-run || (sudo apt-get update && sudo apt-get install -y ffmpeg xvfb)
+      - name: Compare six trials on the same runner
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/scroll-comparison"
+          mkdir -p "$out"
+          for trial in single-1 notched-1 continuous-1 continuous-2 notched-2 single-2; do
+            mode="${trial%-*}"
+            mkdir -p "$out/$trial"
+            xvfb-run -a -s "-screen 0 1600x1100x24 -nolisten tcp" python tools/scroll-input-comparison.py "$out/$trial" "$mode"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scroll-input-comparison
+          path: ${{ runner.temp }}/scroll-comparison/
+          retention-days: 2
