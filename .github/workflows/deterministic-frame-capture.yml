@@ -1,0 +1,37 @@
+name: Deterministic frame capture feasibility
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/deterministic-frame-capture.yml','tools/deterministic-frame-capture.py']
+permissions:
+  contents: read
+jobs:
+  capture:
+    if: github.head_ref == 'test/deterministic-frame-capture'
+    strategy:
+      fail-fast: false
+      matrix:
+        fps: [60, 120]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/requirements.txt
+      - run: python -m playwright install --with-deps --only-shell chromium
+      - run: command -v ffmpeg && command -v ffprobe || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Calibrate and capture real site
+        run: |
+          mkdir -p "$RUNNER_TEMP/deterministic"
+          timeout 420 python tools/deterministic-frame-capture.py ${{ matrix.fps }} "$RUNNER_TEMP/deterministic"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deterministic-${{ matrix.fps }}
+          path: ${{ runner.temp }}/deterministic/
+          retention-days: 2
