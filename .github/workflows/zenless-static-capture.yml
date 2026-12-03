@@ -1,0 +1,49 @@
+name: Zenless auto consent recheck
+on:
+  pull_request:
+    branches: [feature/capture-quality-gates]
+    paths: ['.github/workflows/zenless-static-capture.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    if: github.head_ref == 'test/zenless-auto-consent' || github.ref == 'refs/heads/test/zenless-auto-consent'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        device: [pc, mobile]
+        page: [main, video, news, world, character-163293, character-102183]
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/requirements.txt playwright==1.56.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Capture public page using existing CLI
+        env:
+          DEVICE: ${{ matrix.device }}
+          PAGE: ${{ matrix.page }}
+        run: |
+          set -eu
+          case "$PAGE" in
+            character-163293) route='character?id=163293';;
+            character-102183) route='character?id=102183';;
+            *) route="$PAGE";;
+          esac
+          python tools/capture_web.py "https://zenless.hoyoverse.com/ja-jp/$route" --device "$DEVICE" --output ".cache/capture/$DEVICE/$PAGE"
+          python -c 'import json,sys; from pathlib import Path; p=Path(sys.argv[1]); m=json.loads(p.read_text()); print(json.dumps(m,ensure_ascii=False,indent=2)); assert all(a["visual_review"]["state"]=="pending" for a in m["assets"])' ".cache/capture/$DEVICE/$PAGE/manifest.json"
+      - name: Upload pending capture (no automatic approval)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zenless-${{ matrix.device }}-${{ matrix.page }}
+          path: .cache/capture/${{ matrix.device }}/${{ matrix.page }}/
+          if-no-files-found: warn
+          retention-days: 1
