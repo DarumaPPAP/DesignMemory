@@ -449,7 +449,7 @@ class AnalysisTest(unittest.TestCase):
         register(self.root,self.capture/"manifest.json",True)
         _,portal=read_md(self.resource_path)
         self.assertIn("### 録画・Motion",portal)
-        self.assertIn("[Run 1]("+self.analysis_path.name+")",portal)
+        self.assertIn("[Run 1]("+page_genre_name(self.folder,"ui")+"#run-1)",portal)
         self.assertNotIn(self.analysis_path.name+"#run-1",portal)
         self.assertEqual(validate_all(self.root)["runs"],1)
 

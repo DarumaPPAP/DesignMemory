@@ -253,9 +253,11 @@ def page_analysis_section(folder, names, index_name=None, meta=None):
             # genre-v1 has Run headings in the genre files, not the analysis Index.
             # Preserve its old Index without advertising a nonexistent fragment.
             target = index_name
-            if meta.get("document_format") == "genre-v2":
-                target += f"#run-{n}"
-            body.append(f"- [元録画]({path}) · {duration} ms · [Run {n}]({target})")
+            if meta.get("document_format") == "genre-v1":
+                genres = {e["genre"] for e in meta["runs"][n-1]["temporal_manifest"]["elements"]}
+                genre = next(g for g in GENRES if g in genres)
+                target = page_genre_name(folder,genre)
+            body.append(f"- [元録画]({path}) · {duration} ms · [Run {n}]({target}#run-{n})")
     return "\n".join(body)
 
 
