@@ -7,3 +7,7 @@
 5. templates/dynamic-analysis-template.json をコピーし、実resource_id・固定source_commit・元動画SHA-256・実URL・録画日時・通常画面review・観測したサンプルと操作に置換。playback_reviewedは連続再生を確認できたときだけtrue。終了時URLを観測した場合はend_urlに同一originの実URL、未観測はnull。audio_reviewedは試聴できたときだけtrue。音声観測はUI/Effectのみ、開始・終了msと観測文（start_ms/end_ms/statement）を記録し、観測できなければnull。limitationsは必須。各サンプルは少なくとも一つの状態から参照する。
 6. tools/analyze.py append --manifest <json> --clip <local.mp4> をdry-runし、--applyで保存。既存Run・登録Metadata・画像・本人評価を保持する。時系列の各フレームと原動画の対応、ジャンル資料、タイトルIndexの別録画Runを目視確認する。
 7. 登録Validator、分析Validator、同一Manifest再適用、Git差分を確認し、確認した結果のみ報告してPRを作る。FFmpeg/ffprobeのVersionと録画・試聴・操作ログの実施状態を報告する。Mergeしない。
+
+## 取得方式・解析品質の比較検証を行う場合
+
+[比較検証規約](../../../../docs/dynamic-analysis.md#取得方式ai分析品質の比較検証) に従う。正解・評価単位・合格条件を先に固定し、取得方式とAI入力表現の比較を分離する。実操作の滑らかさ、実フレームの忠実性、Precision/Recall、状態順・時刻誤差、分析の再利用性、追加観測回数・時間・実トークン・容量を記録する。候補名と正解を隠した独立分析・根拠照合を行い、連続再生未確認・未同期・未計測の項目は未検証とする。#40/#41の不採用素材は負例としてのみ使用し、正式Runには登録しない。既存の保存・入力予算を変更しない。
