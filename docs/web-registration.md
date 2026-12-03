@@ -24,7 +24,7 @@
 
 ## 通常画面の取得Gate（必須）
 
-[通常画面の取得手順](../.agents/skills/designmemory-register-web/references/normal-page-gate.md) を各Viewportで実施する。Cookie案内・初回告知・読み込み途中・別ページを通常画面として登録しない。正規UIの拒否・必要最小限・閉じる操作を優先する。自動同意・DOM改変・認証回避は禁止。capture_web.pyの出力はpendingで、そのまま登録できない。最終PNGの目視・Hash・最終URLに紐付くvisual_reviewが必須。未解消画像を除外し、対象端末の範囲不足はPARTIAL、画像なしは明示URL_ONLYまたはFAILED。旧資産は維持し、通常画面の確認記録がないものを承認済みと扱わない。
+[通常画面の取得手順](../.agents/skills/designmemory-register-web/references/normal-page-gate.md) を各Viewportで実施する。Cookie案内・初回告知・読み込み途中・別ページを通常画面として登録しない。Capture専用一時コンテキストでは正規UIの拒否・必要最小限を優先し、なければCookie自動同意を許可する。非必須告知だけ閉じる。Cookie以外の規約同意・年齢確認・DOM改変・認証回避は禁止。capture_web.pyの出力はpendingで、そのまま登録できない。最終PNGの目視・Hash・最終URLに紐付くvisual_reviewが必須。未解消画像を除外し、対象端末の範囲不足はPARTIAL、画像なしは明示URL_ONLYまたはFAILED。旧資産は維持し、通常画面の確認記録がないものを承認済みと扱わない。
 
 ## 縦長ページ
 
