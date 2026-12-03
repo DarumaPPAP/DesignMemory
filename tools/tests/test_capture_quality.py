@@ -1,0 +1,120 @@
+import io
+import os
+import sys
+import unittest
+from pathlib import Path
+from PIL import Image
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from capture_quality import (VIEWPORT, context_options, geometry_issue, known_blocker,
+                             checked_png, wait_ready, reject_cookies, probe)
+from scroll_capture import traverse, CaptureGeometryChanged, measure
+
+
+def png(size):
+    out=io.BytesIO()
+    Image.new("RGB",size,"white").save(out,format="PNG")
+    return out.getvalue()
+
+
+class CaptureQualityTest(unittest.TestCase):
+    def test_actual_png_dimensions(self):
+        g={"width":390,"height":844,"y":0,"document_height":1433}
+        checked_png(png((390,844)),"mobile",g,20*1024*1024)
+        checked_png(png((390,1433)),"mobile-full",g,20*1024*1024)
+        with self.assertRaisesRegex(ValueError,"PNG size differs"):
+            checked_png(png((1280,1433)),"mobile-full",g,20*1024*1024)
+        with self.assertRaisesRegex(ValueError,"size limit"):
+            checked_png(png((390,844)),"mobile",g,1)
+        with self.assertRaises(Exception):
+            checked_png(b"not an image","mobile",g,1024)
+
+    def test_width_and_scale(self):
+        expected=VIEWPORT["mobile"]
+        s={"geometry":{"width":390,"height":844},"documentWidth":1280,
+           "visualWidth":390,"scale":1,"scrollX":0}
+        self.assertIn("horizontal overflow",geometry_issue(s,expected))
+        s["documentWidth"]=390
+        self.assertIsNone(geometry_issue(s,expected))
+        s["scale"]=0.5
+        self.assertIn("scale",geometry_issue(s,expected))
+
+    def test_cookie_gate(self):
+        self.assertIn("OK",known_blocker({"cookie":True,"controls":["OK"],"modal":False}))
+        self.assertIsNone(known_blocker({"cookie":False,"controls":[],"modal":False}))
+
+    def test_document_change_does_not_mix_generations(self):
+        class Page:
+            def __init__(self):
+                self.y=0
+                self.h=18
+            def evaluate(self,script,arg=None):
+                if script.startswith("() =>"):
+                    return {"width":20,"height":10,"document_height":self.h,"y":self.y}
+                self.y=min(arg or 0,self.h-10)
+            def wait_for_timeout(self,ms):
+                pass
+        page=Page()
+        shots=[]
+        def ready(p):
+            if shots:
+                p.h=25
+            return measure(p)
+        with self.assertRaisesRegex(CaptureGeometryChanged,"restart"):
+            traverse(page,"desktop",lambda r,g:shots.append(r),settle_fn=ready)
+        self.assertEqual(shots,["desktop"])
+
+
+@unittest.skipUnless(os.environ.get("DESIGNMEMORY_BROWSER_TESTS")=="1","browser fixture opt-in")
+class BrowserCaptureQualityTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from playwright.sync_api import sync_playwright
+        cls.p=sync_playwright().start()
+        cls.browser=cls.p.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.p.stop()
+
+    def setUp(self):
+        self.ctx=self.browser.new_context(**context_options(self.p,"mobile"))
+        self.addCleanup(self.ctx.close)
+        self.page=self.ctx.new_page()
+
+    def content(self,body):
+        self.page.set_content('<meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}</style>'+body)
+
+    def ready(self,**kwargs):
+        return wait_ready(self.page,VIEWPORT["mobile"],"about:blank",lambda x:x,timeout=8,**kwargs)
+
+    def test_actual_mobile_profile_and_delayed_loader(self):
+        self.content('<div id="loading">NOW LOADING</div><main hidden>Ready</main><script>setTimeout(()=>{document.querySelector("#loading").remove();document.querySelector("main").hidden=false},1800)</script>')
+        self.assertIn("Mobile",self.page.evaluate("navigator.userAgent"))
+        g=self.ready(initial=True,ready_selector="main",loading_selector="#loading")
+        self.assertEqual((g["width"],g["height"]),(390,844))
+        self.assertFalse(probe(self.page)["loader"])
+        checked_png(self.page.screenshot(scale="css"),"mobile",g,20*1024*1024)
+
+    def test_cookie_reject_click_only_explicit_choice(self):
+        self.content('<main>Normal</main><div style="position:fixed;bottom:0">Cookie consent <button onclick="this.parentElement.remove()">Reject all</button><button>OK</button></div>')
+        self.assertTrue(probe(self.page)["cookie"])
+        self.assertTrue(reject_cookies(self.page))
+        self.assertFalse(probe(self.page)["cookie"])
+        self.ready()
+        self.content('<main>Normal</main><div style="position:fixed;bottom:0">Cookie consent <button onclick="this.parentElement.remove()">OK</button></div>')
+        self.assertFalse(reject_cookies(self.page))
+        self.assertTrue(probe(self.page)["cookie"])
+        with self.assertRaisesRegex(ValueError,"cookie notice unresolved"):
+            wait_ready(self.page,VIEWPORT["mobile"],"about:blank",lambda x:x,timeout=1,reject=True)
+
+    def test_actual_horizontal_overflow(self):
+        self.content('<main style="width:1280px;height:1400px">Wide page</main>')
+        self.assertIsNotNone(geometry_issue(probe(self.page),VIEWPORT["mobile"]))
+        with self.assertRaisesRegex(ValueError,"viewport|overflow"):
+            wait_ready(self.page,VIEWPORT["mobile"],"about:blank",lambda x:x,timeout=1)
+
+    def test_full_document_and_detail_geometry(self):
+        self.content('<main style="height:1600px">Full page</main>')
+        g=self.ready(full=True)
+        checked_png(self.page.screenshot(full_page=True,scale="css"),"mobile-full",g,20*1024*1024)

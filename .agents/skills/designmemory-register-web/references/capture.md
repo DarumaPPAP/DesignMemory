@@ -24,7 +24,7 @@ python -m playwright install chromium
 python tools/capture_web.py "https://example.com/" --device pc --output .cache/web-capture/run-001 --interactive
 ```
 
-取得先は新規の一時ディレクトリを使用する。capture_web.py は公開URLの取得を試み、manifest.jsonと取得できたPNGを出力する。ページの表示や内容が適切かは人間/Agentによる目視が必要。ネットワーク・ブラウザ・依存導入の権限がなければ実行を強行しない。
+MobileはChromiumのPixel 7プロファイル（UA・タッチ等）を使い、390×844 CSS px・DPR 1に固定する。指定寸法と実Viewport・横方向範囲が一致しない場合は撮影しない。文書・可視画像・フォント・ローディング表示・幾何学の安定を最大30秒待つ。必要なら実際に確認した要素を `--ready-selector` / `--loading-selector` で指定する。ネットワーク無通信を必須にしない。取得先は新規の一時ディレクトリを使用する。capture_web.py は公開URLの取得を試み、manifest.jsonと取得できたPNGを出力する。ページの表示や内容が適切かは人間/Agentによる目視が必要。ネットワーク・ブラウザ・依存導入の権限がなければ実行を強行しない。
 
 Workのブラウザ等で代替する場合も、実際の画像ファイルを同じ実行環境に渡してManifestを作る。ブラウザ画面を見ただけ、検索結果やHTMLだけを取得した状態は画像取得ではない。取得時刻・viewportを確認できない場合は捏造しない。roleと実画像が必要。URLのみの扱いは登録手順を参照。
 

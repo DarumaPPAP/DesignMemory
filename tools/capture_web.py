@@ -70,7 +70,17 @@ def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=Tru
                     return wait_ready(page,expected,final,public_url,full=full,initial=initial,
                                       ready_selector=ready_selector,loading_selector=loading_selector,
                                       reject=reject,timeout=timeout)
-                ready(page,initial=True)
+                # One same-origin pre-capture client redirect is allowed; no assets exist yet.
+                try:
+                    ready(page,initial=True)
+                except ValueError:
+                    redirected=public_network(page.url)
+                    if redirected==final or origin(redirected)!=origin(requested):
+                        raise
+                    final=redirected
+                    manifest["url"]=final
+                    manifest["page_title"]=page.title() or final
+                    ready(page,initial=True)
                 started=time.monotonic()
 
                 def settle(page):
@@ -82,7 +92,10 @@ def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=Tru
                 def screenshot(kind,measured,full=False):
                     if full:
                         # After actual traversal, also check images throughout the full document.
-                        if ready(page,full=True)!=measured:
+                        remaining=MAX_SECONDS-(time.monotonic()-started)
+                        if remaining<=0:
+                            raise ValueError("scroll capture time limit")
+                        if ready(page,full=True,timeout=min(30,remaining))!=measured:
                             raise CaptureGeometryChanged("full page geometry changed before screenshot")
                     check_after_capture(page,measured,expected,final,public_url,full=full)
                     data=page.screenshot(full_page=full,scale="css",timeout=15000)

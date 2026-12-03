@@ -1,6 +1,5 @@
 """Read-only readiness and fail-closed geometry checks for browser captures."""
 import io
-import re
 import time
 from PIL import Image
 from scroll_capture import validate_geometry, CaptureGeometryChanged, MAX_FULL_PIXELS, MAX_FULL_EDGE
@@ -31,10 +30,9 @@ PROBE = r"""(full) => {
   };
   const cookie = /cookie|クッキー/i;
   const containers = [...document.querySelectorAll('body *')].filter(e => {
-    if (!visible(e)) return false;
     const s=getComputedStyle(e);
-    return ['fixed','sticky','absolute'].includes(s.position) ||
-      e.matches('dialog[open],[role="dialog"],[aria-modal="true"]');
+    return (['fixed','sticky','absolute'].includes(s.position) ||
+      e.matches('dialog[open],[role="dialog"],[aria-modal="true"]')) && visible(e);
   });
   const notices = containers.filter(e => {
     const text=(e.innerText||'').trim();
@@ -46,12 +44,10 @@ PROBE = r"""(full) => {
       .filter(visible).map(b=>(b.innerText||b.value||b.getAttribute('aria-label')||'').trim()).filter(Boolean)))].slice(0,8);
   const modal=containers.some(e=>visible(e)&&e.matches('dialog[open],[aria-modal="true"]')&&!notices.includes(e));
   const loadingText=/^(now\s+loading[.!… ]*|loading[.!… ]*|読み込み中[.!… ]*|ロード中[.!… ]*)$/i;
-  const loader=[...document.querySelectorAll('[aria-busy="true"],[role="status"],[aria-label],body *')].some(e=>{
-    if (!visible(e)) return false;
-    if(e.getAttribute('aria-busy')==='true') return true;
+  const loader=[...document.querySelectorAll('body *')].some(e=>{
     const label=e.getAttribute('aria-label')||'';
-    return loadingText.test(label.trim()) ||
-      (e.children.length===0 && loadingText.test((e.innerText||'').trim()));
+    return (e.getAttribute('aria-busy')==='true' || loadingText.test(label.trim()) ||
+      (e.children.length===0 && loadingText.test((e.textContent||'').trim()))) && visible(e);
   });
   const images=[...document.images].filter(e=>visible(e) &&
     (e.currentSrc||e.getAttribute('src')||e.getAttribute('srcset')));
@@ -134,7 +130,7 @@ def reject_cookies(page):
 
 
 def wait_ready(page, expected, final_url, normalize, *, full=False, initial=False,
-               ready_selector=None, loading_selector=None, allow_notices=False,
+               ready_selector=None, loading_selector=None,
                reject=False, timeout=READY_SECONDS):
     """Bounded polling of visible content; does not require networkidle (streaming pages)."""
     started=time.monotonic()
@@ -154,7 +150,7 @@ def wait_ready(page, expected, final_url, normalize, *, full=False, initial=Fals
                 stable=0
                 page.wait_for_timeout(SAMPLE_MS)
                 continue
-        if blocker and not allow_notices:
+        if blocker:
             reason=blocker
         elif geometry_issue(state,expected):
             reason=geometry_issue(state,expected)
