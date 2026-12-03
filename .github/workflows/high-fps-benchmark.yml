@@ -1,0 +1,51 @@
+name: High FPS real-site capture benchmark
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/high-fps-benchmark.yml','tools/high-fps-benchmark.py']
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.head_ref == 'test/high-fps-capture-benchmark'
+    strategy:
+      fail-fast: false
+      matrix:
+        trial: [1, 2, 3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: command -v ffmpeg && command -v ffprobe && command -v xvfb-run || (sudo apt-get update && sudo apt-get install -y ffmpeg xvfb)
+      - name: Paired high FPS conditions
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/high-fps"
+          mkdir -p "$out"
+          case "${{ matrix.trial }}" in
+            1) order="0:h264 60:h264 90:h264 120:h264 144:h264 240:h264 60:vp9";;
+            2) order="60:vp9 240:h264 144:h264 120:h264 90:h264 60:h264 0:h264";;
+            3) order="120:h264 0:h264 240:h264 60:h264 144:h264 60:vp9 90:h264";;
+          esac
+          failed=0
+          for condition in $order; do
+            IFS=: read -r fps codec <<< "$condition"
+            dir="$out/$codec-$fps"
+            mkdir -p "$dir"
+            xvfb-run -a -s "-screen 0 1600x1100x24 -nolisten tcp" python tools/high-fps-benchmark.py "$dir" gesture "$fps" measure "$codec" || failed=1
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: high-fps-trial-${{ matrix.trial }}
+          path: ${{ runner.temp }}/high-fps/
+          retention-days: 2
