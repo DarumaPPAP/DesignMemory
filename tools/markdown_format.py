@@ -222,47 +222,94 @@ def custom_sections(body, generated):
             and any(line.strip() for line in p.splitlines()[1:])]
 
 
+def page_analysis_section(folder, names, index_name=None):
+    index_name = index_name or analysis_name(folder)
+    rows = ["| ジャンル | 資料 |", "|---|---|"]
+    for genre in GENRES:
+        name = page_genre_name(folder, genre)
+        if name in names:
+            rows.append(f"| {GENRE_LABELS[genre]} | [分析資料]({name}) |")
+    body = ["## デザイン分析", "", *rows, ""] if len(rows)>2 else ["## デザイン分析", ""]
+    return "\n".join(body + [f"[分析対象・根拠・履歴]({index_name})"])
+
+
+def update_page_analysis(body, folder, names):
+    """Replace generated navigation only, retaining all other registration text."""
+    parts = re.split(r"(?m)(?=^## )", body)
+    parts = [part for i,part in enumerate(parts)
+             if not i or part.splitlines()[0] not in ("## 分析","## デザイン分析")]
+    nav = page_analysis_section(folder,names)
+    at = next((i for i,part in enumerate(parts) if part.startswith("## 取得素材\n")), len(parts))
+    parts.insert(at, nav)
+    return "\n\n".join(part.rstrip() for part in parts if part.strip()) + "\n"
+
+
+def representative_asset(d):
+    latest = set(d.get("latest_capture", [a["path"] for a in d["assets"]]))
+    candidates = [a for a in d["assets"] if a["path"] in latest]
+    if not candidates:
+        return None
+    return min(candidates,key=lambda a:(
+        a["path"] not in d.get("capture_reviews",{}),
+        a["role"] not in ("desktop","mobile"),
+        a["role"].endswith("-full"),
+        d.get("capture_geometry",{}).get(a["path"],{}).get("y",0),a["role"]))
+
+
 def render_page(d, folder, previous=""):
     lines = ["# " + visible(d["title"]), "",
-             f"[サイト一覧](../{nav_name(folder.parent)}) / [公式ページ](<{d['source_url']}>)", ""]
+             f"[サイト一覧](../{nav_name(folder.parent)}) / [公式ページ](<{d['source_url']}>) · Web / {d['device'].upper()}", ""]
+    representative = representative_asset(d)
+    labels = {"desktop":"Desktop","mobile":"Mobile","desktop-full":"Desktop Full Page","mobile-full":"Mobile Full Page"}
+    def label_for(a):
+        role = a["role"]
+        return base_role(role).title()+" — Scroll "+role.rsplit("-",1)[1] if "-scroll-" in role else labels.get(role,role)
+    reviews,geometry = d.get("capture_reviews",{}), d.get("capture_geometry",{})
+    def caption(a):
+        status = "通常画面の目視確認済み。" if a["path"] in reviews else "旧取得画像（通常画面の確認記録なし）。"
+        if a["path"] in geometry:
+            g = geometry[a["path"]]
+            end = g["document_height"] if a["role"].endswith("-full") else g["y"]+a["viewport"]["height"]
+            status += f" 取得範囲：{g['y']}–{end} / {g['document_height']} CSS px"
+        return status
+    if representative:
+        lines += [f"![{visible(label_for(representative))}]({representative['path']})", "",caption(representative),""]
+    if analysis_file(folder).is_file():
+        names = {page_genre_name(folder,g) for g in GENRES if (folder/page_genre_name(folder,g)).is_file()}
+        lines += [page_analysis_section(folder,names,analysis_file(folder).name),""]
     if d["assets"]:
-        lines += ["## プレビュー", ""]
-        labels = {"desktop": "Desktop", "mobile": "Mobile", "desktop-full": "Desktop Full Page"}
-        reviews = d.get("capture_reviews", {})
-        geometry = d.get("capture_geometry", {})
-        latest = set(d.get("latest_capture", [a["path"] for a in d["assets"]]))
-        def label_for(a):
-            role=a["role"]
-            if "-scroll-" in role:
-                return base_role(role).title()+" — Scroll "+role.rsplit("-",1)[1]
-            return labels.get(role,"Mobile Full Page" if role=="mobile-full" else role)
-        def order(a):
-            return (not a["role"].endswith("-full"),base_role(a["role"])!="desktop",
-                    geometry.get(a["path"],{}).get("y",0),a["role"])
-        def preview(a):
-            label=label_for(a)
-            lines.extend(["### "+visible(label),""])
-            lines.extend(["通常画面の目視確認済み。" if a["path"] in reviews else
-                          "旧取得画像（通常画面の確認記録なし）。",""])
-            if a["path"] in geometry:
-                g=geometry[a["path"]]
-                end=g["document_height"] if a["role"].endswith("-full") else g["y"]+a["viewport"]["height"]
-                lines.extend([f"縦方向の取得範囲：{g['y']}–{end} / {g['document_height']} CSS px",""])
-            lines.extend([f"![{visible(label)}]({a['path']})",""])
-        for a in sorted([a for a in d["assets"] if a["path"] in latest],key=order):
-            preview(a)
-        historical=[a for a in d["assets"] if a["path"] not in latest]
+        lines += ["## 取得素材",""]
+        latest = set(d.get("latest_capture",[a["path"] for a in d["assets"]]))
+        current = [a for a in d["assets"] if a["path"] in latest]
+        full = [a for a in current if a["role"].endswith("-full")]
+        detail = sorted([a for a in current if a not in full],
+                        key=lambda a:(geometry.get(a["path"],{}).get("y",0),a["role"]))
+        if full:
+            lines += ["### Full Page",""]
+            for a in full:
+                if a==representative:
+                    lines += [f"[冒頭の全体画像]({a['path']})",""]
+                else:
+                    lines += [f"![{visible(label_for(a))}]({a['path']})","",caption(a),""]
+        if detail:
+            lines += ["### Detail",""]
+            for a in detail:
+                if a==representative:
+                    lines += [f"[冒頭の代表画像]({a['path']})",""]
+                else:
+                    lines += [f"![{visible(label_for(a))}]({a['path']})","",caption(a),""]
+        historical = [a for a in d["assets"] if a["path"] not in latest]
         if historical:
             lines += ["<details>","<summary>過去の取得画像（証拠保持）</summary>",""]
             for a in historical:
-                preview(a)
+                lines += [f"![{visible(label_for(a))}]({a['path']})","",caption(a),""]
             lines += ["</details>",""]
     lines += ["## 取得情報", "", "| 項目 | 内容 |", "|---|---|",
               f"| ページ | {visible(d['page_label'])} |",
               f"| 種別 | Webリファレンス（{d['device']}） |",
               f"| 取得状態 | {resource_status(d)} |"]
     if "scroll_coverage" in d:
-        for role, item in d["scroll_coverage"].items():
+        for role,item in d["scroll_coverage"].items():
             ranges = ", ".join(f"{a}–{b}" for a,b in item["ranges"]) or "—"
             height = item["document_height"] or "—"
             lines.append(f"| {role.title()} 縦方向 | {item['state']} · {item['frames']}枚 · {ranges} / {height} CSS px |")
@@ -273,20 +320,24 @@ def render_page(d, folder, previous=""):
     if d.get("tags"):
         lines.append("| タグ | " + visible(", ".join(d["tags"])) + " |")
     if d.get("capture_notes"):
-        lines += ["", "### 取得時の注意点", ""]
-        lines += ["- " + visible(s) for s in d["capture_notes"]]
-    for section in custom_sections(previous, {"プレビュー", "取得情報", "分析"}):
-        lines += ["", section]
-    if analysis_file(folder).is_file():
-        lines += ["", "## 分析", "", f"[詳細分析]({analysis_file(folder).name})"]
-    return "\n".join(lines).rstrip() + "\n"
+        lines += ["", "### 取得時の注意点", ""] + ["- "+visible(s) for s in d["capture_notes"]]
+    for section in custom_sections(previous, {"プレビュー","取得素材","取得情報","分析","デザイン分析"}):
+        lines += ["",section]
+    return "\n".join(lines).rstrip()+"\n"
 
 
 def render_source(sd, folder, pages, previous="", analysis_overrides=None):
     lines = ["# " + visible(sd["title"]), "",
              f"[{sd['device'].upper()}一覧](../{nav_name(folder.parent)}) / [公式サイト](<{sd['source_url']}>)", "",
-             "## 登録ページ一覧", "", "| ページ | 取得範囲 | 取得状態 |",
-             "|---|:---:|---|"]
+             ]
+    for path,d in sorted(pages,key=lambda pair:(pair[0].name!="home",pair[0].name)):
+        a = representative_asset(d)
+        if a:
+            lines += [f"![代表画像]({path.name}/{a['path']})","",
+                      f"[{visible(d['page_label'])}]({path.name}/{resource_name(path)}) の取得画像。",""]
+            break
+    lines += ["## 登録ページ一覧", "", "| ページ | 取得範囲 | 取得状態 |",
+              "|---|:---:|---|"]
     for path, d in sorted(pages, key=lambda pair: (pair[0].name != "home", pair[0].name)):
         roles = {a.get("role") for a in d["assets"]}
         role = "desktop" if sd["device"] == "pc" else "mobile"

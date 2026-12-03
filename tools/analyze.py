@@ -9,7 +9,7 @@ from pathlib import Path
 
 from designmemory import ROOT, require, now, timestamp, sha, uuid4, string_list, validate
 from markdown_format import (read_md, md_bytes, resource_name, analysis_name, analysis_file,
-                             nav_name, render_source, visible)
+                             nav_name, render_source, visible, update_page_analysis)
 from analysis_projection import FORMAT, FORMATS, project_documents, legacy_text, validate_projection
 import dynamic_analysis as dynamic
 from visual_elements import (validate_manifest, generate, verify_run, legacy_body,
@@ -192,17 +192,16 @@ def append(root, manifest, apply=False, clip=None):
     writes[dest] = md_bytes(d, index_body)
     for name, data in genres.items():
         writes[folder/name] = data
-    if not previous or old_path != dest:
-        # Insert/replace only the navigation link; preserve registration metadata bytes.
-        raw = path.read_text(encoding="utf-8")
-        if previous:
-            require(raw.count(f"]({old_path.name})") == 1, "invalid legacy analysis link")
-            writes[path] = raw.replace(f"]({old_path.name})", f"]({dest.name})", 1).encode("utf-8")
-            writes[old_path] = None
-        else:
-            marker = "\n---\n\n<details>\n<summary>Metadata / 登録情報</summary>"
-            require(raw.count(marker) == 1, "invalid registration metadata")
-            writes[path] = raw.replace(marker, f"\n## 分析\n\n[詳細分析]({dest.name})\n" + marker, 1).encode("utf-8")
+    # Only replace generated analysis navigation. Keep registration Metadata byte-for-byte.
+    raw = path.read_bytes()
+    marker = b"\n---\n\n<details>\n<summary>Metadata / " + "登録情報</summary>".encode("utf-8")
+    require(raw.count(marker) == 1, "invalid registration metadata")
+    _, suffix = raw.split(marker, 1)
+    registration = update_page_analysis(resource_body,folder,set(genres)).rstrip().encode("utf-8")+b"\n"+marker+suffix
+    if registration != raw:
+        writes[path] = registration
+    if previous and old_path != dest:
+        writes[old_path] = None
     source = folder.parent
     source_index = source / nav_name(source)
     sd, source_body = read_md(source_index)
