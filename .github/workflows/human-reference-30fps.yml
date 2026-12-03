@@ -1,0 +1,49 @@
+name: Human-reference 30fps capture
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/human-reference-30fps.yml','tools/human-reference-30fps.py']
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.head_ref == 'test/human-reference-30fps'
+    strategy:
+      fail-fast: false
+      matrix:
+        trial: [1, 2]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: command -v ffmpeg && command -v ffprobe && command -v xvfb-run || (sudo apt-get update && sudo apt-get install -y ffmpeg xvfb)
+      - name: Paired short-gesture recordings
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/human-reference-30fps"
+          mkdir -p "$out"
+          if [ "${{ matrix.trial }}" = 1 ]; then order="baseline:0:standard native:30:standard x11:30:standard native:30:wide"; else order="native:30:wide x11:30:standard native:30:standard baseline:0:standard"; fi
+          failed=0
+          for condition in $order; do
+            IFS=: read -r codec fps width <<< "$condition"
+            dir="$out/$codec-$width"
+            mkdir -p "$dir"
+            screen=1600x1100x24
+            if [ "$width" = wide ]; then screen=2100x1200x24; fi
+            xvfb-run -a -s "-screen $screen -nolisten tcp" timeout 90 python tools/human-reference-30fps.py "$dir" gesture "$fps" measure "$codec" "$width" || failed=1
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: human-reference-30fps-trial-${{ matrix.trial }}
+          path: ${{ runner.temp }}/human-reference-30fps/
+          retention-days: 2
