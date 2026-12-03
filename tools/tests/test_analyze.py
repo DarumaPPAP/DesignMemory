@@ -94,10 +94,18 @@ class AnalysisTest(unittest.TestCase):
         self.assertEqual(validate_all(self.root)["runs"], 2)
         layout = (self.folder/page_genre_name(self.folder,"layout")).read_text(encoding="utf-8")
         ui = (self.folder/page_genre_name(self.folder,"ui")).read_text(encoding="utf-8")
-        self.assertIn("全体Layout分析（Macro）", layout)
-        self.assertIn("グループ・セクション分析（Meso）", layout)
-        self.assertIn("個別デザイン要素の分析（Micro）", ui)
-        self.assertNotIn("個別デザイン要素の分析（Micro）", layout)
+        self.assertIn("## 全体構成", layout)
+        self.assertIn("### Layout Map", layout)
+        self.assertIn("### Wireframe", layout)
+        lookup=select(self.root,self.folder.parent.name,self.folder.name,"layout",query="全体構成",run=2,detail=True,device="pc")
+        self.assertEqual(lookup["status"],"OK")
+        self.assertIn("### Layout Map",lookup["matches"][0]["markdown"])
+        self.assertIn("## Row", layout)
+        self.assertIn("### 領域間の関係", layout)
+        self.assertIn("## Panel", ui)
+        self.assertIn("### Anatomy / 観測した表現", ui)
+        self.assertNotIn("## Run ",ui)
+        self.assertNotIn("### Anatomy / 観測した表現", layout)
         self.assertIn("#run-2", body)
         self.assertFalse((self.folder/page_genre_name(self.folder,"effect")).exists())
 
@@ -106,7 +114,9 @@ class AnalysisTest(unittest.TestCase):
         result=select(self.root,self.folder.parent.name,self.folder.name,"ui",device="pc",query="Panel",run=1,detail=True)
         self.assertEqual(result["status"],"OK")
         self.assertEqual(result["matched_runs"],1)
-        self.assertIn("## Run 1",result["matches"][0]["markdown"])
+        self.assertIn("## Panel",result["matches"][0]["markdown"])
+        self.assertEqual(result["matches"][0]["items"][0]["anchor"],"#run-1-item-1")
+        self.assertIn("synthetic image only",result["matches"][0]["markdown"])
         self.assertNotIn("Metadata / 登録情報",result["matches"][0]["markdown"])
         self.assertEqual(select(self.root,self.folder.parent.name,self.folder.name,"ui",device="pc",query="missing")["status"],"NO_MATCH")
 
@@ -173,7 +183,9 @@ class AnalysisTest(unittest.TestCase):
         validate_all(self.root)
         before=self.resource_path.read_bytes()
         self.run_append()
-        self.assertEqual(self.resource_path.read_bytes(),before.replace(legacy_path.name.encode(),self.analysis_path.name.encode()))
+        self.assertEqual(self.resource_path.read_bytes().split(marker)[1],before.split(marker)[1])
+        self.assertIn(b"## "+ "デザイン分析".encode(),self.resource_path.read_bytes())
+        self.assertNotIn(legacy_path.name.encode(),self.resource_path.read_bytes())
         self.assertFalse(legacy_path.exists())
         new,body=read_md(self.analysis_path)
         self.assertEqual(new["runs"][0],data["runs"][0])
@@ -295,6 +307,22 @@ class AnalysisTest(unittest.TestCase):
         index.write_bytes(md_bytes(sd,body+"\n## デザイン知識\n\n[Layout]("+doc.name+")\n"))
         self.assertEqual(validate_source(source,sd),1)
         self.assertEqual(validate_all(self.root)["runs"],1)
+        # Old bold sections remain valid; new H3 sections enforce sequence and content.
+        c_text=text
+        for label in ("観測した特徴","抽出した技法（解釈）","応用方法","適用上の注意","根拠"):
+            c_text=c_text.replace("**"+label+"**","### "+label)
+        c_text=c_text.replace("[Analysis]("+analysis+")","[Analysis]("+analysis+"#run-1)")
+        direct=folder.name+"/"+page_genre_name(folder,"layout")+"#run-1-item-1"
+        c_text+="\n[Direct]("+direct+")\n"
+        doc.write_bytes(md_bytes(meta,c_text))
+        self.assertEqual(validate_source(source,sd),1)
+        doc.write_bytes(md_bytes(meta,c_text.replace("#run-1-item-1","#run-1-item-999")))
+        with self.assertRaisesRegex(ValueError,"unknown/broken design knowledge link"):
+            validate_source(source,sd)
+        doc.write_bytes(md_bytes(meta,c_text.replace("### 応用方法\n\nFixture.","### 応用方法")))
+        with self.assertRaisesRegex(ValueError,"empty technique section"):
+            validate_source(source,sd)
+        doc.write_bytes(md_bytes(meta,c_text))
         before=doc.read_bytes()
         register(self.root,self.capture/"manifest.json",True)
         self.assertEqual(doc.read_bytes(),before)
@@ -325,7 +353,7 @@ class AnalysisTest(unittest.TestCase):
         self.assertTrue(effect.is_file())
         self.assertFalse((self.folder/page_genre_name(self.folder, "ui")).exists())
         meta, body = read_md(self.analysis_path)
-        self.assertEqual(meta["document_format"], "genre-v1")
+        self.assertEqual(meta["document_format"], "genre-v2")
         self.assertIn(effect.name+"#run-1", body)
         index = self.folder.parent/nav_name(self.folder.parent)
         self.assertIn(effect.name, index.read_text(encoding="utf-8"))
@@ -340,6 +368,129 @@ class AnalysisTest(unittest.TestCase):
             validate(self.root)
         index.write_bytes(old)
         self.assertEqual(validate_all(self.root)["runs"],1)
+
+    def test_c_format_direct_links_and_legacy_genre_v1(self):
+        from analysis_projection import project_documents
+        from markdown_format import md_bytes, render_source
+        self.run_append()
+        meta, body = read_md(self.analysis_path)
+        original_runs = meta["runs"]
+        _, page_body = read_md(self.resource_path)
+        self.assertLess(page_body.index("![Desktop]"),page_body.index("## デザイン分析"))
+        self.assertLess(page_body.index("## デザイン分析"),page_body.index("## 取得素材"))
+        ui = self.folder/page_genre_name(self.folder,"ui")
+        text = ui.read_text(encoding="utf-8")
+        self.assertIn('<a name="run-1-item-1"></a>',text)
+        self.assertIn('<a name="run-1"></a>',text)
+        self.assertIn("[Panel](#run-1-item-1)",text)
+        self.assertIn("flat blue",text)
+        self.assertIn("要素番号 01",text)
+        self.assertIn("[Element Map 01]",text)
+        self.assertNotIn("## Run ",text)
+        # Portal links are part of the canonical projection contract.
+        original = self.resource_path.read_bytes()
+        self.resource_path.write_bytes(original.replace(page_genre_name(self.folder,"ui").encode(),b"missing.md"))
+        with self.assertRaisesRegex(ValueError,"page genre navigation mismatch"):
+            validate(self.root)
+        self.resource_path.write_bytes(original)
+        # Recreate the old genre-v1 view from identical observations; both formats validate.
+        meta["document_format"]="genre-v1"
+        index_body, docs=project_documents(self.folder,meta,"")
+        self.analysis_path.write_bytes(md_bytes(meta,index_body))
+        for name,data in docs.items():
+            (self.folder/name).write_bytes(data)
+        source = self.folder.parent
+        source_index = source/nav_name(source)
+        sd, source_body = read_md(source_index)
+        source_index.write_bytes(md_bytes(sd,render_source(sd,source,[(self.folder,self.resource)],source_body)))
+        self.assertEqual(validate_all(self.root)["runs"],1)
+        old=select(self.root,self.folder.parent.name,self.folder.name,"ui",run=1,detail=True,device="pc")
+        self.assertIn("## Run 1",old["matches"][0]["markdown"])
+        self.assertEqual(self.run_append()["status"],"UNCHANGED")
+        self.data["model"]="new observation"
+        self.run_append()
+        new,_=read_md(self.analysis_path)
+        self.assertEqual(new["document_format"],"genre-v2")
+        self.assertEqual(new["runs"][0],original_runs[0])
+        self.assertEqual(validate_all(self.root)["runs"],2)
+
+    def test_c_format_selects_only_matching_element(self):
+        import copy
+        second = copy.deepcopy(self.data["elements"][0])
+        second["id"]="other"
+        second["name"]="Other"
+        second["regions"][0]["box"]=[15,1,20,8]
+        second["features"][0]["statement"]="different observation"
+        self.data["elements"].append(second)
+        self.run_append()
+        result=select(self.root,self.folder.parent.name,self.folder.name,"ui",query="Other",run=1,detail=True,device="pc")
+        detail=result["matches"][0]["markdown"]
+        self.assertIn("## Other",detail)
+        self.assertIn("different observation",detail)
+        self.assertNotIn("flat blue",detail)
+        self.assertNotIn("## Panel",detail)
+
+    def test_legacy_recording_portal_does_not_emit_broken_index_anchor(self):
+        from analysis_projection import project_documents
+        from markdown_format import md_bytes, render_source
+        clip, manifest = self.temporal_fixture(audio=False)
+        self.append_temporal(clip,manifest)
+        meta,_ = read_md(self.analysis_path)
+        meta["document_format"] = "genre-v1"
+        body,docs=project_documents(self.folder,meta,"")
+        self.analysis_path.write_bytes(md_bytes(meta,body))
+        for name,data in docs.items():
+            (self.folder/name).write_bytes(data)
+        source=self.folder.parent
+        idx=source/nav_name(source)
+        sd,sb=read_md(idx)
+        idx.write_bytes(md_bytes(sd,render_source(sd,source,[(self.folder,self.resource)],sb)))
+        validate_all(self.root)
+        register(self.root,self.capture/"manifest.json",True)
+        _,portal=read_md(self.resource_path)
+        self.assertIn("### 録画・Motion",portal)
+        self.assertIn("[Run 1]("+page_genre_name(self.folder,"ui")+"#run-1)",portal)
+        self.assertNotIn(self.analysis_path.name+"#run-1",portal)
+        self.assertEqual(validate_all(self.root)["runs"],1)
+
+    def test_distill_links_are_scoped_to_each_technique(self):
+        from markdown_format import md_bytes
+        from design_knowledge import validate_source
+        first=self.run_append()
+        self.data["model"]="second model"
+        second=self.run_append()
+        source=self.folder.parent
+        index=source/nav_name(source)
+        sd,body=read_md(index)
+        doc=source/(source.name+"_layout.md")
+        meta={"schema_version":2,"kind":"design-knowledge","source_id":sd["id"],
+              "genre":"layout","title":sd["title"]+" — Layout","items":[]}
+        content=["# "+meta["title"],"[Title]("+index.name+")"]
+        for n,result in enumerate((first,second),1):
+            d=next(r for r in result["derived"] if r["kind"]=="wireframe")
+            name="Technique "+str(n)
+            img=self.folder.name+"/"+d["path"]
+            analysis=self.folder.name+"/"+self.analysis_path.name+f"#run-{n}"
+            direct=self.folder.name+"/"+page_genre_name(self.folder,"layout")+f"#run-{n}-item-1"
+            meta["items"].append({"id":f"technique-{n}","name":name,"scope":"page",
+                "evidence":[{"page":self.folder.name,"resource_id":self.resource["id"],
+                             "run_id":result["run_id"],"path":d["path"],"sha256":d["sha256"]}]})
+            content.extend(["## "+name,"![Image]("+img+")"])
+            for label in ("観測した特徴","抽出した技法（解釈）","応用方法","適用上の注意"):
+                content.extend(["### "+label,"Fixture."])
+            content.extend(["### 根拠","[Analysis]("+analysis+") / [Image]("+img+") / [Direct]("+direct+")"])
+        content.insert(2,"![Overview]("+self.folder.name+"/"+meta["items"][0]["evidence"][0]["path"]+")")
+        valid="\n\n".join(content)+"\n"
+        doc.write_bytes(md_bytes(meta,valid))
+        index.write_bytes(md_bytes(sd,body+"\n## デザイン知識\n\n[Layout]("+doc.name+")\n"))
+        self.assertEqual(validate_source(source,sd),2)
+        # Both targets exist, but technique 2 may not borrow technique 1's Run.
+        bad=valid.replace("#run-2-item-1","#run-1-item-1")
+        doc.write_bytes(md_bytes(meta,bad))
+        with self.assertRaisesRegex(ValueError,"unknown/broken design knowledge link"):
+            validate_source(source,sd)
+        doc.write_bytes(md_bytes(meta,valid))
+        self.assertEqual(validate_all(self.root)["runs"],2)
 
     def test_invalid_primary_genre(self):
         self.data["elements"][0]["genre"] = "motion"
@@ -398,7 +549,9 @@ class AnalysisTest(unittest.TestCase):
         self.assertEqual(result["status"],"APPENDED")
         meta,body=read_md(self.analysis_path)
         self.assertEqual(meta["runs"][0],before)
-        self.assertEqual(self.resource_path.read_bytes(),registration)
+        marker=b"\n---\n\n<details>\n<summary>Metadata / "+"登録情報</summary>".encode()
+        self.assertEqual(self.resource_path.read_bytes().split(marker)[1],registration.split(marker)[1])
+        self.assertIn(page_genre_name(self.folder,"effect"),read_md(self.resource_path)[1])
         run=meta["runs"][1]
         self.assertEqual(run["coverage"],"recorded-sequence")
         self.assertEqual((self.folder/run["media"]["path"]).read_bytes(),clip.read_bytes())
@@ -415,6 +568,9 @@ class AnalysisTest(unittest.TestCase):
         self.append_temporal(clip,m)
         current=read_md(self.analysis_path)[0]["runs"]
         self.assertEqual(current[1]["media"],current[2]["media"])
+        _, portal=read_md(self.resource_path)
+        self.assertIn("### 録画・Motion",portal)
+        self.assertEqual(portal.count("]("+current[1]["media"]["path"]+")"),1)
         self.assertEqual(len(list((self.folder/"assets").glob("*.mp4"))),1)
         self.data["model"]="static after dynamic"
         self.run_append()

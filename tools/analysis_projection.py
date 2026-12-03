@@ -1,11 +1,13 @@
 """Genre views of one page's analysis runs. No extra evidence store."""
 import re
 from markdown_format import (GENRES, GENRE_LABELS, analysis_name, analysis_file, resource_name,
-                             page_genre_name, read_md, md_bytes, visible)
+                             page_genre_name, read_md, md_bytes, visible, page_analysis_section, custom_sections)
 from visual_elements import render_element_run, header, LEGACY, legacy_body
 from dynamic_analysis import render_run
 
-FORMAT = "genre-v1"
+LEGACY_FORMAT = "genre-v1"
+FORMAT = "genre-v2"
+FORMATS = (LEGACY_FORMAT, FORMAT)
 DEFAULT_GENRE = {"web-ui": "ui", "embedded-game-ui": "ui", "overlay": "ui",
                  "layout": "layout", "illustration": "visual-design", "background": "visual-design"}
 
@@ -16,7 +18,7 @@ def require(ok, message):
 
 
 def legacy_text(meta, body, folder):
-    if meta.get("document_format") != FORMAT:
+    if meta.get("document_format") not in FORMATS:
         return legacy_body(body, meta["title"], resource_name(folder), meta["runs"])
     old = any(r.get("analysis_version") is None for r in meta["runs"])
     if not old:
@@ -79,8 +81,8 @@ def split_run(run, number, overrides):
     return result, notes
 
 
-def project_documents(folder, meta, legacy):
-    require(meta.get("document_format") == FORMAT, "unknown page analysis format")
+def project_documents_v1(folder, meta, legacy):
+    require(meta.get("document_format") == LEGACY_FORMAT, "unknown page analysis format")
     check_overrides(meta)
     runs = meta["runs"]
     projected = {}
@@ -140,6 +142,15 @@ def project_documents(folder, meta, legacy):
     return body.rstrip() + "\n", docs
 
 
+def project_documents(folder, meta, legacy):
+    require(meta.get("document_format") in FORMATS, "unknown page analysis format")
+    if meta["document_format"] == LEGACY_FORMAT:
+        return project_documents_v1(folder, meta, legacy)
+    from visual_analysis_format import project_visual_documents
+    check_overrides(meta)
+    return project_visual_documents(folder, meta, legacy, primary_genre)
+
+
 def validate_projection(folder, resource):
     path = analysis_file(folder)
     names = {page_genre_name(folder, g) for g in GENRES}
@@ -153,10 +164,14 @@ def validate_projection(folder, resource):
         require(not existing and "document_format" not in meta, "legacy analysis cannot have genre files")
         return
     require(meta.get("kind") == "analysis" and meta.get("resource_id") == resource["id"]
-            and meta.get("document_format") == FORMAT, "invalid analysis index ownership/format")
+            and meta.get("document_format") in FORMATS, "invalid analysis index ownership/format")
     legacy = legacy_text(meta, body, folder)
     expected_body, docs = project_documents(folder, meta, legacy)
     require(body == expected_body and existing == set(docs), "analysis genre index/content mismatch")
+    if meta["document_format"] == FORMAT:
+        _, registration_body = read_md(folder / resource_name(folder))
+        sections = [s for s in custom_sections(registration_body,set()) if s.startswith("## デザイン分析\n")]
+        require(sections == [page_analysis_section(folder,set(docs),meta=meta)], "page genre navigation mismatch")
     for name, data in docs.items():
         p = folder/name
         require(p.is_file() and not p.is_symlink() and p.read_bytes() == data, "analysis genre content mismatch: " + name)

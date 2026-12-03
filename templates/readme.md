@@ -32,6 +32,6 @@
 | [動的分析Manifest](dynamic-analysis-template.json) | 録画Runの入力JSON（実測値へ置換） |
 | [Metadata規約](../docs/library-structure.md#metadata-v2唯一の正本) | ID・Hash・Run・Assets等のデータ契約 |
 
-**実装状況：** 本ディレクトリは採用済みの表示設計を示します。現行Web CLIは旧表示（genre-v1）を生成します。新表示のCLI・Validator反映前は正式登録を旧CLIで行い、見本を実データとして登録しないでください。
+**生成規約：** 新規登録・新規分析はC案（分析Indexの`document_format: "genre-v2"`）。見本は人間向けの完成イメージであり、`tools/markdown_format.py`と`tools/visual_analysis_format.py`が観測済みデータから決定的に生成します。見本の文章やSVGをコピーして登録しません。観測していないPalette・Anatomy番号・状態・時刻は生成しません。旧genre-v1は検証互換として保持します。
 
 参考：[Carbon Grid](https://carbondesignsystem.com/guidelines/2x-grid/overview/) / [Carbon Tile](https://www.carbondesignsystem.com/building-blocks/core/components/tile/guidelines) / [Atlassian Motion](https://atlassian.design/foundations/motion/applying-motion) / [GOV.UK Accordion](https://design-system.service.gov.uk/components/accordion/)

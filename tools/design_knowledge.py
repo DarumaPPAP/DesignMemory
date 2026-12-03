@@ -2,7 +2,7 @@
 import hashlib
 import re
 from markdown_format import (read_md, visible, nav_name, resource_name, analysis_file, SLUG,
-                             GENRES, GENRE_LABELS as LABELS)
+                             GENRES, GENRE_LABELS as LABELS, page_genre_name)
 
 
 def require(ok, message):
@@ -54,8 +54,10 @@ def validate_source(source, sd):
         parts = re.split(r"(?m)(?=^## )", body)
         require(len(parts) == len(items)+1 and f"]({nav_name(source)})" in parts[0],
                 "design knowledge item headings/index mismatch")
-        allowed = {nav_name(source)} | existing
+        shared_links = {nav_name(source)} | existing
+        document_links = set(shared_links)
         for item, section in zip(items,parts[1:]):
+            allowed = set(shared_links)
             require(isinstance(item,dict) and set(item)=={"id","name","scope","evidence"},
                     "invalid design knowledge item")
             key,name=item["id"],item["name"]
@@ -65,11 +67,23 @@ def validate_source(source, sd):
             used_ids.add(key)
             used_titles.add(name)
             require(section.splitlines()[0]=="## "+visible(name), "technique heading mismatch")
-            for label in ("観測した特徴","抽出した技法（解釈）","応用方法","適用上の注意","根拠"):
-                marker="**"+label+"**"
-                require(section.count(marker)==1, "missing or duplicate technique section: "+label)
-                after=section.split(marker,1)[1].strip()
-                require(after and not after.startswith("**"), "empty technique section: "+label)
+            labels = ("観測した特徴","抽出した技法（解釈）","応用方法","適用上の注意","根拠")
+            if re.search(r"(?m)^### ", section):
+                parts_c = re.split(r"(?m)(?=^### )", section)
+                require([part.splitlines()[0][4:] for part in parts_c[1:]] == list(labels),
+                        "invalid technique section order or headings")
+                require(all("\n" in part and part.split("\n",1)[1].strip() for part in parts_c[1:]),
+                        "empty technique section")
+                require(not re.search(r"(?m)^#{4,6} ", section), "unexpected technique heading depth")
+            else:
+                markers = ["**"+label+"**" for label in labels]
+                require(all(section.count(marker)==1 for marker in markers),
+                        "missing or duplicate technique section")
+                offsets = [section.index(marker) for marker in markers]
+                require(offsets == sorted(offsets), "invalid technique section order")
+                for i, marker in enumerate(markers):
+                    after = section[offsets[i]+len(marker):offsets[i+1] if i+1<len(markers) else len(section)].strip()
+                    require(after, "empty technique section: "+labels[i])
             refs=item["evidence"]
             require(isinstance(refs,list) and refs, "technique needs evidence")
             seen,pages=set(),set()
@@ -93,7 +107,8 @@ def validate_source(source, sd):
                     cache[page]=(resource,record)
                 resource,record=cache[page]
                 require(ref["resource_id"]==resource["id"], "evidence resource mismatch")
-                run=next((r for r in record["runs"] if r["run_id"]==ref["run_id"]),None)
+                numbered=next(((n,r) for n,r in enumerate(record["runs"],1) if r["run_id"]==ref["run_id"]),None)
+                run=numbered[1] if numbered else None
                 require(run is not None and run.get("analysis_version") in (2,3,4),
                         "unknown evidence run")
                 rel=ref["path"]
@@ -111,9 +126,34 @@ def validate_source(source, sd):
                 pages.add(page)
                 image_link=page+"/"+rel
                 analysis_link=page+"/"+analysis_file(folder).name
-                require(image_link in section_links and analysis_link in section_links,
+                n = numbered[0]
+                index_links = {analysis_link}
+                if record.get("document_format") == "genre-v2":
+                    index_links.add(analysis_link+f"#run-{n}")
+                require(image_link in section_links and bool(index_links.intersection(section_links)),
                         "missing technique evidence link")
-                allowed.update((image_link,analysis_link))
+                allowed.update(index_links | {image_link})
+                # Optional direct links must resolve to the referenced Run and a real section.
+                if record.get("document_format") in ("genre-v1","genre-v2"):
+                    from analysis_projection import primary_genre, split_run
+                    from visual_analysis_format import sections_for_run, item_anchor
+                    from dynamic_analysis import render_run
+                    overrides=record.get("genre_overrides",{}).get(run["run_id"],{})
+                    if record["document_format"]=="genre-v1":
+                        sections=(render_run(run) if run.get("analysis_version")==4
+                                  else split_run(run,n,overrides)[0])
+                    else:
+                        sections=sections_for_run(run,overrides,primary_genre)
+                    for g, entries in sections.items():
+                        if not entries:
+                            continue
+                        genre_path=page_genre_name(folder,g)
+                        if not (folder/genre_path).is_file():
+                            continue
+                        prefix=page+"/"+genre_path
+                        allowed.add(prefix+f"#run-{n}")
+                        if record.get("document_format")=="genre-v2":
+                            allowed.update(prefix+"#"+item_anchor(n,i) for i in range(1,len(entries)+1))
                 if run.get("analysis_version")==4:
                     clip_link=page+"/"+run["media"]["path"]
                     require(clip_link in section_links,"dynamic technique needs original recording link")
@@ -122,8 +162,15 @@ def validate_source(source, sd):
             require(representative, "technique needs a representative image")
             require(item["scope"]==("cross-page" if len(pages)>1 else "page"),
                     "technique scope does not match evidence pages")
+            for link in section_links:
+                target = source/link.split("#",1)[0]
+                require(link in allowed and target.is_file() and not target.is_symlink(),
+                        "unknown/broken design knowledge link: "+link)
+            document_links.update(allowed)
             count+=1
-        for link in re.findall(r"\]\(([^)\n]+)\)",body):
-            require(link in allowed and (source/link).is_file() and not (source/link).is_symlink(),
+        # A document-level overview may reference any of its declared evidence.
+        for link in re.findall(r"\]\(([^)\n]+)\)",parts[0]):
+            target = source/link.split("#",1)[0]
+            require(link in document_links and target.is_file() and not target.is_symlink(),
                     "unknown/broken design knowledge link: "+link)
     return count
