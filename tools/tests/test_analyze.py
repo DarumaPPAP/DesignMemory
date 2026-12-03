@@ -213,6 +213,50 @@ class AnalysisTest(unittest.TestCase):
             self.run_append()
         self.assertFalse(self.analysis_path.exists())
 
+    def test_recipe4_compact_duplicate_group_and_retrieval(self):
+        view=self.data["layout"]["views"][0]
+        group=self.data["layout"]["groups"][0]
+        group.update(observation=view["observations"][0]["statement"],
+                     **{k:view[k] for k in ("interpretation","application","constraints")})
+        self.run_append()
+        meta,_=read_md(self.analysis_path)
+        self.assertEqual(meta["runs"][0]["recipe_version"],4)
+        layout_path=self.folder/page_genre_name(self.folder,"layout")
+        _,layout=read_md(layout_path)
+        self.assertIn("同一記述を参照",layout)
+        self.assertEqual(layout.count("fixture inference"),1)
+        hit=select(self.root,self.folder.parent.name,self.folder.name,"layout",query="Row",run=1,detail=True,device="pc")
+        self.assertIn("fixture inference",hit["matches"][0]["markdown"])
+        self.assertIn("Panel and margin",hit["matches"][0]["markdown"])
+        self.assertEqual(self.run_append()["status"],"UNCHANGED")
+        self.assertEqual(validate_all(self.root)["runs"],1)
+
+    def test_recipe3_history_keeps_pixels_and_markdown(self):
+        from analyze import manifest_digest
+        from visual_elements import validate_manifest, generate
+        from analysis_projection import project_documents
+        from markdown_format import md_bytes
+        self.run_append()
+        meta,body=read_md(self.analysis_path)
+        run=meta["runs"][0]
+        run["recipe_version"]=3
+        records,data=generate(self.data,validate_manifest(self.folder,self.resource,self.data),1,recipe_version=3)
+        run["derived"]=records
+        for name,content in data.items():
+            (self.folder/name).write_bytes(content)
+        body,docs=project_documents(self.folder,meta,"")
+        self.analysis_path.write_bytes(md_bytes(meta,body))
+        for name,content in docs.items():
+            (self.folder/name).write_bytes(content)
+        self.assertEqual(validate_all(self.root)["runs"],1)
+        self.assertEqual(self.run_append()["status"],"UNCHANGED")
+        self.data["model"]="another analysis"
+        self.run_append()
+        current,_=read_md(self.analysis_path)
+        self.assertEqual(current["runs"][0],run)
+        self.assertEqual(current["runs"][1]["recipe_version"],4)
+        self.assertTrue(all((self.folder/k).read_bytes()==v for k,v in data.items()))
+
     def test_layout_map_and_wireframe_integrity(self):
         result=self.run_append()
         records={x["kind"]:x for x in result["derived"]}

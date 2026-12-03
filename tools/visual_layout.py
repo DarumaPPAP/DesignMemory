@@ -123,12 +123,40 @@ def rail_slots(regions,height,badge_h,pitch,scale):
     return positions
 
 
+PREVIEW_MAX_WIDTH = 960
+PREVIEW_MAX_HEIGHT = 1600
+
+
+def map_preview(source):
+    """Aspect-preserving overview; original PNG and pixel boxes remain canonical."""
+    w,h=source.size
+    # Integer arithmetic avoids rounding differences across platforms.
+    if w<=PREVIEW_MAX_WIDTH and h<=PREVIEW_MAX_HEIGHT:
+        return source.copy()
+    if w*PREVIEW_MAX_HEIGHT>=h*PREVIEW_MAX_WIDTH:
+        nw,nh=PREVIEW_MAX_WIDTH,max(1,h*PREVIEW_MAX_WIDTH//w)
+    else:
+        nw,nh=max(1,w*PREVIEW_MAX_HEIGHT//h),PREVIEW_MAX_HEIGHT
+    return source.resize((nw,nh),Image.Resampling.LANCZOS)
+
+
+def preview_box(box, source_size, preview_size):
+    w,h=source_size
+    nw,nh=preview_size
+    x0,y0,x1,y1=box
+    return [x0*nw//w,y0*nh//h,(x1*nw+w-1)//w,(y1*nh+h-1)//h]
+
+
 def diagrams(source, regions, recipe_version=2):
     """Use a right-side callout rail. Source image retains its pixel scale.
     Labels are drawn last; no badge can be hidden by another region's border.
     """
+    if recipe_version==4:
+        original_size=source.size
+        source=map_preview(source)
+        regions=[{**r,"box":preview_box(r["box"],original_size,source.size)} for r in regions]
     w,h=source.size
-    scale=max(2,min(5,w//160))
+    scale=(max(4,min(6,w//90)) if w>=100 else max(2,min(5,w//160))) if recipe_version==4 else max(2,min(5,w//160))
     badge_w,badge_h=9*scale,7*scale
     pitch=badge_h+max(4,scale*2)
     height=max(h,len(regions)*pitch+scale*2)
@@ -148,7 +176,7 @@ def diagrams(source, regions, recipe_version=2):
         ld.rectangle(box,outline="#163b55",width=max(1,scale//2))
     # Order the rail by vertical position to reduce crossed leader lines.
     ordered=sorted(enumerate(regions,1),key=lambda p:(p[1]["box"][1]+p[1]["box"][3],p[0]))
-    positions = rail_slots(regions,height,badge_h,pitch,scale) if recipe_version == 3 else [scale+slot*pitch for slot in range(len(ordered))]
+    positions = rail_slots(regions,height,badge_h,pitch,scale) if recipe_version in (3,4) else [scale+slot*pitch for slot in range(len(ordered))]
     for slot,(n,region) in enumerate(ordered):
         x0,y0,x1,y1=region["box"]
         y=min(h-1,max(0,(y0+y1)//2))

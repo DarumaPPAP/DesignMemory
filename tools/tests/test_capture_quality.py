@@ -7,7 +7,7 @@ from PIL import Image
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from capture_quality import (VIEWPORT, context_options, geometry_issue, known_blocker,
                              checked_png, wait_ready, reject_cookies, probe, check_after_capture,
-                             NoticeSession, cookie_action)
+                             NoticeSession, cookie_action, full_page_conflicts)
 from scroll_capture import traverse, CaptureGeometryChanged, measure
 
 
@@ -28,6 +28,23 @@ class CaptureQualityTest(unittest.TestCase):
             checked_png(png((390,844)),"mobile",g,1)
         with self.assertRaises(Exception):
             checked_png(b"not an image","mobile",g,1024)
+
+    def test_full_page_conflict_gate(self):
+        from PIL import ImageDraw
+        full=Image.new("RGB",(390,1688),"white")
+        detail=Image.new("RGB",(390,844),"white")
+        ImageDraw.Draw(detail).rectangle((40,130,350,680),fill="black")
+        def encode(im):
+            out=io.BytesIO()
+            im.save(out,format="PNG")
+            return out.getvalue()
+        self.assertEqual(full_page_conflicts(encode(full),[("mobile-scroll-001",844,encode(detail))]),["mobile-scroll-001"])
+        full.paste(detail,(0,844))
+        self.assertEqual(full_page_conflicts(encode(full),[("mobile-scroll-001",844,encode(detail))]),[])
+        ImageDraw.Draw(detail).rectangle((0,0,389,50),fill="red")
+        self.assertEqual(full_page_conflicts(encode(full),[("mobile-scroll-001",844,encode(detail))]),[])
+        with self.assertRaisesRegex(ValueError,"geometry"):
+            full_page_conflicts(encode(full),[("mobile-scroll-001",900,encode(detail))])
 
     def test_width_and_scale(self):
         expected=VIEWPORT["mobile"]
@@ -88,6 +105,16 @@ class BrowserCaptureQualityTest(unittest.TestCase):
 
     def ready(self,**kwargs):
         return wait_ready(self.page,VIEWPORT["mobile"],"about:blank",lambda x:x,timeout=8,**kwargs)
+
+    def test_native_full_page_does_not_represent_scroll_state(self):
+        self.content('<main style="height:1688px;background:white"><div id="subject" style="position:absolute;top:1000px;left:30px;width:330px;height:500px;background:black;visibility:hidden"></div></main><script>addEventListener("scroll",()=>{document.querySelector("#subject").style.visibility=scrollY>400?"visible":"hidden"})</script>')
+        self.page.evaluate("window.scrollTo(0,844)")
+        self.page.wait_for_timeout(200)
+        detail=self.page.screenshot(scale="css")
+        self.page.evaluate("window.scrollTo(0,0)")
+        self.page.wait_for_timeout(200)
+        full=self.page.screenshot(full_page=True,scale="css")
+        self.assertEqual(full_page_conflicts(full,[("mobile-scroll-001",844,detail)]),["mobile-scroll-001"])
 
     def test_actual_mobile_profile_and_delayed_loader(self):
         self.content('<div id="loading">NOW LOADING</div><main hidden>Ready</main><script>setTimeout(()=>{document.querySelector("#loading").remove();document.querySelector("main").hidden=false},1800)</script>')

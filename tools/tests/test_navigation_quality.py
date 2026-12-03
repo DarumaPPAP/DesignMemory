@@ -4,7 +4,7 @@ from pathlib import Path
 from PIL import Image, ImageChops
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from markdown_format import run_capture_state, representative_names
-from visual_layout import rail_slots, diagrams
+from visual_layout import rail_slots, diagrams, map_preview, preview_box
 
 
 class NavigationQualityTest(unittest.TestCase):
@@ -34,6 +34,21 @@ class NavigationQualityTest(unittest.TestCase):
         self.assertEqual(old.size,new.size)
         self.assertIsNotNone(ImageChops.difference(old,new).getbbox())
         self.assertIsNone(ImageChops.difference(old,diagrams(source,regions,2)[1]).getbbox())
+
+    def test_preview_recipe4_keeps_coordinates_and_readable_labels(self):
+        source=Image.new("RGB",(390,4732),"white")
+        regions=[{"box":[0,0,390,100],"kind":"heading"},
+                 {"box":[1,2000,389,4000],"kind":"content"},
+                 {"box":[389,4731,390,4732],"kind":"action"}]
+        preview=map_preview(source)
+        self.assertEqual(preview.size,(131,1600))
+        self.assertEqual(preview_box(regions[-1]["box"],source.size,preview.size),[130,1599,131,1600])
+        layout,wire=diagrams(source,regions,4)
+        self.assertLess(layout.height,source.height)
+        self.assertEqual(layout.size,wire.size)
+        self.assertGreaterEqual(layout.width-preview.width,56)
+        self.assertEqual(regions[1]["box"],[1,2000,389,4000])
+        self.assertEqual(diagrams(source,regions,3)[0].height,4732)
 
     def test_dense_rail(self):
         slots=rail_slots([{"box":[0,98,10,100]} for _ in range(24)],436,14,18,2)
