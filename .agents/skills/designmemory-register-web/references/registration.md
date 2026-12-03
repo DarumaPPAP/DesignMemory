@@ -68,6 +68,6 @@ source_slug/page_slugは意味のある小文字名、page_labelは短い表示�
 
 最新の一式のpathをlatest_capture、実測座標をcapture_geometry、Viewport別連続範囲をscroll_coverageへ保存する。過去画像で欠落を補わない。
 
-Full Pageは実スクロール後に先頭に戻り取得する。最新一式の desktop-full / mobile-full は y=0、viewportは実Viewport寸法、PNG高はdocument_height。短いページは先頭画像が全体を兼ねる。取得不能時はerrorsにViewport・理由を記載し、Detailの連続範囲は従来どおり検証する。
+Native Full Pageは実スクロール後に先頭に戻り取得する。正常なNativeがない場合はscroll-stitch-v1で合成を試す。合成候補のvisual_review.composition（method、順序付きDetail SHA-256のsources、絶対CSS yのcuts）を保持し、登録CLIで元画素との一致を検証する。最新一式の desktop-full / mobile-full は y=0、viewportは実Viewport寸法、PNG高はdocument_height。短いページは先頭画像が全体を兼ねる。取得不能時はerrorsにViewport・理由を記載し、Detailの連続範囲は従来どおり検証する。
 
 `device` は必須（pc / mobile）。混在Manifestは禁止し、URL_ONLYでも端末を指定する。取得状態は対象端末のみで判定する。

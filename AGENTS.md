@@ -26,7 +26,7 @@
 
 - Web取得では[スクロール取得規約](.agents/skills/designmemory-register-web/references/scroll-capture.md)必須。対象端末のViewportで先頭から末尾まで観測し、長いページの先頭のみをCAPTUREDとしない。固定UIを残し未取得範囲を明記する。
 
-- Web取得・分析はFull Page First + Detail Capture。対象端末で実スクロール後に原則Full Pageを撮影、詳細画像を維持。短いページは先頭を兼用。Full Page不能時は理由・範囲を報告する。全体LayoutはFull Page、個別UI・質感・固定UIはDetailを優先。
+- Web取得・分析はFull Page First + Detail Capture。対象端末で実スクロール後に原則Full Pageを撮影、詳細画像を維持。短いページは先頭を兼用。Native Full Page不能時は同一Detailの検証付きscroll-stitch-v1を試す。両方式が不能なら全体Layout品質Gate未達と理由・範囲を報告する。全体LayoutはFull Page、個別UI・質感・固定UIはDetailを優先。
 
 - Webの正式分析・統合知識ジャンルは Layout / UI / Effect / Visual Design の4つのみ。Motion・Texture・Material・Typography等は観点であり独立ファイルにしない。各要素は主ジャンルを1つ選択し、同じ分析本文を複製しない。実画像は既存assets/、Runの正本は分析Indexに置く。動的分析は登録済みWebページの目視確認済み短尺MP4/WebMに限定し、[動的分析規約](docs/dynamic-analysis.md) に従う。
 

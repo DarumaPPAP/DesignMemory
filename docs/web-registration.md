@@ -6,7 +6,7 @@
 
 - Web専用登録Skillを .agents/skills/designmemory-register-web/ に置く。Agent Skills標準のname/descriptionと参照ファイルを使用する。Codex以外では自動認識を前提とせず、WorkではSKILL.mdを明示して実行する。
 - 指定URL単位。関連ページの候補提示は行ってよいが自動登録しない。
-- 対象端末で最下部までスクロール分割取得後、先頭へ戻ってFull Pageを原則取得（Full Page First + Detail Capture）。短いページは先頭が全体を兼ねる。取得不能時は理由を報告しDetailへフォールバック。動画の自動取得・HTML/CSS/JS一括保存は対象外。
+- 対象端末で最下部までスクロール分割取得後、先頭へ戻ってFull Pageを原則取得（Full Page First + Detail Capture）。短いページは先頭が全体を兼ねる。Native取得不能時は理由を報告し同一Detailから検証付き合成を試す。両方式が不能なら全体Layout品質Gate未達としてDetailを保持。動画の自動取得・HTML/CSS/JS一括保存は対象外。
 - capture_web.py はPlaywrightによる取得補助。Mobileプロファイル、表示安定待機、横方向範囲・PNG寸法の照合、幾何学変動時の限定再試行を行う。実画像を渡せる別のブラウザでも可。
 - designmemory.py は共通検証、Web登録、UUID・SHA-256・重複検出。AIは意味判断と目視、PR、報告を担当する。
 - 取得エラーは隠さず、画像がない場合はURL_ONLYを明示する。

@@ -27,7 +27,7 @@ description: Analyze registered DesignMemory Web screenshots at macro layout, me
 
 ## 縦長ページ・取得履歴
 
-latest_capture・capture_reviews・capture_geometry・scroll_coverageを確認。最新の通常画面を使い、旧遮蔽状態を通常Homeとしない。対象端末のFull Pageと先頭・途中・末尾のDetailを照合する。全体Macro Runでは有効なFull Pageを先にevidenceへ含め、全高座標からLayout MapとWireframeを生成する。1Run最大8画像。対象端末の素材だけを根拠にする。短いページは先頭が全体を兼ねる。Full Page取得不能時は理由とDetailの観測範囲を明記し、未観測部分を補完しない。縮小全体画像だけから質感を推測しない。長いページの詳細はセクション単位のRunへ分割し、全体Macro Runと各詳細RunのID・範囲を報告する。全体Macro Runは分析IndexからLayoutの該当Runへ直接移動して確認する。固定UIの反復とセクションの反復を区別する。
+latest_capture・capture_reviews・capture_geometry・scroll_coverageを確認。最新の通常画面を使い、旧遮蔽状態を通常Homeとしない。対象端末のFull Pageと先頭・途中・末尾のDetailを照合する。全体Macro Runでは有効なFull Pageを先にevidenceへ含め、全高座標からLayout MapとWireframeを生成する。1Run最大8画像。対象端末の素材だけを根拠にする。短いページは先頭が全体を兼ねる。scroll-stitch-v1のFull Pageは全体Layout専用の合成観測として明示し、固定UI・時刻・細部の根拠はDetailを使う。Full Page取得不能時は全体Layout品質Gate未達、理由とDetailの観測範囲を明記し、未観測部分を補完しない。縮小全体画像だけから質感を推測しない。長いページの詳細はセクション単位のRunへ分割し、全体Macro Runと各詳細RunのID・範囲を報告する。全体Macro Runは分析IndexからLayoutの該当Runへ直接移動して確認する。固定UIの反復とセクションの反復を区別する。
 
 ## 主ジャンルの判定
 

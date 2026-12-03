@@ -11,6 +11,7 @@ from designmemory import register, validate, read_md, public_url
 from markdown_format import resource_name, analysis_name
 from analyze import append, validate_all
 from capture_fixture import approve_fixture
+from capture_composition import add_composition, digest
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -44,6 +45,46 @@ class RegistrationTest(unittest.TestCase):
     def run_register(self, apply=True, allow=False):
         self.manifest.write_text(json.dumps(self.data), encoding="utf-8")
         return register(self.root, self.manifest, apply, allow)
+
+    def test_stitched_full_page_provenance_and_idempotency(self):
+        im=Image.new("RGB",(100,160))
+        for y in range(160):
+            im.paste((y,255-y,(y*13)%256),(0,y,100,y+1))
+        self.data["assets"]=[]
+        for i,y in enumerate((0,60)):
+            role="desktop" if not i else "desktop-scroll-001"
+            name=role+".png"
+            im.crop((0,y,100,y+100)).save(self.capture/name)
+            self.data["assets"].append({"role":role,"path":name,"viewport":{"width":100,"height":100},
+                                        "scroll":{"y":y,"document_height":160}})
+        approve_fixture(self.data,self.capture)
+        asset=add_composition(self.data,self.capture)
+        self.assertEqual(asset["visual_review"]["state"],"pending")
+        with self.assertRaises(ValueError):
+            self.run_register(False)
+        asset["visual_review"]["state"]="normal"
+        result=self.run_register()
+        self.assertEqual(result["full_page"],"stitched")
+        self.assertEqual(self.run_register()["changed"],[])
+        self.assertEqual(validate(self.root)["entries"],2)
+        path=self.capture/asset["path"]
+        Image.new("RGB",(100,160),"red").save(path)
+        asset["visual_review"]["sha256"]=digest(path.read_bytes())
+        with self.assertRaisesRegex(ValueError,"pixels do not match"):
+            self.run_register(False)
+
+    def test_stitch_incompatible_overlap_is_not_saved(self):
+        self.data["assets"]=[]
+        for i,y in enumerate((0,60)):
+            role="desktop" if not i else "desktop-scroll-001"
+            name=role+".png"
+            Image.new("RGB",(100,100),"black" if i else "white").save(self.capture/name)
+            self.data["assets"].append({"role":role,"path":name,"viewport":{"width":100,"height":100},
+                                        "scroll":{"y":y,"document_height":160}})
+        approve_fixture(self.data,self.capture)
+        with self.assertRaisesRegex(ValueError,"visually incompatible"):
+            add_composition(self.data,self.capture)
+        self.assertFalse((self.capture/"desktop-full-stitched.png").exists())
 
     def test_plan_and_register_and_idempotency(self):
         plan = self.run_register(False)
