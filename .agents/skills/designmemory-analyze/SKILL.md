@@ -9,6 +9,8 @@ description: Analyze registered DesignMemory Web screenshots at macro layout, me
 
 ## 手順
 
+動的分析のみの依頼では手順1〜2で対象と登録状態を確認した後、下記の「動的デザイン分析（v4）」へ進む。静的v3の新規Runを必須としない。
+
 1. 対象ブランチ・固定HEAD、AGENTS.md、docs/library-structure.md、docs/visual-analysis.mdを確認。未Merge資産の検証は指定ブランチを用い、作業ブランチを作る。
 2. 指定リソースの個別資料と実画像を開く。対象端末の登録画像を観測する。取得済み実物のみを使い、URL_ONLYはBLOCKED。登録・分析Validatorを実行。
 3. [全体Layout分析](references/layout-observation.md)に従い、最新の承認済みFull PageをMacroの主根拠にして対象端末のページ全体を分析する。DetailはMeso/Micro・固定UIの根拠として用いる。各保存画像の領域・グリッド・余白・階層・重なりを座標付きで分析し、領域間の関係を抽出する。続いて[要素の観測方法](references/visual-observation.md)に従い具体的な要素を選定。各要素の画像内座標を元PNGのピクセルで特定し、形状・質感・表面処理・装飾・配色・文字・レイヤーなどを観測する。分類でなく要素名を見出しにする。
@@ -35,7 +37,7 @@ Layoutは全体・領域間の構成。UIは操作対象・情報表示・状態
 
 ## 参照時の品質
 
-タイトルIndexからジャンルと取得世代を選び、必要時に tools/read_analysis.py で要素名を検索し、指定Runだけ取得する。最新取得のRunであっても全ページ範囲を観測済みとは限らない。旧取得と混在するRunを現在の画面として断定しない。新規v3描画はrecipe 3の分散した番号配置を目視確認する。
+タイトルIndexからジャンルと取得世代を選び、必要時に tools/read_analysis.py で要素名を検索し、指定Runだけ取得する。最新取得のRunであっても全ページ範囲を観測済みとは限らない。旧取得と混在するRunを現在の画面として断定しない。新規v3描画はrecipe_version:4の番号配置を目視確認する。
 
 ## 動的デザイン分析（v4）
 

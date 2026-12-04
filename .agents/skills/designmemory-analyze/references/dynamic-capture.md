@@ -16,15 +16,15 @@ CPU描画のLinux Runnerで実証した候補。30fpsは録画の指定値であ
 
 1. Playwright Chromiumのheadedブラウザ、一時コンテキスト、Xvfbを使用する。Xvfbの例は `xvfb-run -a -s "-screen 0 1600x1100x24 -nolisten tcp"`。ffmpeg、ffprobe、Xvfb、xauth、xdpyinfo（x11-utils）の有無とバージョンを確認し、XServer接続確認後に起動する。
 2. 既存の通常画面・Viewport Gateを実行する。1440×900は検証済みPC条件。実ViewportのスクリーンショットとX11画面を照合して入力矩形を特定する。ブラウザ枠・アドレスバー・別画面を含めない。元動画を事後Cropして通常画面扱いにしない。
-3. 以下はPR #49で用いた録画設定の例。DISPLAY_RECTには実測したDISPLAYと座標、SIZEには実Viewport寸法、SECONDSには対象の演出を含む短尺時間を設定する。変数は実測値に置換する。音声はこの設定では取得しない。
+3. 以下はPR #49で用いた録画設定の例。DISPLAY_RECTには実測したDISPLAYと座標、SIZEには実Viewport寸法、DURATION_SECONDSには対象の演出を含む短尺時間を設定する。変数は実測値に置換し、OUTPUTは一時作業領域の未使用パスとする。音声はこの設定では取得しない。
 
 ```bash
-ffmpeg -hide_banner -loglevel warning -y \
+ffmpeg -hide_banner -loglevel warning -n \
   -f x11grab -framerate 30 -video_size "$SIZE" -draw_mouse 0 \
   -i "$DISPLAY_RECT" -an -c:v libx264 -preset ultrafast \
   -tune zerolatency -crf 23 -bf 0 -pix_fmt yuv420p \
   -threads 2 -enc_time_base 1:1000 -fps_mode passthrough \
-  -t "$SECONDS" "$OUTPUT"
+  -t "$DURATION_SECONDS" "$OUTPUT"
 ```
 
 4. 録画開始後に操作前の状態を残し、対象の正規入力を送る。PR #49は `Input.synthesizeScrollGesture` のmouse入力・preventFling=trueを使用した。4320px/s、720px、開始0.8秒、復帰4秒、7秒録画はゼンレスゾーンゼロの探索条件であり共通設定ではない。実際のscrollYと終点、演出の完了を確認する。手動録画との構図差があれば距離・操作を見直す。
