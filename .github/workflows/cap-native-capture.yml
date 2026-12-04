@@ -1,0 +1,75 @@
+name: Cap native capture feasibility
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/cap-native-capture.yml','tools/cap-native-capture.py']
+permissions:
+  contents: read
+jobs:
+  compare-cap:
+    if: github.head_ref == 'test/recording-backend-comparison'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Minimal capture dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg xvfb x11-utils xauth time openbox libpipewire-0.3-0t64 libva2 libva-drm2
+      - name: Verify and extract pinned Cap package
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/cap-native"
+          mkdir -p "$out"
+          curl -fL --max-time 90 --max-filesize 250000000 --proto '=https' --proto-redir '=https' -o "$RUNNER_TEMP/cap.deb" https://cdn.crabnebula.app/asset/01M768AXCBH9C5TJD3K8J3HG2N
+          sha256sum "$RUNNER_TEMP/cap.deb" > "$out/package-sha256.txt"
+          echo "44cfcce7f87c7b4d8c139e36b0ce811a8253fa62a15837d91bea61dbdae30a9b  $RUNNER_TEMP/cap.deb" | sha256sum -c -
+          dpkg-deb -f "$RUNNER_TEMP/cap.deb" > "$out/package.txt"
+          dpkg-deb -x "$RUNNER_TEMP/cap.deb" "$RUNNER_TEMP/cap-extract"
+          cli="$RUNNER_TEMP/cap-extract/usr/bin/cap-cli"
+          ldd "$cli" > "$out/ldd.txt"
+          if grep -q 'not found' "$out/ldd.txt"; then exit 3; fi
+          echo "CAP_CLI=$cli" >> "$GITHUB_ENV"
+          HOME="$RUNNER_TEMP/cap-home" timeout 15 "$cli" version --json > "$out/version.json"
+          HOME="$RUNNER_TEMP/cap-home" timeout 15 "$cli" record start --help > "$out/record-help.txt"
+      - name: Matched dedicated viewport capture
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/cap-native"
+          python -m py_compile tools/cap-native-capture.py
+          python tools/designmemory.py validate && python tools/analyze.py validate
+          for condition in A P; do
+            dir="$out/$condition"
+            mkdir -p "$dir"
+            codec=x11
+            if [ "$condition" = P ]; then codec=cap; fi
+            xvfb-run -a -e "$dir/xvfb.log" -s "-screen 0 1920x946x24 -nolisten tcp" bash -c '
+              set -eu
+              for i in $(seq 1 20); do if xdpyinfo >/dev/null 2>&1; then break; fi; sleep .25; done
+              xdpyinfo > "$1/display.txt"
+              openbox > "$1/wm.log" 2>&1 &
+              wm=$!
+              trap "kill $wm 2>/dev/null || true" EXIT
+              sleep .5
+              export PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright"
+              export HOME="$RUNNER_TEMP/cap-home"
+              export XDG_CONFIG_HOME="$HOME/config" XDG_DATA_HOME="$HOME/data"
+              mkdir -p "$HOME"
+              timeout 120 python tools/cap-native-capture.py "$1" gesture 30 measure "$2" wide "$3"
+            ' bash "$dir" "$codec" "$condition" > "$dir/run.log" 2>&1 || echo "$?" > "$dir/exit-code.txt"
+            rm -rf "$dir/source.cap"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cap-native-result
+          path: ${{ runner.temp }}/cap-native/
+          retention-days: 2

@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   compare:
-    if: github.head_ref == 'test/recording-backend-comparison'
+    if: github.head_ref == 'test/recording-backend-comparison' && github.event.pull_request.head.sha == '0ef3f977bb50b1d7bd0c758de8d7c5de938d0962381fdcb7eceedefe7807e84e'
     strategy:
       fail-fast: false
       matrix:
@@ -58,7 +58,7 @@ jobs:
           path: ${{ runner.temp }}/backend-comparison/
           retention-days: 2
   cap-preflight:
-    if: github.head_ref == 'test/recording-backend-comparison'
+    if: github.head_ref == 'test/recording-backend-comparison' && github.event.pull_request.head.sha == '0ef3f977bb50b1d7bd0c758de8d7c5de938d0962381fdcb7eceedefe7807e84e'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
