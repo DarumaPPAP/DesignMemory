@@ -1,0 +1,64 @@
+name: ZZZ recording tuning comparison
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/zzz-record-tuning.yml','tools/zzz-record-tuning.py']
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.head_ref == 'test/zzz-record-tuning'
+    strategy:
+      fail-fast: false
+      matrix:
+        trial: [1, 2, 3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: command -v ffmpeg && command -v ffprobe && command -v xvfb-run && command -v xdpyinfo && test -x /usr/bin/time || (sudo apt-get update && sudo apt-get install -y ffmpeg xvfb x11-utils xauth time)
+      - run: python -m py_compile tools/zzz-record-tuning.py && python tools/designmemory.py validate && python tools/analyze.py validate
+      - name: Compare recording settings on ZZZ
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/zzz-record-tuning"
+          mkdir -p "$out"
+          python -c 'import os; print(sorted(os.sched_getaffinity(0)))' > "$out/host-cpus.txt"
+          cat /sys/fs/cgroup/cpu.max > "$out/cpu-max.txt" || true
+          case "${{ matrix.trial }}" in
+            1) order="B A E F EF R S C";;
+            2) order="C S R EF F E A B";;
+            3) order="R E A C B F S EF";;
+          esac
+          failed=0
+          for condition in $order; do
+            dir="$out/$condition"
+            mkdir -p "$dir"
+            n=2; fps=30; codec=x11; mode=A; env_case=A2
+            case "$condition" in B) fps=0; codec=baseline; mode=B; env_case=B2;; esac
+            cpus="$(python -c 'import os,sys; a=sorted(os.sched_getaffinity(0)); n=int(sys.argv[1]); assert len(a)>=n; print(",".join(map(str,a[:n])))' "$n")"
+            DM_ENV_CASE="$env_case" DM_RECORD_TUNING="$condition" taskset -c "$cpus" xvfb-run -a -e "$dir/xvfb.log" -s "-screen 0 2100x1200x24 -nolisten tcp" bash -c '
+              set -eu
+              for i in $(seq 1 20); do
+                if xdpyinfo >/dev/null 2>&1; then break; fi
+                sleep .25
+              done
+              xdpyinfo > "$1/display.txt"
+              exec timeout 125 python tools/zzz-record-tuning.py "$1" gesture "$2" measure "$3" wide "$4"
+            ' bash "$dir" "$fps" "$codec" "$mode" > "$dir/run.log" 2>&1 || { echo "$?" > "$dir/exit-code.txt"; failed=1; }
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zzz-tuning-trial-${{ matrix.trial }}
+          path: ${{ runner.temp }}/zzz-record-tuning/
+          retention-days: 2
