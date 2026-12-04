@@ -1,0 +1,90 @@
+name: Recording backend comparison
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/recording-backends.yml','tools/recording-backends.py','tools/backend-extension/**']
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.head_ref == 'test/recording-backend-comparison'
+    strategy:
+      fail-fast: false
+      matrix:
+        trial: [1,2,3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y xvfb x11-utils xauth xdotool time
+      - run: python -m py_compile tools/recording-backends.py && python tools/designmemory.py validate && python tools/analyze.py validate
+      - name: Compare original recordings
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/backend-comparison"
+          mkdir -p "$out"
+          case "${{ matrix.trial }}" in
+            1) order="B A M W N";;
+            2) order="N W M A B";;
+            3) order="M N B W A";;
+          esac
+          for condition in $order; do
+            dir="$out/$condition"
+            mkdir -p "$dir"
+            fps=30
+            case "$condition" in B) codec=baseline; fps=0;; A) codec=x11;; N) codec=native;; M) codec=mediarecorder;; W) codec=webcodecs;; esac
+            xvfb-run -a -e "$dir/xvfb.log" -s "-screen 0 2100x1200x24 -nolisten tcp" bash -c '
+              set -eu
+              for i in $(seq 1 20); do
+                if xdpyinfo >/dev/null 2>&1; then break; fi
+                sleep .25
+              done
+              xdpyinfo > "$1/display.txt"
+              exec timeout 120 python tools/recording-backends.py "$1" gesture "$2" measure "$3" wide "$4"
+            ' bash "$dir" "$fps" "$codec" "$condition" > "$dir/run.log" 2>&1 || echo "$?" > "$dir/exit-code.txt"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-trial-${{ matrix.trial }}
+          path: ${{ runner.temp }}/backend-comparison/
+          retention-days: 2
+  cap-preflight:
+    if: github.head_ref == 'test/recording-backend-comparison'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Inspect official Linux package
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/cap-preflight"
+          mkdir -p "$out"
+          curl -fL --max-time 90 --max-filesize 250000000 --proto '=https' --proto-redir '=https' -o "$RUNNER_TEMP/cap.deb" -w '%{url_effective}\n' https://cdn.crabnebula.app/download/cap/cap/latest/platform/deb-x86_64 > "$out/download-url.txt"
+          sha256sum "$RUNNER_TEMP/cap.deb" > "$out/package-sha256.txt"
+          dpkg-deb -f "$RUNNER_TEMP/cap.deb" > "$out/package.txt"
+          dpkg-deb -c "$RUNNER_TEMP/cap.deb" > "$out/files.txt"
+          dpkg-deb -x "$RUNNER_TEMP/cap.deb" "$RUNNER_TEMP/cap-extract"
+          find "$RUNNER_TEMP/cap-extract" -iname '*cap*cli*' -type f > "$out/cli-paths.txt"
+          cli="$(head -1 "$out/cli-paths.txt")"
+          test -n "$cli" || exit 2
+          ldd "$cli" > "$out/ldd.txt" || true
+          if grep -q 'not found' "$out/ldd.txt"; then echo 'CLI dependencies missing' > "$out/blocker.txt"; exit 3; fi
+          export HOME="$RUNNER_TEMP/cap-home" XDG_CONFIG_HOME="$RUNNER_TEMP/cap-home/config" XDG_DATA_HOME="$RUNNER_TEMP/cap-home/data"
+          mkdir -p "$HOME"
+          timeout 15 "$cli" --help > "$out/help.txt" 2>&1
+          timeout 15 "$cli" version --json > "$out/version.json" 2>&1
+          timeout 15 "$cli" record start --help > "$out/record-help.txt" 2>&1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-cap-preflight
+          path: ${{ runner.temp }}/cap-preflight/
+          retention-days: 2

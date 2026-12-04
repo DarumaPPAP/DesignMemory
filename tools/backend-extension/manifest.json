@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "DesignMemory local capture experiment",
+  "version": "0.1.0",
+  "permissions": [
+    "tabCapture",
+    "offscreen",
+    "activeTab"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "action": {
+    "default_title": "Start local capture"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y"
+      }
+    }
+  }
+}
