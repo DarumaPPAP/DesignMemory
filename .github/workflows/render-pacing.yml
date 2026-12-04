@@ -1,0 +1,63 @@
+name: Render pacing CPU comparison
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/render-pacing.yml','tools/render-pacing.py']
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.head_ref == 'test/render-pacing-cpu-isolation'
+    strategy:
+      fail-fast: false
+      matrix:
+        trial: [1, 2, 3, trace]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: command -v ffmpeg && command -v ffprobe && command -v xvfb-run && command -v xdpyinfo && test -x /usr/bin/time || (sudo apt-get update && sudo apt-get install -y ffmpeg xvfb x11-utils xauth time)
+      - run: python -m py_compile tools/render-pacing.py && python tools/designmemory.py validate && python tools/analyze.py validate
+      - name: Capture comparison
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/render-pacing"
+          mkdir -p "$out"
+          case "${{ matrix.trial }}" in
+            1) order="A B C D E F";;
+            2) order="F E D C B A";;
+            3) order="C F A E B D";;
+            trace) order="H G";;
+          esac
+          failed=0
+          for condition in $order; do
+            dir="$out/$condition"
+            mkdir -p "$dir"
+            codec=x11; fps=30; measure=measure
+            case "$condition" in B|H) codec=baseline; fps=0;; E) measure=no-measure;; esac
+            xvfb-run -a -e "$dir/xvfb.log" -s "-screen 0 2100x1200x24 -nolisten tcp" bash -c '
+              set -eu
+              for i in $(seq 1 20); do
+                if xdpyinfo >/dev/null 2>&1; then break; fi
+                sleep .25
+              done
+              xdpyinfo > "$1/display.txt"
+              exec timeout 110 python tools/render-pacing.py "$1" gesture "$2" "$3" "$4" wide "$5"
+            ' bash "$dir" "$fps" "$measure" "$codec" "$condition" || failed=1
+            # Persist each condition independently even if another condition or job is cancelled.
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: render-pacing-${{ matrix.trial }}
+          path: ${{ runner.temp }}/render-pacing/
+          retention-days: 2
