@@ -1,0 +1,56 @@
+name: Dynamic composition capture validation
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/dynamic-composition.yml','tools/dynamic-composition.py']
+permissions:
+  contents: read
+jobs:
+  capture:
+    if: github.head_ref == 'test/dynamic-composition-review'
+    strategy:
+      fail-fast: false
+      matrix:
+        trial: [1, 2, 3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: command -v ffmpeg && command -v ffprobe && command -v xvfb-run && command -v xdpyinfo || (sudo apt-get update && sudo apt-get install -y ffmpeg xvfb x11-utils xauth)
+      - run: python tools/designmemory.py validate && python tools/analyze.py validate
+      - name: Matched viewport composition comparison
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/composition"
+          mkdir -p "$out"
+          order="755 1106"
+          if [ "${{ matrix.trial }}" = 2 ]; then order="1106 755"; fi
+          failed=0
+          for distance in $order; do
+            dir="$out/distance-$distance"
+            mkdir -p "$dir"
+            xvfb-run -a -e "$dir/xvfb.log" -s "-screen 0 2100x1200x24 -nolisten tcp" bash -c '
+              set -eu
+              for i in $(seq 1 20); do
+                if xdpyinfo >/dev/null 2>&1; then break; fi
+                sleep .25
+              done
+              xdpyinfo > "$1/display.txt"
+              exec timeout 100 python tools/dynamic-composition.py "$1" gesture 30 measure x11 wide "$2"
+            ' bash "$dir" "$distance" || failed=1
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: composition-trial-${{ matrix.trial }}
+          path: ${{ runner.temp }}/composition/
+          retention-days: 2
