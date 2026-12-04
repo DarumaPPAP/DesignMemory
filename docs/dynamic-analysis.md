@@ -17,7 +17,7 @@
 
 ## 動的録画の既定候補と品質Gate
 
-実録画を優先し、PCのCPU描画環境では正規UIによる短い入力・停止後の演出観測と、X11＋FFmpeg H.264 30fpsを第一候補とする。特定サイトのスクロール速度・距離・待ち時間は全サイト共通の固定値にしない。対象端末の実Viewport、実操作結果、演出終了を確認する。既存の正常画面Gate・保存予算・時刻整合を維持し、録画フレーム間隔の安定性と実際の描画状態の忠実性を別々に評価する。具体的な取得・検証手順と[PR #49](https://github.com/DarumaPPAP/DesignMemory/pull/49)の適用範囲は[動的録画手順](../.agents/skills/designmemory-analyze/references/dynamic-capture.md)を正本とする。Mobile・音声・他サイトの一般化・AI精度は別途検証する。
+実録画を優先し、PCのCPU描画環境では正規UIによる短い入力・停止後の演出観測と、X11＋FFmpeg H.264 30fpsを第一候補とする。特定サイトのスクロール速度・距離・待ち時間は全サイト共通の固定値にしない。対象端末の実Viewport、実操作結果、演出終了を確認する。既存の正常画面Gate・保存予算・時刻整合を維持し、録画フレーム間隔の安定性と実際の描画状態の忠実性を別々に評価する。具体的な取得・検証手順と[PR #49](https://github.com/DarumaPPAP/DesignMemory/pull/49)の適用範囲は[動的録画手順](../.agents/skills/designmemory-analyze/references/dynamic-capture.md)を正本とする。Mobile・音声・他サイトの一般化・AI精度は別途検証する。既定候補が品質Gate未達または環境・方式比較が必要な場合は[バックエンドの選定・比較・診断](../.agents/skills/designmemory-analyze/references/dynamic-capture-backends.md)に従い、Playwrightを共通操作層としてCapture/Encoderを独立に評価する。Cap・TabCapture等は未検証候補であり必須依存ではない。全フレームの自動品質診断と連続視聴は別判定とし、元動画・入力予算・保存契約・既定候補を変更しない。
 
 ## 保存契約
 
