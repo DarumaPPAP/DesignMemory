@@ -1,6 +1,6 @@
 ---
 name: designmemory-analyze
-description: Analyze registered DesignMemory Web screenshots at macro layout, meso group and micro element levels with real image crops, layout maps, wireframes, evidence-grounded texture, nuance and transferable design techniques. Use for analysis or reanalysis of registered visual references, not registration, generic browsing, design generation or owner preference inference.
+description: Analyze registered DesignMemory Web screenshots at macro layout, meso group and micro element levels with real image crops, layout maps, wireframes, evidence-grounded texture, nuance and transferable design techniques. Use for static or dynamic analysis of registered Web references, including short real-time motion capture when needed, not registration, generic browsing, design generation or owner preference inference.
 ---
 
 # デザイン分析 — Layout / UI / Effect / Visual Design
@@ -8,6 +8,8 @@ description: Analyze registered DesignMemory Web screenshots at macro layout, me
 実物を言語の代替にしない。まず画面全体の構成（Macro）、次に領域間の関係（Meso）、最後に具体的な要素（Micro）を分析し、画像と説明を対応させる。静的分析はWebの登録済みPNG、動的分析は登録済みWebページの短尺録画に対応する。
 
 ## 手順
+
+動的分析のみの依頼では手順1〜2で対象と登録状態を確認した後、下記の「動的デザイン分析（v4）」へ進む。静的v3の新規Runを必須としない。
 
 1. 対象ブランチ・固定HEAD、AGENTS.md、docs/library-structure.md、docs/visual-analysis.mdを確認。未Merge資産の検証は指定ブランチを用い、作業ブランチを作る。
 2. 指定リソースの個別資料と実画像を開く。対象端末の登録画像を観測する。取得済み実物のみを使い、URL_ONLYはBLOCKED。登録・分析Validatorを実行。
@@ -35,10 +37,12 @@ Layoutは全体・領域間の構成。UIは操作対象・情報表示・状態
 
 ## 参照時の品質
 
-タイトルIndexからジャンルと取得世代を選び、必要時に tools/read_analysis.py で要素名を検索し、指定Runだけ取得する。最新取得のRunであっても全ページ範囲を観測済みとは限らない。旧取得と混在するRunを現在の画面として断定しない。新規v3描画はrecipe 3の分散した番号配置を目視確認する。
+タイトルIndexからジャンルと取得世代を選び、必要時に tools/read_analysis.py で要素名を検索し、指定Runだけ取得する。最新取得のRunであっても全ページ範囲を観測済みとは限らない。旧取得と混在するRunを現在の画面として断定しない。新規v3描画はrecipe_version:4の番号配置を目視確認する。
 
 ## 動的デザイン分析（v4）
 
-[動的観測手順](references/dynamic-observation.md) を使用する。静的v3はそのまま維持。元動画を実際に観測し、必要な場合に音声を試聴できる環境でのみ記述する。時系列の状態、Trigger、UI Motion、Feedback、画面演出、VFX、SFX、Transitionは実録画と操作記録に紐付ける。動画を直接取得できない環境ではフレーム観測の範囲を明示し、映像の連続挙動・音声の推定を禁止する。録画入力の許可変更は元動画・CLI生成フレーム・分析Index・ジャンル別資料・タイトルIndexのみ（初回分析リンクは既存規則）。登録Assets・静的取得範囲・本人評価は変更しない。
+[動的観測手順](references/dynamic-observation.md) を使用する。録画が必要なら先に[動的録画手順](references/dynamic-capture.md)を読む。PCのCPU描画環境では短い自然な入力＋停止後の演出観測、X11＋H.264 30fpsを第一候補とする。対象の表示状態と実フレームを確認し、録画品質Gate未達の動画は正式Runに使わない。取得済みの適切な元動画があれば再取得しない。静的v3はそのまま維持。元動画を実際に観測し、必要な場合に音声を試聴できる環境でのみ記述する。時系列の状態、Trigger、UI Motion、Feedback、画面演出、VFX、SFX、Transitionは実録画と操作記録に紐付ける。動画を直接取得できない環境ではフレーム観測の範囲を明示し、映像の連続挙動・音声の推定を禁止する。録画入力の許可変更は元動画・CLI生成フレーム・分析Index・ジャンル別資料・タイトルIndexのみ（初回分析リンクは既存規則）。登録Assets・静的取得範囲・本人評価は変更しない。
 
 分析対象は `web/<device>/<source>/<page>`。端末別にRunと資料を作る。PC/Mobile比較を求められた場合も別Runを参照して比較する。静的Runのresponsive欄に別端末の観測を混在させない。録画deviceは登録先と一致させる。
+
+動的取得方式の選定・比較検証では [取得方式・AI分析品質の比較検証](../../../docs/dynamic-analysis.md#取得方式ai分析品質の比較検証) と[動的観測手順](references/dynamic-observation.md#取得方式解析品質の比較検証を行う場合)を使用する。入力操作の忠実性・録画品質・独立正解に対するAI精度・解析しやすさ・コストを別々に判定する。不採用素材を正式Runとして保存せず、未観測項目をPASSにしない。
