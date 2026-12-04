@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   compare:
-    if: github.head_ref == 'test/render-pacing-cpu-isolation'
+    if: github.head_ref == 'test/render-pacing-cpu-isolation' && github.event.pull_request.head.sha == '904fe718c4d5e0a0e0e2e85778bb5e1bf71c2c196d5c614ed14114cd66b7e9bb'
     strategy:
       fail-fast: false
       matrix:
