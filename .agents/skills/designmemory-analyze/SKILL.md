@@ -1,6 +1,6 @@
 ---
 name: designmemory-analyze
-description: Analyze registered DesignMemory Web screenshots at macro layout, meso group and micro element levels with real image crops, layout maps, wireframes, evidence-grounded texture, nuance and transferable design techniques. Use for analysis or reanalysis of registered visual references, not registration, generic browsing, design generation or owner preference inference.
+description: Analyze registered DesignMemory Web screenshots at macro layout, meso group and micro element levels with real image crops, layout maps, wireframes, evidence-grounded texture, nuance and transferable design techniques. Use for static or dynamic analysis of registered Web references, including short real-time motion capture when needed, not registration, generic browsing, design generation or owner preference inference.
 ---
 
 # デザイン分析 — Layout / UI / Effect / Visual Design
@@ -39,7 +39,7 @@ Layoutは全体・領域間の構成。UIは操作対象・情報表示・状態
 
 ## 動的デザイン分析（v4）
 
-[動的観測手順](references/dynamic-observation.md) を使用する。静的v3はそのまま維持。元動画を実際に観測し、必要な場合に音声を試聴できる環境でのみ記述する。時系列の状態、Trigger、UI Motion、Feedback、画面演出、VFX、SFX、Transitionは実録画と操作記録に紐付ける。動画を直接取得できない環境ではフレーム観測の範囲を明示し、映像の連続挙動・音声の推定を禁止する。録画入力の許可変更は元動画・CLI生成フレーム・分析Index・ジャンル別資料・タイトルIndexのみ（初回分析リンクは既存規則）。登録Assets・静的取得範囲・本人評価は変更しない。
+[動的観測手順](references/dynamic-observation.md) を使用する。録画が必要なら先に[動的録画手順](references/dynamic-capture.md)を読む。PCのCPU描画環境では短い自然な入力＋停止後の演出観測、X11＋H.264 30fpsを第一候補とする。対象の表示状態と実フレームを確認し、録画品質Gate未達の動画は正式Runに使わない。取得済みの適切な元動画があれば再取得しない。静的v3はそのまま維持。元動画を実際に観測し、必要な場合に音声を試聴できる環境でのみ記述する。時系列の状態、Trigger、UI Motion、Feedback、画面演出、VFX、SFX、Transitionは実録画と操作記録に紐付ける。動画を直接取得できない環境ではフレーム観測の範囲を明示し、映像の連続挙動・音声の推定を禁止する。録画入力の許可変更は元動画・CLI生成フレーム・分析Index・ジャンル別資料・タイトルIndexのみ（初回分析リンクは既存規則）。登録Assets・静的取得範囲・本人評価は変更しない。
 
 分析対象は `web/<device>/<source>/<page>`。端末別にRunと資料を作る。PC/Mobile比較を求められた場合も別Runを参照して比較する。静的Runのresponsive欄に別端末の観測を混在させない。録画deviceは登録先と一致させる。
 
