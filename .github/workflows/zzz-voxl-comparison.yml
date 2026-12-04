@@ -19,15 +19,19 @@ jobs:
           set -eu
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libx264-dev libyuv-dev libopus-dev libclang-dev pkg-config
-          rustup toolchain install 1.93.0 --profile minimal
+          rustup toolchain install 1.93.0 --profile minimal --component rustfmt
           git init "$RUNNER_TEMP/voxl"
           cd "$RUNNER_TEMP/voxl"
           git remote add origin https://github.com/tembo/voxl.git
           git fetch --depth 1 origin cafffbd912ccafda7e30ec36219761ce741b4c69
           git checkout --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = cafffbd912ccafda7e30ec36219761ce741b4c69
-          npm ci --ignore-scripts
-          ESBUILD="$PWD/node_modules/.bin/esbuild" cargo +1.93.0 build --release --locked --no-default-features
+          # Upstream package.json only has lint/typecheck devDependencies; esbuild is external.
+          npm install --prefix "$RUNNER_TEMP/voxl-esbuild" --no-save --no-audit --no-fund esbuild@0.25.12
+          export ESBUILD="$RUNNER_TEMP/voxl-esbuild/node_modules/.bin/esbuild"
+          test -x "$ESBUILD"
+          "$ESBUILD" --version
+          cargo +1.93.0 build --release --locked --no-default-features
           mkdir -p "$RUNNER_TEMP/voxl-build"
           cp target/release/voxl "$RUNNER_TEMP/voxl-build/"
           cd "$RUNNER_TEMP/voxl-build"
