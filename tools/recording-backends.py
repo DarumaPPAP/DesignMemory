@@ -48,7 +48,7 @@ report={"url":url,"device":"desktop","viewport":VIEWPORT["pc"],
         "method":"headed Chromium kiosk under Xvfb, FFmpeg x11grab; no audio",
         "actions":[],"capture_started":None,"errors":[], "mode":mode,"fps_requested":fps,"measure":measure,"codec":codec,"target_seconds":7,"speed_px_s":SPEED,"distance_px":DIST,"wide":wide}
 report["condition"]=condition
-report["profile"]="isolated persistent context, same extension loaded in all conditions"
+report["profile"]="isolated persistent context, same extension loaded in all conditions, existing service_workers=block"
 profile=tempfile.TemporaryDirectory(prefix="dm-profile-")
 extension=Path(__file__).with_name("backend-extension").resolve()
 report["host"]={"cpus":os.cpu_count(),"affinity":sorted(os.sched_getaffinity(0)),"cpu_model":next((x.split(":",1)[1].strip() for x in Path("/proc/cpuinfo").read_text().splitlines() if x.startswith("model name")),None)}
@@ -89,7 +89,7 @@ def stop_native(cdp,dest):
 try:
     public_network(url)
     with sync_playwright() as p:
-        opts=context_options(p,"pc");opts["service_workers"]="allow"
+        opts=context_options(p,"pc")
         ctx=p.chromium.launch_persistent_context(profile.name,headless=False,args=["--kiosk","--window-position=0,0",f"--window-size={W+8},{H+85}","--mute-audio",f"--disable-extensions-except={extension}",f"--load-extension={extension}"],**opts)
         worker=next((w for w in ctx.service_workers if w.url.startswith("chrome-extension://")),None)
         if worker is None:worker=ctx.wait_for_event("serviceworker",timeout=15000)

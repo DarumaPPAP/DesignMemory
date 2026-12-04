@@ -24,7 +24,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r tools/requirements.txt
       - run: python -m playwright install --with-deps chromium
-      - run: sudo apt-get update && sudo apt-get install -y xvfb x11-utils xauth xdotool time
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg xvfb x11-utils xauth xdotool time
       - run: python -m py_compile tools/recording-backends.py && python tools/designmemory.py validate && python tools/analyze.py validate
       - name: Compare original recordings
         run: |
@@ -67,14 +67,16 @@ jobs:
           set -eu
           out="$RUNNER_TEMP/cap-preflight"
           mkdir -p "$out"
-          curl -fL --max-time 90 --max-filesize 250000000 --proto '=https' --proto-redir '=https' -o "$RUNNER_TEMP/cap.deb" -w '%{url_effective}\n' https://cdn.crabnebula.app/download/cap/cap/latest/platform/deb-x86_64 > "$out/download-url.txt"
+          curl -fL --max-time 90 --max-filesize 250000000 --proto '=https' --proto-redir '=https' -o "$RUNNER_TEMP/cap.deb" -w '%{url_effective}\n' https://cdn.crabnebula.app/asset/01M768AXCBH9C5TJD3K8J3HG2N > "$out/download-url.txt"
           sha256sum "$RUNNER_TEMP/cap.deb" > "$out/package-sha256.txt"
+          echo "44cfcce7f87c7b4d8c139e36b0ce811a8253fa62a15837d91bea61dbdae30a9b  $RUNNER_TEMP/cap.deb" | sha256sum -c -
           dpkg-deb -f "$RUNNER_TEMP/cap.deb" > "$out/package.txt"
           dpkg-deb -c "$RUNNER_TEMP/cap.deb" > "$out/files.txt"
           dpkg-deb -x "$RUNNER_TEMP/cap.deb" "$RUNNER_TEMP/cap-extract"
           find "$RUNNER_TEMP/cap-extract" -iname '*cap*cli*' -type f > "$out/cli-paths.txt"
           cli="$(head -1 "$out/cli-paths.txt")"
           test -n "$cli" || exit 2
+          sudo apt-get update && sudo apt-get install -y libpipewire-0.3-0t64 libva2 libva-drm2 libxkbcommon-x11-0 libasound2-plugins pulseaudio-utils
           ldd "$cli" > "$out/ldd.txt" || true
           if grep -q 'not found' "$out/ldd.txt"; then echo 'CLI dependencies missing' > "$out/blocker.txt"; exit 3; fi
           export HOME="$RUNNER_TEMP/cap-home" XDG_CONFIG_HOME="$RUNNER_TEMP/cap-home/config" XDG_DATA_HOME="$RUNNER_TEMP/cap-home/data"
