@@ -1,0 +1,115 @@
+name: ZZZ voxl recording comparison
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/zzz-voxl-comparison.yml','tools/zzz-voxl-comparison.py']
+permissions:
+  contents: read
+jobs:
+  build-voxl:
+    if: github.head_ref == 'test/zzz-voxl-comparison'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build pinned public voxl with distribution x264
+        run: |
+          set -eu
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libx264-dev libyuv-dev libopus-dev libclang-dev pkg-config
+          rustup toolchain install 1.93.0 --profile minimal
+          git init "$RUNNER_TEMP/voxl"
+          cd "$RUNNER_TEMP/voxl"
+          git remote add origin https://github.com/tembo/voxl.git
+          git fetch --depth 1 origin cafffbd912ccafda7e30ec36219761ce741b4c69
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = cafffbd912ccafda7e30ec36219761ce741b4c69
+          npm ci --ignore-scripts
+          ESBUILD="$PWD/node_modules/.bin/esbuild" cargo +1.93.0 build --release --locked --no-default-features
+          mkdir -p "$RUNNER_TEMP/voxl-build"
+          cp target/release/voxl "$RUNNER_TEMP/voxl-build/"
+          cd "$RUNNER_TEMP/voxl-build"
+          ./voxl --version > version.txt
+          ./voxl --help > help.txt
+          ldd ./voxl > ldd.txt
+          sha256sum voxl > sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voxl-build
+          path: ${{ runner.temp }}/voxl-build/
+          retention-days: 2
+  compare:
+    needs: build-voxl
+    if: github.head_ref == 'test/zzz-voxl-comparison'
+    strategy:
+      fail-fast: false
+      matrix:
+        trial: [1, 2, 3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: voxl-build
+          path: ${{ runner.temp }}/voxl-build
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg xvfb x11-utils xauth time openbox libx264-dev libyuv-dev libopus-dev
+          cd "$RUNNER_TEMP/voxl-build"
+          sha256sum -c sha256.txt
+          chmod +x voxl
+          ./voxl --version
+          echo "DM_VOXL_BINARY=$PWD/voxl" >> "$GITHUB_ENV"
+      - run: python -m pip install -r tools/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: command -v ffmpeg && command -v ffprobe && command -v xvfb-run && command -v xdpyinfo && test -x /usr/bin/time || (sudo apt-get update && sudo apt-get install -y ffmpeg xvfb x11-utils xauth time)
+      - run: python -m py_compile tools/zzz-voxl-comparison.py && python tools/designmemory.py validate && python tools/analyze.py validate
+      - name: Compare recording backends on ZZZ
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/zzz-voxl-comparison"
+          mkdir -p "$out"
+          python -c 'import os; print(sorted(os.sched_getaffinity(0)))' > "$out/host-cpus.txt"
+          cat /sys/fs/cgroup/cpu.max > "$out/cpu-max.txt" || true
+          case "${{ matrix.trial }}" in
+            1) order="EF V1 V2";;
+            2) order="V1 V2 EF";;
+            3) order="V2 EF V1";;
+          esac
+          failed=0
+          for condition in $order; do
+            dir="$out/$condition"
+            mkdir -p "$dir"
+            n=2; fps=30; codec=x11; mode=A; env_case=A2
+            case "$condition" in V1|V2) codec=voxl;; esac
+            cpus="$(python -c 'import os,sys; a=sorted(os.sched_getaffinity(0)); n=int(sys.argv[1]); assert len(a)>=n; print(",".join(map(str,a[:n])))' "$n")"
+            DM_ENV_CASE="$env_case" DM_RECORD_TUNING="$condition" taskset -c "$cpus" xvfb-run -a -e "$dir/xvfb.log" -s "-screen 0 1920x946x24 -shmem -nolisten tcp" bash -c '
+              set -eu
+              for i in $(seq 1 20); do
+                if xdpyinfo >/dev/null 2>&1; then break; fi
+                sleep .25
+              done
+              xdpyinfo > "$1/display.txt"
+              openbox > /dev/null 2>&1 &
+              wm=$!
+              trap "kill $wm 2>/dev/null || true" EXIT
+              sleep 1
+              timeout 150 python tools/zzz-voxl-comparison.py "$1" gesture "$2" measure "$3" wide "$4"
+            ' bash "$dir" "$fps" "$codec" "$mode" > "$dir/run.log" 2>&1 || { echo "$?" > "$dir/exit-code.txt"; failed=1; }
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zzz-voxl-trial-${{ matrix.trial }}
+          path: ${{ runner.temp }}/zzz-voxl-comparison/
+          retention-days: 2
