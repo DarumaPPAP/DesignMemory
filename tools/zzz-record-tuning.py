@@ -162,7 +162,7 @@ try:
         assert any(p["type"]=="browser" for p in observed),observed
         report["environment"]["observed_browser_affinity"]=observed
         browser_pid=next(p["pid"] for p in observed if p["type"]=="browser")
-        argv=Path(f"/proc/{browser_pid}/cmdline").read_bytes().decode().split("\\0")
+        argv=Path(f"/proc/{browser_pid}/cmdline").read_bytes().decode().split(chr(0))
         report["tuning"]["observed_browser_flags"]=[a for a in argv if a in browser_flags]
         assert all(a in argv for a in browser_flags),argv[:6]
         try:
@@ -277,7 +277,7 @@ try:
                 time.sleep(.01)
             assert actual==encoder_cpus,(actual,encoder_cpus)
             report["environment"]["observed_encoder_affinity"]=actual
-            argv=Path(f"/proc/{child}/cmdline").read_bytes().decode().split("\\0")
+            argv=Path(f"/proc/{child}/cmdline").read_bytes().decode().split(chr(0))
             assert argv[argv.index("-threads")+1]==str(enc_threads)
             if filter_threads is not None:
                 assert argv[argv.index("-filter_threads")+1]==str(filter_threads)
