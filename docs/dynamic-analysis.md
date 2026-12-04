@@ -11,6 +11,8 @@
 - Layout：操作に伴う領域構成の変化。
 - Visual Design：キービジュアルや背景等の時間的変化。
 
+正常画面確認のCookie状態は静的登録と同じ absent / rejected / necessary-only / closed / accepted（Cookie同意のみ）を許容する。拒否・必須Cookie優先、専用一時ブラウザ内の正規UI操作に限り、同意操作だけでは正常画面承認としない。認証・規約等への同意は対象外。
+
 正式CLIの対象は録画済みローカル素材の取り込みと観測の記録。録画が必要な場合は[動的録画手順](../.agents/skills/designmemory-analyze/references/dynamic-capture.md)に従い、取込CLIと独立した一時作業で実録画を取得できる。恒久的な取得CLI、音声収録の自動化、音声認識、Easingフィッティング、操作ログの自動同期、全画面の自動状態探索は本変更の範囲外。時間軸は先頭動画フレームのbest effort PTSを0 msとする。整数msは丸め値であり、入力遅延・描画フレーム・音声時刻の精密測定ではない。
 
 ## 動的録画の既定候補と品質Gate
