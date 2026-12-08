@@ -13,6 +13,8 @@ from web_state_graph import run_graph, safe_url
 SITES={
  "gakuen":("https://gakuen.idolmaster-official.jp/",{"gakuen.idolmaster-official.jp"},{ "","/system","/idol","/media","/introduction"}),
  "bluearchive":("https://bluearchive.jp/",{"bluearchive.jp","www.bluearchive.jp"},{"","/news","/help"}),
+ "wutheringwaves":("https://wutheringwaves.kurogames.com/jp/main",{"wutheringwaves.kurogames.com"},{"/jp/main","/jp/main/news"}),
+ "zenless":("https://zenless.hoyoverse.com/ja-jp/main",{"zenless.hoyoverse.com"},{"/ja-jp/main","/m/ja-jp/main"}),
 }
 
 class GraphNoticeSession(NoticeSession):
@@ -63,8 +65,9 @@ def close_observed_gakuen_promotion(page):
     return True
 
 
-def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active_motion=False):
+def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active_motion=False,expanded_scan=False):
     url,hosts,paths=SITES[site]
+    if site=="zenless" and device=="mobile":url="https://zenless.hoyoverse.com/m/ja-jp/main"
     policy={"fixture":False,"hosts":hosts,"paths":paths,
             "semantic_replay":variant!="baseline","interaction_gate":variant!="baseline",
             "volatile_href_ids":(),
@@ -131,7 +134,7 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
                 g["blocked_requests"]=blocked
                 return g
             g=run_graph(browser,p,device,url,policy,configure,ready,
-                        max_seconds=max_seconds,active_motion=active_motion)
+                        max_seconds=max_seconds,active_motion=active_motion,expanded_scan=expanded_scan)
         finally:
             browser.close()
     g["site"]=site
@@ -158,10 +161,11 @@ if __name__=="__main__":
                    help="legacy baseline/blocked are explicit comparison modes only")
     p.add_argument("--max-seconds",type=float,default=None,help="optional experiment deadline; no default")
     p.add_argument("--active-motion",action="store_true",help="probe authorized hover and one viewport scroll per graph state after navigation")
+    p.add_argument("--expanded-scan",action="store_true",help="scan the root document and non-navigation hover candidates")
     a=p.parse_args()
     a.output.mkdir(parents=True,exist_ok=False)
     try:
-        g=run(a.site,a.device,a.diagnose,a.variant,a.max_seconds,a.active_motion)
+        g=run(a.site,a.device,a.diagnose,a.variant,a.max_seconds,a.active_motion,a.expanded_scan)
     except Exception as exc:
         g={"site":a.site,"device":a.device,"status":"BLOCKED","initial_error":type(exc).__name__+": "+str(exc)[:180],"nodes":[],"edges":[]}
     if a.diagnose:
@@ -172,7 +176,15 @@ if __name__=="__main__":
     from web_graph_discovery import write_log
     g.setdefault("device",a.device)
     write_log(g,a.output)
+    scan=g.get("expanded_scan") or {}
     print(json.dumps({"site":a.site,"device":a.device,"status":g["status"],
+                      "expanded_scan":{"status":scan.get("status"),"reason":scan.get("reason"),
+                         "scroll_status":scan.get("scroll_status"),"coverage_complete":scan.get("coverage_complete"),
+                         "viewports":len(scan.get("viewports",[])),"candidates":len(scan.get("candidates",[])),
+                         "hover_counts":{s:sum(p["status"]==s for p in scan.get("hover_probes",[])) for s in ("observed","no_change_observed","unverified")},
+                         "newly_visible":sum(len(p.get("newly_visible_candidates",[])) for p in scan.get("hover_probes",[])),
+                         "unexpanded_hover":len(scan.get("unexpanded_hover",[])),
+                         "elapsed_seconds":scan.get("elapsed_seconds")},
                       "discovery_count":len(g.get("discoveries",[])),
                       "motion_probes":[{"from":p["from"],"action":p["action"]["action"],
                           "status":p["status"],"reason":p.get("reason")} for p in g.get("motion_probes",[])],

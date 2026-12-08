@@ -4,6 +4,8 @@ on:
     paths:
       - 'tools/web_state_graph.py'
       - 'tools/web_graph_motion.py'
+      - 'tools/web_graph_scan.py'
+      - 'tools/cdp_graph_expanded_fixture.py'
       - 'tools/web_graph_discovery.py'
       - 'tools/cdp_graph_motion_fixture.py'
       - 'tools/tests/test_web_graph_discovery.py'
@@ -40,6 +42,7 @@ jobs:
       - run: python tools/cdp_interaction_fixture.py --device ${{ matrix.device }} --output .cache/graph/interaction
       - run: python tools/cdp_graph_quality_fixture.py --device ${{ matrix.device }} --output .cache/graph/quality
       - run: python tools/cdp_graph_motion_fixture.py --device ${{ matrix.device }} --output .cache/graph/motion
+      - run: python tools/cdp_graph_expanded_fixture.py --device ${{ matrix.device }} --output .cache/graph/expanded
       - run: python -m unittest discover -s tools/tests -p 'test_web_graph*.py' -v
       - run: python -m unittest discover -s tools/tests -p test_web_state_graph.py -v
       - uses: actions/upload-artifact@v4
@@ -54,7 +57,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        site: [gakuen, bluearchive]
+        site: [gakuen, bluearchive, wutheringwaves, zenless]
         device: [pc, mobile]
     steps:
       - uses: actions/checkout@v6.0.3
@@ -69,8 +72,10 @@ jobs:
       - run: |
           if [ "${{ matrix.site }}" = "bluearchive" ]; then
             python tools/cdp_graph_real.py --site ${{ matrix.site }} --device ${{ matrix.device }} --max-seconds 180 --active-motion --output .cache/graph/full
-          else
+          elif [ "${{ matrix.site }}" = "gakuen" ]; then
             python tools/cdp_graph_real.py --site ${{ matrix.site }} --device ${{ matrix.device }} --max-seconds 180 --output .cache/graph/full
+          else
+            python tools/cdp_graph_real.py --site ${{ matrix.site }} --device ${{ matrix.device }} --max-seconds 180 --expanded-scan --active-motion --output .cache/graph/full
           fi
       - uses: actions/upload-artifact@v4
         if: always()

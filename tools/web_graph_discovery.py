@@ -70,6 +70,16 @@ def collect(graph):
             record("sampled_"+p["action"]["action"],p["from"],p["action"]["target"],"undetermined",True,
                    "graph.json#/motion_probes/"+str(i),
                    ["causality","continuous motion","capture suitability"])
+    scan=graph.get("expanded_scan") or {}
+    if scan.get("state_difference"):
+        record("state_replay_difference",scan["from"],"document","issue",False,
+               "graph.json#/expanded_scan/state_difference",["cause","visual appearance"])
+    for i,p in enumerate(scan.get("hover_probes",[])):
+        if p["status"]=="observed":
+            record("expanded_hover_observation",scan["from"],str(p["candidate_index"]),"undetermined",True,
+                   "graph.json#/expanded_scan/hover_probes/"+str(i),
+                   ["causality","visual appearance","continuous motion"],
+                   {"newly_visible_count":len(p.get("newly_visible_candidates",[]))})
     return list(result.values())
 
 

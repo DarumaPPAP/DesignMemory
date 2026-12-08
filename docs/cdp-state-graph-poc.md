@@ -64,3 +64,10 @@ PoC側に限り、既存 choose_button のcookieスコープ・一意性・可�
 - Fixtureは同一URL内のMenu開閉と、その後に発見されるHover、初回・Click Animation、PC/Mobile scroll、無変化hover、証跡整合性を判定。単体でvariant/engineeringの分離とイベント区間を検証。実サイトは学マス既存navigation優先・passive evidence、ブルアカのみactive motionを追加。同じ既存CI時間予算。実サイトのRecallは未評価。
 
 追加の検証強化：scrollの単なる移動ではなく、初期viewport外に配置した対象のopacity差分を独立Fixtureで確認。変更行の前後Computed Style・匿名化IDを保存し、観測不能がある場合はFixtureをFAILとする。Markdown handoffにはgraph.jsonの実SHA-256を記録。active motion未実行時のfrontierはnullとする。
+
+
+## P2追加 — 未知サイトとRoot拡張探索
+基点 `cb4c126ce6a18c470ae5c47757eabbd1e56a3736cadf2ea78eb3569c1b7b1110`。前回Graph CI 48047599565全success。Motion Fixture PC11/11・Mobile10/10。ブルアカ実サイト4 Motion probeはno_change_observed、学マスはPC7/18・Mobile11/16のedge確定（ライブ変動、各1試行）。
+- 新規検証対象は鳴潮 https://wutheringwaves.kurogames.com/jp/main とゼンレスゾーンゼロ https://zenless.hoyoverse.com/ja-jp/main （mobileは公式 /m/ja-jp/main）。既存の厳格な許可パス、公開HTTPS GET/HEAD、WebSocket拒否・通常画面Gateを共通適用。専用の正規化/告知回避ルールは追加しない。query/fragment、未知パス、実サイトの任意button activationは未対応。
+- --expanded-scan はrootの独立再現Contextで通常Wheel/Touchを繰り返し、実viewportごとの可視要素・候補、初発見scroll位置、bottom/no_progress/deadlineを記録。全件保持。PCはCSSOMの単純hover selector・cursor/transition・semanticから非リンクも候補化、通常hover後に新規可視候補・target style・Animation eventを保持。原本のDOM/CSS改変なし、任意clickなし。新規候補の再帰的操作経路の確定は未実装。候補抽出はmain DOM・center hit testのみ、CSSOM不可/複雑selector数を記録。連続画素・横/内部scroll・iframe/shadowは未対応。
+- root scan優先で既存180s CI試験期限を共有。navigation/hover未実施を報告、試験期限は通常CLI既定ではない。新サイトの結果はsmokeでありRecall/全サイト網羅の保証ではない。独立Fixtureで遅延表示候補・非リンクhover・新規子要素・任意activationなしをPC/Mobileで検証。Discovery候補へ拡張hoverを引き継ぐ。正式Skill/Library/依存/予算変更なし。

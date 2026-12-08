@@ -1,0 +1,176 @@
+"""Read-only discovery of viewport candidates and natural scroll/hover.
+
+Main document only. No arbitrary activation, DOM mutation or source export.
+A scroll scan is not an exhaustive site crawl or a formal capture.
+"""
+import time
+from web_graph_motion import swipe, event_window, target_fingerprint, target_changes
+
+# Inspect actual rendered elements; read accessible CSSOM, not raw JS/source.
+# Only simple hover subjects are recognized; inaccessible/complex rules counted.
+INVENTORY=r"""() => {
+  const selectors=new Set(), css={readable:0,unreadable:0,complex_hover:0};
+  function rules(list) {
+    for(const rule of list) {
+      if(rule.selectorText && rule.selectorText.includes(':hover')) {
+        // Match a simple tag/class/id immediately before :hover; do not pretend
+        // to parse arbitrary CSS selectors, combinators or selector lists.
+        const m=rule.selectorText.match(/^([a-zA-Z][\w-]*|[.#][\w-]+):hover(?:\s*::(?:before|after))?$/);
+        if(m)selectors.add(m[1]);else css.complex_hover++;
+      }
+      if(rule.cssRules)rules(rule.cssRules);
+    }
+  }
+  for(const sheet of document.styleSheets) {
+    try {rules(sheet.cssRules);css.readable++;}catch(_){css.unreadable++;}
+  }
+  function path(el) {
+    let parts=[];
+    while(el&&el.nodeType===1){
+      let i=1,p=el.previousElementSibling;
+      while(p){if(p.localName===el.localName)i++;p=p.previousElementSibling;}
+      parts.unshift(CSS.escape(el.localName)+':nth-of-type('+i+')');el=el.parentElement;
+    }
+    return parts.join(' > ');
+  }
+  const candidates=[], visible=[];
+  for(const el of document.querySelectorAll('*')) {
+    if(el.closest('form,input,textarea,select,option,[contenteditable],dialog,[role="dialog"],[role="alertdialog"]'))continue;
+    const r=el.getBoundingClientRect();
+    if(r.width<=0||r.height<=0||r.right<=0||r.bottom<=0||r.left>=innerWidth||r.top>=innerHeight)continue;
+    const s=getComputedStyle(el);
+    if(s.visibility!=='visible'||s.display==='none'||s.pointerEvents==='none'||Number(s.opacity)===0)continue;
+    const x=(Math.max(0,r.left)+Math.min(innerWidth,r.right))/2;
+    const y=(Math.max(0,r.top)+Math.min(innerHeight,r.bottom))/2;
+    const hit=document.elementFromPoint(x,y);
+    if(!hit||!(el===hit||el.contains(hit)))continue;
+    const tag=el.localName, role=el.getAttribute('role')||'';
+    const sig=[];
+    if(['a','button','summary','canvas'].includes(tag)||['button','link','tab','menuitem'].includes(role))sig.push('semantic');
+    if(s.cursor==='pointer')sig.push('pointer_cursor');
+    if(s.transitionDuration.split(',').some(v=>parseFloat(v)>0))sig.push('transition');
+    if(Array.from(selectors).some(sel=>el.matches(sel)))sig.push('simple_css_hover');
+    const ident={tag,id:el.id||'',role,href:el.getAttribute('href')||'',classes:typeof el.className==='string'?el.className:''};
+    const item={selector:path(el),identity:ident,signals:sig,rect:[r.x,r.y,r.width,r.height].map(Math.round)};
+    visible.push(item);
+    if(sig.length)candidates.push(item);
+  }
+  const se=document.scrollingElement;
+  return {scroll_y:scrollY,height:se.scrollHeight,viewport:innerHeight,css,candidates,visible};
+}"""
+IDENTITY=r"""el=>({tag:el.localName,id:el.id||'',role:el.getAttribute('role')||'',href:el.getAttribute('href')||'',classes:typeof el.className==='string'?el.className:''})"""
+
+
+def inventory(page):
+    from web_state_graph import digest
+    raw=page.evaluate(INVENTORY)
+    def clean(row):
+        ident=row["identity"]
+        return {"selector":row["selector"],"tag":ident["tag"],"id_hash":digest(ident["id"]),
+                "identity_hash":digest(ident),"signals":row["signals"],"rect":row["rect"]}
+    return {**{k:v for k,v in raw.items() if k not in ("candidates","visible")},
+            "candidates":[clean(x) for x in raw["candidates"]],
+            "visible":[clean(x) for x in raw["visible"]]}
+
+
+def scan(page,inspector,device,policy,deadline=None):
+    from web_state_graph import digest,safe_url
+    start=time.monotonic()
+    url=page.url
+    report={"status":"partial","viewports":[],"hover_probes":[],"candidates":[],
+            "unexpanded_hover":[],"scroll_status":"not_started","limitations":[
+            "main document and center hit test only","simple CSS hover heuristic; inaccessible/complex selectors counted",
+            "finite hover observations; no arbitrary clicks or nested hover replay",
+            "vertical document only; no nested scroll containers"]}
+    seen={}
+    def expired():return deadline is not None and time.monotonic()>=deadline
+    def scope():
+        if page.url!=url or (not policy["fixture"] and not safe_url(page.url,policy["hosts"],policy["paths"])):
+            raise ValueError("scan document changed")
+    def capture():
+        scope()
+        v=inventory(page)
+        for x in v["candidates"]:
+            k=(x["selector"],x["identity_hash"])
+            if k not in seen:
+                seen[k]={**x,"first_scroll_y":v["scroll_y"]}
+        report["viewports"].append(v)
+        return v
+    try:
+        v=capture()
+        report["starts_at_top"]=v["scroll_y"]==0
+        # Traverse naturally; no fixed viewport count. A no-progress gesture
+        # is reported, not silently equated with reaching the end.
+        while True:
+            if v["scroll_y"]+v["viewport"]>=v["height"]-1:
+                report["scroll_status"]="bottom_reached"
+                break
+            if expired():
+                report["scroll_status"]="deadline"
+                break
+            previous=v["scroll_y"]
+            if device=="pc":
+                size=page.viewport_size
+                page.mouse.move(round(size["width"]*.9),round(size["height"]*.5))
+                page.mouse.wheel(0,round(size["height"]*.8))
+            else:
+                swipe(inspector,page)
+            page.wait_for_timeout(350)
+            v=capture()
+            if v["scroll_y"]<=previous:
+                report["scroll_status"]="no_progress"
+                break
+        report["candidates"]=list(seen.values())
+        if device=="pc":
+            for i,target in enumerate(report["candidates"]):
+                if expired():
+                    report["unexpanded_hover"]=list(range(i,len(report["candidates"])))
+                    break
+                out={"candidate_index":i,"status":"unverified"}
+                report["hover_probes"].append(out)
+                try:
+                    scope()
+                    loc=page.locator(target["selector"])
+                    if loc.count()!=1 or digest(loc.evaluate(IDENTITY))!=target["identity_hash"]:
+                        raise ValueError("hover target changed or ambiguous")
+                    page.mouse.move(0,0)
+                    loc.scroll_into_view_if_needed(timeout=3500)
+                    page.wait_for_timeout(100)
+                    scope()
+                    # Record idle and post-input separately; never claim causality.
+                    before=inventory(page)
+                    style=target_fingerprint(loc)
+                    page.wait_for_timeout(100)
+                    idle=inventory(page)
+                    idle_style=target_fingerprint(loc)
+                    if digest(loc.evaluate(IDENTITY))!=target["identity_hash"]:
+                        raise ValueError("hover target changed before input")
+                    event_start=len(inspector.events)
+                    loc.hover(timeout=3500)
+                    page.wait_for_timeout(180)
+                    scope()
+                    after=inventory(page)
+                    current=target_fingerprint(loc)
+                    visible=lambda x:{(a["selector"],a["identity_hash"]) for a in x["visible"]}
+                    new=[a for a in after["candidates"] if (a["selector"],a["identity_hash"]) not in visible(idle)]
+                    idle_new=visible(idle)-visible(before)
+                    new=[a for a in new if (a["selector"],a["identity_hash"]) not in idle_new]
+                    change=target_changes(idle_style,current)
+                    idle_change=target_changes(style,idle_style)
+                    window=event_window(inspector.events,event_start,len(inspector.events))
+                    out.update({"status":"observed" if new or set(change)-set(idle_change) or window["animation_event_indexes"] else "no_change_observed",
+                                "window":window,"style_changes":change,"idle_style_changes":idle_change,
+                                "target_before":idle_style,"target_after":current,
+                                "newly_visible_candidates":new,"scroll_y":after["scroll_y"]})
+                    page.mouse.move(0,0)
+                except Exception as exc:
+                    out["reason"]=type(exc).__name__+": "+str(exc).split("\n",1)[0][:180]
+        report["status"]="observed" if report["viewports"] else "partial"
+    except Exception as exc:
+        report["reason"]=type(exc).__name__+": "+str(exc).split("\n",1)[0][:180]
+    report["candidates"]=list(seen.values())
+    report["coverage_complete"]=bool(report.get("starts_at_top") and report["scroll_status"]=="bottom_reached"
+         and not report["unexpanded_hover"] and not any(p["status"]=="unverified" for p in report["hover_probes"])
+         and not inspector.errors and not inspector.dropped_events and "reason" not in report)
+    report["elapsed_seconds"]=round(time.monotonic()-start,3)
+    return report

@@ -291,7 +291,7 @@ def apply(page, action, device, policy):
 
 
 def run_graph(browser, playwright, device, url, policy, configure, ready, *,
-              max_seconds=None,active_motion=False):
+              max_seconds=None,active_motion=False,expanded_scan=False):
     started=time.monotonic()
     graph={"device":device,"root":None,"nodes":[],"edges":[],"unexpanded":[],
            "coverage":"until frontier exhausted","limits":{"depth":None,"states":None,"edges":None,"seconds":max_seconds},
@@ -303,6 +303,8 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
     graph["motion_probes"]=[]
     graph["unexpanded_motion"]=[]
     graph["active_motion"]=active_motion
+    graph["expanded_scan_enabled"]=expanded_scan
+    graph["expanded_scan"]=None
     keys={}
     states={}
     queue=deque()
@@ -412,6 +414,28 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
     graph["initial_events"]=graph["initial_evidence"]["event_counts"]
     graph["initial_motion"]=event_window(graph["initial_evidence"]["events"],0,
                                          graph["initial_evidence"]["event_count"])
+
+    # Root scan gets a separate replayed context before navigation can consume
+    # the experiment deadline. The canonical graph remains untouched.
+    if expanded_scan:
+        from web_graph_scan import scan
+        attempt={"from":graph["root"],"status":"unverified"}
+        graph["expanded_scan"]=attempt
+        context=None
+        try:
+            context,page,inspector,before=open_path([],attempt)
+            root=graph["nodes"][0]
+            if before["key"]!=root["key"]:
+                attempt["state_difference"]=state_difference(states[root["key"]],before,page.url,policy)
+                raise ValueError("scan source replay mismatch")
+            attempt["stage"]="expanded_scan"
+            result=scan(page,inspector,device,policy,
+                        deadline=started+max_seconds if max_seconds is not None else None)
+            attempt.update(result)
+        except Exception as exc:
+            attempt["reason"]=type(exc).__name__+": "+str(exc).split("\n",1)[0][:180]
+        finally:
+            if context is not None:preserve(attempt,inspector,context)
 
     while queue:
         node,path,actions=queue.popleft()

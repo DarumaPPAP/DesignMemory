@@ -1,0 +1,56 @@
+"""Ground truth only for scoring full document scan and non-link hover."""
+import argparse,json
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from web_state_graph import run_graph,digest
+from web_graph_discovery import write_log
+
+URL="https://expanded-fixture.invalid/"
+HTML="""<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}main{padding:12px}.tile{width:180px;height:80px;background:#eee}
+#tile:hover{background:#aca}#child{display:none}#tile:hover #child{display:block}
+#late{display:none}#late.shown{display:block} [hidden]{display:none!important}</style>
+<main><div id="tile" class="tile">Hover<div id="child" role="button">New target</div></div>
+<div style="height:1650px"></div><div id="marker" style="height:100px">Marker</div>
+<div id="late" class="tile" role="button">Lazy candidate</div><div style="height:400px"></div></main>
+<script>new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))document.querySelector('#late').classList.add('shown')}).observe(document.querySelector('#marker'));</script>"""
+
+def run(device):
+    with sync_playwright() as p:
+        b=p.chromium.launch()
+        try:
+            def configure(ctx):
+                ctx.route("**/*",lambda r:r.fulfill(status=200,content_type="text/html",body=HTML)
+                          if r.request.url==URL and r.request.is_navigation_request() else r.abort())
+            # Real-mode policy prevents activation of arbitrary role=button.
+            g=run_graph(b,p,device,URL,{"fixture":False,"hosts":{"expanded-fixture.invalid"},"paths":{""},
+                   "semantic_replay":True,"interaction_gate":True},configure,
+                   lambda page:page.wait_for_timeout(100),expanded_scan=True)
+        finally:b.close()
+    s=g["expanded_scan"]
+    cs=s.get("candidates",[])
+    late=[c for c in cs if c["id_hash"]==digest("late")]
+    checks={"bottom_reached":s.get("scroll_status")=="bottom_reached",
+            "scroll_discovered_lazy_target":len(late)==1 and late[0]["first_scroll_y"]>0,
+            "no_arbitrary_activation":len(g["edges"])==0 and len(g["nodes"])==1,
+            "evidence_captured":s.get("evidence_status")=="captured",
+            "viewport_coverage":len(s.get("viewports",[]))>1,
+            "no_probe_failures":not any(p["status"]=="unverified" for p in s.get("hover_probes",[]))}
+    if device=="pc":
+        hits=[p for p in s.get("hover_probes",[]) if cs[p["candidate_index"]]["id_hash"]==digest("tile")]
+        checks["non_link_css_hover"]=len(hits)==1 and hits[0]["status"]=="observed" and ":background-color" in hits[0]["style_changes"]
+        checks["hover_new_target"]=len(hits)==1 and any(x["id_hash"]==digest("child") for x in hits[0]["newly_visible_candidates"])
+    else:checks["no_desktop_hover"]=not s.get("hover_probes")
+    g["checks"]=checks;g["status"]="PASS" if all(checks.values()) else "FAIL";return g
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser();p.add_argument("--device",choices=("pc","mobile"),required=True);p.add_argument("--output",type=Path,required=True)
+    a=p.parse_args();a.output.mkdir(parents=True,exist_ok=False);g=run(a.device)
+    (a.output/"graph.json").write_text(json.dumps(g,indent=2,ensure_ascii=False),encoding="utf-8")
+    write_log(g,a.output)
+    s=g["expanded_scan"]
+    print(json.dumps({"device":a.device,"status":g["status"],"checks":g["checks"],"scroll_status":s.get("scroll_status"),
+      "reason":s.get("reason"),"viewports":len(s.get("viewports",[])),"candidates":len(s.get("candidates",[])),
+      "hover_probes":[{"status":x["status"],"reason":x.get("reason"),"newly_visible":len(x.get("newly_visible_candidates",[]))} for x in s.get("hover_probes",[])],
+      "elapsed_seconds":g["elapsed_seconds"]}))
+    raise SystemExit(0 if g["status"]=="PASS" else 1)
