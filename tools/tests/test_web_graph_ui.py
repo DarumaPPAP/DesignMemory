@@ -1,12 +1,14 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import Mock,patch
 
 from PIL import Image
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from web_graph_scroll_transition import navigation_kind
 from web_graph_visual import compare
+from web_graph_readiness import ExplorationReadinessTimeout, wait_exploration_ready
 
 
 class ScrollEvidenceTests(unittest.TestCase):
@@ -38,3 +40,26 @@ class ScrollEvidenceTests(unittest.TestCase):
         result=compare((idle1,0),(idle2,0),(after,0))
         self.assertEqual(result["pixel_counts"],{"idle":1,"post_input":2,"overlap":1,"outside_idle":1})
         self.assertFalse(result["source_images_saved"])
+
+
+class ReadinessBatchTests(unittest.TestCase):
+    def run_batch(self,elapsed,readings):
+        page=Mock(url="https://fixture.invalid/")
+        observations=[{"geometry":{},"ready":True,"same_url":True,"browser_batch_elapsed_ms":v}
+                      for v in readings]
+        with (patch("web_graph_readiness.browser_batch",return_value=observations),
+              patch("web_graph_readiness.quality",return_value=(None,None,None)),
+              patch("web_graph_readiness.time.monotonic",side_effect=[0,elapsed,9])):
+            return wait_exploration_ready(page,{},page.url,lambda url:url,
+                                          notices=Mock(),batch=True)
+
+    def test_preserves_readiness_interval_and_count(self):
+        self.assertTrue(self.run_batch(2,[0,501,1002])["batch_used"])
+        with self.assertRaises(ExplorationReadinessTimeout):
+            self.run_batch(2,[0,499,1000])
+        with self.assertRaises(ExplorationReadinessTimeout):
+            self.run_batch(2,[0,501])
+
+    def test_eligible_samples_outside_deadline_do_not_approve(self):
+        with self.assertRaises(ExplorationReadinessTimeout):
+            self.run_batch(9,[0,501,1002])

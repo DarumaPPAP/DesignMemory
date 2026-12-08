@@ -248,7 +248,8 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
                         from web_graph_readiness import wait_exploration_ready, ExplorationReadinessTimeout
                         try:
                             observation=wait_exploration_ready(page,viewport,public_url(page.url),
-                                                              public_url,notices=notices,timeout=8)
+                                                              public_url,notices=notices,timeout=8,
+                                                              batch=(site=="three-animation"))
                         except ExplorationReadinessTimeout as exc:
                             readiness_log.append({"url":safe_location_summary(page.url,hosts),
                                                   "status":"timeout","samples":exc.readiness_samples,

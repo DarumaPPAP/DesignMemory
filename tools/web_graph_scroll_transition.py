@@ -53,14 +53,31 @@ def run_scroll(page,inspector,action,device,policy):
             report["navigation_kind"]="unexpected_before_scroll_input"
             raise ValueError("navigation occurred during scroll preparation")
         start=len(inspector.events)
-        report["stage"]="input"
-        if device=="mobile":
-            swipe(inspector,page)
-        else:
-            page.mouse.wheel(0,round(viewport["height"]*.8))
-        report["input_sent"]=True
+        report["scroll_steps"]=[]
+        expected=action.get("expected_intermediate",[])
+        for index in range(len(expected)+1):
+            report["stage"]="input"
+            step={"event_start_index":len(inspector.events),"input_sent":False}
+            report["scroll_steps"].append(step)
+            if device=="mobile":
+                swipe(inspector,page)
+            else:
+                page.mouse.wheel(0,round(viewport["height"]*.8))
+            report["input_sent"]=True
+            step["input_sent"]=True
+            page.wait_for_timeout(350 if expected else 700)
+            if index<len(expected):
+                report["stage"]="intermediate_scroll_verification"
+                if page.url!=source:
+                    raise ValueError("navigation preceded expected scroll step")
+                from web_graph_scan import inventory,viewport_signature
+                current=inventory(page)
+                step["observed_key"]=digest(viewport_signature(current))
+                step["observed_scroll_y"]=current["scroll_y"]
+                if step["observed_key"]!=expected[index]:
+                    raise ValueError("intermediate scroll state mismatch")
+                page.wait_for_timeout(180)
         report["stage"]="navigation_observation"
-        page.wait_for_timeout(700)
         destination=page.url
         allowed=safe_url(destination,policy["hosts"],policy["paths"])
         kind=navigation_kind(source,destination,inspector.events[start:],frame,allowed)
@@ -68,6 +85,8 @@ def run_scroll(page,inspector,action,device,policy):
                        "destination_hash":digest(destination)})
         if kind in ("external_origin","outside_allowed_scope","unconfirmed_navigation"):
             raise ValueError("scroll navigation not verified within scope")
+        if expected and (kind=="none" or digest(destination)!=action["observed_destination_hash"]):
+            raise ValueError("observed scroll destination not reproduced")
         report["observed_destination"]=destination if kind!="none" else None
         report["position_after"]=page.evaluate("() => [scrollX,scrollY]")
         if idle_after is not None and kind=="none":

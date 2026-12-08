@@ -148,3 +148,11 @@ Canvas 2DとWebGLの独立Fixtureでは入力で左側の領域、Idleで別領�
 Graph先行によりVue RouterのPCでも2件の実入力まで進んだ。Mobileと同様、目的URLの照合で未確定。各操作ウィンドウにCDPの同一Document遷移イベントが2件あり、main-frame外のリソース失敗や未許可Document Navigationが直接原因だという根拠は得られていない。失敗時に実URLのHash・同一Origin・同一path・.html差・query/fragment有無・許可判定を追加で記録する。遷移の結果を既存Graphへ無条件に取り込まない。
 
 学マスMobileの最初の再試行は12/13。残り1件はSource Stateの照合で停止した。前回の10/13と合わせ、ライブ状態での再現失敗は継続。退行や改善の因果を単一試行から帰属しない。ゼンゼロPCの再試行は通常HoverとNested Hoverで計12件未確認（Identity/曖昧7、Hover timeout4、表示位置への移動timeout1）。旧結果13件とは候補構成が異なる。新規FixtureのPC／Mobileは各18/18。
+
+### 例題単位の評価と複数Scroll入力
+
+[例題判定付きの比較CI](https://github.com/DarumaPPAP/DesignMemory/actions/runs/48140780108) では、APG Tabsの4パネルすべてをPC／Mobileで通常操作により確認した。PCの再試行でも4/4。USWDS Accordionは430×932のMobile比較で、検証対象5パネルを5/5確認した。対照の許可済みAnchorのみの実行では、これらのパネルに対する確定した状態変化は0件。APG Disclosure CardのPCでは3/3が保護対象と判定され入力0件。Mobileでは390×844と430×932のいずれもViewport不一致。端末条件を変えただけでは解消しなかった。
+
+同じCIのthree.js Animation PCでは、ブラウザ内のReadiness関数は各0.5〜1.3ms、ホスト側の往復は約3.45〜6.33秒だった。DOM検査そのものより、ブラウザと外側の間の待機に時間を使っている。待機の内部内訳までは未確定。同じ三標本をブラウザ内で500ms以上空けて一度に返す比較を追加した。ホスト側で従来の期限を過ぎた結果、短い標本間隔、標本不足は不合格にする。
+
+旧鳴潮ArtifactではPCの3回目、Mobileの2回目の入力後に許可範囲内のURL変化を観測した。最終的に許可済み遷移を観測した固定Viewportスキャンだけを複数入力候補へ変換し、途中の可視構造と末尾URLを独立Contextで照合する。1回の入力で進まないライブ試行に対し、推測で入力を追加しない。合成Fixtureでは、2回入力でのHistory遷移、その後のUI操作、Canvas 2DとWebGLの画素差を各端末で確認した。拡張した独立FixtureはPC／Mobile各19/19。

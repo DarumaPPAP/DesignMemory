@@ -68,6 +68,7 @@ function draw(side,r,g,b) {
 let phase=0;
 setInterval(()=>draw(1,0,phase++%2?.3:.6,0),200);
 function advance(){
+  if(!surface.classList.contains('primed')){surface.classList.add('primed');return}
   if(!location.hash){history.pushState({},'', '#section');tools.hidden=false;return}
   paint=!paint;draw(0,paint?1:0,0,0);
 }
@@ -106,8 +107,10 @@ def exercise(browser,playwright,device,html,**options):
     policy={"fixture":False,"hosts":{"ui-fixture.invalid"},"paths":{"","/nested","#section"},
             "semantic_replay":True,"interaction_gate":True,"safe_ui":True,
             "ui_network_guard":lambda page:locked.add(page.context)}
+    expanded_scan=options.pop("expanded_scan",False)
     policy.update(options)
-    graph=run_graph(browser,playwright,device,URL,policy,configure,lambda _:None,max_seconds=90)
+    graph=run_graph(browser,playwright,device,URL,policy,configure,lambda _:None,max_seconds=90,
+                    expanded_scan=expanded_scan)
     graph["network_blocked_after_input"]=blocked
     return graph
 
@@ -119,8 +122,10 @@ def run(device):
             main=exercise(browser,playwright,device,CONTROLS)
             frame=exercise(browser,playwright,device,FRAME)
             portal=exercise(browser,playwright,device,PORTAL)
-            scroll=exercise(browser,playwright,device,SCROLL,scroll_navigation=True,visual_motion=True)
-            webgl=exercise(browser,playwright,device,WEBGL,scroll_navigation=True,visual_motion=True)
+            scroll=exercise(browser,playwright,device,SCROLL,scroll_navigation=True,visual_motion=True,
+                            expanded_scan=True,probe_fixed_viewport=True)
+            webgl=exercise(browser,playwright,device,WEBGL,scroll_navigation=True,visual_motion=True,
+                           expanded_scan=True,probe_fixed_viewport=True)
         finally:
             browser.close()
     paths=[(n,[step["action"]["ui"]["kind"] for step in n["path"]]) for n in main["nodes"]]
@@ -150,6 +155,8 @@ def run(device):
         "complete_fixture_exploration":main["frontier_exhausted"] and frame["frontier_exhausted"],
         "natural_scroll_history_transition":any(e["to"] and e.get("interaction",{}).get("navigation_kind")=="history_api"
                                                 for e in gestures),
+        "two_input_scroll_sequence":any(e["to"] and e.get("interaction",{}).get("navigation_kind")=="history_api"
+                                        and len(e["interaction"]["scroll_steps"])==2 for e in gestures),
         "scroll_then_ui_independent_replay":any(e["to"] and e["action"]["action"]=="ui_activate" and
             any(s["action"]["action"]=="scroll_navigation" for s in e["replay_steps"]) for e in scroll["edges"]),
         "canvas_motion_without_new_state":any(e["interaction"]["visual_motion"]["pixel_counts"]["outside_idle"]>300

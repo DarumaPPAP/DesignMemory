@@ -499,6 +499,20 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
     graph["initial_events"]=graph["initial_evidence"]["event_counts"]
     graph["initial_motion"]=event_window(graph["initial_evidence"]["events"],0,
                                          graph["initial_evidence"]["event_count"])
+    if policy.get("scroll_navigation") and graph["expanded_scan"] and not pending_scan:
+        from web_graph_scan import viewport_signature
+        scan_report=graph["expanded_scan"]
+        probes=scan_report.get("fixed_viewport_probes",[])
+        navigation=scan_report.get("navigation_observations",[])
+        if (len(probes)>1 and navigation and navigation[-1]["allowed_destination"]
+                and probes[-1].get("window") and all("after_index" in p for p in probes[:-1])):
+            root_node,_,actions=queue[0]
+            original=next(a for a in actions if a["action"]=="scroll_navigation")
+            actions.append({**original,"target":"@document:observed-scroll-sequence",
+                            "expected_intermediate":[digest(viewport_signature(scan_report["viewports"][p["after_index"]]))
+                                                     for p in probes[:-1]],
+                            "observed_destination_hash":navigation[-1]["to_url_hash"]})
+            root_node["candidate_count"]=len(actions)
 
     while queue:
         node,path,actions=queue.popleft()
