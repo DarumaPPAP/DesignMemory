@@ -30,7 +30,12 @@ BENCHMARKS={
  "swiper-css-mode":("https://swiperjs.com/demos/145-css-mode/core.html",{
      "https://cdn.jsdelivr.net/npm/swiper@14.0.1/swiper-bundle.min.css":"stylesheet",
      "https://cdn.jsdelivr.net/npm/swiper@14.0.1/swiper-bundle.min.js":"script"}),
- "vue-router-docs":("https://router.vuejs.org/guide/essentials/navigation",{}),
+ "vue-router-docs":("https://router.vuejs.org/guide/essentials/navigation",{
+     "https://posva-sponsors.pages.dev/logos/coderabbitai-light.svg":"image",
+     "https://posva-sponsors.pages.dev/logos/controla-light.png":"image",
+     "https://posva-sponsors.pages.dev/logos/sendcloud-light.svg":"image"}),
+ "mdn-scroll-snap":("https://mdn.github.io/css-examples/scroll-snap/mandatory-proximity.html",{}),
+ "three-geometry":("https://threejs.org/examples/webgl_geometry_shapes.html",{}),
 }
 BENCHMARK_NAVIGATION={
  "vue-router-docs":{"/guide/advanced/composition-api","/guide/advanced/navigation-failures"},
@@ -250,7 +255,7 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
         finally:
             browser.close()
     g["site"]=site
-    g["benchmark_policy"]="entry origin and reviewed exact script/style URLs; redirects refused" if strict else "known-site regression"
+    g["benchmark_policy"]="entry origin and reviewed exact resource URLs; redirects refused" if strict else "known-site regression"
     g["variant"]=variant
     g["blocked_requests"]=blocked
     g["media"]=media

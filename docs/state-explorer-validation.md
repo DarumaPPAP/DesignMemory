@@ -18,7 +18,9 @@
 | リスナーだけを持つ非セマンティック候補 | 0/1 → 1/1 | 0/1 → 1/1 |
 | 入力後に動作中のWeb Animations API演出を検出 | なし → あり | なし → あり |
 | 未探索の描画・DOM境界を種別で記録 | 0/4 → 4/4 | 0/4 → 4/4 |
-| 拡張Fixtureの合格項目 | 17/24 → 24/24 | 13/20 → 20/20 |
+| 同一オリジンiframe／open Shadow内から候補を読取 | 0/2 → 2/2 | 0/2 → 2/2 |
+| 拡張Fixtureの合格項目 | 18/26 → 26/26 | 14/22 → 22/22 |
+| Graph JSONのサイズ | 108,463 → 171,652 B | 76,896 → 135,119 B |
 
 固定画面の構造再訪・構造無変化・試験期限は明示する。可視構造が同一でも画素や内部状態が変わり得る。Scrollport境界は現在のレイアウトに対する測定値。画面外の領域や別コンテキストでの再現は未観測として扱う。絶対的な `coverage_complete` は立てず、`document_scroll_complete` と `observed_scope_drained` を報告する。
 
@@ -44,13 +46,17 @@
 | fullPage.js Default | 固定ViewportでのWheel／Touch、セクション切替 | [公式デモ](https://alvarotrigo.com/fullPage/examples/default.html) |
 | Swiper CSS Mode | ネイティブ横スクロール、Carousel、Scroll Snap | [公式の単独デモ](https://swiperjs.com/demos/145-css-mode/core.html) |
 | three.js Animation Keyframes | WebGLと時間変化 | [公式デモ](https://threejs.org/examples/webgl_animation_keyframes.html) |
+| three.js Geometry Shapes | WebGLの候補検出を異なるシーンで検証 | [公式デモ](https://threejs.org/examples/webgl_geometry_shapes.html) |
 | Vue Router Docs | 読み取り専用のVitePress内リンクと履歴遷移を評価 | [Programmatic Navigation](https://router.vuejs.org/guide/essentials/navigation) |
+| MDN Scroll Snap | 外部依存の少ないネイティブScroll Snapを評価 | [公式デモ](https://mdn.github.io/css-examples/scroll-snap/mandatory-proximity.html) |
 
-既知サイトと同じ探索器を使う。公開ベンチマークは入口の明示HTTPSパス、同一ホストのリソース、原ページで確認した外部のscript/stylesheetの個別URLに限りGET/HEADを許可する。redirectは追従せず、WebSocketは遮断する。別ホストに依存する埋め込み・リソースは範囲外として記録するため、この設定下の観測だけで通常アクセスと同等の表示を主張できない。ベンチマークのCIアーティファクトはGraphと実行時間・CPU・最大RSSを含む。厳密な全プロセス同時RSSや通信バイト数は未計測。
+既知サイトと同じ探索器を使う。公開ベンチマークは明示HTTPSパス、同一ホストのリソース、原ページで確認した外部のscript/stylesheet/imageの個別URLに限りGET/HEADを許可する。redirectは追従せず、WebSocketは遮断する。別ホストに依存する埋め込み・リソースは範囲外として記録するため、この設定下の観測だけで通常アクセスと同等の表示を主張できない。ベンチマークのCIアーティファクトはGraphと実行時間・CPU・最大RSSを含む。厳密な全プロセス同時RSSや通信バイト数は未計測。
 
 [初回のベンチマークCI](https://github.com/DarumaPPAP/DesignMemory/actions/runs/48057824240) では、fullPage.jsはPC／Mobileとも候補0件。原HTMLを調べると外部CDNにUIの本体があり、初回試験の通信条件では遮断されていた。Swiper一覧はPC／Mobileとも画像・フォント等のReadinessを通過しなかった。原因の切り分けとして、必要な公開CSS/JSの個別URLを許可リストに追加し、Swiperは公式の単独デモを別条件として追加した。Readiness条件は維持する。この二試行の差に一般的なスコア改善を帰属させない。
 
 [次の試験](https://github.com/DarumaPPAP/DesignMemory/actions/runs/48058529858) のfullPage.jsは、PC両試行で4回の構造変化（5候補）、Mobile両試行で2回の構造変化（4候補）を観測。次の操作で無変化となり、スキャンの判定は未完了。Swiper単独デモは入口からのredirect拒否、three.jsはPC/Mobileとも適格標本が2件にとどまり操作前に停止した。描画・全経路のRecallは算出していない。
+
+[案内操作後に標本を取り直す修正の試験](https://github.com/DarumaPPAP/DesignMemory/actions/runs/48059372322) では、ゼンゼロMobileの再試行で5ビューポート・85候補を再観測。Vue Routerの最初の構成では、原HTMLが参照する外部の画像が遮断された。確認済みの画像3点だけを追加し、広告・計測のスクリプトは引き続き遮断する。Swiperとthree.jsの失敗証跡を保持し、MDNのネイティブScroll Snapと別のWebGLシーンを追加した。
 
 ## 技術調査と採用判断
 
@@ -71,7 +77,7 @@
 | P2 | 許可リンク、限定Fragment、合成FixtureのMenu→Details→Tab、Self-loop／Cycle、失敗診断。未知サイトの非リンクUIの一般的な操作許可、SPA Historyの分岐、実サイトの多段Replayを未確認。 |
 | P3 | Document縦、固定Viewportの複数回Wheel／Touch、可視Scrollportの横・入れ子の縦、Scroll Snap、IntersectionObserverによる遅延候補。真横に長いDocument、逆方向、仮想化や同一DOMで描画だけ変化するUIは完全性を判定できない。 |
 | P4 | Animation区間、対象Computed Styleと疑似要素、Idle対照、可視構造差を既存Graphで観測。Web Animations APIによる対象・再生状態・時刻・進捗の読取を追加。短時間・継続的な画像・動画・WebGLの画素証拠と因果・演出価値の判定は残件。 |
-| P5 | Graphの本探索は主Document。iframe、open Shadow host、Canvasの存在を別に記録。既存Inspectorの同一オリジンiframe、open Shadow、Canvas 2Dの単発fixtureは維持。OOPIF target、closed Shadow、Canvas/WebGLの操作領域は未対応。open Shadowの非検出からclosed Shadowの不在は推論できない。 |
+| P5 | Graphの操作は主Document。同一オリジンiframeとopen Shadowから候補、ホスト経路を読取専用で得る。識別できる境界の内側での入力・Replayは未実装。既存InspectorのCanvas 2D単発fixtureは維持。OOPIFと閉じたShadow、Canvas/WebGLの操作領域は未対応。open Shadowの非検出からclosed Shadowの不在は推論できない。 |
 
 ## Capture Planへの受け渡し
 
@@ -84,7 +90,7 @@
 | 1 | 部分確認 | P0〜P5の現行範囲と残件を確認。 |
 | 2 | 未達 | 未知の非リンク操作、多段Replay、描画面への到達に未解決問題。 |
 | 3 | 最終CIで確認 | 引継ぎHEADでValidatorとPoC CI成功。 |
-| 4 | ローカル合格 | 拡張Fixture PC 24/24、Mobile 20/20。 |
+| 4 | ローカル合格 | 拡張Fixture PC 26/26、Mobile 22/22。 |
 | 5 | 最終CIで確認 | 既存8条件の引継ぎArtifactを確認。修正後結果はCIで計測。 |
 | 6 | 部分確認 | fullPage.jsで構造変化を実測。Swiper・three.jsの初回再試験は操作前に停止。Vue Router Docsを追加。 |
 | 7 | 部分確認 | fullPage.jsはPC／Mobile各2試行で再現。ゼンゼロMobileは同条件2試行で成功と失敗を再現。 |

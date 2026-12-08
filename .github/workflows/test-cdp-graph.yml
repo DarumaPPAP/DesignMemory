@@ -96,7 +96,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        site: [fullpage-demo, three-animation, swiper-css-mode, vue-router-docs]
+        site: [fullpage-demo, three-animation, swiper-css-mode, vue-router-docs, mdn-scroll-snap, three-geometry]
         device: [pc, mobile]
         repeat: [false]
         include:

@@ -46,11 +46,11 @@ button{display:block;height:50px}
 <div class="strip"><button>First slide</button><button id="last-slide">Last slide</button></div>
 <div class="spacer"></div><button id="bottom-control">Bottom control</button>
 </div>
-<iframe width="32" height="32" srcdoc="<button>Frame</button>"></iframe>
-<iframe width="32" height="32" sandbox srcdoc="<button>Opaque</button>"></iframe>
+<iframe width="32" height="32" srcdoc="<button id='frame-button'>Frame</button>"></iframe>
+<iframe width="32" height="32" sandbox srcdoc="<button id='opaque-button'>Opaque</button>"></iframe>
 <div id="shadow"></div><canvas width="32" height="32"></canvas>
 </main>
-<script>document.querySelector('#shadow').attachShadow({mode:'open'}).innerHTML='<button>Shadow</button>';</script>"""
+<script>document.querySelector('#shadow').attachShadow({mode:'open'}).innerHTML='<button id="shadow-button">Shadow</button>';</script>"""
 
 def supplemental_run(device, html, *, fixed=False):
     with sync_playwright() as p:
@@ -129,6 +129,11 @@ def run(device):
     checks["unexplored_surfaces_are_reported"]=all(
         expected in (sp.get("unexplored_surface_types") or [])
         for expected in ("same_origin_frame","opaque_or_unavailable_frame","open_shadow","canvas"))
+    boundary_candidates=[c for v in sp.get("viewports",[]) for c in v.get("boundary_candidates",[])]
+    checks["accessible_boundary_candidates"]=all(
+        any(c["chain"][-1]["kind"]==kind and c["id_hash"]==digest(id_value) for c in boundary_candidates)
+        for kind,id_value in (("same_origin_frame","frame-button"),("open_shadow","shadow-button")))
+    checks["opaque_boundary_not_read"]=not any(c["id_hash"]==digest("opaque-button") for c in boundary_candidates)
     g["checks"]=checks;g["status"]="PASS" if all(checks.values()) else "FAIL";return g
 
 if __name__=="__main__":

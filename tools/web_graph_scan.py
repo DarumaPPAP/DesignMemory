@@ -33,7 +33,20 @@ INVENTORY=r"""() => {
     }
     return parts.join(' > ');
   }
-  const candidates=[], visible=[], scrollables=[];
+  const candidates=[], visible=[], scrollables=[], boundaryCandidates=[];
+  function collectBoundary(root, chain) {
+    for(const el of root.querySelectorAll('*')) {
+      const r=el.getBoundingClientRect();
+      if(r.width<=0||r.height<=0||
+         (el.checkVisibility&&!el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})))continue;
+      const selector=path(el), role=el.getAttribute('role')||'';
+      if(el.matches('a[href],button,summary,canvas,[role="tab"],[role="button"],[role="menuitem"]'))
+        boundaryCandidates.push({chain,selector,tag:el.localName,role,id:el.id||''});
+      if(el.shadowRoot)collectBoundary(el.shadowRoot,[...chain,{kind:'open_shadow',selector}]);
+      if(el.matches('iframe,frame')&&el.contentDocument?.readyState==='complete')
+        collectBoundary(el.contentDocument,[...chain,{kind:'same_origin_frame',selector}]);
+    }
+  }
   for(const el of document.querySelectorAll('*')) {
     if(el.closest('form,input,textarea,select,option,[contenteditable],dialog,[role="dialog"],[role="alertdialog"]'))continue;
     const r=el.getBoundingClientRect();
@@ -56,6 +69,9 @@ INVENTORY=r"""() => {
     const item={selector:path(el),identity:ident,signals:sig,rect:[r.x,r.y,r.width,r.height].map(Math.round)};
     visible.push(item);
     if(sig.length)candidates.push(item);
+    if(el.shadowRoot)collectBoundary(el.shadowRoot,[{kind:'open_shadow',selector:item.selector}]);
+    if(el.matches('iframe,frame')&&el.contentDocument?.readyState==='complete')
+      collectBoundary(el.contentDocument,[{kind:'same_origin_frame',selector:item.selector}]);
     if(el===document.scrollingElement || el===document.body)continue;
     const bounds=[Math.max(0,r.left+el.clientLeft),Math.max(0,r.top+el.clientTop),
                   Math.min(innerWidth,r.left+el.clientLeft+el.clientWidth),
@@ -85,7 +101,8 @@ INVENTORY=r"""() => {
              current_time:typeof time==='number'?{value:time,unit:'ms'}:
                           typeof time?.value==='number'?{value:time.value,unit:time.unit}:null}];
   })??null;
-  return {scroll_y:scrollY,height:se.scrollHeight,viewport:innerHeight,css,candidates,visible,scrollables,surfaces,animations};
+  return {scroll_y:scrollY,height:se.scrollHeight,viewport:innerHeight,css,candidates,visible,scrollables,surfaces,animations,
+          boundary_candidates:boundaryCandidates};
 }"""
 IDENTITY=r"""el=>({tag:el.localName,id:el.id||'',role:el.getAttribute('role')||'',href:el.getAttribute('href')||'',classes:typeof el.className==='string'?el.className:''})"""
 
@@ -97,9 +114,12 @@ def inventory(page):
         ident=row["identity"]
         return {"selector":row["selector"],"tag":ident["tag"],"id_hash":digest(ident["id"]),
                 "identity_hash":digest(ident),"signals":row["signals"],"rect":row["rect"]}
-    return {**{k:v for k,v in raw.items() if k not in ("candidates","visible","scrollables")},
+    return {**{k:v for k,v in raw.items() if k not in ("candidates","visible","scrollables","boundary_candidates")},
             "candidates":[clean(x) for x in raw["candidates"]],
             "visible":[clean(x) for x in raw["visible"]],
+            "boundary_candidates":[{**{k:v for k,v in x.items() if k not in ("id","role")},
+                                    "id_hash":digest(x["id"]),"role_hash":digest(x["role"])}
+                                   for x in raw["boundary_candidates"]],
             "scrollables":[{**{k:v for k,v in x.items() if k!="identity"},
                             "identity_hash":digest(x["identity"])} for x in raw["scrollables"]]}
 
@@ -147,7 +167,7 @@ def scan(page,inspector,device,policy,deadline=None):
             "unexpanded_hover":[],"nested_hover_probes":[],"unexpanded_nested_hover":[],
             "scroll_status":"not_started","fixed_viewport_probes":[],"scroll_surfaces":[],
             "unexpanded_scroll_surfaces":[], "navigation_observations":[], "limitations":[
-            "main document only; iframe, open shadow and canvas hosts counted separately",
+            "interactions in main document; same-origin frame/open shadow candidates are read-only",
             "center hit test only; simple CSS hover heuristic; inaccessible/complex selectors counted",
             "finite hover observations; same-context replay of hit-testable emerging targets only; no arbitrary clicks",
             "visible CSS scrollports and vertical document; reverse, RTL and scroll anchoring can reduce coverage"]}
