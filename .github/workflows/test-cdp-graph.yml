@@ -63,6 +63,7 @@ jobs:
       matrix:
         site: [gakuen, bluearchive, wutheringwaves, zenless]
         device: [pc, mobile]
+        repeat: [false]
         include:
           - {site: zenless, device: mobile, repeat: true}
     steps:
@@ -95,8 +96,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        site: [fullpage-demo, three-animation, swiper-demos]
+        site: [fullpage-demo, three-animation, swiper-css-mode]
         device: [pc, mobile]
+        repeat: [false]
+        include:
+          - {site: fullpage-demo, device: pc, repeat: true}
+          - {site: fullpage-demo, device: mobile, repeat: true}
     steps:
       - uses: actions/checkout@v6.0.3
         with:
@@ -111,7 +116,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: graph-benchmark-${{ matrix.site }}-${{ matrix.device }}
+          name: graph-benchmark-${{ matrix.site }}-${{ matrix.device }}${{ matrix.repeat && '-repeat' || '' }}
           path: |
             .cache/graph/
             resource-usage.txt

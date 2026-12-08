@@ -23,9 +23,13 @@ SITES={
  "zenless":("https://zenless.hoyoverse.com/ja-jp/main",{"zenless.hoyoverse.com"},{"/ja-jp/main","/m/ja-jp/main"}),
 }
 BENCHMARKS={
- "fullpage-demo":"https://alvarotrigo.com/fullPage/examples/default.html",
- "three-animation":"https://threejs.org/examples/webgl_animation_keyframes.html",
- "swiper-demos":"https://swiperjs.com/demos",
+ "fullpage-demo":("https://alvarotrigo.com/fullPage/examples/default.html",{
+     "https://cdn.jsdelivr.net/npm/fullpage.js/dist/fullpage.min.css":"stylesheet",
+     "https://cdn.jsdelivr.net/npm/fullpage.js/dist/fullpage.min.js":"script"}),
+ "three-animation":("https://threejs.org/examples/webgl_animation_keyframes.html",{}),
+ "swiper-css-mode":("https://swiperjs.com/demos/145-css-mode/core.html",{
+     "https://cdn.jsdelivr.net/npm/swiper@14.0.1/swiper-bundle.min.css":"stylesheet",
+     "https://cdn.jsdelivr.net/npm/swiper@14.0.1/swiper-bundle.min.js":"script"}),
 }
 
 class GraphNoticeSession(NoticeSession):
@@ -117,8 +121,9 @@ def forward_benchmark_request(route, blocked):
 
 def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active_motion=False,expanded_scan=False):
     strict=site in BENCHMARKS
+    assets={}
     if strict:
-        url=BENCHMARKS[site]
+        url,assets=BENCHMARKS[site]
         entry=urlsplit(url)
         hosts,paths={entry.hostname},{entry.path.rstrip("/")}
         expanded_scan=True
@@ -155,7 +160,7 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
                             blocked["navigation"]+=1
                             r.abort()
                             return
-                        if strict and u.hostname not in hosts:
+                        if strict and u.hostname not in hosts and assets.get(req.url)!=req.resource_type:
                             blocked["external_host"]+=1
                             r.abort()
                             return
@@ -231,7 +236,7 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
         finally:
             browser.close()
     g["site"]=site
-    g["benchmark_policy"]="entry origin only; redirects refused" if strict else "known-site regression"
+    g["benchmark_policy"]="entry origin and reviewed exact script/style URLs; redirects refused" if strict else "known-site regression"
     g["variant"]=variant
     g["blocked_requests"]=blocked
     g["media"]=media

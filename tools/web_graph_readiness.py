@@ -15,11 +15,12 @@ def wait_exploration_ready(page, expected, final_url, normalize, *, notices, tim
 
     Graph semantic stability and local Playwright actionability are independent.
     """
-    deadline = time.monotonic() + timeout
+    started = time.monotonic()
+    deadline = started + timeout
     samples = []
     consecutive = 0
     reason = "no readiness samples"
-    while time.monotonic() < deadline:
+    while (sample_time := time.monotonic()) < deadline:
         if normalize(page.url) != final_url:
             raise ValueError("page URL changed during exploration")
         state = probe(page)
@@ -32,8 +33,11 @@ def wait_exploration_ready(page, expected, final_url, normalize, *, notices, tim
         content = content_issue(page, state)
         reason = "; ".join(x for x in (blocker, issue, content) if x)
         samples.append({"geometry": dict(state["geometry"]), "eligible": not reason,
+                        "elapsed_ms":round((sample_time-started)*1000),
                         "blocked_by_notice":bool(blocker),"geometry_issue":bool(issue),
-                        "content_unready":bool(content)})
+                        "content_unready":bool(content),
+                        "content_signals":{key:state.get(key) for key in
+                                           ("ready","fonts","hasBody","loader","pendingImages")}})
         consecutive = 0 if reason else consecutive + 1
         if consecutive >= STABLE_SAMPLES:
             recent = samples[-STABLE_SAMPLES:]

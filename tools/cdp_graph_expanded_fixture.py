@@ -15,11 +15,13 @@ HTML="""<!doctype html><meta name="viewport" content="width=device-width,initial
 <main><div id="tile" class="tile" style="height:120px">Hover<div id="child" role="button">New target<span id="grandchild" role="button">Nested</span></div></div>
 <div id="portal-trigger" role="button">Portal trigger</div>
 <div id="portal" role="button" hidden>Floating sibling</div>
+<div id="listener-only">Listener only</div>
 <div style="height:1650px"></div><div id="marker" style="height:100px">Marker</div>
 <div id="late" class="tile" role="button">Lazy candidate</div><div style="height:400px"></div></main>
 <script>const trigger=document.querySelector('#portal-trigger'), portal=document.querySelector('#portal');
 trigger.addEventListener('mouseenter',()=>{portal.hidden=false});
 portal.addEventListener('mouseleave',()=>{portal.hidden=true});
+document.querySelector('#listener-only').addEventListener('click',()=>{document.body.dataset.activated='yes'});
 new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))document.querySelector('#late').classList.add('shown')}).observe(document.querySelector('#marker'));</script>"""
 
 FIXED_HTML="""<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -74,6 +76,9 @@ def run(device):
     checks={"bottom_reached":s.get("scroll_status")=="bottom_reached",
             "scroll_discovered_lazy_target":len(late)==1 and late[0]["first_scroll_y"]>0,
             "no_arbitrary_activation":len(g["edges"])==0 and len(g["nodes"])==1,
+            "listener_only_candidate":any(p["id_hash"]==digest("listener-only") and
+                                          p["signals"]==["cdp_is_clickable"]
+                                          for p in g["nodes"][0].get("candidate_observations",[])),
             "evidence_captured":s.get("evidence_status")=="captured",
             "verified_root_context":s.get("source")=="verified_initial_context" and s.get("source_key")==g["nodes"][0]["key"],
             "initial_evidence_frozen":s.get("event_start_index")==g["initial_evidence"]["event_count"] and

@@ -29,10 +29,12 @@ def snapshot(inspector):
     def st(i):
         return strings[i] if 0<=i<len(strings) else ""
     records=[]
+    discovered=[]
     total=0
     # Main document only in this graph experiment. Frame exploration is separate.
     doc=raw["documents"][0]
     n,l=doc["nodes"],doc["layout"]
+    clickable=set(n.get("isClickable",{}).get("index",[]))
     for i,idx in enumerate(l["nodeIndex"]):
         bounds=l["bounds"][i]
         if bounds[2]<=0 or bounds[3]<=0:
@@ -48,6 +50,20 @@ def snapshot(inspector):
             continue
         role=attrs.get("role","")
         semantic=tag in ("a","button","summary","input","select") or role in ("button","link","tab","menuitem")
+        signals=[]
+        if semantic:
+            signals.append("semantic")
+        if idx in clickable:
+            signals.append("cdp_is_clickable")
+        if any(k in attrs for k in ("aria-haspopup","aria-controls","aria-expanded","aria-selected")):
+            signals.append("aria_relationship")
+        if tag in ("canvas","iframe"):
+            signals.append("surface")
+        if signals:
+            discovered.append({"tag":tag,"role_hash":digest(role),"id_hash":digest(attrs.get("id","")),
+                               "backend":n["backendNodeId"][idx],"bounds":bounds,"signals":signals,
+                               "disabled":"disabled" in attrs or attrs.get("aria-disabled")=="true",
+                               "pointer_events":styles[2]})
         if not (semantic or attrs.get("id") or role or tag in ("main","nav","section","dialog","h1","h2")):
             continue
         records.append({"tag":tag,"id":attrs.get("id",""),"role":role,
@@ -59,7 +75,7 @@ def snapshot(inspector):
     # No volatile backend IDs, pixel geometry or continuous CSS animations in identity.
     # Attribute values stay in memory; persisted signature is a hash.
     key=[[a["tag"],a["id"],a["role"],a["href"],a["aria"],a["disabled"]] for a in records]
-    return {"key":digest([inspector.page.url,key]),"rows":records,"layout_count":total,
+    return {"key":digest([inspector.page.url,key]),"rows":records,"discovered":discovered,"layout_count":total,
             "truncated":False,"document_count":len(raw["documents"])}
 
 
@@ -380,6 +396,7 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
               "normalizations":current["normalizations"],"url":page.url,"depth":len(path),
               "layout_count":current["layout_count"],"document_count":current["document_count"],
               "candidate_count":len(actions),"candidate_stats":stats,
+              "candidate_observations":current["discovered"],
               "path":[{"action":a,"expected_key":k} for a,k in path],
               "candidate_ids":[a["id"] for a in actions] if policy["fixture"] else None}
         keys[current["key"]]=node_id
