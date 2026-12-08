@@ -32,6 +32,24 @@ class GraphTests(unittest.TestCase):
         self.assertEqual(len(raised.exception.readiness_samples),3)
         self.assertTrue(all(x["blocked_by_notice"] and not x["eligible"] for x in raised.exception.readiness_samples))
 
+    def test_late_scoped_notice_action_restarts_observation(self):
+        page=Mock()
+        page.url="https://example.com/"
+        notice=Mock()
+        notice.resolve.return_value=True
+        state={"ready":True,"geometry":{}}
+        clock=[0,7.6,7.9,8.0,8.5,9.0]
+        with (patch("web_graph_readiness.probe",return_value=state),
+              patch("web_graph_readiness.known_blocker",side_effect=["cookie",None,None,None]),
+              patch("web_graph_readiness.geometry_issue",return_value=None),
+              patch("web_graph_readiness.content_issue",return_value=None),
+              patch("web_graph_readiness.time.monotonic",side_effect=clock)):
+            result=wait_exploration_ready(page,{},page.url,lambda s:s,notices=notice)
+        self.assertFalse(result["capture_approved"])
+        self.assertTrue(result["samples"][0]["notice_resolved"])
+        self.assertEqual([x["eligible"] for x in result["samples"]],[False,True,True,True])
+        notice.resolve.assert_called_once()
+
     def test_viewport_signature_ignores_geometry_not_identity(self):
         def view(identity,rect):
             return {"visible":[{"selector":"a","identity_hash":identity,"rect":rect}]}

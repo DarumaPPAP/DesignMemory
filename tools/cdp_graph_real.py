@@ -30,6 +30,10 @@ BENCHMARKS={
  "swiper-css-mode":("https://swiperjs.com/demos/145-css-mode/core.html",{
      "https://cdn.jsdelivr.net/npm/swiper@14.0.1/swiper-bundle.min.css":"stylesheet",
      "https://cdn.jsdelivr.net/npm/swiper@14.0.1/swiper-bundle.min.js":"script"}),
+ "vue-router-docs":("https://router.vuejs.org/guide/essentials/navigation",{}),
+}
+BENCHMARK_NAVIGATION={
+ "vue-router-docs":{"/guide/advanced/composition-api","/guide/advanced/navigation-failures"},
 }
 
 class GraphNoticeSession(NoticeSession):
@@ -106,12 +110,20 @@ def close_observed_gakuen_promotion(page):
     return True
 
 
-def forward_benchmark_request(route, blocked):
+def forward_benchmark_request(route, blocked, redirect_observations=None):
     """Fulfill a reviewed-origin request without following arbitrary redirects."""
     response=route.fetch(max_redirects=0,max_retries=0,timeout=15000)
     try:
         if 300<=response.status<400:
             blocked["redirect"]+=1
+            if redirect_observations is not None:
+                requested=route.request.url
+                location=response.headers.get("location")
+                target=urljoin(requested,location) if location else None
+                hosts={urlsplit(requested).hostname}
+                redirect_observations.append({"status":response.status,
+                                              "source":safe_location_summary(requested,hosts),
+                                              "destination":safe_location_summary(target,hosts) if target else None})
             route.abort()
         else:
             route.fulfill(response=response)
@@ -125,7 +137,8 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
     if strict:
         url,assets=BENCHMARKS[site]
         entry=urlsplit(url)
-        hosts,paths={entry.hostname},{entry.path.rstrip("/")}
+        hosts={entry.hostname}
+        paths={entry.path.rstrip("/")}|BENCHMARK_NAVIGATION.get(site,set())
         expanded_scan=True
     else:
         url,hosts,paths=SITES[site]
@@ -139,6 +152,7 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
     promotion={"closed":0}
     notices_log=[]
     locations=[]
+    redirects=[]
     readiness_log=[]
     blocked={"non_public_or_unsafe":0,"navigation":0,"non_read":0,"websocket":0,"media":0,
              "external_host":0,"redirect":0}
@@ -183,7 +197,7 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
                             # Playwright can continue a redirected request without
                             # re-entering this handler. Resolve zero hops and fail
                             # closed instead of allowing an unreviewed destination.
-                            forward_benchmark_request(r,blocked)
+                            forward_benchmark_request(r,blocked,redirects)
                         else:
                             r.continue_()
                     except Exception:
@@ -243,6 +257,7 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
     g["promotion"]=promotion
     g["notice_observations"]=notices_log
     g["out_of_scope_locations"]=locations
+    g["refused_redirect_observations"]=redirects
     g["exploration_readiness"]=readiness_log
     g["limitations"]=["public navigation anchors only; no arbitrary button clicks",
                       "passive animation event windows; optional active hover/scroll samples; no official recordings; media policy="+variant,

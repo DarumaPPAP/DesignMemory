@@ -68,10 +68,24 @@ INVENTORY=r"""() => {
     }
   }
   const se=document.scrollingElement;
-  const surfaces={iframe:document.querySelectorAll('iframe,frame').length,
+  const frames=[...document.querySelectorAll('iframe,frame')];
+  const accessibleFrames=frames.filter(frame=>frame.contentDocument).length;
+  const surfaces={same_origin_frame:accessibleFrames,opaque_or_unavailable_frame:frames.length-accessibleFrames,
                   canvas:document.querySelectorAll('canvas').length,
                   open_shadow:Array.from(document.querySelectorAll('*')).filter(el=>el.shadowRoot).length};
-  return {scroll_y:scrollY,height:se.scrollHeight,viewport:innerHeight,css,candidates,visible,scrollables,surfaces};
+  const animations=document.getAnimations?.().flatMap(animation=>{
+    const effect=animation.effect, target=effect?.target;
+    if(!(target instanceof Element) || target.getRootNode()!==document)return [];
+    const r=target.getBoundingClientRect();
+    if(r.width<=0||r.height<=0||r.right<=0||r.bottom<=0||r.left>=innerWidth||r.top>=innerHeight)return [];
+    const time=animation.currentTime;
+    return [{selector:path(target),pseudo:effect.pseudoElement||null,
+             play_state:animation.playState,
+             progress:effect.getComputedTiming().progress,
+             current_time:typeof time==='number'?{value:time,unit:'ms'}:
+                          typeof time?.value==='number'?{value:time.value,unit:time.unit}:null}];
+  })??null;
+  return {scroll_y:scrollY,height:se.scrollHeight,viewport:innerHeight,css,candidates,visible,scrollables,surfaces,animations};
 }"""
 IDENTITY=r"""el=>({tag:el.localName,id:el.id||'',role:el.getAttribute('role')||'',href:el.getAttribute('href')||'',classes:typeof el.className==='string'?el.className:''})"""
 
@@ -132,7 +146,7 @@ def scan(page,inspector,device,policy,deadline=None):
     report={"status":"partial","viewports":[],"hover_probes":[],"candidates":[],
             "unexpanded_hover":[],"nested_hover_probes":[],"unexpanded_nested_hover":[],
             "scroll_status":"not_started","fixed_viewport_probes":[],"scroll_surfaces":[],
-            "unexpanded_scroll_surfaces":[], "limitations":[
+            "unexpanded_scroll_surfaces":[], "navigation_observations":[], "limitations":[
             "main document only; iframe, open shadow and canvas hosts counted separately",
             "center hit test only; simple CSS hover heuristic; inaccessible/complex selectors counted",
             "finite hover observations; same-context replay of hit-testable emerging targets only; no arbitrary clicks",
@@ -140,7 +154,12 @@ def scan(page,inspector,device,policy,deadline=None):
     seen={}
     def expired():return deadline is not None and time.monotonic()>=deadline
     def scope():
-        if page.url!=url or (not policy["fixture"] and not safe_url(page.url,policy["hosts"],policy["paths"])):
+        actual=page.url
+        allowed=policy["fixture"] or safe_url(actual,policy["hosts"],policy["paths"])
+        if actual!=url or not allowed:
+            observation={"from_url_hash":digest(url),"to_url_hash":digest(actual),"allowed_destination":allowed}
+            if not report["navigation_observations"] or report["navigation_observations"][-1]!=observation:
+                report["navigation_observations"].append(observation)
             raise ValueError("scan document changed")
     def capture():
         scope()
@@ -434,6 +453,8 @@ def scan(page,inspector,device,policy,deadline=None):
         report["status"]="observed" if report["viewports"] else "partial"
     except Exception as exc:
         report["reason"]=type(exc).__name__+": "+str(exc).split("\n",1)[0][:180]
+        if report["navigation_observations"]:
+            report["scroll_status"]="interrupted_by_navigation"
     report["candidates"]=list(seen.values())
     report["document_scroll_complete"]=bool(report.get("starts_at_top") and report["scroll_status"]=="bottom_reached")
     report["unexplored_surface_types"]=sorted({kind for v in report["viewports"] for kind,count in v["surfaces"].items() if count})

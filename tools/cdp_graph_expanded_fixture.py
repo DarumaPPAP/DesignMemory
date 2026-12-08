@@ -29,7 +29,8 @@ FIXED_HTML="""<!doctype html><meta name="viewport" content="width=device-width,i
 [hidden]{display:none!important}</style>
 <main><div id="first" role="button">First panel</div><div id="second" role="button" hidden>Second panel</div><div id="third" role="button" hidden>Third panel</div></main>
 <script>const panels=[...document.querySelectorAll('main > div')];let active=0;
-function advance(){panels[active].hidden=true;active=(active+1)%panels.length;panels[active].hidden=false}
+function advance(){panels[active].hidden=true;active=(active+1)%panels.length;const panel=panels[active];panel.hidden=false;
+  panel.animate([{transform:'translateX(12px)'},{transform:'translateX(0)'}],{duration:1800})}
 addEventListener('wheel',advance);addEventListener('touchend',advance);</script>"""
 
 SCROLLPORT_HTML="""<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -44,7 +45,12 @@ button{display:block;height:50px}
 <main><div class="outer">
 <div class="strip"><button>First slide</button><button id="last-slide">Last slide</button></div>
 <div class="spacer"></div><button id="bottom-control">Bottom control</button>
-</div></main>"""
+</div>
+<iframe width="32" height="32" srcdoc="<button>Frame</button>"></iframe>
+<iframe width="32" height="32" sandbox srcdoc="<button>Opaque</button>"></iframe>
+<div id="shadow"></div><canvas width="32" height="32"></canvas>
+</main>
+<script>document.querySelector('#shadow').attachShadow({mode:'open'}).innerHTML='<button>Shadow</button>';</script>"""
 
 def supplemental_run(device, html, *, fixed=False):
     with sync_playwright() as p:
@@ -104,6 +110,11 @@ def run(device):
     checks["fixed_viewport_discovered_third_panel"]=any(c["id_hash"]==digest("third") for c in f.get("candidates",[]))
     checks["fixed_viewport_detected_revisit"]=any(p.get("stop_reason")=="visible_structure_revisited"
                                                    for p in f.get("fixed_viewport_probes",[]))
+    panel_selectors={c["selector"] for c in f.get("candidates",[]) if c["id_hash"]==digest("second")}
+    checks["fixed_viewport_motion_readback"]=any(
+        a["selector"] in panel_selectors and a["play_state"]=="running" and a["progress"] is not None
+        for probe in f.get("fixed_viewport_probes",[]) if "after_index" in probe
+        for a in (f["viewports"][probe["after_index"]].get("animations") or []))
     scrollports=supplemental_run(device,SCROLLPORT_HTML)
     g["scrollports_fixture"]=scrollports
     sp=scrollports["expanded_scan"]
@@ -115,6 +126,9 @@ def run(device):
         any(c["id_hash"]==digest(id_value) for c in sp.get("candidates",[]))
         for id_value in ("last-slide","bottom-control"))
     checks["nested_scrolling_is_not_document_movement"]=all(v["scroll_y"]==0 for v in sp.get("viewports",[]))
+    checks["unexplored_surfaces_are_reported"]=all(
+        expected in (sp.get("unexplored_surface_types") or [])
+        for expected in ("same_origin_frame","opaque_or_unavailable_frame","open_shadow","canvas"))
     g["checks"]=checks;g["status"]="PASS" if all(checks.values()) else "FAIL";return g
 
 if __name__=="__main__":

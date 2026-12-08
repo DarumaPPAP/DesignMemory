@@ -19,16 +19,13 @@ def wait_exploration_ready(page, expected, final_url, normalize, *, notices, tim
     deadline = started + timeout
     samples = []
     consecutive = 0
+    notice_settle_used = False
     reason = "no readiness samples"
     while (sample_time := time.monotonic()) < deadline:
         if normalize(page.url) != final_url:
             raise ValueError("page URL changed during exploration")
         state = probe(page)
         blocker = known_blocker(state)
-        if blocker and state["ready"] and notices.resolve(page, state):
-            consecutive = 0
-            page.wait_for_timeout(SAMPLE_MS)
-            continue
         issue = geometry_issue(state, expected)
         content = content_issue(page, state)
         reason = "; ".join(x for x in (blocker, issue, content) if x)
@@ -38,6 +35,15 @@ def wait_exploration_ready(page, expected, final_url, normalize, *, notices, tim
                         "content_unready":bool(content),
                         "content_signals":{key:state.get(key) for key in
                                            ("ready","fonts","hasBody","loader","pendingImages")}})
+        if blocker and state["ready"] and notices.resolve(page, state):
+            consecutive = 0
+            samples[-1]["notice_resolved"] = True
+            # A successful scoped action starts a new observation epoch.
+            # Leave room for consecutive samples when it completes late.
+            if not notice_settle_used:
+                notice_settle_used = True
+                deadline=max(deadline,time.monotonic()+STABLE_SAMPLES*SAMPLE_MS/1000)
+            continue
         consecutive = 0 if reason else consecutive + 1
         if consecutive >= STABLE_SAMPLES:
             recent = samples[-STABLE_SAMPLES:]
