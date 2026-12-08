@@ -291,16 +291,22 @@ def apply(page, action, device, policy):
 
 
 def run_graph(browser, playwright, device, url, policy, configure, ready, *,
-              max_seconds=None):
+              max_seconds=None,active_motion=False):
     started=time.monotonic()
     graph={"device":device,"root":None,"nodes":[],"edges":[],"unexpanded":[],
            "coverage":"until frontier exhausted","limits":{"depth":None,"states":None,"edges":None,"seconds":max_seconds},
            "state_identity":"scoped semantic signature + separate evidence hash" if policy.get("semantic_replay") else
                             "URL plus ordered visible semantic/id/region attributes; no pixels or arbitrary JS state",
            "frame_scope":"main document only","initial_error":None}
+    from web_graph_motion import candidates as motion_candidates, event_window, probe as motion_probe
+    from web_graph_discovery import collect
+    graph["motion_probes"]=[]
+    graph["unexpanded_motion"]=[]
+    graph["active_motion"]=active_motion
     keys={}
     states={}
     queue=deque()
+    motion_queue=deque()
 
     def preserve(attempt,inspector,context):
         # Capture on every exit path, including a failure inside open_path.
@@ -375,6 +381,13 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
         states[current["key"]]=current
         graph["nodes"].append(node)
         queue.append((node,path,actions))
+        if active_motion:
+            try:
+                motions=motion_candidates(page,actions,device)
+                node["motion_candidate_count"]=len(motions)
+                motion_queue.append((node,path,motions))
+            except Exception as exc:
+                node["motion_discovery_error"]=type(exc).__name__
         return node_id
 
     initial={}
@@ -397,6 +410,8 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
         return graph
     graph["initial_evidence"]=initial.pop("evidence")
     graph["initial_events"]=graph["initial_evidence"]["event_counts"]
+    graph["initial_motion"]=event_window(graph["initial_evidence"]["events"],0,
+                                         graph["initial_evidence"]["event_count"])
 
     while queue:
         node,path,actions=queue.popleft()
@@ -451,7 +466,43 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
             finally:
                 if context is not None:
                     preserve(edge,inspector,context)
+            if "event_start_index" in edge and edge.get("evidence_status")=="captured":
+                events=edge["evidence"]["events"]
+                edge["motion"]=event_window(events,edge["event_start_index"],len(events))
             graph["edges"].append(edge)
+    # Motion is intentionally a separate observation frontier, not a new
+    # persistent state for each transient style or scroll offset.
+    while motion_queue:
+        node,path,actions=motion_queue.popleft()
+        for i,action in enumerate(actions):
+            if max_seconds is not None and time.monotonic()-started>=max_seconds:
+                graph["unexpanded_motion"].append({"node":node["id"],"remaining":len(actions)-i,
+                                                   "reason":"explicit test-run deadline"})
+                break
+            observation={"from":node["id"],"action":action,"status":"unverified"}
+            context=None
+            try:
+                context,page,inspector,before=open_path(path,observation)
+                observation["stage"]="state_verification"
+                if before["key"]!=node["key"]:
+                    observation["state_difference"]=state_difference(states[node["key"]],before,page.url,policy)
+                    raise ValueError("motion source replay mismatch")
+                observation["stage"]="motion_observation"
+                data=motion_probe(page,inspector,action,device,policy)
+                if inspector.errors or inspector.dropped_events:
+                    observation["partial_observation"]=data
+                    raise ValueError("incomplete CDP evidence")
+                observation.update(data)
+            except Exception as exc:
+                observation["reason"]=type(exc).__name__+": "+str(exc).split("\n",1)[0][:180]
+                if hasattr(exc,"samples"):observation["stability_samples"]=exc.samples
+            finally:
+                if context is not None:
+                    preserve(observation,inspector,context)
+            graph["motion_probes"].append(observation)
+    graph["discoveries"]=collect(graph)
+    graph["motion_frontier_exhausted"]=not graph["unexpanded_motion"] and not any(
+        n.get("motion_discovery_error") for n in graph["nodes"])
     graph["frontier_exhausted"]=not graph["unexpanded"]
     graph["elapsed_seconds"]=round(time.monotonic()-started,3)
     return graph

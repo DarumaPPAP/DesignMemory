@@ -1,0 +1,92 @@
+"""Produce candidate records from observed graph evidence; no formal analysis."""
+import json
+from hashlib import sha256
+from pathlib import Path
+
+
+def key(value):
+    return sha256(json.dumps(value,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+
+
+def collect(graph):
+    result={}
+    nodes={n["id"]:n for n in graph["nodes"]}
+    device=graph["device"]
+    def record(kind,node,target,engineering,observed,ref,unknown,detail=None):
+        identity=key([device,node,kind,target])
+        if identity not in result:
+            result[identity]={"id":"discovery-"+identity,"device":device,"state":node,
+              "phenomenon":kind,"target":target,"engineering":engineering,
+              "discovery":"candidate" if observed else "undetermined",
+              "disposition":"pending_plan_review","evidence":[],"unknown":unknown,
+              "design_value":"unassessed hypothesis; human/agent review required",
+              "capture_requirement":"candidate; verify with real materials before formal analysis"}
+        entry=result[identity]
+        if engineering=="issue":entry["engineering"]="issue"
+        if observed:entry["discovery"]="candidate"
+        entry["evidence"].append({"ref":ref,"detail":detail})
+    root=graph.get("root")
+    if root and graph.get("initial_motion",{}).get("animation_event_indexes"):
+        record("initial_animation_event",root,"document","undetermined",True,
+               "graph.json#/initial_motion",["visual appearance","trigger","continuous duration"])
+    # Group observations by state and canonicalized target; the raw variant
+    # hash stays distinct even if the replay signature is identical.
+    variants={}
+    def variant(node,entries,ref):
+        for i,n in enumerate(entries or []):
+            k=(node,n.get("id"),n.get("canonical_hash"))
+            if not all(k):continue
+            variants.setdefault(k,[]).append((n.get("href_hash"),ref+"/"+str(i)))
+    for i,n in enumerate(graph["nodes"]):
+        variant(n["id"],n.get("normalizations"),"graph.json#/nodes/"+str(i)+"/normalizations")
+    for i,e in enumerate(graph["edges"]):
+        base="graph.json#/edges/"+str(i)
+        n=e["from"]
+        variant(n,e.get("source_normalizations"),base+"/source_normalizations")
+        if e.get("to"):variant(e["to"],e.get("destination_normalizations"),base+"/destination_normalizations")
+        if e.get("motion",{}).get("animation_event_indexes"):
+            record("action_window_animation_event",n,e["action"]["target"],"undetermined",True,
+                   base+"/motion",["causality","visual effect","timing in real recording"],
+                   {"edge_status":e["status"]})
+        difference=e.get("state_difference")
+        if difference:
+            # Difference alone is not an intentional design feature.
+            record("state_replay_difference",n,"document","issue",False,base+"/state_difference",
+                   ["cause","whether design-related","visual appearance"])
+    for (n,target,canonical),observations in variants.items():
+        unique={v for v,_ in observations if v}
+        if len(unique)>1:
+            for v,ref in observations:
+                record("normalized_link_variant",n,target,"undetermined",True,ref,
+                       ["actual visual variant","selection algorithm","probability","author intent"],
+                       {"href_hash":v,"canonical_hash":canonical})
+    for i,p in enumerate(graph.get("motion_probes",[])):
+        if p["status"]=="observed":
+            record("sampled_"+p["action"]["action"],p["from"],p["action"]["target"],"undetermined",True,
+                   "graph.json#/motion_probes/"+str(i),
+                   ["causality","continuous motion","capture suitability"])
+    return list(result.values())
+
+
+def write_log(graph,output):
+    """Markdown handoff for PR #65's Agent-operated template, not its final schema."""
+    items=graph.get("discoveries",[])
+    lines=["# Design Discovery Log — PoC", "",
+           "探索候補。正式分析・知識化・Capture Plan承認ではない。",
+           "",f"Device: {graph['device']}", "",
+           "Evidence: graph.json (JSON Pointer references below).",
+           "", "## Discovery一覧", ""]
+    if not items:lines.append("観測に基づく候補なし（未探索・未確認を否定しない）。")
+    for item in items:
+        lines.extend(["", "## "+item["id"], "", 
+                      "- Phenomenon: "+item["phenomenon"],
+                      "- State: "+item["state"],
+                      "- Engineering: "+item["engineering"],
+                      "- Discovery: "+item["discovery"],
+                      "- Disposition: "+item["disposition"],
+                      "- Unknown: "+", ".join(item["unknown"]),
+                      "- Capture requirement: "+item["capture_requirement"],
+                      "", "Evidence:"])
+        for evidence in item["evidence"]:
+            lines.append("- "+evidence["ref"])
+    (Path(output)/"design-discovery-log.md").write_text("\n".join(lines)+"\n",encoding="utf-8")

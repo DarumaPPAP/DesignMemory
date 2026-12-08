@@ -63,7 +63,7 @@ def close_observed_gakuen_promotion(page):
     return True
 
 
-def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None):
+def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active_motion=False):
     url,hosts,paths=SITES[site]
     policy={"fixture":False,"hosts":hosts,"paths":paths,
             "semantic_replay":variant!="baseline","interaction_gate":variant!="baseline",
@@ -131,7 +131,7 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None):
                 g["blocked_requests"]=blocked
                 return g
             g=run_graph(browser,p,device,url,policy,configure,ready,
-                        max_seconds=max_seconds)
+                        max_seconds=max_seconds,active_motion=active_motion)
         finally:
             browser.close()
     g["site"]=site
@@ -140,7 +140,7 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None):
     g["media"]=media
     g["promotion"]=promotion
     g["limitations"]=["public navigation anchors only; no arbitrary button clicks",
-                      "no official captures or motion analysis; media policy="+variant,
+                      "passive animation event windows; optional active hover/scroll samples; no official recordings; media policy="+variant,
                       "no general Recall ground truth; readiness heuristic not visual approval",
                       "DNS guard is not a network sandbox; CI isolated context, fixed sites",
                       "all discovered permitted paths retained; explicit test deadline if provided"]
@@ -157,10 +157,11 @@ if __name__=="__main__":
     p.add_argument("--variant",choices=("baseline","fixed-blocked","fixed-media"),default="fixed-media",
                    help="legacy baseline/blocked are explicit comparison modes only")
     p.add_argument("--max-seconds",type=float,default=None,help="optional experiment deadline; no default")
+    p.add_argument("--active-motion",action="store_true",help="probe authorized hover and one viewport scroll per graph state after navigation")
     a=p.parse_args()
     a.output.mkdir(parents=True,exist_ok=False)
     try:
-        g=run(a.site,a.device,a.diagnose,a.variant,a.max_seconds)
+        g=run(a.site,a.device,a.diagnose,a.variant,a.max_seconds,a.active_motion)
     except Exception as exc:
         g={"site":a.site,"device":a.device,"status":"BLOCKED","initial_error":type(exc).__name__+": "+str(exc)[:180],"nodes":[],"edges":[]}
     if a.diagnose:
@@ -168,7 +169,14 @@ if __name__=="__main__":
         print(json.dumps({"diagnostics":g},ensure_ascii=False))
         raise SystemExit(0)
     (a.output/"graph.json").write_text(json.dumps(g,ensure_ascii=False,indent=2),encoding="utf-8")
+    from web_graph_discovery import write_log
+    g.setdefault("device",a.device)
+    write_log(g,a.output)
     print(json.dumps({"site":a.site,"device":a.device,"status":g["status"],
+                      "discovery_count":len(g.get("discoveries",[])),
+                      "motion_probes":[{"from":p["from"],"action":p["action"]["action"],
+                          "status":p["status"],"reason":p.get("reason")} for p in g.get("motion_probes",[])],
+                      "unexpanded_motion":g.get("unexpanded_motion",[]),
                       "initial_error":g.get("initial_error"),"nodes":len(g["nodes"]),"edges":len(g["edges"]),
                       "edge_statuses":[e["status"] for e in g["edges"]],
                       "urls":[n["url"] for n in g["nodes"]],

@@ -54,3 +54,11 @@ PoC側に限り、既存 choose_button のcookieスコープ・一意性・可�
 - real navigation は通常入力1回の後、期待URLとDOMContentLoadedを明示的に待つ。ready/state observation中のnavigation context消失のみ、期限内で読み取りを再試行する。Click再送、force、goto代用なし。安定観測は連続2回一致を維持し、最大8秒の通常ready待機内で観測する。全取得能力の上限ではなく操作/安定待機のtimeout。実サイトCIの明示180秒期限は既存のまま。
 - State mismatch時は期待/実測の選択属性行の差分全件（hash、tag、href分類、footer_linkの既知IDのみ）、正規化記録、途中stateを保存。新規contextでrootが違う場合に中間操作を実行しない。Semantic判定基準を緩めない。State再現率そのものの改善はこの診断結果次第であり、未確認のfooter例外は追加しない。
 - 独立合成fixtureで700ms遅延navigation、途中replay失敗、root readiness失敗を注入し、成功・失敗のイベント整合性と失敗edge非確定を検証。単体でreport後callback・属性差分を検証。既存PC/Mobile fixture・実サイトを再実行。Motion統合・未知実サイトは後続P2。正式Skill、Library、main変更なし。
+
+
+## P2 — MotionのGraph統合とDiscovery候補出力（PoC）
+基点 `2eeabceb9ad476d963487f846e3b8e05cb39168a0515d051f52430cdebb85973`。独立規約PR [#65](https://github.com/DarumaPPAP/DesignMemory/pull/65) は未Merge、実装は検証PR #64のみ。新しいLibrary構造・正式Schema・Plan承認なし。
+- 初期と通常activate edgeの購読Animationイベントを元reportのindex範囲で参照。実操作と時間的に関連する観測であり、因果・見た目・録画PTSを断定しない。失敗edgeも区別して保持。
+- opt-in active_motion: 持続的State探索後、各Stateから既存許可済み候補のPC Hoverおよびスクロール可能ページの1 viewport gestureを独立経路再現で観測する。realはallowlist済みanchorのみ、Mobileは自然CDP touch入力、任意click・DOM改変なし。準備スクロールとidle対照を分離、有限サンプルのComputed Style/疑似要素差分とAnimation event、leaveを記録。スクロール量のみは演出としない。瞬間的Motion・scroll offsetを永続Stateにしない。Graphの主Documentのみ、既存全候補を保持、明示CI期限時は未実施数を別に報告。全ページscroll・全CSS hover・Canvas・OOPIF・視覚差分の統合は未完。
+- Discovery候補は正規化された同じ対象/同じcanonicalで異なるhref hashが実観測された場合、Motion観測、State差分を別分類。State差分のみはEngineering issue、デザイン候補はundetermined。自動の作者意図・ランダム確率・デザイン価値確定なし。graph.jsonの構造化候補とMarkdownのdesign-discovery-log.mdを同一作業領域に出す。人間によるDispositionと実素材取得・Material Gateは未実施。PR #65の正式運用への完全適合や自動Capture Plan生成は別工程。
+- Fixtureは同一URL内のMenu開閉と、その後に発見されるHover、初回・Click Animation、PC/Mobile scroll、無変化hover、証跡整合性を判定。単体でvariant/engineeringの分離とイベント区間を検証。実サイトは学マス既存navigation優先・passive evidence、ブルアカのみactive motionを追加。同じ既存CI時間予算。実サイトのRecallは未評価。
