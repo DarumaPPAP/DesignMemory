@@ -163,10 +163,17 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
                 notices=GraphNoticeSession("auto" if site in ("zenless","wutheringwaves") else "reject")
                 try:
                     if expanded_scan:
-                        from web_graph_readiness import wait_exploration_ready
-                        observation=wait_exploration_ready(page,VIEWPORT[device],public_url(page.url),
-                                                          public_url,notices=notices,timeout=8)
-                        readiness_log.append({"url":safe_location_summary(page.url,hosts),**observation})
+                        from web_graph_readiness import wait_exploration_ready, ExplorationReadinessTimeout
+                        try:
+                            observation=wait_exploration_ready(page,VIEWPORT[device],public_url(page.url),
+                                                              public_url,notices=notices,timeout=8)
+                        except ExplorationReadinessTimeout as exc:
+                            readiness_log.append({"url":safe_location_summary(page.url,hosts),
+                                                  "status":"timeout","samples":exc.readiness_samples,
+                                                  "geometry_stable":None,"capture_approved":False})
+                            raise
+                        readiness_log.append({"url":safe_location_summary(page.url,hosts),
+                                              "status":"eligible",**observation})
                     else:
                         wait_ready(page,VIEWPORT[device],public_url(page.url),public_url,
                                    notices=notices,timeout=8)
@@ -239,6 +246,7 @@ if __name__=="__main__":
                          "nested_hover_counts":{s:sum(p["status"]==s for p in scan.get("nested_hover_probes",[])) for s in ("observed","no_change_observed","unverified")},
                          "unexpanded_nested_hover":len(scan.get("unexpanded_nested_hover",[])),
                          "unexpanded_hover":len(scan.get("unexpanded_hover",[])),
+                         "source":scan.get("source"),"event_start_index":scan.get("event_start_index"),
                          "fixed_viewport_probes":scan.get("fixed_viewport_probes",[]),
                          "elapsed_seconds":scan.get("elapsed_seconds")},
                       "discovery_count":len(g.get("discoveries",[])),
@@ -247,7 +255,8 @@ if __name__=="__main__":
                       "unexpanded_motion":g.get("unexpanded_motion",[]),
                       "notice_observations":g.get("notice_observations"),"out_of_scope_locations":g.get("out_of_scope_locations"),
                       "exploration_readiness":{"samples":len(g.get("exploration_readiness",[])),
-                        "geometry_dynamic":sum(not x["geometry_stable"] for x in g.get("exploration_readiness",[]))},
+                        "geometry_dynamic":sum(x["geometry_stable"] is False for x in g.get("exploration_readiness",[])),
+                        "timeouts":sum(x.get("status")=="timeout" for x in g.get("exploration_readiness",[]))},
                       "initial_error":g.get("initial_error"),"nodes":len(g["nodes"]),"edges":len(g["edges"]),
                       "edge_statuses":[e["status"] for e in g["edges"]],
                       "urls":[n["url"] for n in g["nodes"]],

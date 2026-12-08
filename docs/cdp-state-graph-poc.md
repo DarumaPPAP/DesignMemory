@@ -91,3 +91,8 @@ PoC側に限り、既存 choose_button のcookieスコープ・一意性・可�
 - Hoverで出現するDOM非子孫（portal/sibling）を、同一Contextで一意・同一性・現在viewportのhit test・source hover確認後に通常Hoverする。sourceが自然に外れる場合は同時Hoverと区別し、targetが消失/不明ならunverified。兄弟候補の再試行は観測済みselectorとidentityの自然なHover再現のみ。失敗時もイベント区間を保存。別Contextでの厳密再現、任意Click、強制入力は未対応。
 - PC fixtureに永続表示される兄弟portalを追加し、source hover解除とtargetのstyle変化を検証。MobileはHoverしない。従来子孫fixture、固定viewport fixtureは維持。固定viewportのidle inventoryも保存する。expanded scanを明示した場合の探索readinessをサイト共通にする。
 - 未知のサイトでのRecallやデザイン価値、全Portal遷移の完全性は保証しない。正式Capture/Library/Skill変更なし。最新CI実測は未確認。
+
+### 再試行で判明した独立Contextの不安定性
+- CI 48053807099（00a54bde）ではゼンゼロMobileのroot scanが5 viewport/86候補を観測したが、次のCI 48054329352（e5e9c7a2）の同条件では初期node確定後、独立scan Contextが探索readiness timeout（insufficient consecutive eligible samples）。一度の成功を再現性の証明にしない。
+- expanded scanを、検証済み初期Contextのnode確定直後に実行する。初期CDP evidenceはscan入力前にsnapshotとして固定し、scan evidenceと開始event indexを別保存。scanはgraph node/edgeを追加しない。graph edgeとmotion replayはこれまで通り独立Context・厳密semantic key・通常入力を維持する。独立scan時の二重読み込みを削除するが、初期readinessやURL制約は緩めない。失敗したreadiness sampleもblocker/geometry/content別フラグとして保存する。
+- fixtureではverified root key、initial evidence凍結、scan evidenceの範囲を追加検証。実サイトの再試行で再現性を確認する。正式Capture・Library・Skillに変更なし。実サイト動的変化・全状態探索・別Context再現成功は保証しない。

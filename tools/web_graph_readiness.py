@@ -4,6 +4,12 @@ from capture_quality import (probe, known_blocker, geometry_issue, content_issue
                              SAMPLE_MS, STABLE_SAMPLES)
 
 
+class ExplorationReadinessTimeout(ValueError):
+    def __init__(self,reason,samples):
+        super().__init__("exploration readiness timeout: "+reason)
+        self.readiness_samples=samples
+
+
 def wait_exploration_ready(page, expected, final_url, normalize, *, notices, timeout=8):
     """Keep content, notice, URL and viewport gates; observe document motion.
 
@@ -25,7 +31,9 @@ def wait_exploration_ready(page, expected, final_url, normalize, *, notices, tim
         issue = geometry_issue(state, expected)
         content = content_issue(page, state)
         reason = "; ".join(x for x in (blocker, issue, content) if x)
-        samples.append({"geometry": dict(state["geometry"]), "eligible": not reason})
+        samples.append({"geometry": dict(state["geometry"]), "eligible": not reason,
+                        "blocked_by_notice":bool(blocker),"geometry_issue":bool(issue),
+                        "content_unready":bool(content)})
         consecutive = 0 if reason else consecutive + 1
         if consecutive >= STABLE_SAMPLES:
             recent = samples[-STABLE_SAMPLES:]
@@ -33,4 +41,4 @@ def wait_exploration_ready(page, expected, final_url, normalize, *, notices, tim
                 s["geometry"] == recent[0]["geometry"] for s in recent),
                 "capture_approved": False}
         page.wait_for_timeout(SAMPLE_MS)
-    raise ValueError("exploration readiness timeout: " + (reason or "insufficient consecutive eligible samples"))
+    raise ExplorationReadinessTimeout(reason or "insufficient consecutive eligible samples",samples)

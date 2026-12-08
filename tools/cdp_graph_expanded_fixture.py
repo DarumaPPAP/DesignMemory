@@ -60,6 +60,9 @@ def run(device):
             "scroll_discovered_lazy_target":len(late)==1 and late[0]["first_scroll_y"]>0,
             "no_arbitrary_activation":len(g["edges"])==0 and len(g["nodes"])==1,
             "evidence_captured":s.get("evidence_status")=="captured",
+            "verified_root_context":s.get("source")=="verified_initial_context" and s.get("source_key")==g["nodes"][0]["key"],
+            "initial_evidence_frozen":s.get("event_start_index")==g["initial_evidence"]["event_count"] and
+                                      s["evidence"]["event_count"]>=s["event_start_index"],
             "viewport_coverage":len(s.get("viewports",[]))>1,
             "no_probe_failures":not any(p["status"]=="unverified" for p in s.get("hover_probes",[]))}
     if device=="pc":

@@ -399,12 +399,33 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
     graph["initial_attempt"]=initial
     try:
         context,page,inspector,current=open_path([],initial)
+        attempt=None
         try:
             initial["stage"]="candidate_discovery"
             graph["root"]=add_node(page,inspector,current,[])
             initial["stage"]="complete"
+            # Freeze the verified root evidence before any exploratory input.
+            # The observational scan cannot alter graph nodes or edge replay
+            # contexts; each graph edge still starts from a disposable context.
+            if expanded_scan:
+                from web_graph_scan import scan
+                preserve(initial,inspector,None)
+                attempt={"from":graph["root"],"status":"unverified",
+                         "source":"verified_initial_context",
+                         "source_key":current["key"],
+                         "event_start_index":initial["evidence"]["event_count"],
+                         "stage":"expanded_scan"}
+                graph["expanded_scan"]=attempt
+                try:
+                    if page.url!=graph["nodes"][0]["url"]:
+                        raise ValueError("root URL changed before expanded scan")
+                    result=scan(page,inspector,device,policy,
+                                deadline=started+max_seconds if max_seconds is not None else None)
+                    attempt.update(result)
+                except Exception as exc:
+                    attempt["reason"]=type(exc).__name__+": "+str(exc).split("\n",1)[0][:180]
         finally:
-            preserve(initial,inspector,context)
+            preserve(attempt if attempt is not None else initial,inspector,context)
     except Exception as exc:
         graph["initial_error"]=type(exc).__name__+": "+str(exc).split("\n",1)[0][:180]
         graph["elapsed_seconds"]=round(time.monotonic()-started,3)
@@ -417,28 +438,6 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
     graph["initial_events"]=graph["initial_evidence"]["event_counts"]
     graph["initial_motion"]=event_window(graph["initial_evidence"]["events"],0,
                                          graph["initial_evidence"]["event_count"])
-
-    # Root scan gets a separate replayed context before navigation can consume
-    # the experiment deadline. The canonical graph remains untouched.
-    if expanded_scan:
-        from web_graph_scan import scan
-        attempt={"from":graph["root"],"status":"unverified"}
-        graph["expanded_scan"]=attempt
-        context=None
-        try:
-            context,page,inspector,before=open_path([],attempt)
-            root=graph["nodes"][0]
-            if before["key"]!=root["key"]:
-                attempt["state_difference"]=state_difference(states[root["key"]],before,page.url,policy)
-                raise ValueError("scan source replay mismatch")
-            attempt["stage"]="expanded_scan"
-            result=scan(page,inspector,device,policy,
-                        deadline=started+max_seconds if max_seconds is not None else None)
-            attempt.update(result)
-        except Exception as exc:
-            attempt["reason"]=type(exc).__name__+": "+str(exc).split("\n",1)[0][:180]
-        finally:
-            if context is not None:preserve(attempt,inspector,context)
 
     while queue:
         node,path,actions=queue.popleft()

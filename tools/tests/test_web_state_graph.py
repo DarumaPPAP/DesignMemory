@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from web_state_graph import digest,safe_url,semantic_signature,state_difference
 from unittest.mock import patch, Mock
-from web_graph_readiness import wait_exploration_ready
+from web_graph_readiness import wait_exploration_ready, ExplorationReadinessTimeout
 from web_graph_scan import viewport_signature
 
 
@@ -27,8 +27,10 @@ class GraphTests(unittest.TestCase):
         notice.resolve.return_value=False
         state={"ready":True,"geometry":{}}
         with patch("web_graph_readiness.probe",return_value=state), patch("web_graph_readiness.known_blocker",return_value="modal"), patch("web_graph_readiness.geometry_issue",return_value=None), patch("web_graph_readiness.content_issue",return_value=None), patch("web_graph_readiness.time.monotonic",side_effect=[0,0,1,2,9]):
-            with self.assertRaisesRegex(ValueError,"modal"):
+            with self.assertRaisesRegex(ExplorationReadinessTimeout,"modal") as raised:
                 wait_exploration_ready(page,{},page.url,lambda s:s,notices=notice)
+        self.assertEqual(len(raised.exception.readiness_samples),3)
+        self.assertTrue(all(x["blocked_by_notice"] and not x["eligible"] for x in raised.exception.readiness_samples))
 
     def test_viewport_signature_ignores_geometry_not_identity(self):
         def view(identity,rect):
