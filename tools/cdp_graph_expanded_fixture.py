@@ -10,11 +10,17 @@ HTML="""<!doctype html><meta name="viewport" content="width=device-width,initial
 <style>body{margin:0}main{padding:12px}.tile{width:180px;height:80px;background:#eee}
 #tile:hover{background:#aca}#child{display:none;height:24px;width:120px;position:relative;margin-top:65px}#tile:hover #child{display:block}
 #child:hover{background:#aac}#grandchild{display:none;position:absolute;left:125px;top:0;width:80px}#child:hover #grandchild{display:block}
-#late{display:none}#late.shown{display:block} [hidden]{display:none!important}</style>
+#portal{width:120px;height:40px;background:#ccc}#portal:hover{background:#dca}
+#portal-trigger{width:120px;height:40px;background:#ddd}#late{display:none}#late.shown{display:block} [hidden]{display:none!important}</style>
 <main><div id="tile" class="tile" style="height:120px">Hover<div id="child" role="button">New target<span id="grandchild" role="button">Nested</span></div></div>
+<div id="portal-trigger" role="button">Portal trigger</div>
+<div id="portal" role="button" hidden>Floating sibling</div>
 <div style="height:1650px"></div><div id="marker" style="height:100px">Marker</div>
 <div id="late" class="tile" role="button">Lazy candidate</div><div style="height:400px"></div></main>
-<script>new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))document.querySelector('#late').classList.add('shown')}).observe(document.querySelector('#marker'));</script>"""
+<script>const trigger=document.querySelector('#portal-trigger'), portal=document.querySelector('#portal');
+trigger.addEventListener('mouseenter',()=>{portal.hidden=false});
+portal.addEventListener('mouseleave',()=>{portal.hidden=true});
+new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))document.querySelector('#late').classList.add('shown')}).observe(document.querySelector('#marker'));</script>"""
 
 FIXED_HTML="""<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;overflow:hidden;touch-action:none}main{height:100%}
@@ -64,6 +70,7 @@ def run(device):
         children=[p for p in nested if p["target"]["id_hash"]==digest("child")]
         checks["nested_hover_child"]=len(children)==1 and children[0]["status"]=="observed" and ":background-color" in children[0]["style_changes"]
         checks["nested_hover_grandchild"]=any(p["target"]["id_hash"]==digest("grandchild") and p["status"]!="unverified" for p in nested)
+        checks["non_descendant_hover"]=any(p["target"]["id_hash"]==digest("portal") and p["relation"]=="non_descendant" and p["status"]=="observed" and not p.get("source_hover_after") for p in nested)
     else:checks["no_desktop_hover"]=not s.get("hover_probes") and not s.get("nested_hover_probes")
     fixed=fixed_viewport_run(device)
     f=fixed["expanded_scan"]

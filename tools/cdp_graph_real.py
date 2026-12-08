@@ -104,7 +104,7 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
     policy={"fixture":False,"hosts":hosts,"paths":paths,
             "semantic_replay":variant!="baseline","interaction_gate":variant!="baseline",
             "volatile_href_ids":(),
-            "probe_fixed_viewport":expanded_scan and site in ("zenless","wutheringwaves"),
+            "probe_fixed_viewport":expanded_scan,
             "gakuen_rotating_footer":site=="gakuen" and variant!="baseline"}
     promotion={"closed":0}
     notices_log=[]
@@ -162,7 +162,7 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
                 # consent in disposable public contexts, with rejection first.
                 notices=GraphNoticeSession("auto" if site in ("zenless","wutheringwaves") else "reject")
                 try:
-                    if expanded_scan and site in ("zenless","wutheringwaves"):
+                    if expanded_scan:
                         from web_graph_readiness import wait_exploration_ready
                         observation=wait_exploration_ready(page,VIEWPORT[device],public_url(page.url),
                                                           public_url,notices=notices,timeout=8)
