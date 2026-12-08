@@ -30,3 +30,20 @@ PC: DOM/Layout、AX、Viewport、responsive領域、初回CSS animation、naviga
 | 実行比較 | このPRでfixture計測 | 未実行。環境・CLI Version固定後に同じfixture、同じ操作・観測単位で比較 |
 
 公式 [CDP DOMSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/) / [CSS](https://chromedevtools.github.io/devtools-protocol/tot/CSS/) / [DOMDebugger](https://chromedevtools.github.io/devtools-protocol/tot/DOMDebugger/) / [Animation](https://chromedevtools.github.io/devtools-protocol/tot/Animation/) / [Chrome DevTools CLI](https://developer.chrome.com/docs/devtools/agents/cli) / [公式Skill](https://github.com/ChromeDevTools/chrome-devtools-mcp/tree/main/skills/chrome-devtools-cli)。公式CLIは実行比較完了まで採用判断を確定しない。既存依存を優先したPoCであり、恒久的な追加依存は導入しない。
+
+
+## 拡張検証 — Candidate Discovery / Active Probes
+
+既存の固定操作Fixtureを残す。追加の `tools/web_explore.py` はCDP DOMSnapshotの描画要素とCSS/Listenerの信号を用いて、操作候補を抽出し、実操作で観測する。探索器へ正解表や対象IDリストを渡さない。正解表は `tools/cdp_explorer_fixture.py` の評価側のみ。PC/Mobileを独立して実行。各候補は新ページから再開し、上限64要素/32操作、20 stylesheet。CSSは単純な #id:hover のみを追加候補として扱う。複雑なCSS構文を網羅したとはみなさない。
+
+- 正解はPC 11件・Mobile 6件の必須操作効果と、両端末の初回Animation、無変化ボタン、既知のidless challenge。各効果の固有根拠（特定状態、Style property、Canvas画素差分、URL、スクロールと表示変化）で判定する。必須合格率とchallengeを含む全既知効果の発見率を分ける。idless challengeの未検出を隠さない。未確認・エラー・切捨てを合格としない。unexpected observationsは別途記録し、探索が完全なPrecisionを得たと主張しない。
+- CSS hover、疑似要素、JS pointer、委譲click、Canvas 2D、同一origin iframe、open Shadow DOM、SPA、IntersectionObserver/scroll、Loader。正式録画は行わない。画素差分はCanvas局所の状態変化であって、連続Motionや実提示時刻の検証ではない。
+- 取得器の最大の制約：ユニークID、単一操作、bounded sampling、同一origin。idless/重複ID、閉じたShadow DOM、OOPIF、複雑なCSSセレクタ、WebGL、複数操作が必要な状態、短時間のJS演出、実サイト、公式CLI実行比較は未完成。仮の固定待ち時間を本番安定判定に流用しない。
+
+```sh
+python tools/cdp_explorer_fixture.py --device pc --output .cache/cdp-poc/explorer-pc
+python tools/cdp_explorer_fixture.py --device mobile --output .cache/cdp-poc/explorer-mobile
+python -m unittest discover -s tools/tests -p test_web_explore.py -v
+```
+
+CDP公式: [DOMSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/), [DOM](https://chromedevtools.github.io/devtools-protocol/tot/DOM/), [CSS](https://chromedevtools.github.io/devtools-protocol/tot/CSS/), [Input](https://chromedevtools.github.io/devtools-protocol/tot/Input/)。snapshotがShadow DOMをflattenすることと、LocatorがすべてのShadow root/Targetに到達できることは別。

@@ -5,6 +5,9 @@ on:
       - 'tools/web_inspect.py'
       - 'tools/cdp_inspector_fixture.py'
       - 'tools/tests/test_web_inspect.py'
+      - 'tools/web_explore.py'
+      - 'tools/cdp_explorer_fixture.py'
+      - 'tools/tests/test_web_explore.py'
       - '.github/workflows/test-cdp-inspector.yml'
   workflow_dispatch:
 permissions:
@@ -27,6 +30,11 @@ jobs:
       - run: python -m unittest discover -s tools/tests -p test_web_inspect.py -v
         env:
           DESIGNMEMORY_CDP_TESTS: '1'
+      - run: python tools/cdp_explorer_fixture.py --device pc --output .cache/cdp-poc/explorer-pc
+        if: always()
+      - run: python tools/cdp_explorer_fixture.py --device mobile --output .cache/cdp-poc/explorer-mobile
+        if: always()
+      - run: python -m unittest discover -s tools/tests -p test_web_explore.py -v
       - uses: actions/upload-artifact@v4
         if: always()
         with:
