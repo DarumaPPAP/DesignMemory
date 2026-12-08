@@ -1,11 +1,15 @@
 ---
-name: designmemory-distill
-description: Consolidate verified page-level DesignMemory visual analyses into reusable title-level design techniques organized by Layout, UI, Effect and Visual Design. Use after analysis to add or update source design knowledge, not for capture, page analysis, design creation or owner preference inference.
+name: designmemory-web-distill
+description: Consolidate verified page-level DesignMemory Web visual analyses into reusable title-level design techniques organized by Layout, UI, Effect and Visual Design. Use after analysis to add or update source design knowledge, not for capture, page analysis, design creation or owner preference inference.
 ---
 
 # デザイン知識の抽出・統合
 
 実物・ページ別分析・タイトル別知識を分離する。Webのみ対応。分析済みページを増やすことと、技法を増やすことは別の作業である。
+
+## 開始条件
+
+完成・検証済みのWeb分析Runだけを利用する。新規分析が資料不足でBLOCKEDの場合は知識化で迂回しない。既存の検証済みRunは根拠を再確認して参照可。Distillで追加のデザイン分析や録画を行わない。
 
 ## 手順
 

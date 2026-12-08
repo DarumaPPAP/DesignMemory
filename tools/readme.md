@@ -22,7 +22,7 @@ python tools/designmemory.py register-web --manifest .cache/web-capture/run-001/
 python tools/designmemory.py validate
 ```
 
-Skill: [designmemory-register-web](../.agents/skills/designmemory-register-web/SKILL.md)。
+静的取得Skill: [designmemory-web-capture](../.agents/skills/designmemory-web-capture/SKILL.md)。正式登録Skill: [designmemory-register-web](../.agents/skills/designmemory-register-web/SKILL.md)。
 
 validate は library/ の構造、命名、末尾Metadata v2、ID、親子関係、assetパス・実バイト列Hashを検証する。登録はWebのみ。--applyなしは計画で、新規IDは仮の値（実登録時に確定）。URLのみ登録には --allow-url-only とManifestのerrorsが必要。
 
@@ -30,7 +30,9 @@ Playwrightは取得の補助であり、Workのブラウザで実ファイルを
 
 ## 視覚分析
 
-[分析Skill](../.agents/skills/designmemory-analyze/SKILL.md) の手順で実画像を観測してManifestを作成する。
+新規Web分析は [暫定資料完了Gate](../.agents/skills/designmemory-web-analyze/references/material-gate.md) の通過後にのみ実行する。既存CLIのコマンド・保存契約は変更していない。CLI自体による計画完全性の強制は未実装。
+
+[分析Skill](../.agents/skills/designmemory-web-analyze/SKILL.md) の手順で実画像を観測してManifestを作成する。
 
 ```sh
 python tools/analyze.py append --manifest .cache/analysis/run-001.json
@@ -44,7 +46,7 @@ python tools/analyze.py validate
 
 ## タイトル別デザイン知識
 
-[designmemory-distill](../.agents/skills/designmemory-distill/SKILL.md) に従い知識資料を手動編集する。登録Validator（designmemory.py validate）がジャンル資料の所属・技法ID・根拠Run・画像Hash・相対リンクを検証し、分析Validatorが元の分析Runを検証する。専用生成CLI・意味的重複判定は未実装。
+[designmemory-web-distill](../.agents/skills/designmemory-web-distill/SKILL.md) に従い知識資料を手動編集する。登録Validator（designmemory.py validate）がジャンル資料の所属・技法ID・根拠Run・画像Hash・相対リンクを検証し、分析Validatorが元の分析Runを検証する。専用生成CLI・意味的重複判定は未実装。
 
 ## 通常画面の取得確認
 
@@ -67,6 +69,8 @@ python tools/read_analysis.py --device pc --source gakuen-idolmaster --page idol
 
 ## 動的分析（v4）
 
+新規録画は [designmemory-web-record](../.agents/skills/designmemory-web-record/SKILL.md) に従うLocal Codex / OBS WGC限定。Chat/Workは取得済み素材のみを取り込む。
+
 FFmpeg/ffprobeをPATHに用意（録画Runの生成・分析Validator・動的テストに必要）。外部メディアの取得は行わない。録画は許可済みWebページを通常UI操作して取得したローカルMP4/WebMを入力する。
 
 ```sh
@@ -77,6 +81,6 @@ python tools/designmemory.py validate
 python tools/analyze.py validate
 ```
 
-フレーム番号は実際の録画の範囲内を選ぶ。最初は --frames なしで均等サンプルを取得し、必要な範囲を精査する。観測Manifestは [動的観測手順](../.agents/skills/designmemory-analyze/references/dynamic-observation.md) に従う。動画20 MiB、30秒、最大1920×1080相当、1,800フレーム、2〜12サンプルは暫定予算。音声の有無はprobeで検査するが内容の判断は試聴必須。登録・分析Validatorを両方実行する。
+フレーム番号は実際の録画の範囲内を選ぶ。最初は --frames なしで均等サンプルを取得し、必要な範囲を精査する。観測Manifestは [動的観測手順](../.agents/skills/designmemory-web-analyze/references/dynamic-observation.md) に従う。動画20 MiB、30秒、最大1920×1080相当、1,800フレーム、2〜12サンプルは暫定予算。音声の有無はprobeで検査するが内容の判断は試聴必須。登録・分析Validatorを両方実行する。
 
 端末は `--device pc` または `--device mobile` を必須とする。両方を取得する場合は出力ディレクトリを分けて2回実行し、各Manifestを独立して登録する。Manifestのdeviceとroleが一致しない場合は拒否される。検索CLIも端末指定必須。分析・Distillは対象端末のResource UUIDと根拠のみを使用する。

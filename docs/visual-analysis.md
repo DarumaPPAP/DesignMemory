@@ -2,6 +2,10 @@
 
 [説明書の目次](docs_index.md) / [前の章](web-registration.md) / [次の章](dynamic-analysis.md)
 
+## 資料完了Gate（新規Web分析）
+
+[暫定資料完了Gate](../.agents/skills/designmemory-web-analyze/references/material-gate.md) を先に実行する。確定計画の全必須資料が取得・品質確認済みでない場合は分析開始禁止。現段階はAgent運用でありCLIの強制Gateは未実装。録画は独立したLocal Codex Skillの責務。既存Runの閲覧・検証互換は維持。
+
 ## 責務
 
 Visual Firstを維持し、実画像の全体構成（Macro）、領域同士の関係（Meso）、個別要素（Micro）を分析する。Macro/Meso/Microは分析粒度、ジャンルは分析対象、Texture・Motion等は観点として区別する。Microでは具体的な要素を主構造にする。静的Runの対象は登録済みWeb PNG。動的Runは目視・必要時試聴済みの短尺録画を対象とする。ソース実装・本人嗜好の推定は対象外。
@@ -41,11 +45,11 @@ Metadataのkindはanalysis、resource_idは既存UUID、runsは時系列の分�
 
 登録Validatorは元画像と派生画像の所有・SHA-256・未登録ファイルを確認。分析ValidatorはManifest、要素・領域座標、領域参照・グループ参照、派生レシピ、実画像由来の描画結果とのピクセル一致、Markdown本文との対応を検証する。CLIは記述の意味・目視精度を保証しない。Agentは全Layout Map・Wireframe・要素マップ・Crop・元画像を開き、説明と番号・位置が対応することを確認する。視線や内部CSSは測定せずに断定しない。
 
-[Skill](../.agents/skills/designmemory-analyze/SKILL.md) / [分析テンプレート](../templates/readme.md) / [CLI](../tools/readme.md)
+[Skill](../.agents/skills/designmemory-web-analyze/SKILL.md) / [分析テンプレート](../templates/readme.md) / [CLI](../tools/readme.md)
 
 ## タイトル横断の知識整理
 
-ページ別分析は証拠として維持する。再利用可能な技法の統合は [designmemory-distill](../.agents/skills/designmemory-distill/SKILL.md) の責務。タイトル別・ジャンル別の知識資料とページRunを区別する。詳細は[知識統合規約](design-knowledge.md)。
+ページ別分析は証拠として維持する。再利用可能な技法の統合は [designmemory-web-distill](../.agents/skills/designmemory-web-distill/SKILL.md) の責務。タイトル別・ジャンル別の知識資料とページRunを区別する。詳細は[知識統合規約](design-knowledge.md)。
 
 ## Full Page First + Detail Capture
 
@@ -63,4 +67,4 @@ Validatorは生成本文・ジャンルの所属とRun ID、Indexのリンクと
 
 ## 動的Run
 
-静的なanalysis_version:3に加え、analysis_version:4（recorded-sequence）を使用できる。録画の元バイト・実フレーム・サンプルの動画先頭フレーム基準時刻・操作記録・観測文・解釈・応用・限界を保持する。静的最新取得世代と混同せずタイトルIndexでは「別録画」と表示。既存v1/v2/v3と描画Recipeは変更しない。[動的分析規約](dynamic-analysis.md) と [動的観測手順](../.agents/skills/designmemory-analyze/references/dynamic-observation.md) を参照。
+静的なanalysis_version:3に加え、analysis_version:4（recorded-sequence）を使用できる。録画の元バイト・実フレーム・サンプルの動画先頭フレーム基準時刻・操作記録・観測文・解釈・応用・限界を保持する。静的最新取得世代と混同せずタイトルIndexでは「別録画」と表示。既存v1/v2/v3と描画Recipeは変更しない。[動的分析規約](dynamic-analysis.md) と [動的観測手順](../.agents/skills/designmemory-web-analyze/references/dynamic-observation.md) を参照。

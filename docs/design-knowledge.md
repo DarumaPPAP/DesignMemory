@@ -59,7 +59,7 @@ pc/gakuen-idolmaster/
 
 登録Validatorがファイル名、所属、Indexリンク、技法ID・見出し、根拠ページ・Run・画像Hash、相対リンクを検証する。分析Validatorが参照先Runのレシピと実画像を検証する。文章の妥当性・意味的重複は自動判定しない。
 
-[designmemory-distill](../.agents/skills/designmemory-distill/SKILL.md) による手動編集を行う。専用生成CLI・検索DB・自動統合は未実装。元分析との対応と技法の意味的な差異は人間・Agentがレビューする。
+[designmemory-web-distill](../.agents/skills/designmemory-web-distill/SKILL.md) による手動編集を行う。専用生成CLI・検索DB・自動統合は未実装。元分析との対応と技法の意味的な差異は人間・Agentがレビューする。
 
 全体Layoutの知識はFull Pageに由来する全体Macro Runの派生画像を優先する。個別UI・質感はDetail由来のCropを優先。Full Page未取得時は観測範囲と制約を明記する。
 

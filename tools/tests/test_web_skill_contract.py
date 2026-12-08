@@ -1,0 +1,59 @@
+"""Static contract regression for flat Website skills (not an execution eval)."""
+from pathlib import Path
+import re
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+SKILLS = ROOT / ".agents" / "skills"
+
+
+class WebSkillContractTests(unittest.TestCase):
+    def test_flat_unique_skill_names(self):
+        expected = {
+            "designmemory-register-web",
+            "designmemory-web-capture",
+            "designmemory-web-record",
+            "designmemory-web-analyze",
+            "designmemory-web-distill",
+        }
+        found = {}
+        for path in SKILLS.rglob("SKILL.md"):
+            frontmatter = path.read_text(encoding="utf-8").split("---", 2)
+            self.assertEqual(frontmatter[0], "", path)
+            self.assertEqual(len(frontmatter), 3, path)
+            match = re.search(r"^name: ([a-z0-9-]{1,64})$", frontmatter[1], re.M)
+            self.assertIsNotNone(match, path)
+            name = match.group(1)
+            self.assertEqual(name, path.parent.name)
+            self.assertEqual(path.parent.parent, SKILLS)
+            self.assertNotIn(name, found)
+            self.assertRegex(frontmatter[1], r"(?m)^description: .+")
+            found[name] = path
+        self.assertTrue(expected.issubset(found))
+        self.assertFalse({"designmemory-analyze", "designmemory-distill"} & found.keys())
+
+    def test_local_markdown_links_in_skills(self):
+        for path in SKILLS.rglob("*.md"):
+            for target in re.findall(r"\]\(([^)]+)\)", path.read_text(encoding="utf-8")):
+                target = target.split("#", 1)[0]
+                if not target or "://" in target or target.startswith("mailto:"):
+                    continue
+                if not target.endswith(".md"):
+                    continue
+                self.assertTrue((path.parent / target).is_file(), (str(path), target))
+
+    def test_explicit_material_gate_and_recording_boundary(self):
+        analyze = (SKILLS / "designmemory-web-analyze" / "SKILL.md").read_text(encoding="utf-8")
+        gate = (SKILLS / "designmemory-web-analyze" / "references" / "material-gate.md").read_text(encoding="utf-8")
+        record = (SKILLS / "designmemory-web-record" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("references/material-gate.md", analyze)
+        self.assertIn("BLOCKED", gate)
+        self.assertIn("READY_TO_ANALYZE", gate)
+        self.assertIn("CLIは未実装", gate)
+        self.assertIn("Local Codex限定", record)
+        self.assertIn("OBS WGC", record)
+        self.assertIn("正式分析・libraryへの書込", record)
+
+
+if __name__ == "__main__":
+    unittest.main()
