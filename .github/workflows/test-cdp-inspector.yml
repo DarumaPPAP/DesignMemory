@@ -1,0 +1,36 @@
+name: CDP Inspector PoC
+on:
+  pull_request:
+    paths:
+      - 'tools/web_inspect.py'
+      - 'tools/cdp_inspector_fixture.py'
+      - 'tools/tests/test_web_inspect.py'
+      - '.github/workflows/test-cdp-inspector.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python tools/web_inspect.py --fixture --device pc --output .cache/cdp-poc/pc
+      - run: python tools/web_inspect.py --fixture --device mobile --output .cache/cdp-poc/mobile
+      - run: python -m unittest discover -s tools/tests -p test_web_inspect.py -v
+        env:
+          DESIGNMEMORY_CDP_TESTS: '1'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cdp-fixture-evidence
+          path: .cache/cdp-poc/
+          if-no-files-found: warn
+          retention-days: 14
