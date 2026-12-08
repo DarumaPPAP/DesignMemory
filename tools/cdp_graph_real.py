@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
 from capture_web import public_network
-from capture_quality import VIEWPORT, NoticeSession, wait_ready
+from capture_quality import VIEWPORT, NoticeSession, wait_ready, choose_button
 from designmemory import public_url
 from web_state_graph import run_graph, safe_url
 
@@ -14,6 +14,23 @@ SITES={
  "gakuen":("https://gakuen.idolmaster-official.jp/",{"gakuen.idolmaster-official.jp"},{ "","/system","/idol","/media","/introduction"}),
  "bluearchive":("https://bluearchive.jp/",{"bluearchive.jp","www.bluearchive.jp"},{"","/news","/help"}),
 }
+
+class GraphNoticeSession(NoticeSession):
+    """PoC only: exact observed rejection label, same existing scoped predicate."""
+    def resolve(self,page,state):
+        if super().resolve(page,state):
+            return True
+        if self.policy!="reject" or not state["cookie"] or self.cookie is not None:
+            return False
+        if "Reject All" not in state["controls"]:
+            return False
+        candidates=choose_button(page,("Reject All",),"cookie",state["controls"])
+        if len(candidates)!=1:
+            return False
+        candidates[0].click(timeout=3000)
+        self.cookie="rejected"
+        return True
+
 
 def run(site,device):
     url,hosts,paths=SITES[site]
@@ -59,7 +76,7 @@ def run(site,device):
                 if not safe_url(page.url,hosts,paths):
                     raise ValueError("URL outside scope")
                 wait_ready(page,VIEWPORT[device],public_url(page.url),public_url,
-                           notices=NoticeSession("reject"),timeout=8)
+                           notices=GraphNoticeSession("reject"),timeout=8)
             g=run_graph(browser,p,device,url,policy,configure,ready,
                         max_depth=2,max_states=5,max_edges=5,max_seconds=110)
         finally:
