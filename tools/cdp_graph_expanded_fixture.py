@@ -8,8 +8,8 @@ from web_graph_discovery import write_log
 URL="https://expanded-fixture.invalid/"
 HTML="""<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>body{margin:0}main{padding:12px}.tile{width:180px;height:80px;background:#eee}
-#tile:hover{background:#aca}#child{display:none;height:24px;width:120px;position:relative;margin-top:42px}#tile:hover #child{display:block}
-#child:hover{background:#aac}#grandchild{display:none}#child:hover #grandchild{display:block}
+#tile:hover{background:#aca}#child{display:none;height:24px;width:120px;position:relative;margin-top:65px}#tile:hover #child{display:block}
+#child:hover{background:#aac}#grandchild{display:none;position:absolute;left:125px;top:0;width:80px}#child:hover #grandchild{display:block}
 #late{display:none}#late.shown{display:block} [hidden]{display:none!important}</style>
 <main><div id="tile" class="tile" style="height:120px">Hover<div id="child" role="button">New target<span id="grandchild" role="button">Nested</span></div></div>
 <div style="height:1650px"></div><div id="marker" style="height:100px">Marker</div>
