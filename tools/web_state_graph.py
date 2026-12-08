@@ -501,8 +501,8 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
                     preserve(observation,inspector,context)
             graph["motion_probes"].append(observation)
     graph["discoveries"]=collect(graph)
-    graph["motion_frontier_exhausted"]=not graph["unexpanded_motion"] and not any(
-        n.get("motion_discovery_error") for n in graph["nodes"])
+    graph["motion_frontier_exhausted"]=(not graph["unexpanded_motion"] and not any(
+        n.get("motion_discovery_error") for n in graph["nodes"])) if active_motion else None
     graph["frontier_exhausted"]=not graph["unexpanded"]
     graph["elapsed_seconds"]=round(time.monotonic()-started,3)
     return graph

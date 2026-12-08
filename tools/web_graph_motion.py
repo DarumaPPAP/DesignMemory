@@ -4,8 +4,6 @@ Passive action windows reference the original CDP event report. Active probes
 are optional, independently replayed, and use normal input only.
 """
 import time
-from collections import Counter
-
 from web_explore import locator, target_style, diff
 from web_inspect import normalize_snapshot, STYLES
 
@@ -41,7 +39,9 @@ def styles(inspector):
         raise ValueError("motion snapshot unavailable")
     rows=normalize_snapshot(raw)["layout_rows"]
     # Only same-document, same-session comparison; no raw CSS content/text/URLs.
-    return {str(row["backend_node_id"]):[row["tag"],*[row["style"].get(k) for k in STYLE_KEYS]]
+    from web_state_graph import digest
+    return {str(row["backend_node_id"]):{"tag":row["tag"],"id_hash":digest(row["id"]),
+              "styles":{k:row["style"].get(k) for k in STYLE_KEYS}}
             for row in rows if row["document_index"]==0}
 
 
@@ -106,8 +106,12 @@ def probe(page,inspector,action,device,policy):
         if page.url!=initial_url:
             raise ValueError("unexpected navigation during motion probe")
         now=styles(inspector)
-        return {"changed_backend_ids":diff(before,now),
-                "target_style_changes":target_changes(before_target,target_fingerprint(loc) if loc else None),
+        changed=diff(before,now)
+        after_target=target_fingerprint(loc) if loc else None
+        return {"changed_backend_ids":changed,
+                "style_deltas":[{"backend_id":k,"before":before.get(k),"after":now.get(k)} for k in changed],
+                "target_style_changes":target_changes(before_target,after_target),
+                "target_style_before":before_target,"target_style_after":after_target,
                 "scroll_y":page.evaluate("scrollY"),
                 "elapsed_ms":round((time.monotonic()-started)*1000,2)}
     idle_start=len(inspector.events)

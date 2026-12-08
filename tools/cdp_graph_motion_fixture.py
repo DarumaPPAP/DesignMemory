@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from web_state_graph import run_graph
+from web_state_graph import run_graph,digest
 from web_graph_discovery import write_log
 
 URL="https://motion-fixture.invalid/"
@@ -24,7 +24,7 @@ body{margin:0;font:16px sans-serif}button{display:block;margin:12px;padding:14px
 <button id="menu" aria-expanded="false">Menu</button>
 <div id="panel" hidden><button id="motion">Hover target</button></div>
 <button id="noop">No change</button>
-<div style="height:500px"></div><div id="reveal" style="height:60px">Reveal</div>
+<div style="height:1000px"></div><div id="reveal" style="height:60px">Reveal</div>
 <div style="height:800px"></div>
 <script>
 const menu=document.querySelector('#menu'),panel=document.querySelector('#panel');
@@ -59,6 +59,11 @@ def run(device):
         "motion_frontier_exhausted":graph["motion_frontier_exhausted"],
         "scroll_input_observed":bool(matches(root,"scroll")) and all(
             p.get("scroll_delta",0)>0 for p in matches(root,"scroll")),
+        "scroll_reveal_observed":any(p["status"]=="observed" and any(
+            d["before"] and d["after"] and d["after"]["id_hash"]==digest("reveal")
+            and d["before"]["styles"]["opacity"]!=d["after"]["styles"]["opacity"]
+            for s in p["samples"] for d in s["style_deltas"]) for p in matches(root,"scroll")),
+        "no_unverified_motion":all(p["status"]!="unverified" for p in probes),
         "all_probe_evidence":bool(probes) and all(p["evidence_status"]=="captured" and
             p["evidence"]["event_count"]==len(p["evidence"]["events"]) for p in probes),
         "discovery_export":any(x["phenomenon"]=="initial_animation_event" for x in graph["discoveries"]) and

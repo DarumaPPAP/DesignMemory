@@ -45,7 +45,8 @@ def collect(graph):
         variant(n,e.get("source_normalizations"),base+"/source_normalizations")
         if e.get("to"):variant(e["to"],e.get("destination_normalizations"),base+"/destination_normalizations")
         if e.get("motion",{}).get("animation_event_indexes"):
-            record("action_window_animation_event",n,e["action"]["target"],"undetermined",True,
+            record("action_window_animation_event",n,e["action"]["target"],
+                   "issue" if e["status"]=="unverified" else "undetermined",True,
                    base+"/motion",["causality","visual effect","timing in real recording"],
                    {"edge_status":e["status"]})
         difference=e.get("state_difference")
@@ -61,6 +62,10 @@ def collect(graph):
                        ["actual visual variant","selection algorithm","probability","author intent"],
                        {"href_hash":v,"canonical_hash":canonical})
     for i,p in enumerate(graph.get("motion_probes",[])):
+        if p.get("state_difference"):
+            record("state_replay_difference",p["from"],"document","issue",False,
+                   "graph.json#/motion_probes/"+str(i)+"/state_difference",
+                   ["cause","whether design-related","visual appearance"])
         if p["status"]=="observed":
             record("sampled_"+p["action"]["action"],p["from"],p["action"]["target"],"undetermined",True,
                    "graph.json#/motion_probes/"+str(i),
@@ -71,10 +76,12 @@ def collect(graph):
 def write_log(graph,output):
     """Markdown handoff for PR #65's Agent-operated template, not its final schema."""
     items=graph.get("discoveries",[])
+    graph_hash=sha256((Path(output)/"graph.json").read_bytes()).hexdigest()
     lines=["# Design Discovery Log — PoC", "",
            "探索候補。正式分析・知識化・Capture Plan承認ではない。",
            "",f"Device: {graph['device']}", "",
            "Evidence: graph.json (JSON Pointer references below).",
+           "SHA-256: "+graph_hash,
            "", "## Discovery一覧", ""]
     if not items:lines.append("観測に基づく候補なし（未探索・未確認を否定しない）。")
     for item in items:
@@ -84,6 +91,7 @@ def write_log(graph,output):
                       "- Engineering: "+item["engineering"],
                       "- Discovery: "+item["discovery"],
                       "- Disposition: "+item["disposition"],
+                      "- Design value: "+item["design_value"],
                       "- Unknown: "+", ".join(item["unknown"]),
                       "- Capture requirement: "+item["capture_requirement"],
                       "", "Evidence:"])

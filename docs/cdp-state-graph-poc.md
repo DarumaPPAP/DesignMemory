@@ -62,3 +62,5 @@ PoC側に限り、既存 choose_button のcookieスコープ・一意性・可�
 - opt-in active_motion: 持続的State探索後、各Stateから既存許可済み候補のPC Hoverおよびスクロール可能ページの1 viewport gestureを独立経路再現で観測する。realはallowlist済みanchorのみ、Mobileは自然CDP touch入力、任意click・DOM改変なし。準備スクロールとidle対照を分離、有限サンプルのComputed Style/疑似要素差分とAnimation event、leaveを記録。スクロール量のみは演出としない。瞬間的Motion・scroll offsetを永続Stateにしない。Graphの主Documentのみ、既存全候補を保持、明示CI期限時は未実施数を別に報告。全ページscroll・全CSS hover・Canvas・OOPIF・視覚差分の統合は未完。
 - Discovery候補は正規化された同じ対象/同じcanonicalで異なるhref hashが実観測された場合、Motion観測、State差分を別分類。State差分のみはEngineering issue、デザイン候補はundetermined。自動の作者意図・ランダム確率・デザイン価値確定なし。graph.jsonの構造化候補とMarkdownのdesign-discovery-log.mdを同一作業領域に出す。人間によるDispositionと実素材取得・Material Gateは未実施。PR #65の正式運用への完全適合や自動Capture Plan生成は別工程。
 - Fixtureは同一URL内のMenu開閉と、その後に発見されるHover、初回・Click Animation、PC/Mobile scroll、無変化hover、証跡整合性を判定。単体でvariant/engineeringの分離とイベント区間を検証。実サイトは学マス既存navigation優先・passive evidence、ブルアカのみactive motionを追加。同じ既存CI時間予算。実サイトのRecallは未評価。
+
+追加の検証強化：scrollの単なる移動ではなく、初期viewport外に配置した対象のopacity差分を独立Fixtureで確認。変更行の前後Computed Style・匿名化IDを保存し、観測不能がある場合はFixtureをFAILとする。Markdown handoffにはgraph.jsonの実SHA-256を記録。active motion未実行時のfrontierはnullとする。
