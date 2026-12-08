@@ -1,0 +1,17 @@
+# State-Flow Graph PoC — 複数状態探索・実サイト限定Smoke
+
+PR #64 の既存検証HEAD `48867ddebec2c21e6dcbf787e5ef05a6d88525e312c5ab485e40b9f4be1ca6e8` を基点に拡張。既存Inspector/Explorerを保持。正式Skill・Library・Capture Plan・録画・予算・依存変更なし。
+
+## 設計
+- CDP DOMSnapshotから主Documentの可視Layoutと意味属性を抽出。URL＋順序付き構造/ARIA状態等をhash化。backend ID、連続CSS変化、座標を同一性から除外。二回サンプル不一致・上限超過は未確認。すべての同一見た目/内部状態を識別するものではない。
+- BFS。新しいstateから候補を再発見。各edgeは新規browser contextでrootから操作pathを再実行し、各途中state hashを照合。source不一致はunverified。既知stateへの戻り・self-loopと新規stateを区別。depth/state/edge/time上限と未探索候補を記録。時間上限はedge開始前の確認であり、実行中の強制deadlineではない。
+- Fixtureの正解は探索後にのみ比較。Menu→Details→Tabの3段階、同一URLの4状態、戻りedge・無変化self-loop・depth上限記録を検証。PC/Mobile独立。fixtureのみ任意の安全な合成buttonをactivateする。
+- 実サイトでは事前確認済み公開リンクに限る。学園アイドルマスター Home/system/idol/media/introduction、ブルーアーカイブ Home/news/help のみ。URL allowlistは安全境界であり操作リストではない。外部遷移、query、fragment、download、popup target、任意button、ログイン・入力操作は対象外。GET/HEAD以外、WebSocket、media、非公開IPを拒否。既存public_network DNS確認・独立contextを再利用するがDNS rebinding等への完全なsandboxではない。既存通常画面Gateのrejectのみを利用し、失敗時BLOCKED。目視通常画面承認や保存許可を自動で主張しない。通信制限の影響は検証限界。各端末・サイト5 edge、5 state、深さ2。サイトごとの実行結果を別に保持し、OBSERVED / INCONCLUSIVE / BLOCKEDを区別。未知実サイトのRecallや完全なdesign state同一性は未評価。
+- Graph PoCは持続的な画面状態とnavigationが中心。Hover/Canvas/Scrollの単発検出は既存PoCの責務。Graphに短時間演出、視覚差分、iframe/shadow、SPA fragment遷移（実サイト）、複数候補の安全なmenu開閉をまだ組み込まない。IDなしlocatorはlight DOM、再構成には弱い。実サイト同一destinationの候補省略はdesign equivalenceではない。メディアblockは録画品質や通常表示に影響する可能性があり、正式Captureでは使用しない。
+
+## 実行
+```sh
+python tools/cdp_graph_fixture.py --device pc --output .cache/graph/fixture-pc
+python tools/cdp_graph_real.py --site gakuen --device pc --output .cache/graph/gakuen-pc
+```
+CIはfixture 2条件・実サイト2×2条件を独立jobで実行。実サイトのBLOCKEDもJSONを保存し、job成功をサイト検証PASSと混同しない。検証Artifact期限14日。公式DevTools CLI比較は別課題。

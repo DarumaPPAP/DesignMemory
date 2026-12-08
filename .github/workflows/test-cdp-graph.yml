@@ -1,0 +1,61 @@
+name: State flow graph PoC
+on:
+  pull_request:
+    paths:
+      - 'tools/web_state_graph.py'
+      - 'tools/cdp_graph_fixture.py'
+      - 'tools/cdp_graph_real.py'
+      - 'tools/tests/test_web_state_graph.py'
+      - '.github/workflows/test-cdp-graph.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [pc, mobile]
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python tools/cdp_graph_fixture.py --device ${{ matrix.device }} --output .cache/graph
+      - run: python -m unittest discover -s tools/tests -p test_web_state_graph.py -v
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: graph-fixture-${{ matrix.device }}
+          path: .cache/graph/
+          retention-days: 14
+  real:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [gakuen, bluearchive]
+        device: [pc, mobile]
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python tools/cdp_graph_real.py --site ${{ matrix.site }} --device ${{ matrix.device }} --output .cache/graph
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: graph-real-${{ matrix.site }}-${{ matrix.device }}
+          path: .cache/graph/
+          retention-days: 14
