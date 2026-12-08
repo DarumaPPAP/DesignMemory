@@ -1,6 +1,7 @@
 """Exploration-only readiness; never formal capture approval."""
 import time
-from capture_quality import (probe, known_blocker, geometry_issue, content_issue,
+from playwright.sync_api import TimeoutError as BrowserTimeout
+from capture_quality import (PROBE, known_blocker, geometry_issue, content_issue,
                              SAMPLE_MS, STABLE_SAMPLES)
 
 
@@ -8,6 +9,11 @@ class ExplorationReadinessTimeout(ValueError):
     def __init__(self,reason,samples):
         super().__init__("exploration readiness timeout: "+reason)
         self.readiness_samples=samples
+
+
+def probe(page):
+    return page.evaluate("() => {const start=performance.now();const state=("+PROBE+
+                         ")(false);return {...state,browser_probe_ms:performance.now()-start};}")
 
 
 def wait_exploration_ready(page, expected, final_url, normalize, *, notices, timeout=8):
@@ -34,6 +40,7 @@ def wait_exploration_ready(page, expected, final_url, normalize, *, notices, tim
         samples.append({"geometry": dict(state["geometry"]), "eligible": not reason,
                         "elapsed_ms":round((sample_time-started)*1000),
                         "probe_ms":probe_ms,
+                        "browser_probe_ms":state.get("browser_probe_ms"),
                         "blocked_by_notice":bool(blocker),"geometry_issue":bool(issue),
                         "content_unready":bool(content),
                         "content_signals":{key:state.get(key) for key in
@@ -53,5 +60,16 @@ def wait_exploration_ready(page, expected, final_url, normalize, *, notices, tim
             return {"samples": samples, "geometry_stable": all(
                 s["geometry"] == recent[0]["geometry"] for s in recent),
                 "capture_approved": False}
+        if state.get("fonts") is False and not blocker and not issue:
+            # Once fonts become ready, start the eligible sequence promptly.
+            # Eligible samples still wait the existing full interval.
+            remaining=int((deadline-time.monotonic())*1000)
+            if remaining>0:
+                try:
+                    page.wait_for_function("() => document.fonts.status==='loaded'",
+                                           polling=50,timeout=min(SAMPLE_MS,remaining))
+                except BrowserTimeout:
+                    pass
+            continue
         page.wait_for_timeout(SAMPLE_MS)
     raise ExplorationReadinessTimeout(reason or "insufficient consecutive eligible samples",samples)

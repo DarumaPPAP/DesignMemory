@@ -7,6 +7,7 @@ on:
       - 'tools/web_graph_scroll_transition.py'
       - 'tools/web_graph_visual.py'
       - 'tools/cdp_graph_ui_fixture.py'
+      - 'tools/cdp_graph_public_oracle.py'
       - 'tools/web_graph_motion.py'
       - 'tools/web_graph_scan.py'
       - 'tools/web_graph_readiness.py'
@@ -69,6 +70,13 @@ jobs:
       matrix:
         site: [apg-tabs, apg-disclosure, uswds-accordion]
         device: [pc, mobile]
+        repeat: [false]
+        wide: [false]
+        include:
+          - {site: apg-tabs, device: pc, repeat: true}
+          - {site: apg-tabs, device: mobile, repeat: true}
+          - {site: apg-disclosure, device: mobile, repeat: false, wide: true}
+          - {site: uswds-accordion, device: mobile, repeat: false, wide: true}
     steps:
       - uses: actions/checkout@v6.0.3
         with:
@@ -79,12 +87,15 @@ jobs:
       - run: python -m pip install -r tools/requirements.txt
       - run: python -m playwright install --with-deps chromium
       - run: |
-          python tools/cdp_graph_real.py --site ${{ matrix.site }} --device ${{ matrix.device }} --anchor-only --max-seconds 120 --output .cache/graph/before
-          python tools/cdp_graph_real.py --site ${{ matrix.site }} --device ${{ matrix.device }} --max-seconds 120 --output .cache/graph/after
+          options=()
+          if [ "${{ matrix.wide }}" = "true" ]; then options+=(--wide-mobile); fi
+          python tools/cdp_graph_real.py --site ${{ matrix.site }} --device ${{ matrix.device }} "${options[@]}" --anchor-only --max-seconds 120 --output .cache/graph/before
+          python tools/cdp_graph_real.py --site ${{ matrix.site }} --device ${{ matrix.device }} "${options[@]}" --max-seconds 120 --output .cache/graph/after
+          python tools/cdp_graph_public_oracle.py --site ${{ matrix.site }} --root .cache/graph
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: graph-public-ui-${{ matrix.site }}-${{ matrix.device }}
+          name: graph-public-ui-${{ matrix.site }}-${{ matrix.device }}${{ matrix.repeat && '-repeat' || '' }}${{ matrix.wide && '-wide' || '' }}
           path: .cache/graph/
           retention-days: 14
   real:

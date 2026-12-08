@@ -132,3 +132,19 @@ Stateには分類済みUIの離散値を含める。画素と連続Scroll位置�
 公開UIの比較は同じURL・サイズ・ルート範囲・期限で `--anchor-only` と許可付き実行を別Contextで行う。[APG Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/examples/tabs-manual/) は開発用。[APG Disclosure Card](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-card/) と別運営の [USWDS Accordion](https://designsystem.digital.gov/components/accordion/) は比較対象に加えた。正解判定は原典の選択・開閉の契約と実測した効果に基づく。デモ固有のボタンIDを探索器に渡さない。サイト全体のRecallの母集団は未確定。
 
 当該改善の進捗はINCOMPLETE。許可UIの種類と実サイト適用、初期表示から継続するWebGLや動画の検出、通信が必要なUI、Portalの多段操作、保護対象外Modalの開閉、Tooltipの独立Replay、closed Shadow／OOPIFの観測範囲は別々に評価する。
+
+### 最初の実サイト比較と追加の検証
+
+[最初の継続CI](https://github.com/DarumaPPAP/DesignMemory/actions/runs/48139009136) の比較では、許可済み非リンク経路の確定数はAPG TabsでPC 0 → 22、Mobile 0 → 20、USWDS AccordionのPCで0 → 27になった。この数字はページ内の全許可操作であり、例題の全パネルを操作した証明には使わない。次の比較では、APGのtabpanelとUSWDSの5例題を原典から選び、実行後の別CLIで照合する。指定パネルのIDを探索器に入力しない。APG Tabsを両端末で再試行し、既存の390×844に加えて、画面幅でブロックした比較対象には430×932も同条件の前後ペアで計測する。
+
+APG Disclosure CardのPCで確定した3遷移はnative detailsだった。記事内の3枚の例題カードは開閉先に登録フォームを含むため、保護対象とした。Mobileの前後ペアは実Viewport 394×853、期待390×844の差でGateに止まった。条件変更と実測値を分け、保護条件と正式Captureの判定を維持する。
+
+three.js AnimationのPC失敗は、適格だった2回のProbe自体が2,916msと4,165msかかっていた。ブラウザ内処理時間をホスト側の所要時間と別に計測する。鳴潮Mobileでは7秒台にようやくフォント待ちが終わり、2標本で期限に達した。フォントが準備できた時点から既存の標本間隔で観測を始める。標本の個数、閾値、タイムアウト値は同じ。
+
+Canvas 2DとWebGLの独立Fixtureでは入力で左側の領域、Idleで別領域を変え、DOM Stateは維持した。Floating UIのFixtureでは別領域にあるパネルを開き、Carouselを切り替え、同じContext内の検出と独立ContextでのReplayを分けて検証した。TooltipはDesktopで自然なHoverを行い、Mobileの未実施を別に評価する。通信が必要なUIや保護Dialogを使う経路は操作なしとして記録する。
+
+後続の資料では `verified_ui_effect`、`scroll_navigation`、`viewport_pixel_difference` それぞれのJSON PointerをDiscovery Logに付ける。目的の状態、操作列、時刻、画素差を別々に確認できる。最終CIの結果が揃っても、未探索経路を探索済みにしない。
+
+Graph先行によりVue RouterのPCでも2件の実入力まで進んだ。Mobileと同様、目的URLの照合で未確定。各操作ウィンドウにCDPの同一Document遷移イベントが2件あり、main-frame外のリソース失敗や未許可Document Navigationが直接原因だという根拠は得られていない。失敗時に実URLのHash・同一Origin・同一path・.html差・query/fragment有無・許可判定を追加で記録する。遷移の結果を既存Graphへ無条件に取り込まない。
+
+学マスMobileの最初の再試行は12/13。残り1件はSource Stateの照合で停止した。前回の10/13と合わせ、ライブ状態での再現失敗は継続。退行や改善の因果を単一試行から帰属しない。ゼンゼロPCの再試行は通常HoverとNested Hoverで計12件未確認（Identity/曖昧7、Hover timeout4、表示位置への移動timeout1）。旧結果13件とは候補構成が異なる。新規FixtureのPC／Mobileは各18/18。

@@ -28,7 +28,7 @@ INSPECT = r"""(target) => {
     const label=(el.getAttribute('aria-label')||el.innerText||el.title||'').trim();
     const role=el.getAttribute('role')||'';
     const root=el.getRootNode();
-    const id=el.getAttribute('aria-controls')||'';
+    const id=el.getAttribute('aria-controls')||el.getAttribute('aria-describedby')||'';
     const matches=id && !/\s/.test(id) ? root.querySelectorAll('#'+CSS.escape(id)) : [];
     const panel=matches.length===1 ? matches[0] : null;
     const parent=el.parentElement;
@@ -43,14 +43,15 @@ INSPECT = r"""(target) => {
     } else if(role==='tab' && el.closest('[role="tablist"]') &&
               panel?.getAttribute('role')==='tabpanel' && ['true','false'].includes(selected)) {
       kind='tab'; state=[selected,visible(panel)]; related=panel;
-    } else if(control && panel && !panel.contains(el) && ['true','false'].includes(expanded) &&
-              (expanded==='true')===visible(panel) && !panel.matches(scope)) {
+    } else if(control && panel && !panel.contains(el) && ['true','false'].includes(expanded) && !panel.matches(scope)) {
       kind='controlled_disclosure'; state=[expanded,visible(panel)]; related=panel;
     } else if(control && panel?.closest('[aria-roledescription="carousel"]') &&
               /^(previous|next)( slide)?$/i.test(label)) {
       kind='carousel_navigation'; related=panel;
       state=[panel.scrollLeft,panel.scrollTop,
              [...panel.querySelectorAll('[aria-current]')].map(n=>n.getAttribute('aria-current'))];
+    } else if(panel?.getAttribute('role')==='tooltip' && el.getAttribute('aria-describedby')===id) {
+      kind='tooltip'; related=panel; state=[visible(panel)];
     }
     let protectedAncestor=false;
     for(let n=el;n;n=n.parentElement||n.getRootNode().host)
@@ -62,13 +63,14 @@ INSPECT = r"""(target) => {
                    denied.test(related.getAttribute('aria-label')||''))) ||
       (details && el.querySelector('a,button,input,select,textarea,[role="button"]'));
     return {kind, state, label, role, tag:el.localName, visible:visible(el), unsafe:!!unsafe,
-            address:address(el), related:related ? address(related) : null, scroll:[scrollX,scrollY]};
+            address:address(el), related:related ? address(related) : null,
+            related_id:related?.id||'',scroll:[scrollX,scrollY]};
   }
   if(target)return inspect(target);
   const items=[];
   function visit(root) {
     for(const el of root.querySelectorAll('*')) {
-      if(el.matches('summary,button,input,[role="button"],[role="tab"],[aria-expanded],[aria-controls]'))
+      if(el.matches('summary,button,input,[role="button"],[role="tab"],[aria-expanded],[aria-controls],[aria-describedby]'))
         items.push(inspect(el));
       if(el.shadowRoot)visit(el.shadowRoot);
     }
@@ -114,6 +116,7 @@ def identity(row):
 
 def observe(page):
     """Discovery records eligibility inputs, never page text or labels."""
+    from web_state_graph import digest
     rows=[]
     omissions=[]
     for frame in page.frames:
@@ -127,18 +130,23 @@ def observe(page):
                     continue
                 status=("protected_control" if row["unsafe"] else
                         "unclassified_intent" if row["kind"] is None else "classified")
+                if (status=="classified" and row["kind"]=="controlled_disclosure"
+                        and (row["state"][0]=="true")!=row["state"][1]):
+                    status="inconsistent_ui_state"
                 rows.append({"frame":chain,"selector":row["address"],"identity":identity(row),
-                             "kind":row["kind"],"state":row["state"],"status":status})
+                             "kind":row["kind"],"state":row["state"],"status":status,
+                             "panel_id_hash":digest(row["related_id"]) if row["related_id"] else None})
         except Exception as exc:
             omissions.append(type(exc).__name__)
     return rows,omissions
 
 
-def ui_actions(page,rows):
+def ui_actions(page,rows,device):
     return [{"action":"ui_activate","target":row["identity"],"id":"","tag":"",
              "destination":None,"source_url":page.url,"ui":row}
             for row in rows if row["status"]=="classified" and
-            (row["kind"]!="tab" or row["state"]!=["true",True])]
+            (row["kind"]!="tab" or row["state"]!=["true",True]) and
+            (row["kind"]!="tooltip" or (device=="pc" and not row["state"][0]))]
 
 
 def resolve(page,spec):
@@ -168,9 +176,12 @@ def run_ui(page,action,device,policy):
         report["source_scroll"]=before["scroll"]
         report["source_ui_state"]=before["state"]
         report["stage"]="actionability"
-        execute=loc.tap if device=="mobile" else loc.click
+        execute=loc.hover if spec["kind"]=="tooltip" else loc.tap if device=="mobile" else loc.click
         policy["ui_network_guard"](page)
-        execute(trial=True,timeout=3500)
+        # A hover trial can scroll the target under the current pointer and
+        # reveal its tooltip. Use the action's own checks for this input.
+        if spec["kind"]!="tooltip":
+            execute(trial=True,timeout=3500)
         verify_source()
         report["stage"]="input"
         report["input_attempted"]=True
@@ -191,6 +202,8 @@ def run_ui(page,action,device,policy):
                 changed=changed and after["state"]==["true",True]
             elif spec["kind"]=="controlled_disclosure":
                 changed=changed and (after["state"][0]=="true")==after["state"][1]
+            elif spec["kind"]=="tooltip":
+                changed=changed and after["state"]==[True]
             if changed:
                 report["effect_verified"]=True
                 return report

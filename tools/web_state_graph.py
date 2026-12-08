@@ -154,7 +154,7 @@ def stable(inspector,policy=None,*,timeout=8):
             # Animation progress and scroll offsets are evidence, separate from
             # the persistent selection/disclosure state used to verify replay.
             selected=[[r["frame"],r["identity"],r["state"][2:] if r["kind"]=="carousel_navigation" else r["state"]]
-                      for r in ui if r["status"]=="classified"]
+                      for r in ui if r["status"]=="classified" and r["kind"]!="tooltip"]
             current["key"]=digest([current["key"],selected])
             current["evidence_key"]=digest([current["evidence_key"],ui])
         same_url=inspector.page.url==url
@@ -366,7 +366,10 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
         attempt["stage"]="context_creation"
         attempt["replay_steps"]=[]
         try:
-            context=browser.new_context(**context_options(playwright,device),accept_downloads=False)
+            options=context_options(playwright,device)
+            if "viewport" in policy:
+                options.update(viewport=policy["viewport"],screen=policy["viewport"])
+            context=browser.new_context(**options,accept_downloads=False)
             configure(context)
             page=context.new_page()
             page.set_default_timeout(3500)
@@ -413,7 +416,7 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
         actions,stats=candidates(inspector,current,policy)
         if policy.get("safe_ui"):
             from web_graph_ui import ui_actions
-            actions=ui_actions(page,current["ui_observations"])+actions
+            actions=ui_actions(page,current["ui_observations"],device)+actions
         if policy.get("scroll_navigation"):
             actions.append({"target":"@document","id":"","tag":"document","action":"scroll_navigation",
                             "destination":None,"source_url":page.url,

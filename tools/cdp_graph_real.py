@@ -140,7 +140,7 @@ def forward_benchmark_request(route, blocked, redirect_observations=None):
 
 
 def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active_motion=False,expanded_scan=False,
-        anchor_only=False):
+        anchor_only=False,wide_mobile=False):
     strict=site in BENCHMARKS
     assets={}
     if strict:
@@ -159,9 +159,14 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
             "probe_fixed_viewport":expanded_scan,
             "gakuen_rotating_footer":site=="gakuen" and variant!="baseline"}
     ui_locked=set()
-    if site in ("apg-tabs","apg-disclosure","uswds-accordion"):
+    public_ui=site in ("apg-tabs","apg-disclosure","uswds-accordion")
+    if wide_mobile and (not public_ui or device!="mobile"):
+        raise ValueError("wide mobile is limited to reviewed public UI comparisons on mobile")
+    viewport={"width":430,"height":932} if wide_mobile else VIEWPORT[device]
+    if public_ui:
         policy["safe_ui"]=not anchor_only
         policy["ui_network_guard"]=lambda page:ui_locked.add(page.context)
+        policy["viewport"]=viewport
         expanded_scan=False
     policy["visual_motion"]=site in ("three-geometry","three-animation") and not anchor_only
     policy["scroll_navigation"]=(site=="wutheringwaves" and variant!="baseline") or policy["visual_motion"]
@@ -242,7 +247,7 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
                     if expanded_scan:
                         from web_graph_readiness import wait_exploration_ready, ExplorationReadinessTimeout
                         try:
-                            observation=wait_exploration_ready(page,VIEWPORT[device],public_url(page.url),
+                            observation=wait_exploration_ready(page,viewport,public_url(page.url),
                                                               public_url,notices=notices,timeout=8)
                         except ExplorationReadinessTimeout as exc:
                             readiness_log.append({"url":safe_location_summary(page.url,hosts),
@@ -252,7 +257,7 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
                         readiness_log.append({"url":safe_location_summary(page.url,hosts),
                                               "status":"eligible",**observation})
                     else:
-                        wait_ready(page,VIEWPORT[device],public_url(page.url),public_url,
+                        wait_ready(page,viewport,public_url(page.url),public_url,
                                    notices=notices,timeout=8)
                 finally:
                     notices_log.append({"policy":notices.policy,"cookie":notices.cookie,
@@ -275,6 +280,7 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
     g["benchmark_policy"]="entry origin and reviewed exact resource URLs; redirects refused" if strict else "known-site regression"
     g["variant"]=variant
     g["anchor_only"]=anchor_only
+    g["viewport"]=viewport
     g["blocked_requests"]=blocked
     g["media"]=media
     g["promotion"]=promotion
@@ -303,10 +309,11 @@ if __name__=="__main__":
     p.add_argument("--active-motion",action="store_true",help="probe authorized hover and one viewport scroll per graph state after navigation")
     p.add_argument("--expanded-scan",action="store_true",help="scan the root document and non-navigation hover candidates")
     p.add_argument("--anchor-only",action="store_true",help="comparable link-only control on public UI benchmark pages")
+    p.add_argument("--wide-mobile",action="store_true",help="additional 430×932 public UI comparison, same readiness criteria")
     a=p.parse_args()
     a.output.mkdir(parents=True,exist_ok=False)
     try:
-        g=run(a.site,a.device,a.diagnose,a.variant,a.max_seconds,a.active_motion,a.expanded_scan,a.anchor_only)
+        g=run(a.site,a.device,a.diagnose,a.variant,a.max_seconds,a.active_motion,a.expanded_scan,a.anchor_only,a.wide_mobile)
     except Exception as exc:
         g={"site":a.site,"device":a.device,"status":"BLOCKED","initial_error":type(exc).__name__+": "+str(exc)[:180],"nodes":[],"edges":[]}
     if a.diagnose:

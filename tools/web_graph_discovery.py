@@ -42,6 +42,20 @@ def collect(graph):
     for i,e in enumerate(graph["edges"]):
         base="graph.json#/edges/"+str(i)
         n=e["from"]
+        action=e["action"]
+        interaction=e.get("interaction") or {}
+        if e.get("to") and interaction.get("effect_verified") and action["action"]=="ui_activate":
+            record("verified_ui_effect",n,action["target"],"undetermined",True,base,
+                   ["visual appearance","continuous timing","capture suitability"],
+                   {"to":e["to"],"input_kind":interaction["kind"],"replay_steps":len(e["replay_steps"])})
+        if e.get("to") and interaction.get("observed_destination") and action["action"]=="scroll_navigation":
+            record("scroll_navigation",n,action["target"],"undetermined",True,base,
+                   ["visual transition","complete route coverage"],
+                   {"to":e["to"],"navigation_kind":interaction["navigation_kind"]})
+        visual=interaction.get("visual_motion")
+        if visual and visual["pixel_counts"]["outside_idle"]>0:
+            record("viewport_pixel_difference",n,action["target"],"undetermined",True,base+"/interaction/visual_motion",
+                   ["cause","timing","continuous motion"])
         variant(n,e.get("source_normalizations"),base+"/source_normalizations")
         if e.get("to"):variant(e["to"],e.get("destination_normalizations"),base+"/destination_normalizations")
         if e.get("motion",{}).get("animation_event_indexes"):

@@ -41,21 +41,50 @@ FRAME=BODY+"""<iframe src='/nested'></iframe>
 SHADOW=BODY+"""<div id="host"></div><script>
 host.attachShadow({mode:'open'}).innerHTML='<details><summary>Open tools</summary><p>Internal panel</p></details>';
 </script>"""
+PORTAL=BODY+"""
+<nav><button id="trigger" aria-expanded="false" aria-controls="portal">View slides</button></nav>
+<section id="portal" hidden>
+  <div role="region" aria-roledescription="carousel">
+    <button id="next" aria-label="Next slide" aria-controls="slides">Next</button>
+    <div id="slides"><p aria-current="true">First slide</p><p aria-current="false" hidden>Second slide</p></div>
+  </div>
+  <button id="help" aria-describedby="hint">Help</button><div id="hint" role="tooltip" hidden>Slide navigation</div>
+</section>
+<script>
+trigger.onclick=()=>{portal.hidden=!portal.hidden;trigger.setAttribute('aria-expanded',!portal.hidden)};
+next.onclick=()=>{for(const slide of slides.children){slide.hidden=!slide.hidden;slide.setAttribute('aria-current',!slide.hidden)}};
+help.onpointerenter=()=>{hint.hidden=false};help.onpointerleave=()=>{hint.hidden=true};
+</script>"""
 SCROLL=BODY+"""
 <style>html,body{margin:0;height:100%;overflow:hidden;touch-action:none}canvas{width:100vw;height:85vh}</style>
 <canvas id="surface" width="320" height="240"></canvas>
 <details hidden id="tools"><summary>View details</summary><p>Content</p></details>
 <script>
 const ctx=surface.getContext('2d');let paint=false;
+function draw(side,r,g,b) {
+  ctx.fillStyle='rgb('+[r,g,b].map(x=>Math.round(255*x)).join(',')+')';
+  ctx.fillRect(side*160,0,160,240);
+}
 let phase=0;
-setInterval(()=>{ctx.fillStyle=phase++%2?'#040':'#070';ctx.fillRect(160,0,160,240)},200);
+setInterval(()=>draw(1,0,phase++%2?.3:.6,0),200);
 function advance(){
   if(!location.hash){history.pushState({},'', '#section');tools.hidden=false;return}
-  paint=!paint;ctx.fillStyle=paint?'red':'black';ctx.fillRect(0,0,160,240);
+  paint=!paint;draw(0,paint?1:0,0,0);
 }
 window.addEventListener('wheel',advance);
 window.addEventListener('touchend',advance);
 </script>"""
+WEBGL=SCROLL.replace(
+    """const ctx=surface.getContext('2d');let paint=false;
+function draw(side,r,g,b) {
+  ctx.fillStyle='rgb('+[r,g,b].map(x=>Math.round(255*x)).join(',')+')';
+  ctx.fillRect(side*160,0,160,240);
+}""",
+    """const ctx=surface.getContext('webgl',{preserveDrawingBuffer:true});let paint=false;
+function draw(side,r,g,b) {
+  ctx.enable(ctx.SCISSOR_TEST);ctx.scissor(side*160,0,160,240);
+  ctx.clearColor(r,g,b,1);ctx.clear(ctx.COLOR_BUFFER_BIT);
+}""")
 
 
 def exercise(browser,playwright,device,html,**options):
@@ -89,7 +118,9 @@ def run(device):
         try:
             main=exercise(browser,playwright,device,CONTROLS)
             frame=exercise(browser,playwright,device,FRAME)
+            portal=exercise(browser,playwright,device,PORTAL)
             scroll=exercise(browser,playwright,device,SCROLL,scroll_navigation=True,visual_motion=True)
+            webgl=exercise(browser,playwright,device,WEBGL,scroll_navigation=True,visual_motion=True)
         finally:
             browser.close()
     paths=[(n,[step["action"]["ui"]["kind"] for step in n["path"]]) for n in main["nodes"]]
@@ -98,6 +129,8 @@ def run(device):
     valid=[e for e in main["edges"] if e["to"]]
     gestures=[e for e in scroll["edges"] if e["action"]["action"]=="scroll_navigation"]
     canvas=[e for e in gestures if e.get("interaction",{}).get("visual_motion") and e["status"]=="same_state"]
+    gl_motion=[e["interaction"]["visual_motion"] for e in webgl["edges"]
+               if e["status"]=="same_state" and e.get("interaction",{}).get("visual_motion")]
     checks={
         "native_details":any(e["action"]["ui"]["kind"]=="native_disclosure" for e in valid),
         "tab_selection":any(e["action"]["ui"]["kind"]=="tab" for e in valid),
@@ -121,9 +154,14 @@ def run(device):
             any(s["action"]["action"]=="scroll_navigation" for s in e["replay_steps"]) for e in scroll["edges"]),
         "canvas_motion_without_new_state":any(e["interaction"]["visual_motion"]["pixel_counts"]["outside_idle"]>300
                                                for e in canvas),
+        "webgl_motion_without_new_state":any(r["pixel_counts"]["outside_idle"]>300 for r in gl_motion),
+        "portal_carousel_replay":any(e["to"] and e["action"]["ui"]["kind"]=="carousel_navigation"
+                                    and e["replay_steps"] for e in portal["edges"]),
+        "tooltip_device_input":any(e["to"] and e["action"]["ui"]["kind"]=="tooltip"
+                                   and e["interaction"]["effect_verified"] for e in portal["edges"])==(device=="pc"),
     }
     return {"status":"PASS" if all(checks.values()) else "FAIL",
-            "device":device,"checks":checks,"main":main,"frame":frame,"scroll":scroll}
+            "device":device,"checks":checks,"main":main,"frame":frame,"scroll":scroll,"webgl":webgl,"portal":portal}
 
 
 if __name__=="__main__":

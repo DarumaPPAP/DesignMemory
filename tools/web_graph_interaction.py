@@ -1,7 +1,7 @@
 """PoC only: identity checked resolution, natural input and occlusion diagnostics."""
 import json
 import re
-from urllib.parse import urljoin
+from urllib.parse import urljoin,urlsplit
 from web_explore import locator
 
 IDENTITY = """el => {
@@ -83,7 +83,7 @@ class InteractionFailure(ValueError):
 
 
 def run_interaction(page,action,device,policy):
-    from web_state_graph import safe_url
+    from web_state_graph import digest,safe_url
     report={"stage":"locator_resolution","input_sent":False}
     loc=None
     def validate():
@@ -127,6 +127,15 @@ def run_interaction(page,action,device,policy):
     except Exception as exc:
         report["failure"]=failure_kind(exc)
         report["reason"]=str(exc).split("\n",1)[0][:180]
+        if report["stage"]=="transition" and action.get("destination"):
+            actual=urlsplit(page.url)
+            expected=urlsplit(action["destination"])
+            report["location_at_failure"]={
+                "url_hash":digest(page.url),"same_origin":(actual.scheme,actual.netloc)==(expected.scheme,expected.netloc),
+                "same_path":actual.path.rstrip("/")==expected.path.rstrip("/"),
+                "html_alias_path":actual.path.removesuffix(".html")==expected.path.removesuffix(".html"),
+                "query_present":bool(actual.query),"fragment_present":bool(actual.fragment),
+                "allowed":safe_url(page.url,policy["hosts"],policy["paths"])}
         if loc is not None:
             try:report["after_failure"]=hit_stack(loc)
             except Exception:pass
