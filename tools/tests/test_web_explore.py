@@ -29,3 +29,5 @@ class ExplorerBrowserTests(unittest.TestCase):
                 result=run(device)
                 self.assertEqual(result["evaluation"]["status"],"PASS",result["evaluation"])
                 self.assertGreater(result["discovery"]["idless_semantic_rows"],0)
+                self.assertEqual(result["discovery"]["idless_unresolved"],0)
+                self.assertTrue(result["evaluation"]["challenge_pass"])

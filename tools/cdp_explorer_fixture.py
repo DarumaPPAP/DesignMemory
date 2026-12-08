@@ -97,23 +97,28 @@ def evaluate(report, device):
     passed = {key for key in expected if correct(key)}
     # Unexpected effects are not silently treated as false positives: e.g. hover can
     # occur as part of a click, and must be reviewed against the action definition.
-    unexpected = observed - passed
+    challenge_hits = {k for k in observed if k[0].startswith("@path:") and k[1]=="activate"
+                      and "challenge" in actual[k]["changed_ids"]}
+    challenge_pass = len(challenge_hits)==1
+    unexpected = observed - passed - challenge_hits
     negatives = NEGATIVE if device=="pc" else {("w58","activate")}
     negative_pass = all(actual.get(k,{}).get("status")=="no_change_observed" for k in negatives)
     initial = any(e.get("animation_name")=="arrival" for e in report["initial"]["events"])
     unverified = [p for p in probes if p["status"]=="unverified"]
-    limited = any(report["discovery"][k] for k in ("omitted_nodes","omitted_actions","omitted_stylesheets","duplicate_id_rows"))
+    limited = any(report["discovery"][k] for k in ("omitted_nodes","omitted_actions","omitted_stylesheets","duplicate_id_rows","idless_unresolved"))
     errors = len(report["initial"]["errors"]) + sum(len(p.get("protocol_errors",[])) for p in probes)
     dropped = report["initial"]["dropped_events"] + sum(p.get("dropped_events",0) for p in probes)
     cases = [{"target": k[0], "action": k[1], "effect": v, "pass": k in passed}
              for k,v in expected.items()]
     return {"core_pass": len(passed), "core_total":len(expected),
-            "all_known_pass":len(passed), "all_known_total":len(expected)+len(CHALLENGE),
-            "cases":cases, "challenge_misses":[{"target":k[0],"action":k[1],"effect":v} for k,v in CHALLENGE.items()],
+            "all_known_pass":len(passed)+int(challenge_pass), "all_known_total":len(expected)+len(CHALLENGE),
+            "cases":cases, "challenge_pass":challenge_pass,
+            "challenge_matches":[list(k) for k in sorted(challenge_hits)],
+            "challenge_misses":[] if challenge_pass else [{"target":k[0],"action":k[1],"effect":v} for k,v in CHALLENGE.items()],
             "negative_pass":negative_pass,"initial_animation":initial,
             "unexpected_observations":[list(k) for k in sorted(unexpected)],
             "unverified":len(unverified), "protocol_errors":errors,"dropped_events":dropped,
-            "status":"PASS" if len(passed)==len(expected) and negative_pass and initial and
+            "status":"PASS" if len(passed)==len(expected) and challenge_pass and negative_pass and initial and
                      not unverified and not limited and not errors and not dropped else "FAIL"}
 
 

@@ -1,7 +1,7 @@
 """Fixture-only bounded candidate discovery and action probes.
 
 No arbitrary URLs, writes to library, or supplied selectors/action lists.
-IDs are a temporary locator constraint, not a production state identity.
+Unique IDs and generated light-DOM paths are fixture replay locators, not production state identities.
 """
 import io
 import json
@@ -47,6 +47,33 @@ def listeners(inspector, backend):
         inspector.call("Runtime.releaseObject", {"objectId": obj})
 
 
+def generated_locator(inspector, backend):
+    remote = inspector.call("DOM.resolveNode", {"backendNodeId": backend})
+    if not remote or not remote["object"].get("objectId"):
+        return None
+    obj = remote["object"]["objectId"]
+    try:
+        # Fixed read-only function. Do not execute page-provided JavaScript.
+        data = inspector.call("Runtime.callFunctionOn", {
+            "objectId": obj, "returnByValue": True,
+            "functionDeclaration": """function() {
+                if (!(this.getRootNode() instanceof Document)) return null;
+                let parts=[], node=this;
+                while(node && node.nodeType===1) {
+                    let index=1, p=node.previousElementSibling;
+                    while(p) {if(p.localName===node.localName) index++; p=p.previousElementSibling;}
+                    parts.unshift(CSS.escape(node.localName)+':nth-of-type('+index+')');
+                    node=node.parentElement;
+                }
+                return {selector:parts.join(' > '),url:this.ownerDocument.URL,tag:this.localName};
+            }"""})
+        if data is None or "exceptionDetails" in data:
+            return None
+        return data["result"].get("value")
+    finally:
+        inspector.call("Runtime.releaseObject", {"objectId": obj})
+
+
 def discover(inspector, sheets, device):
     structure = layout(inspector)
     hover_ids = set()
@@ -59,9 +86,19 @@ def discover(inspector, sheets, device):
     rows = structure["layout_rows"]
     ids = Counter(row["id"] for row in rows if ID.fullmatch(row["id"]))
     candidates, unknown = [], []
-    eligible = [row for row in rows if row["id"] and ID.fullmatch(row["id"]) and ids[row["id"]] == 1]
+    eligible = [row for row in rows if (row["id"] and ID.fullmatch(row["id"]) and ids[row["id"]] == 1)
+                or (not row["id"] and row["tag"] in ("button","a","canvas"))]
+    idless_unresolved = 0
     for row in eligible[:MAX_NODES]:
         target = row["id"]
+        replay = None
+        if not target:
+            replay = generated_locator(inspector, row["backend_node_id"])
+            if not replay:
+                idless_unresolved += 1
+                unknown.append({"reason":"idless locator unavailable","tag":row["tag"]})
+                continue
+            target = "@path:" + replay["url"] + ":" + replay["selector"]
         types = listeners(inspector, row["backend_node_id"])
         if types is None:
             unknown.append({"id": target, "reason": "listener inspection unavailable"})
@@ -71,13 +108,13 @@ def discover(inspector, sheets, device):
                          row["style"].get("transition-duration", "").split(","))
         if device == "pc" and (semantic or transition or target in hover_ids or types & POINTER):
             candidates.append({"target": target, "action": "hover", "tag": row["tag"],
-                               "document_index": row["document_index"],
+                               "document_index": row["document_index"], "replay": replay,
                                "signals": sorted(types & POINTER) + (["semantic"] if semantic else []) +
                                (["transition"] if transition else []) +
                                (["simple_id_hover_rule"] if target in hover_ids else [])})
         if semantic or types & CLICK:
             candidates.append({"target": target, "action": "activate", "tag": row["tag"],
-                               "document_index": row["document_index"],
+                               "document_index": row["document_index"], "replay": replay,
                                "signals": sorted(types & CLICK) + (["semantic"] if semantic else [])})
     # Main-document scroll is a bounded exploratory action, not a claim of full-page coverage.
     metrics = inspector.call("Page.getLayoutMetrics") or {}
@@ -87,22 +124,29 @@ def discover(inspector, sheets, device):
     idless = sum(row["tag"] in ("button", "a", "canvas") and not row["id"] for row in rows)
     return {"candidates": candidates[:MAX_ACTIONS], "omitted_actions": max(0, len(candidates)-MAX_ACTIONS),
             "omitted_nodes": max(0, len(eligible)-MAX_NODES) + structure["omitted_rows"],
-            "idless_semantic_rows": idless, "duplicate_id_rows": sum(v for v in ids.values() if v > 1),
+            "idless_semantic_rows": idless, "idless_unresolved": idless_unresolved, "duplicate_id_rows": sum(v for v in ids.values() if v > 1),
             "unknown": unknown, "document_count": structure["document_count"],
             "omitted_stylesheets": max(0, len(sheets)-20), "hover_rule_ids": sorted(hover_ids)}
 
 
-def locator(page, target):
+def locator(page, candidate):
     # Fixture IDs are globally unique and checked before replay, including open shadow roots.
     matches = []
+    target = candidate["target"]
+    replay = candidate.get("replay")
     for frame in page.frames:
-        loc = frame.locator('[id=' + json.dumps(target) + ']')
+        if replay and frame.url != replay["url"]:
+            continue
+        loc = frame.locator(replay["selector"] if replay else '[id=' + json.dumps(target) + ']')
         count = loc.count()
         if count:
             matches.extend([loc.nth(i) for i in range(count)])
     if len(matches) != 1:
         raise ValueError("locator not unique")
-    return matches[0]
+    loc = matches[0]
+    if loc.evaluate("el => el.localName") != candidate["tag"]:
+        raise ValueError("replay tag mismatch")
+    return loc
 
 
 def state(inspector):
@@ -145,13 +189,29 @@ def changed_pixels(a, b):
     return sum(max(p) > 8 for p in delta.getdata()) / (a.width * a.height)
 
 
+def touch_scroll(inspector, page):
+    # Real touch input on a clear right-side lane of the synthetic fixture.
+    # No scrollTo/evaluate mutation. Hold before release to limit fling.
+    for _ in range(2):
+        def send(kind, points):
+            if inspector.call("Input.dispatchTouchEvent", {"type":kind,"touchPoints":points}) is None:
+                raise ValueError("touch dispatch unavailable")
+        send("touchStart",[{"x":350,"y":700}])
+        for i in range(1,21):
+            send("touchMove",[{"x":350,"y":700-i*25}])
+            page.wait_for_timeout(16)
+        page.wait_for_timeout(100)
+        send("touchEnd",[])
+        page.wait_for_timeout(200)
+
+
 def probe(context, page, candidate, device, url):
     start = time.monotonic()
     inspector, _ = attach(context, page)
     page.goto(url, wait_until="load", timeout=10000)
     page.wait_for_timeout(400)  # Fixture only; not a production ready predicate.
     action, target = candidate["action"], candidate["target"]
-    loc = None if target == "@page" else locator(page, target)
+    loc = None if target == "@page" else locator(page, candidate)
     if loc:
         loc.scroll_into_view_if_needed(timeout=4000)
     if device == "pc":
@@ -173,11 +233,7 @@ def probe(context, page, candidate, device, url):
             page.mouse.move(5, 100)
             page.mouse.wheel(0, 850)
         else:
-            result = inspector.call("Input.synthesizeScrollGesture", {
-                "x": 180, "y": 600, "yDistance": -850, "speed": 1200,
-                "gestureSourceType": "touch", "preventFling": True})
-            if result is None:
-                raise ValueError("touch scroll unavailable")
+            touch_scroll(inspector, page)
     # Sample intermediate and final states; no guarantee of all transient changes.
     samples = []
     style_changes = set()
@@ -235,7 +291,7 @@ def explore(context, device, url):
         finally:
             page.close()
     return {"discovery": discovery, "initial": initial, "probes": results,
-            "limitations": ["fixture-only; bounded unique IDs; no general locator synthesis",
+            "limitations": ["fixture-only; bounded unique IDs and light-DOM paths for idless semantic elements",
                             "same-origin iframe and open shadow roots only",
                             "fresh page per action; no multi-step graph traversal",
                             "sampled states and canvas crop; no continuous motion guarantee",

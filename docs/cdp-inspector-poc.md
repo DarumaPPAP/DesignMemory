@@ -47,3 +47,10 @@ python -m unittest discover -s tools/tests -p test_web_explore.py -v
 ```
 
 CDP公式: [DOMSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/), [DOM](https://chromedevtools.github.io/devtools-protocol/tot/DOM/), [CSS](https://chromedevtools.github.io/devtools-protocol/tot/CSS/), [Input](https://chromedevtools.github.io/devtools-protocol/tot/Input/)。snapshotがShadow DOMをflattenすることと、LocatorがすべてのShadow root/Targetに到達できることは別。
+
+
+### 初回の実測と修正
+
+HEAD `237949858580382e8bae5bf706c8c44c74f8ae11406e567265dcc47b37a1490f` の [実行](https://github.com/DarumaPPAP/DesignMemory/actions/runs/48008148178) : PC 11/11（IDなしのchallengeを含めると11/12）、Mobile 5/6（5/7）。MobileはCDP synthesizeScrollGestureの要求自体は成功したが実scrollYの移動なしでunverified、正式Gate FAIL。PCの2件のunexpected（p71/r93のactivate）はHover時と同じStyle変化であり、Click独自の演出と断定しない。元素材JSON artifact 16143688644。
+
+修正：Mobileはfixture右側の空き領域でCDP Input.dispatchTouchEventの2回の実Swipeを送る。移動量とrevealの状態差分を引き続き必須。IDなしのセマンティックなbutton/a/canvasにはCDP Runtime.callFunctionOnの固定・読取専用関数でlight DOM内のnth-of-typeパスを生成し、再実行時にframe URL・一意性・tagを照合する。任意コードの実行は不可。IDなしchallengeも必須に格上げし、正解表を探索へ渡さない。open shadow内のIDなし、重複ID、同じURLの複数frame、DOM再構成に対する安定Locatorは未解決。fixture固有のSwipe座標は正式Workflowに流用しない。
