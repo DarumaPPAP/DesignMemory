@@ -5,6 +5,7 @@ on:
       - 'tools/web_state_graph.py'
       - 'tools/cdp_graph_fixture.py'
       - 'tools/cdp_graph_real.py'
+      - 'tools/cdp_graph_diagnostics.py'
       - 'tools/tests/test_web_state_graph.py'
       - '.github/workflows/test-cdp-graph.yml'
   workflow_dispatch:
@@ -52,7 +53,8 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r tools/requirements.txt
       - run: python -m playwright install --with-deps chromium
-      - run: python tools/cdp_graph_real.py --site ${{ matrix.site }} --device ${{ matrix.device }} --output .cache/graph
+      - run: python tools/cdp_graph_real.py --site ${{ matrix.site }} --device ${{ matrix.device }} --output .cache/graph/baseline
+      - run: python tools/cdp_graph_real.py --site ${{ matrix.site }} --device ${{ matrix.device }} --diagnose --output .cache/graph/diagnostics
       - uses: actions/upload-artifact@v4
         if: always()
         with:

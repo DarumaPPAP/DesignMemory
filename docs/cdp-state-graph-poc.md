@@ -21,3 +21,8 @@ CIはfixture 2条件・実サイト2×2条件を独立jobで実行。実サイ�
 [初回Graph CI](https://github.com/DarumaPPAP/DesignMemory/actions/runs/48015552850) (HEAD `e933efef3987d9904ce96017ded1bc1538f85511919d64ef1c6ce249394fa06f`): Fixture PC/Mobile各4 nodes/9 edges/8 checks PASS。Blue Archive両端末 Home→Help を観測 (2 nodes/1 edge)。学園アイドルマスター両端末はCookie案内未解消でBLOCKED、状態・遷移0。観測した拒否ラベル Reject All は既存 REJECT_LABELS の Reject all と大文字小文字が一致しない。これだけが全原因かは未確定。
 
 PoC側に限り、既存 choose_button のcookieスコープ・一意性・可視性・有効性チェックをそのまま使った完全一致 Reject All の拒否操作を追加。既存capture品質規約のコード変更、同意、強制クリック、DOM改変、正常画面Gate回避は行わない。通信制限・時間上限・他のGateは不変。解消不能なら引き続きBLOCKED。初回結果を上書きしない。
+
+
+## 状態再現・Locator診断
+前回最終実測の学マスPC/Mobile 8 edgeのGraph JSONを回収。7件はsource replay mismatch（実操作前）、PC introduction 1件はLocator.click 3500ms timeout。DOM差分は旧Artifactにないため原因要素は未確定。
+診断は同一contextの時間差と新規contextのStrict Hash、順序を無視したmultiset、追加/削除行を分離。raw DOM/本文/非許可URLは保存しない。候補ごとに旧Locatorの解決、実DOMから再発見した別経路のactionability trial、hit test、href一意性/同一要素判定を記録。許可済み公開リンクに限り、live pathから実際に遷移してready・安定Stateを検証する。Strict replay mismatchの回避を成功に数えない。Graph本体は変更せず、別実験のOBSERVEDとして記録。最大4 destination・各2 path、既存通信制限とGate維持。前回の失敗と新規診断を比較するが別時点のWeb状態であり完全な対照ではない。

@@ -32,7 +32,7 @@ class GraphNoticeSession(NoticeSession):
         return True
 
 
-def run(site,device):
+def run(site,device,diagnose=False):
     url,hosts,paths=SITES[site]
     policy={"fixture":False,"hosts":hosts,"paths":paths}
     blocked={"non_public_or_unsafe":0,"navigation":0,"non_read":0,"websocket":0,"media":0}
@@ -77,6 +77,12 @@ def run(site,device):
                     raise ValueError("URL outside scope")
                 wait_ready(page,VIEWPORT[device],public_url(page.url),public_url,
                            notices=GraphNoticeSession("reject"),timeout=8)
+            if diagnose:
+                from cdp_graph_diagnostics import run_diagnostic
+                g=run_diagnostic(browser,p,device,url,policy,configure,ready)
+                g["site"]=site
+                g["blocked_requests"]=blocked
+                return g
             g=run_graph(browser,p,device,url,policy,configure,ready,
                         max_depth=2,max_states=5,max_edges=5,max_seconds=110)
         finally:
@@ -97,12 +103,17 @@ if __name__=="__main__":
     p.add_argument("--site",choices=tuple(SITES),required=True)
     p.add_argument("--device",choices=("pc","mobile"),required=True)
     p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--diagnose",action="store_true")
     a=p.parse_args()
     a.output.mkdir(parents=True,exist_ok=False)
     try:
-        g=run(a.site,a.device)
+        g=run(a.site,a.device,a.diagnose)
     except Exception as exc:
         g={"site":a.site,"device":a.device,"status":"BLOCKED","initial_error":type(exc).__name__+": "+str(exc)[:180],"nodes":[],"edges":[]}
+    if a.diagnose:
+        (a.output/"diagnostics.json").write_text(json.dumps(g,ensure_ascii=False,indent=2),encoding="utf-8")
+        print(json.dumps({"diagnostics":g},ensure_ascii=False))
+        raise SystemExit(0)
     (a.output/"graph.json").write_text(json.dumps(g,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({"site":a.site,"device":a.device,"status":g["status"],
                       "initial_error":g.get("initial_error"),"nodes":len(g["nodes"]),"edges":len(g["edges"]),
