@@ -74,3 +74,11 @@ Zenlessの正式登録・静的分析で発見したネイティブFull Pageの�
 - [#62](https://github.com/DarumaPPAP/DesignMemory/pull/62) の探索精度・将来改善課題と [#63](https://github.com/DarumaPPAP/DesignMemory/pull/63) のフラット4 Skillを正式mainに反映。現状はAgent運用の資料完了Gateであり、正式Plan Schema・CDP探索・CLI強制Gate・統括Agent・汎用録画CLIは未実装。ゲーム等は別Workflowとして後日検討。
 - ユーザー承認に基づき検証専用PR #43–49, #52–54, #56–61（16件）はMergeせずClose。ブランチ・コミット・PRの比較履歴は削除しない。Actions Artifactは保存期限の制約がある。試験コード・一時素材をmainへ混入させない。
 - [#55](https://github.com/DarumaPPAP/DesignMemory/pull/55) の旧X11既定・代替Backend候補は採用せず、構図補正、描画と録画負荷の分離、全フレーム診断、連続視聴の判定を新 [録画品質診断](../.agents/skills/designmemory-web-record/references/quality-diagnostics.md) に移植する。旧資料は固定SHAで参照可能。現行はLocal Codex / OBS WGC限定。実機再検証はこの変更の範囲外。
+
+## 2026-12-08 — 探索例外からデザインアイデアを発見する
+
+[検証PR #64](https://github.com/DarumaPPAP/DesignMemory/pull/64) の学マス状態再現診断を起点に、ユーザーが「ランダムにキャラクターが配置されるのは仕様として良いアイデア」と提案。探索時の差分を除去対象だけとせず、技術的な課題とデザイン候補の両方として記録する。
+
+- 観測根拠：[診断結果](https://github.com/DarumaPPAP/DesignMemory/pull/64#issuecomment-7510700850)、[修正結果](https://github.com/DarumaPPAP/DesignMemory/pull/64#issuecomment-7511108370)、[品質改善CI](https://github.com/DarumaPPAP/DesignMemory/actions/runs/48030356593)。新規Context間で `a#footer_link` のhrefが変化。公開HTMLの確認から同originのキャラクター詳細リンクと判明。品質改善版では1件のreplay mismatchに探索対象内外のhref分類差を確認した。実際の表示画像の比較、ランダム選出の実装・確率・作者意図は未検証。
+- 発見候補：フッターの可変キャラクター紹介。共通構成に変化を付ける手法の仮説。再訪間の実画像・領域・表示内容・リンク対応の比較を今後の取得計画候補とする。動画の要否は発生条件を観測して決める。
+- [発見記録の運用](design-discovery.md)、[Discovery Log](../templates/design-discovery-log.md)、[Capture Plan](../templates/capture-plan-template.md)を整備。PoCの実装と切り離した規約・書式の更新。Libraryの新規ジャンル・保存構造・正式Runは追加しない。自動発見記録とPlan生成は後続の実装課題。

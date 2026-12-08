@@ -8,10 +8,14 @@ DesignMemoryの目的、資料の保存方法、登録から分析・知識化�
 
 ```mermaid
 flowchart LR
-  A[Webリファレンス] --> B[登録・素材保存]
+  A[Webリファレンス] --> G[探索・Discovery Log]
+  G --> H[確定Capture Plan・資料収集]
+  H --> I{Material Gate}
+  I -->|全必須PASS| B[登録・素材保存]
+  I -->|不足| H
   B --> C[ページ別分析]
   C --> D[タイトル別知識]
-  E[取得済み録画] --> C
+  E[取得済み録画] --> H
   B --> F[Index・選択的参照]
   C --> F
   D --> F
@@ -29,6 +33,7 @@ flowchart LR
 | [4. 視覚デザイン分析](visual-analysis.md) | Layout / UI / Effect / Visual Design |
 | [5. 動的デザイン分析](dynamic-analysis.md) | 録画・時系列・音声・制約 |
 | [6. デザイン知識の統合](design-knowledge.md) | 元分析を保持した技法整理 |
+| [7. Web探索時のデザイン発見](design-discovery.md) | 予期しない状態差、候補記録、Capture Planへの反映（Agent運用） |
 
 ## 操作と開発
 

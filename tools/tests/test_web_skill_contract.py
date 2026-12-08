@@ -54,6 +54,28 @@ class WebSkillContractTests(unittest.TestCase):
         self.assertIn("OBS WGC", record)
         self.assertIn("正式分析・libraryへの書込", record)
 
+    def test_discovery_workflow_preserves_material_gate(self):
+        paths = {
+            "spec": ROOT / "docs/design-discovery.md",
+            "log": ROOT / "templates/design-discovery-log.md",
+            "plan": ROOT / "templates/capture-plan-template.md",
+            "gate": SKILLS / "designmemory-web-analyze/references/material-gate.md",
+        }
+        docs = {k: p.read_text(encoding="utf-8") for k, p in paths.items()}
+        self.assertIn("独立", docs["spec"])
+        self.assertIn("未実装", docs["spec"])
+        self.assertIn("Discovery Log", docs["gate"])
+        self.assertIn("BLOCKED", docs["plan"])
+        self.assertIn("READY_TO_ANALYZE", docs["plan"])
+        self.assertIn("未承認", docs["plan"])
+        self.assertIn("正式知識への昇格", docs["log"])
+        for name, path in paths.items():
+            for target in re.findall(r"\]\(([^)]+)\)", docs[name]):
+                target = target.split("#", 1)[0]
+                if target.endswith(".md") and "://" not in target:
+                    self.assertTrue((path.parent / target).is_file(), (str(path), target))
+
+
 
 if __name__ == "__main__":
     unittest.main()

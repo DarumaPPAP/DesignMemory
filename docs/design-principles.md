@@ -22,6 +22,7 @@ DesignMemory は感性・知性・経験を現在と未来のAIに提供し、�
 8. Model Agnostic：モデルや検索方式に資産を依存させない。
 9. Re-analyzable：元データから再分析できるようにする。
 10. Progressive Evolution：足場から運用し、必要性に応じて拡張する。
+11. Preserve Discoveries：探索時の予期しない状態差も根拠とともに保持する。技術課題とデザインアイデア候補を区別し、分析前の仮説を正式知識としない。詳細は[発見記録](design-discovery.md)。
 
 ## 保存・参照の方針
 

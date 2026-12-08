@@ -30,6 +30,8 @@
 | [成果物](creation-template.md) | 自分の制作物・経験 |
 | [外部知識](knowledge-template.md) | 原典に基づく知識・ノウハウ |
 | [動的分析Manifest](dynamic-analysis-template.json) | 録画Runの入力JSON（実測値へ置換） |
+| [Design Discovery Log](design-discovery-log.md) | 探索時の事象・Variant・技術課題・アイデア候補（Agent運用） |
+| [Capture Plan](capture-plan-template.md) | Discovery候補と必須資料・承認・Material Gateの対応付け（Markdown例、Schema未実装） |
 | [Metadata規約](../docs/library-structure.md#metadata-v2唯一の正本) | ID・Hash・Run・Assets等のデータ契約 |
 
 **生成規約：** 新規登録・新規分析はC案（分析Indexの`document_format: "genre-v2"`）。見本は人間向けの完成イメージであり、`tools/markdown_format.py`と`tools/visual_analysis_format.py`が観測済みデータから決定的に生成します。見本の文章やSVGをコピーして登録しません。観測していないPalette・Anatomy番号・状態・時刻は生成しません。旧genre-v1は検証互換として保持します。
