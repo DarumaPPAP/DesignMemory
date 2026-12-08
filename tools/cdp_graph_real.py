@@ -22,6 +22,11 @@ SITES={
      for section in ("main","news","resonators","lore","regions")}),
  "zenless":("https://zenless.hoyoverse.com/ja-jp/main",{"zenless.hoyoverse.com"},{"/ja-jp/main","/m/ja-jp/main"}),
 }
+BENCHMARKS={
+ "fullpage-demo":"https://alvarotrigo.com/fullPage/examples/default.html",
+ "three-animation":"https://threejs.org/examples/webgl_animation_keyframes.html",
+ "swiper-demos":"https://swiperjs.com/demos",
+}
 
 class GraphNoticeSession(NoticeSession):
     """Reuse the existing scoped cookie controls in a disposable context.
@@ -97,8 +102,28 @@ def close_observed_gakuen_promotion(page):
     return True
 
 
+def forward_benchmark_request(route, blocked):
+    """Fulfill a reviewed-origin request without following arbitrary redirects."""
+    response=route.fetch(max_redirects=0,max_retries=0,timeout=15000)
+    try:
+        if 300<=response.status<400:
+            blocked["redirect"]+=1
+            route.abort()
+        else:
+            route.fulfill(response=response)
+    finally:
+        response.dispose()
+
+
 def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active_motion=False,expanded_scan=False):
-    url,hosts,paths=SITES[site]
+    strict=site in BENCHMARKS
+    if strict:
+        url=BENCHMARKS[site]
+        entry=urlsplit(url)
+        hosts,paths={entry.hostname},{entry.path.rstrip("/")}
+        expanded_scan=True
+    else:
+        url,hosts,paths=SITES[site]
     if site=="zenless" and device=="mobile":url="https://zenless.hoyoverse.com/m/ja-jp/main"
     if site=="wutheringwaves" and device=="mobile":url="https://wutheringwaves.kurogames.com/m/jp/main"
     policy={"fixture":False,"hosts":hosts,"paths":paths,
@@ -110,7 +135,8 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
     notices_log=[]
     locations=[]
     readiness_log=[]
-    blocked={"non_public_or_unsafe":0,"navigation":0,"non_read":0,"websocket":0,"media":0}
+    blocked={"non_public_or_unsafe":0,"navigation":0,"non_read":0,"websocket":0,"media":0,
+             "external_host":0,"redirect":0}
     media={"allowed":0,"request_budget_blocked":0,"origins":[]}
     with sync_playwright() as p:
         browser=p.chromium.launch()
@@ -129,6 +155,10 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
                             blocked["navigation"]+=1
                             r.abort()
                             return
+                        if strict and u.hostname not in hosts:
+                            blocked["external_host"]+=1
+                            r.abort()
+                            return
                         if u.scheme!="https" or u.username or u.password or u.port not in (None,443):
                             raise ValueError("unsafe request")
                         if req.resource_type=="media" and variant!="fixed-media":
@@ -144,7 +174,13 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
                             media["allowed"]+=1
                             if u.hostname not in media["origins"]:
                                 media["origins"].append(u.hostname)
-                        r.continue_()
+                        if strict:
+                            # Playwright can continue a redirected request without
+                            # re-entering this handler. Resolve zero hops and fail
+                            # closed instead of allowing an unreviewed destination.
+                            forward_benchmark_request(r,blocked)
+                        else:
+                            r.continue_()
                     except Exception:
                         blocked["non_public_or_unsafe"]+=1
                         r.abort()
@@ -195,6 +231,7 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
         finally:
             browser.close()
     g["site"]=site
+    g["benchmark_policy"]="entry origin only; redirects refused" if strict else "known-site regression"
     g["variant"]=variant
     g["blocked_requests"]=blocked
     g["media"]=media
@@ -213,7 +250,7 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
-    p.add_argument("--site",choices=tuple(SITES),required=True)
+    p.add_argument("--site",choices=tuple(SITES)+tuple(BENCHMARKS),required=True)
     p.add_argument("--device",choices=("pc","mobile"),required=True)
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--diagnose",action="store_true")
@@ -240,6 +277,12 @@ if __name__=="__main__":
     print(json.dumps({"site":a.site,"device":a.device,"status":g["status"],
                       "expanded_scan":{"status":scan.get("status"),"reason":scan.get("reason"),
                          "scroll_status":scan.get("scroll_status"),"coverage_complete":scan.get("coverage_complete"),
+                         "document_scroll_complete":scan.get("document_scroll_complete"),
+                         "observed_scope_drained":scan.get("observed_scope_drained"),
+                         "scroll_surfaces":[{"axis":s["target"]["axis"],"status":s["status"],"gestures":len(s["gestures"])}
+                                             for s in scan.get("scroll_surfaces",[])],
+                         "unexpanded_scroll_surfaces":len(scan.get("unexpanded_scroll_surfaces",[])),
+                         "unexplored_surface_types":scan.get("unexplored_surface_types",[]),
                          "viewports":len(scan.get("viewports",[])),"candidates":len(scan.get("candidates",[])),
                          "hover_counts":{s:sum(p["status"]==s for p in scan.get("hover_probes",[])) for s in ("observed","no_change_observed","unverified")},
                          "newly_visible":sum(len(p.get("newly_visible_candidates",[])) for p in scan.get("hover_probes",[])),

@@ -33,7 +33,7 @@ INVENTORY=r"""() => {
     }
     return parts.join(' > ');
   }
-  const candidates=[], visible=[];
+  const candidates=[], visible=[], scrollables=[];
   for(const el of document.querySelectorAll('*')) {
     if(el.closest('form,input,textarea,select,option,[contenteditable],dialog,[role="dialog"],[role="alertdialog"]'))continue;
     const r=el.getBoundingClientRect();
@@ -46,7 +46,9 @@ INVENTORY=r"""() => {
     if(!hit||!(el===hit||el.contains(hit)))continue;
     const tag=el.localName, role=el.getAttribute('role')||'';
     const sig=[];
-    if(['a','button','summary','canvas'].includes(tag)||['button','link','tab','menuitem'].includes(role))sig.push('semantic');
+    if(['a','button','summary','canvas'].includes(tag)||['button','link','tab','menuitem','menuitemradio','menuitemcheckbox','option','switch','treeitem'].includes(role))sig.push('semantic');
+    if(['onclick','onpointerdown','onmousedown','ontouchstart'].some(name=>el.hasAttribute(name) || typeof el[name]==='function'))
+      sig.push('direct_handler');
     if(s.cursor==='pointer')sig.push('pointer_cursor');
     if(s.transitionDuration.split(',').some(v=>parseFloat(v)>0))sig.push('transition');
     if(Array.from(selectors).some(sel=>el.matches(sel)))sig.push('simple_css_hover');
@@ -54,9 +56,22 @@ INVENTORY=r"""() => {
     const item={selector:path(el),identity:ident,signals:sig,rect:[r.x,r.y,r.width,r.height].map(Math.round)};
     visible.push(item);
     if(sig.length)candidates.push(item);
+    if(el===document.scrollingElement || el===document.body)continue;
+    const bounds=[Math.max(0,r.left+el.clientLeft),Math.max(0,r.top+el.clientTop),
+                  Math.min(innerWidth,r.left+el.clientLeft+el.clientWidth),
+                  Math.min(innerHeight,r.top+el.clientTop+el.clientHeight)];
+    for(const [axis,offset,extent,overflow,direction] of [
+      ['x',el.scrollLeft,el.scrollWidth-el.clientWidth,s.overflowX,s.direction==='rtl'?-1:1],
+      ['y',el.scrollTop,el.scrollHeight-el.clientHeight,s.overflowY,1]]) {
+      if(extent>1 && /^(auto|scroll|overlay)$/.test(overflow))
+        scrollables.push({selector:item.selector,identity:item.identity,axis,offset,extent,direction,bounds});
+    }
   }
   const se=document.scrollingElement;
-  return {scroll_y:scrollY,height:se.scrollHeight,viewport:innerHeight,css,candidates,visible};
+  const surfaces={iframe:document.querySelectorAll('iframe,frame').length,
+                  canvas:document.querySelectorAll('canvas').length,
+                  open_shadow:Array.from(document.querySelectorAll('*')).filter(el=>el.shadowRoot).length};
+  return {scroll_y:scrollY,height:se.scrollHeight,viewport:innerHeight,css,candidates,visible,scrollables,surfaces};
 }"""
 IDENTITY=r"""el=>({tag:el.localName,id:el.id||'',role:el.getAttribute('role')||'',href:el.getAttribute('href')||'',classes:typeof el.className==='string'?el.className:''})"""
 
@@ -68,14 +83,46 @@ def inventory(page):
         ident=row["identity"]
         return {"selector":row["selector"],"tag":ident["tag"],"id_hash":digest(ident["id"]),
                 "identity_hash":digest(ident),"signals":row["signals"],"rect":row["rect"]}
-    return {**{k:v for k,v in raw.items() if k not in ("candidates","visible")},
+    return {**{k:v for k,v in raw.items() if k not in ("candidates","visible","scrollables")},
             "candidates":[clean(x) for x in raw["candidates"]],
-            "visible":[clean(x) for x in raw["visible"]]}
+            "visible":[clean(x) for x in raw["visible"]],
+            "scrollables":[{**{k:v for k,v in x.items() if k!="identity"},
+                            "identity_hash":digest(x["identity"])} for x in raw["scrollables"]]}
 
 
 def viewport_signature(view):
     """Structural visible-state signature, excluding changing geometry."""
     return tuple((row["selector"],row["identity_hash"]) for row in view["visible"])
+
+
+def scroll_target_key(target):
+    return target["selector"],target["identity_hash"],target["axis"]
+
+
+def scroll_surface_input(page,inspector,device,target):
+    """Send input inside the visible scrollport after checking the actual hit."""
+    x1,y1,x2,y2=target["bounds"]
+    axis=target["axis"]
+    x,y=(x1+x2)/2,(y1+y2)/2
+    distance=(x2-x1 if axis=="x" else y2-y1)*.65
+    if min(x2-x1,y2-y1)<=2:
+        raise ValueError("scrollport has no visible input area")
+    dx=distance*target["direction"] if axis=="x" else 0
+    dy=distance*target["direction"] if axis=="y" else 0
+    start=(x+dx/2,y+dy/2) if device=="mobile" else (x,y)
+    hit=page.eval_on_selector_all(target["selector"], """(matches,[x,y])=>{
+        if(matches.length!==1)return false;
+        const hit=document.elementFromPoint(x,y);
+        return !!hit && (hit===matches[0] || matches[0].contains(hit));
+    }""",start)
+    if not hit:
+        raise ValueError("scrollport input point is obscured")
+    if device=="mobile":
+        swipe(inspector,page,(start,(x-dx/2,y-dy/2)))
+    else:
+        page.mouse.move(*start)
+        page.mouse.wheel(round(dx),round(dy))
+    page.wait_for_timeout(350)
 
 
 def scan(page,inspector,device,policy,deadline=None):
@@ -84,10 +131,12 @@ def scan(page,inspector,device,policy,deadline=None):
     url=page.url
     report={"status":"partial","viewports":[],"hover_probes":[],"candidates":[],
             "unexpanded_hover":[],"nested_hover_probes":[],"unexpanded_nested_hover":[],
-            "scroll_status":"not_started","fixed_viewport_probes":[],"limitations":[
-            "main document and center hit test only","simple CSS hover heuristic; inaccessible/complex selectors counted",
+            "scroll_status":"not_started","fixed_viewport_probes":[],"scroll_surfaces":[],
+            "unexpanded_scroll_surfaces":[], "limitations":[
+            "main document only; iframe, open shadow and canvas hosts counted separately",
+            "center hit test only; simple CSS hover heuristic; inaccessible/complex selectors counted",
             "finite hover observations; same-context replay of hit-testable emerging targets only; no arbitrary clicks",
-            "vertical document only; no nested scroll containers"]}
+            "visible CSS scrollports and vertical document; reverse, RTL and scroll anchoring can reduce coverage"]}
     seen={}
     def expired():return deadline is not None and time.monotonic()>=deadline
     def scope():
@@ -222,34 +271,102 @@ def scan(page,inspector,device,policy,deadline=None):
         page.wait_for_timeout(350)
 
     def fixed_probe(v):
-        # One finite challenge is observation, never proof of full coverage.
-        if expired():
-            return v,"deadline"
-        page.wait_for_timeout(180)
-        scope()
-        idle=capture()
-        event_start=len(inspector.events)
-        gesture()
-        after=capture()
-        window=event_window(inspector.events,event_start,len(inspector.events))
-        report["fixed_viewport_probes"].append({
-            "initial_index":len(report["viewports"])-3,"before_index":len(report["viewports"])-2,
-            "after_index":len(report["viewports"])-1,
-            "idle_structural_change":viewport_signature(v)!=viewport_signature(idle),
-            "post_input_structural_change":viewport_signature(idle)!=viewport_signature(after),
-            "scroll_delta":after["scroll_y"]-idle["scroll_y"],"window":window})
-        if after["scroll_y"]>idle["scroll_y"]:
-            return after,"progress"
-        return after,"fixed_viewport_unverified"
+        # Revisit visible structural states to observe custom input cycles.
+        # Unchanged DOM can still contain visual/motion changes.
+        visited=set()
+        while not expired():
+            initial_index=len(report["viewports"])-1
+            page.wait_for_timeout(180)
+            idle=capture()
+            before=viewport_signature(idle)
+            visited.add(before)
+            event_start=len(inspector.events)
+            out={"initial_index":initial_index,"before_index":len(report["viewports"])-1,
+                 "status":"unverified"}
+            report["fixed_viewport_probes"].append(out)
+            try:
+                gesture()
+                after=capture()
+                signature=viewport_signature(after)
+                out.update({"after_index":len(report["viewports"])-1,
+                            "idle_structural_change":viewport_signature(v)!=before,
+                            "post_input_structural_change":before!=signature,
+                            "scroll_delta":after["scroll_y"]-idle["scroll_y"],
+                            "status":"observed"})
+            finally:
+                out["window"]=event_window(inspector.events,event_start,len(inspector.events))
+            if after["scroll_y"]>idle["scroll_y"]:
+                return after,"progress"
+            if signature in visited:
+                out["stop_reason"]="no_visible_change" if signature==before else "visible_structure_revisited"
+                return after,"fixed_viewport_unverified"
+            v=after
+        return v,"deadline"
+
+    explored_surfaces=set()
+
+    def explore_surfaces(view):
+        pending={scroll_target_key(x):x for x in view["scrollables"]}
+        while pending:
+            key,target=pending.popitem()
+            if key in explored_surfaces:
+                continue
+            if expired():
+                report["unexpanded_scroll_surfaces"].extend([target,*pending.values()])
+                return view
+            explored_surfaces.add(key)
+            out={"target":target,"status":"unverified","gestures":[]}
+            report["scroll_surfaces"].append(out)
+            current=next((x for x in view["scrollables"] if scroll_target_key(x)==key),None)
+            if current is None:
+                out["reason"]="scrollport not in the current viewport"
+                continue
+            out["starts_at_origin"]=abs(current["offset"])<=1
+            offsets=set()
+            while not expired():
+                if current["offset"]*current["direction"]>=current["extent"]-1:
+                    out["status"]="forward_boundary_reached"
+                    break
+                position=(current["offset"],current["extent"])
+                if position in offsets:
+                    out["status"]="offset_revisited"
+                    break
+                offsets.add(position)
+                event_start=len(inspector.events)
+                sample={"before":current["offset"],"before_index":len(report["viewports"])-1}
+                out["gestures"].append(sample)
+                try:
+                    scroll_surface_input(page,inspector,device,current)
+                    view=capture()
+                    pending.update((scroll_target_key(x),x) for x in view["scrollables"]
+                                   if scroll_target_key(x) not in explored_surfaces)
+                    current=next((x for x in view["scrollables"] if scroll_target_key(x)==key),None)
+                    sample["after_index"]=len(report["viewports"])-1
+                    if current is None:
+                        out["reason"]="scrollport disappeared after input"
+                        break
+                    sample["after"]=current["offset"]
+                    if sample["after"]==sample["before"]:
+                        out["status"]="no_progress"
+                        break
+                except Exception as exc:
+                    out["reason"]=type(exc).__name__
+                    break
+                finally:
+                    sample["window"]=event_window(inspector.events,event_start,len(inspector.events))
+            else:
+                out["status"]="deadline"
+        return view
 
     try:
         v=capture()
         report["starts_at_top"]=v["scroll_y"]==0
+        v=explore_surfaces(v)
         # Traverse naturally; no fixed viewport count. A no-progress gesture
         # is reported, not silently equated with reaching the end.
         while True:
             if v["scroll_y"]+v["viewport"]>=v["height"]-1:
-                if policy.get("probe_fixed_viewport") and len(report["viewports"])==1:
+                if policy.get("probe_fixed_viewport") and v["scroll_y"]==0:
                     v,status=fixed_probe(v)
                     if status=="progress":
                         continue
@@ -262,7 +379,7 @@ def scan(page,inspector,device,policy,deadline=None):
                 break
             previous=v["scroll_y"]
             gesture()
-            v=capture()
+            v=explore_surfaces(capture())
             if v["scroll_y"]<=previous:
                 report["scroll_status"]="no_progress"
                 break
@@ -274,6 +391,7 @@ def scan(page,inspector,device,policy,deadline=None):
                     break
                 out={"candidate_index":i,"status":"unverified"}
                 report["hover_probes"].append(out)
+                event_start=None
                 try:
                     scope()
                     loc=page.locator(target["selector"])
@@ -311,13 +429,23 @@ def scan(page,inspector,device,policy,deadline=None):
                     page.mouse.move(0,0)
                 except Exception as exc:
                     out["reason"]=type(exc).__name__+": "+str(exc).split("\n",1)[0][:180]
+                    if event_start is not None and "window" not in out:
+                        out["window"]=event_window(inspector.events,event_start,len(inspector.events))
         report["status"]="observed" if report["viewports"] else "partial"
     except Exception as exc:
         report["reason"]=type(exc).__name__+": "+str(exc).split("\n",1)[0][:180]
     report["candidates"]=list(seen.values())
-    report["coverage_complete"]=bool(report.get("starts_at_top") and report["scroll_status"]=="bottom_reached"
+    report["document_scroll_complete"]=bool(report.get("starts_at_top") and report["scroll_status"]=="bottom_reached")
+    report["unexplored_surface_types"]=sorted({kind for v in report["viewports"] for kind,count in v["surfaces"].items() if count})
+    report["observed_scope_drained"]=bool(report["document_scroll_complete"]
          and not report["unexpanded_hover"] and not report["unexpanded_nested_hover"]
+         and not report["unexpanded_scroll_surfaces"] and not report["unexplored_surface_types"]
+         and all(s["status"]=="forward_boundary_reached" and s.get("starts_at_origin")
+                 for s in report["scroll_surfaces"])
          and not any(p["status"]=="unverified" for p in report["hover_probes"]+report["nested_hover_probes"])
          and not inspector.errors and not inspector.dropped_events and "reason" not in report)
+    # No independent ground truth is available to scan(), even if its
+    # discovered scope drained. Callers must report the observed scope.
+    report["coverage_complete"]=False
     report["elapsed_seconds"]=round(time.monotonic()-start,3)
     return report

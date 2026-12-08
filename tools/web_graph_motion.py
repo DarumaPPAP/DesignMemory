@@ -58,21 +58,21 @@ def target_changes(before,after):
                   for key in a.keys()|b.keys() if a.get(key)!=b.get(key))
 
 
-def swipe(inspector,page):
+def swipe(inspector,page,points=None):
     # Actual touch gesture, relative to viewport, not fixed fixture coordinates.
     size=page.viewport_size
     if not size:
         raise ValueError("viewport unavailable")
     x=round(size["width"]*.9)
-    bottom=round(size["height"]*.82)
-    top=round(size["height"]*.18)
+    start,end=points or ((x,round(size["height"]*.82)),(x,round(size["height"]*.18)))
     def send(kind,points):
         if inspector.call("Input.dispatchTouchEvent",{"type":kind,"touchPoints":points}) is None:
             raise ValueError("touch dispatch unavailable")
-    send("touchStart",[{"x":x,"y":bottom}])
+    send("touchStart",[{"x":start[0],"y":start[1]}])
     try:
         for n in range(1,21):
-            send("touchMove",[{"x":x,"y":round(bottom+(top-bottom)*n/20)}])
+            send("touchMove",[{"x":round(start[0]+(end[0]-start[0])*n/20),
+                               "y":round(start[1]+(end[1]-start[1])*n/20)}])
             page.wait_for_timeout(16)
         page.wait_for_timeout(100)
     finally:

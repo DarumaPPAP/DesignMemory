@@ -25,19 +25,34 @@ new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))document.querySele
 FIXED_HTML="""<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;overflow:hidden;touch-action:none}main{height:100%}
 [hidden]{display:none!important}</style>
-<main><div id="first" role="button">First panel</div><div id="second" role="button" hidden>Second panel</div></main>
-<script>function advance(){document.querySelector('#first').hidden=true;document.querySelector('#second').hidden=false}
+<main><div id="first" role="button">First panel</div><div id="second" role="button" hidden>Second panel</div><div id="third" role="button" hidden>Third panel</div></main>
+<script>const panels=[...document.querySelectorAll('main > div')];let active=0;
+function advance(){panels[active].hidden=true;active=(active+1)%panels.length;panels[active].hidden=false}
 addEventListener('wheel',advance);addEventListener('touchend',advance);</script>"""
 
-def fixed_viewport_run(device):
+SCROLLPORT_HTML="""<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0}main{padding:10px}
+button{display:block;height:50px}
+.outer{width:280px;height:310px;overflow-y:auto;overscroll-behavior:contain;background:#eee}
+.strip{display:flex;width:250px;height:90px;overflow-x:auto;overscroll-behavior:contain;scroll-snap-type:x mandatory}
+.strip button{flex:0 0 250px;scroll-snap-align:start}
+.spacer{height:390px}
+</style>
+<main><div class="outer">
+<div class="strip"><button>First slide</button><button id="last-slide">Last slide</button></div>
+<div class="spacer"></div><button id="bottom-control">Bottom control</button>
+</div></main>"""
+
+def supplemental_run(device, html, *, fixed=False):
     with sync_playwright() as p:
         b=p.chromium.launch()
         try:
             def configure(ctx):
-                ctx.route("**/*",lambda r:r.fulfill(status=200,content_type="text/html",body=FIXED_HTML)
+                ctx.route("**/*",lambda r:r.fulfill(status=200,content_type="text/html",body=html)
                           if r.request.url==URL and r.request.is_navigation_request() else r.abort())
             return run_graph(b,p,device,URL,{"fixture":False,"hosts":{"expanded-fixture.invalid"},"paths":{""},
-                   "semantic_replay":True,"interaction_gate":True,"probe_fixed_viewport":True},configure,
+                   "semantic_replay":True,"interaction_gate":True,"probe_fixed_viewport":fixed},configure,
                    lambda page:page.wait_for_timeout(100),expanded_scan=True)
         finally:b.close()
 
@@ -75,12 +90,26 @@ def run(device):
         checks["nested_hover_grandchild"]=any(p["target"]["id_hash"]==digest("grandchild") and p["status"]!="unverified" for p in nested)
         checks["non_descendant_hover"]=any(p["target"]["id_hash"]==digest("portal") and p["relation"]=="non_descendant" and p["status"]=="observed" and not p.get("source_hover_after") for p in nested)
     else:checks["no_desktop_hover"]=not s.get("hover_probes") and not s.get("nested_hover_probes")
-    fixed=fixed_viewport_run(device)
+    fixed=supplemental_run(device,FIXED_HTML,fixed=True)
     f=fixed["expanded_scan"]
     g["fixed_viewport_fixture"]=fixed
     checks["fixed_viewport_not_complete"]=f.get("scroll_status")=="fixed_viewport_unverified" and not f.get("coverage_complete")
     checks["fixed_viewport_gesture_discovered_panel"]=any(c["id_hash"]==digest("second") for c in f.get("candidates",[]))
     checks["fixed_viewport_no_arbitrary_activation"]=len(fixed["edges"])==0
+    checks["fixed_viewport_discovered_third_panel"]=any(c["id_hash"]==digest("third") for c in f.get("candidates",[]))
+    checks["fixed_viewport_detected_revisit"]=any(p.get("stop_reason")=="visible_structure_revisited"
+                                                   for p in f.get("fixed_viewport_probes",[]))
+    scrollports=supplemental_run(device,SCROLLPORT_HTML)
+    g["scrollports_fixture"]=scrollports
+    sp=scrollports["expanded_scan"]
+    checks["nested_scrollports_both_axes"]=all(
+        any(s["target"]["axis"]==axis and s["status"]=="forward_boundary_reached"
+            and s["starts_at_origin"] and any(x.get("before")!=x.get("after") and "after" in x for x in s["gestures"])
+            for s in sp.get("scroll_surfaces",[])) for axis in ("x","y"))
+    checks["nested_scrolling_discovered_controls"]=all(
+        any(c["id_hash"]==digest(id_value) for c in sp.get("candidates",[]))
+        for id_value in ("last-slide","bottom-control"))
+    checks["nested_scrolling_is_not_document_movement"]=all(v["scroll_y"]==0 for v in sp.get("viewports",[]))
     g["checks"]=checks;g["status"]="PASS" if all(checks.values()) else "FAIL";return g
 
 if __name__=="__main__":

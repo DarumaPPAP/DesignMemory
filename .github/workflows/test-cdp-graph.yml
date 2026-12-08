@@ -5,11 +5,13 @@ on:
       - 'tools/web_state_graph.py'
       - 'tools/web_graph_motion.py'
       - 'tools/web_graph_scan.py'
+      - 'tools/web_graph_readiness.py'
       - 'tools/cdp_graph_expanded_fixture.py'
       - 'tools/cdp_graph_fragment_fixture.py'
       - 'tools/web_graph_discovery.py'
       - 'tools/cdp_graph_motion_fixture.py'
       - 'tools/tests/test_web_graph_discovery.py'
+      - 'tools/tests/test_web_graph_benchmark.py'
       - 'tools/web_inspect.py'
       - 'tools/cdp_graph_quality_fixture.py'
       - 'tools/web_graph_interaction.py'
@@ -61,6 +63,8 @@ jobs:
       matrix:
         site: [gakuen, bluearchive, wutheringwaves, zenless]
         device: [pc, mobile]
+        include:
+          - {site: zenless, device: mobile, repeat: true}
     steps:
       - uses: actions/checkout@v6.0.3
         with:
@@ -82,6 +86,33 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: graph-real-${{ matrix.site }}-${{ matrix.device }}
+          name: graph-real-${{ matrix.site }}-${{ matrix.device }}${{ matrix.repeat && '-repeat' || '' }}
           path: .cache/graph/
+          retention-days: 14
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [fullpage-demo, three-animation, swiper-demos]
+        device: [pc, mobile]
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: |
+          /usr/bin/time -v -o resource-usage.txt python tools/cdp_graph_real.py --site ${{ matrix.site }} --device ${{ matrix.device }} --max-seconds 180 --output .cache/graph
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: graph-benchmark-${{ matrix.site }}-${{ matrix.device }}
+          path: |
+            .cache/graph/
+            resource-usage.txt
           retention-days: 14
