@@ -43,6 +43,14 @@ BENCHMARKS={
 BENCHMARK_NAVIGATION={
  "vue-router-docs":{"/guide/advanced/composition-api","/guide/advanced/navigation-failures"},
 }
+BENCHMARK_DESTINATION_ALIASES={
+    "vue-router-docs":{
+        "https://router.vuejs.org/guide/advanced/composition-api.html":
+            "https://router.vuejs.org/guide/advanced/composition-api",
+        "https://router.vuejs.org/guide/advanced/navigation-failures.html":
+            "https://router.vuejs.org/guide/advanced/navigation-failures",
+    },
+}
 
 class GraphNoticeSession(NoticeSession):
     """Reuse the existing scoped cookie controls in a disposable context.
@@ -143,11 +151,13 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
         anchor_only=False,wide_mobile=False):
     strict=site in BENCHMARKS
     assets={}
+    aliases=BENCHMARK_DESTINATION_ALIASES.get(site,{})
     if strict:
         url,assets=BENCHMARKS[site]
         entry=urlsplit(url)
         hosts={entry.hostname}
-        paths={entry.path.rstrip("/")}|BENCHMARK_NAVIGATION.get(site,set())
+        paths=({entry.path.rstrip("/")}|BENCHMARK_NAVIGATION.get(site,set())|
+              {urlsplit(alias).path for alias in aliases})
         expanded_scan=True
     else:
         url,hosts,paths=SITES[site]
@@ -155,6 +165,7 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
     if site=="wutheringwaves" and device=="mobile":url="https://wutheringwaves.kurogames.com/m/jp/main"
     policy={"fixture":False,"hosts":hosts,"paths":paths,
             "semantic_replay":variant!="baseline","interaction_gate":variant!="baseline",
+            "destination_aliases":aliases,
             "volatile_href_ids":(),
             "probe_fixed_viewport":expanded_scan,
             "gakuen_rotating_footer":site=="gakuen" and variant!="baseline"}

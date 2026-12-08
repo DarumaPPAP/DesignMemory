@@ -9,9 +9,18 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from web_graph_scroll_transition import navigation_kind
 from web_graph_visual import compare
 from web_graph_readiness import ExplorationReadinessTimeout, wait_exploration_ready
+from web_state_graph import destination_matches
 
 
 class ScrollEvidenceTests(unittest.TestCase):
+    def test_exact_scope_for_observed_destination_aliases(self):
+        url="https://fixture.invalid/guide"
+        policy={"destination_aliases":{url+".html":url}}
+        self.assertTrue(destination_matches(url+".html",url,policy))
+        self.assertFalse(destination_matches(url+".html?x=1",url,policy))
+        self.assertFalse(destination_matches(url+".html#unknown",url,policy))
+        self.assertFalse(destination_matches(url+"-other.html",url,policy))
+
     def test_navigation_scope_and_event_type(self):
         url="https://fixture.invalid/"
         frame="main"

@@ -55,6 +55,9 @@ trigger.onclick=()=>{portal.hidden=!portal.hidden;trigger.setAttribute('aria-exp
 next.onclick=()=>{for(const slide of slides.children){slide.hidden=!slide.hidden;slide.setAttribute('aria-current',!slide.hidden)}};
 help.onpointerenter=()=>{hint.hidden=false};help.onpointerleave=()=>{hint.hidden=true};
 </script>"""
+ALIAS=BODY+"""
+<a id="link" href="/article">Article</a>
+<script>link.onclick=e=>{e.preventDefault(); history.pushState({},'','/article.html')};</script>"""
 SCROLL=BODY+"""
 <style>html,body{margin:0;height:100%;overflow:hidden;touch-action:none}canvas{width:100vw;height:85vh}</style>
 <canvas id="surface" width="320" height="240"></canvas>
@@ -126,6 +129,8 @@ def run(device):
                             expanded_scan=True,probe_fixed_viewport=True)
             webgl=exercise(browser,playwright,device,WEBGL,scroll_navigation=True,visual_motion=True,
                            expanded_scan=True,probe_fixed_viewport=True)
+            alias=exercise(browser,playwright,device,ALIAS,safe_ui=False,paths={"","/article","/article.html"},
+                           destination_aliases={URL+"article.html":URL+"article"})
         finally:
             browser.close()
     paths=[(n,[step["action"]["ui"]["kind"] for step in n["path"]]) for n in main["nodes"]]
@@ -166,9 +171,12 @@ def run(device):
                                     and e["replay_steps"] for e in portal["edges"]),
         "tooltip_device_input":any(e["to"] and e["action"]["ui"]["kind"]=="tooltip"
                                    and e["interaction"]["effect_verified"] for e in portal["edges"])==(device=="pc"),
+        "verified_named_url_alias":any(n["url"]==URL+"article.html" for n in alias["nodes"]) and
+          any(e["to"] and e["action"]["destination"]==URL+"article" for e in alias["edges"]),
     }
     return {"status":"PASS" if all(checks.values()) else "FAIL",
-            "device":device,"checks":checks,"main":main,"frame":frame,"scroll":scroll,"webgl":webgl,"portal":portal}
+            "device":device,"checks":checks,"main":main,"frame":frame,"scroll":scroll,"webgl":webgl,
+            "portal":portal,"alias":alias}
 
 
 if __name__=="__main__":

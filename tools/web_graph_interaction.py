@@ -83,7 +83,7 @@ class InteractionFailure(ValueError):
 
 
 def run_interaction(page,action,device,policy):
-    from web_state_graph import digest,safe_url
+    from web_state_graph import destination_matches,digest,safe_url
     report={"stage":"locator_resolution","input_sent":False}
     loc=None
     def validate():
@@ -117,7 +117,7 @@ def run_interaction(page,action,device,policy):
         if not policy["fixture"]:
             # The link may trigger delayed navigation; don't evaluate the old document
             # as if it were the destination. Same input is never retried.
-            page.wait_for_url(lambda actual:actual.rstrip("/")==action["destination"].rstrip("/"),
+            page.wait_for_url(lambda actual:destination_matches(actual,action["destination"],policy),
                               wait_until="domcontentloaded",timeout=15000)
             if not safe_url(page.url,policy["hosts"],policy["paths"]):
                 raise ValueError("out of allowed navigation scope")

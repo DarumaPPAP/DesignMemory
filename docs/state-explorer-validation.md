@@ -156,3 +156,9 @@ Graph先行によりVue RouterのPCでも2件の実入力まで進んだ。Mobil
 同じCIのthree.js Animation PCでは、ブラウザ内のReadiness関数は各0.5〜1.3ms、ホスト側の往復は約3.45〜6.33秒だった。DOM検査そのものより、ブラウザと外側の間の待機に時間を使っている。待機の内部内訳までは未確定。同じ三標本をブラウザ内で500ms以上空けて一度に返す比較を追加した。ホスト側で従来の期限を過ぎた結果、短い標本間隔、標本不足は不合格にする。
 
 旧鳴潮ArtifactではPCの3回目、Mobileの2回目の入力後に許可範囲内のURL変化を観測した。最終的に許可済み遷移を観測した固定Viewportスキャンだけを複数入力候補へ変換し、途中の可視構造と末尾URLを独立Contextで照合する。1回の入力で進まないライブ試行に対し、推測で入力を追加しない。合成Fixtureでは、2回入力でのHistory遷移、その後のUI操作、Canvas 2DとWebGLの画素差を各端末で確認した。拡張した独立FixtureはPC／Mobile各19/19。
+
+### Vue RouterのURL照合修正
+
+[追加診断CI](https://github.com/DarumaPPAP/DesignMemory/actions/runs/48142070845) のMobileでは、2件とも入力後のURL Hashが、許可済みの2記事に対応する実際の `.html` 付きURLと一致した。両URLが公開記事として200を返すことを確認した。既知の2つの完全一致だけを目的URLの照合に使用し、別の記事、外部Origin、query、未許可Fragmentには適用しない。Graphと証跡ではブラウザが観測したURLをそのまま保持する。PCの同じ試行は1件が入力の安定性、1件が元ページを開く段階で止まり、別の失敗として記録した。[Composition API](https://router.vuejs.org/guide/advanced/composition-api.html) / [Navigation Failures](https://router.vuejs.org/guide/advanced/navigation-failures.html)
+
+同CIでthree.js Animation PCはブラウザ内の3標本が適格でも、受信に12.759秒かかったため8秒のGateで停止した。Geometry Shapesの画素観測、合成WebGLの検証とは区別する。APG Tabsは両端末の観測済み試行で4/4、USWDS Accordionは標準PC／Mobileで5/5を確認。いずれも各例題に対して一度以上、他のState経路を新規Contextから再現して実操作を確認した。APG Disclosure CardではMobileの両Viewport条件が引き続き不適格。ゼンゼロMobileでは独立2試行とも各85候補、PCのHover未確認は前回13件に対し11件だった。サイト変動と差分の因果は未確定。

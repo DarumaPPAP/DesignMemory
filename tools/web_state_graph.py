@@ -211,6 +211,12 @@ def navigation_race(exc):
             or "cannot find context with specified id" in message)
 
 
+def destination_matches(actual,expected,policy):
+    """Recognize only explicitly reviewed exact destination aliases."""
+    aliases=policy.get("destination_aliases",{})
+    return aliases.get(actual,actual).rstrip("/")==aliases.get(expected,expected).rstrip("/")
+
+
 def ready_state(page, inspector, ready, policy, destination=None):
     """Wait for the actual target, then observe; retry reads, never replay input."""
     deadline=time.monotonic()+15
@@ -219,14 +225,14 @@ def ready_state(page, inspector, ready, policy, destination=None):
         try:
             if destination is not None:
                 remaining=max(1,int((deadline-time.monotonic())*1000))
-                page.wait_for_url(lambda actual: actual.rstrip("/")==destination.rstrip("/"),
+                page.wait_for_url(lambda actual: destination_matches(actual,destination,policy),
                                   wait_until="domcontentloaded",timeout=remaining)
                 page.wait_for_load_state("domcontentloaded",timeout=remaining)
                 if not safe_url(page.url,policy["hosts"],policy["paths"]):
                     raise ValueError("destination outside allowed scope")
             ready(page)
             current=stable(inspector,policy)
-            if destination is not None and page.url.rstrip("/")!=destination.rstrip("/"):
+            if destination is not None and not destination_matches(page.url,destination,policy):
                 raise ValueError("expected destination not reached")
             current["readiness_retries"]=retries
             return current
@@ -264,7 +270,7 @@ def candidates(inspector, state, policy):
             if row["tag"]!="a" or not safe_url(href,policy["hosts"],policy["paths"]):
                 filtered+=1
                 continue
-            if href.rstrip("/")==inspector.page.url.rstrip("/"):
+            if destination_matches(inspector.page.url,href,policy):
                 continue
             # Same public destination may have repeated navigation widgets. Explicitly count
             # this as an omission of alternative interaction paths, not equivalence of design.
@@ -545,7 +551,7 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
                 edge["destination_evidence_key"]=after["evidence_key"]
                 edge["destination_normalizations"]=after["normalizations"]
                 if (not policy["fixture"] and action.get("destination") is not None
-                        and page.url.rstrip("/")!=action["destination"].rstrip("/")):
+                        and not destination_matches(page.url,action["destination"],policy)):
                     raise ValueError("expected destination not reached")
                 edge["animation_events"]=sum(e["event"]=="Animation.animationStarted" for e in inspector.events[event_start:])
                 edge["protocol_errors"]=[dict(e) for e in inspector.errors]
