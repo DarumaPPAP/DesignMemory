@@ -48,6 +48,26 @@ class NormalizeTests(unittest.TestCase):
         self.assertEqual(obj.dropped_events, 0)
         self.assertEqual(obj.event_counts["Network.requestWillBeSent"], 1500)
 
+    def test_report_is_frozen_before_later_callbacks(self):
+        obj = Inspector.__new__(Inspector)
+        obj.start = 0
+        obj.events = []
+        obj.event_counts = Counter()
+        obj.dropped_events = 0
+        obj.capabilities = {"Page.enable": True}
+        obj.errors = []
+        obj.event("Page.frameNavigated", {"main_frame": True})
+        report = obj.report()
+        obj.event("Network.loadingFinished", {})
+        obj.capabilities["Page.enable"] = False
+        obj.errors.append({"method":"Page.enable","error":"Error"})
+        self.assertEqual(report["event_count"], 1)
+        self.assertEqual(len(report["events"]), 1)
+        self.assertEqual(report["event_counts"], {"Page.frameNavigated":1})
+        self.assertTrue(report["capabilities"]["Page.enable"])
+        self.assertEqual(report["errors"], [])
+        self.assertEqual(obj.report()["event_count"], 2)
+
     def test_hidden_zero_size_not_counted(self):
         raw = {"strings": ["DIV"], "documents": [{"nodes": {"nodeType": [1], "nodeName": [0],
                 "backendNodeId": [9], "attributes": [[]]}, "layout": {"nodeIndex": [0],

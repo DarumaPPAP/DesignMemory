@@ -179,5 +179,9 @@ if __name__=="__main__":
                            "source_semantic_equal":e.get("source_semantic_equal"),
                            "source_evidence_equal":e.get("source_evidence_equal"),
                            "source_normalizations":e.get("source_normalizations"),
-                           "interaction":e.get("interaction")} for e in g["edges"]]},ensure_ascii=False))
+                           "interaction":e.get("interaction"),
+                           "evidence_status":e.get("evidence_status"),
+                           "event_count":e.get("evidence",{}).get("event_count"),
+                           "state_difference":e.get("state_difference"),
+                           "readiness_retries":e.get("readiness_retries")} for e in g["edges"]]},ensure_ascii=False))
     # A blocked real site is a recorded limitation, not a passing capability test.

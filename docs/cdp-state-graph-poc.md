@@ -46,3 +46,11 @@ PoC側に限り、既存 choose_button のcookieスコープ・一意性・可�
 
 ## 取得能力優先モード（ユーザー指示）
 現行PoCから固定件数制限を撤廃。CDP受信イベント400件、DOM行300/6000、64候補要素・32操作、20 CSS/200000文字、24 Graph候補、3/2深度・16/5状態・36/5 edge、href候補16、Media要求8、診断差分12行・4遷移先・各2候補、Hit Stack・祖先・Mediaの件数切捨てを削除。Graphは探索frontierが尽きるまで、任意の実験用deadlineは指定された時だけ適用。旧Media遮断方式は明示比較モードだけに残す。新規既定は通常Media読み込み。Graphには初期および全edgeの購読済み正規化イベント、開始index、error/countを保存。購読していないCDP domainや正規化前の全ペイロードを保存するものではない。個人情報/秘密除去、許可範囲、公開HTTPS GET/HEAD、WebSocket制限、正常UI、曖昧Locator拒否、通信/操作タイムアウト、完全性Gateは維持。CI実サイトだけは明示180秒の試験期限を設け、未探索を報告（edge開始時チェックで強制停止ではない）。旧結果の各上限は当時の履歴。正式Capture/Record/Analysis Skillの既存保存契約は変更しない。定量的な最適化は後から実測で判断。Fixture最深状態の残り4 edgeも検証する。未実装の汎用CSS parser、closed shadow/OOPIF/複数frame、Motion統合は別課題。
+
+
+## 品質改善 P0/P1 — reportの固定、失敗経路保存、遷移待機
+基点 `4531f8a30fbdd5a2b21be67835cfff92153100743c5b2c2e3bed7239c3dcbf0d`（前回計測: 学マスPC 8/17、Mobile 11/15、保存上限drop 0、11 state mismatch、2 execution context destroyed、失敗3経路で証跡なし、Mobile 1 reportで件数差1）。
+- Inspector.report は取得時点のイベント/エラー/Capabilityをコピーし、同じイベント列から集計を算出。Context終了以後のcallbackは当該観測区間外と明示。購読イベント数の上限は設けない。初期・各edge・open_path内部失敗からも終了直前のreportを保存。Inspector生成前の失敗はnot_started。replay step、失敗stage、cleanup errorも保存。
+- real navigation は通常入力1回の後、期待URLとDOMContentLoadedを明示的に待つ。ready/state observation中のnavigation context消失のみ、期限内で読み取りを再試行する。Click再送、force、goto代用なし。安定観測は連続2回一致を維持し、最大8秒の通常ready待機内で観測する。全取得能力の上限ではなく操作/安定待機のtimeout。実サイトCIの明示180秒期限は既存のまま。
+- State mismatch時は期待/実測の選択属性行の差分全件（hash、tag、href分類、footer_linkの既知IDのみ）、正規化記録、途中stateを保存。新規contextでrootが違う場合に中間操作を実行しない。Semantic判定基準を緩めない。State再現率そのものの改善はこの診断結果次第であり、未確認のfooter例外は追加しない。
+- 独立合成fixtureで700ms遅延navigation、途中replay失敗、root readiness失敗を注入し、成功・失敗のイベント整合性と失敗edge非確定を検証。単体でreport後callback・属性差分を検証。既存PC/Mobile fixture・実サイトを再実行。Motion統合・未知実サイトは後続P2。正式Skill、Library、main変更なし。

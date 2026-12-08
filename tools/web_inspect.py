@@ -140,10 +140,16 @@ class Inspector:
                 "matched_selectors": selectors, "listener_types": listeners}
 
     def report(self):
-        return {"capabilities": self.capabilities, "errors": self.errors,
-                "event_counts": dict(self.event_counts), "events": self.events,
+        # Freeze at report time, before context.close() can dispatch more callbacks.
+        # Counts describe exactly this event sequence, not a live mutable list.
+        events = [dict(event) for event in self.events]
+        counts = dict(Counter(event["event"] for event in events))
+        return {"capabilities": dict(self.capabilities), "errors": [dict(e) for e in self.errors],
+                "event_counts": counts, "events": events,
+                "event_count": len(events),
                 "dropped_events": self.dropped_events,
-                "time_basis": "host monotonic event receipt, not video PTS or presentation time"}
+                "time_basis": "host monotonic event receipt, not video PTS or presentation time",
+                "capture_boundary": "report snapshot; excludes later callbacks"}
 
 
 def main():

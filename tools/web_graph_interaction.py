@@ -113,10 +113,16 @@ def run_interaction(page,action,device,policy):
         if device=="mobile":loc.tap(timeout=3500)
         else:loc.click(timeout=3500)
         report["input_sent"]=True
-        page.wait_for_timeout(350)
         report["stage"]="transition"
-        if not policy["fixture"] and not safe_url(page.url,policy["hosts"],policy["paths"]):
-            raise ValueError("out of allowed navigation scope")
+        if not policy["fixture"]:
+            # The link may trigger delayed navigation; don't evaluate the old document
+            # as if it were the destination. Same input is never retried.
+            page.wait_for_url(lambda actual:actual.rstrip("/")==action["destination"].rstrip("/"),
+                              wait_until="domcontentloaded",timeout=15000)
+            if not safe_url(page.url,policy["hosts"],policy["paths"]):
+                raise ValueError("out of allowed navigation scope")
+        else:
+            page.wait_for_timeout(350)
         return report
     except Exception as exc:
         report["failure"]=failure_kind(exc)

@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'tools/web_state_graph.py'
+      - 'tools/web_inspect.py'
+      - 'tools/cdp_graph_quality_fixture.py'
       - 'tools/web_graph_interaction.py'
       - 'tools/cdp_interaction_fixture.py'
       - 'tools/cdp_graph_fixture.py'
@@ -32,6 +34,7 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: python tools/cdp_graph_fixture.py --device ${{ matrix.device }} --output .cache/graph/state
       - run: python tools/cdp_interaction_fixture.py --device ${{ matrix.device }} --output .cache/graph/interaction
+      - run: python tools/cdp_graph_quality_fixture.py --device ${{ matrix.device }} --output .cache/graph/quality
       - run: python -m unittest discover -s tools/tests -p test_web_state_graph.py -v
       - uses: actions/upload-artifact@v4
         if: always()

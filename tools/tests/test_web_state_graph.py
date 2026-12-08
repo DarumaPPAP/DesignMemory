@@ -2,7 +2,7 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from web_state_graph import digest,safe_url,semantic_signature
+from web_state_graph import digest,safe_url,semantic_signature,state_difference
 
 
 class GraphTests(unittest.TestCase):
@@ -73,3 +73,16 @@ class GraphTests(unittest.TestCase):
                             sig([b],{**policy,"paths":{"","/idol","/idol/ume"}}))
         self.assertNotEqual(sig([a],{**policy,"gakuen_rotating_footer":False}),
                             sig([b],{**policy,"gakuen_rotating_footer":False}))
+
+
+    def test_state_diff_does_not_expose_arbitrary_href(self):
+        def s(href):
+            return {"key":digest(href),"evidence_key":digest(href),"layout_count":1,
+                    "normalizations":[],"rows":[{"tag":"a","id":"footer_link","role":"","href":href,
+                    "aria":["","","","",""],"disabled":False,"pointer":"auto","type":""}]}
+        a,b=s("/idol/ume/"),s("#")
+        d=state_difference(a,b,"https://example.com/",{"hosts":{"example.com"},"paths":{""}})
+        self.assertEqual(d["added"][0]["href_kind"],"fragment")
+        self.assertEqual(d["removed"][0]["href_kind"],"same_origin_outside")
+        self.assertNotIn("href",d["added"][0])
+        self.assertFalse(d["same_raw_multiset"])

@@ -115,15 +115,100 @@ def state_identity(state,url,policy):
     return state
 
 
-def stable(inspector,policy=None):
+class StateUnstable(ValueError):
+    def __init__(self, samples):
+        super().__init__("unstable or truncated state")
+        self.samples=samples
+
+
+def stable(inspector,policy=None,*,timeout=8):
+    """Require two consecutive matching observations; allow normal settling."""
     policy=policy or {}
-    first=state_identity(snapshot(inspector),inspector.page.url,policy)
-    inspector.page.wait_for_timeout(180)
-    second=state_identity(snapshot(inspector),inspector.page.url,policy)
-    second["previous_evidence_key"]=first["evidence_key"]
-    if first["key"]!=second["key"] or first["truncated"] or second["truncated"]:
-        raise ValueError("unstable or truncated state")
-    return second
+    deadline=time.monotonic()+timeout
+    samples=[]
+    previous=None
+    while True:
+        url=inspector.page.url
+        current=state_identity(snapshot(inspector),url,policy)
+        same_url=inspector.page.url==url
+        samples.append({"key":current["key"],"evidence_key":current["evidence_key"],
+                        "layout_count":current["layout_count"],"same_url":same_url,
+                        "truncated":current["truncated"]})
+        if (previous is not None and same_url and not current["truncated"]
+                and previous["key"]==current["key"]):
+            current["previous_evidence_key"]=previous["evidence_key"]
+            current["stability_samples"]=samples
+            return current
+        previous=current if same_url and not current["truncated"] else None
+        if time.monotonic()>=deadline:
+            raise StateUnstable(samples)
+        inspector.page.wait_for_timeout(180)
+
+
+def state_difference(expected, actual, url, policy):
+    """Full multiset difference of the selected identity fields, plus order signal.
+
+    Hash attributes rather than persist raw arbitrary href or text. The strict
+    replay decision is NOT changed by this diagnostic.
+    """
+    def fields(row):
+        return [row["tag"],row["id"],row["role"],row["href"],row["aria"],
+                row["disabled"],row.get("pointer"),row.get("type")]
+    def token(row):
+        return json.dumps(fields(row),ensure_ascii=False,separators=(",",":"))
+    def describe(value,count):
+        tag,ident,role,href,aria,disabled,pointer,kind=json.loads(value)
+        try:
+            p=urlsplit(urljoin(url,href))
+            href_kind=("empty" if not href else "fragment" if href.startswith("#")
+                       else "allowed" if safe_url(p.geturl(),policy.get("hosts",()),policy.get("paths",()))
+                       else "same_origin_outside" if p.netloc==urlsplit(url).netloc else "other")
+        except ValueError:
+            href_kind="invalid"
+        return {"tag":tag,"id_hash":digest(ident),"id":ident if ident=="footer_link" else None,
+                "role_hash":digest(role),"href_hash":digest(href),"href_kind":href_kind,
+                "aria_hash":digest(aria),"disabled":disabled,"pointer":pointer,
+                "type_hash":digest(kind),"row_hash":digest(value),"count":count}
+    a,b=[Counter(token(row) for row in state["rows"]) for state in (expected,actual)]
+    return {"expected_key":expected["key"],"actual_key":actual["key"],
+            "expected_evidence_key":expected["evidence_key"],"actual_evidence_key":actual["evidence_key"],
+            "expected_layout_count":expected["layout_count"],"actual_layout_count":actual["layout_count"],
+            "same_raw_multiset":a==b,"added":[describe(k,v) for k,v in (b-a).items()],
+            "removed":[describe(k,v) for k,v in (a-b).items()],
+            "expected_normalizations":expected["normalizations"],"actual_normalizations":actual["normalizations"]}
+
+
+def navigation_race(exc):
+    message=str(exc).lower()
+    return ("execution context was destroyed" in message
+            or "cannot find context with specified id" in message)
+
+
+def ready_state(page, inspector, ready, policy, destination=None):
+    """Wait for the actual target, then observe; retry reads, never replay input."""
+    deadline=time.monotonic()+15
+    retries=[]
+    while True:
+        try:
+            if destination is not None:
+                remaining=max(1,int((deadline-time.monotonic())*1000))
+                page.wait_for_url(lambda actual: actual.rstrip("/")==destination.rstrip("/"),
+                                  wait_until="domcontentloaded",timeout=remaining)
+                page.wait_for_load_state("domcontentloaded",timeout=remaining)
+                if not safe_url(page.url,policy["hosts"],policy["paths"]):
+                    raise ValueError("destination outside allowed scope")
+            ready(page)
+            current=stable(inspector,policy)
+            if destination is not None and page.url.rstrip("/")!=destination.rstrip("/"):
+                raise ValueError("expected destination not reached")
+            current["readiness_retries"]=retries
+            return current
+        except Exception as exc:
+            if destination is None or not navigation_race(exc) or time.monotonic()>=deadline:
+                raise
+            retries.append({"kind":"navigation_context_replaced"})
+            # No forced interaction. Wait for the new document and repeat observation.
+            page.wait_for_timeout(100)
 
 
 def safe_url(url, hosts, paths):
@@ -214,29 +299,66 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
                             "URL plus ordered visible semantic/id/region attributes; no pixels or arbitrary JS state",
            "frame_scope":"main document only","initial_error":None}
     keys={}
+    states={}
     queue=deque()
 
-    def open_path(path):
-        context=browser.new_context(**context_options(playwright,device),accept_downloads=False)
+    def preserve(attempt,inspector,context):
+        # Capture on every exit path, including a failure inside open_path.
+        if inspector is not None:
+            attempt["evidence"]=inspector.report()
+            attempt["evidence_status"]="captured"
+        else:
+            attempt["evidence_status"]="not_started"
+        if context is not None:
+            try:
+                context.close()
+            except Exception as exc:
+                attempt["cleanup_error"]=type(exc).__name__
+
+    def open_path(path,attempt):
+        context=None
+        inspector=None
+        attempt["stage"]="context_creation"
+        attempt["replay_steps"]=[]
         try:
+            context=browser.new_context(**context_options(playwright,device),accept_downloads=False)
             configure(context)
             page=context.new_page()
             page.set_default_timeout(3500)
+            attempt["stage"]="inspector_attach"
             inspector,_=attach(context,page)
+            attempt["stage"]="root_navigation"
             response=page.goto(url,wait_until="domcontentloaded",timeout=15000)
             if response is None or not response.ok:
                 raise ValueError("root navigation unsuccessful")
-            ready(page)
-            current=stable(inspector,policy)
+            attempt["stage"]="root_readiness"
+            current=ready_state(page,inspector,ready,policy)
+            attempt["root_observation"]={"key":current["key"],"evidence_key":current["evidence_key"],
+                                         "samples":current["stability_samples"]}
+            if path and graph["root"] is not None:
+                root=graph["nodes"][0]
+                if current["key"]!=root["key"]:
+                    attempt["stage"]="root_replay_verification"
+                    attempt["state_difference"]=state_difference(states[root["key"]],current,page.url,policy)
+                    raise ValueError("root replay state mismatch")
             for action,expected in path:
-                apply(page,action,device,policy)
-                ready(page)
-                current=stable(inspector,policy)
+                step={"action":action,"expected_key":expected}
+                attempt["replay_steps"].append(step)
+                attempt["stage"]="replay_interaction"
+                step["interaction"]=apply(page,action,device,policy)
+                attempt["stage"]="replay_transition"
+                current=ready_state(page,inspector,ready,policy,action.get("destination"))
+                step.update({"actual_key":current["key"],"evidence_key":current["evidence_key"],
+                             "readiness_retries":current["readiness_retries"],
+                             "stability_samples":current["stability_samples"]})
                 if current["key"]!=expected:
+                    attempt["state_difference"]=state_difference(states[expected],current,page.url,policy)
                     raise ValueError("replay state mismatch")
             return context,page,inspector,current
-        except Exception:
-            context.close()
+        except Exception as exc:
+            if hasattr(exc,"samples"):
+                attempt["stability_samples"]=exc.samples
+            preserve(attempt,inspector,context)
             raise
 
     def add_node(page,inspector,current,path):
@@ -250,22 +372,31 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
               "path":[{"action":a,"expected_key":k} for a,k in path],
               "candidate_ids":[a["id"] for a in actions] if policy["fixture"] else None}
         keys[current["key"]]=node_id
+        states[current["key"]]=current
         graph["nodes"].append(node)
         queue.append((node,path,actions))
         return node_id
 
+    initial={}
+    graph["initial_attempt"]=initial
     try:
-        context,page,inspector,current=open_path([])
+        context,page,inspector,current=open_path([],initial)
         try:
+            initial["stage"]="candidate_discovery"
             graph["root"]=add_node(page,inspector,current,[])
-            graph["initial_events"]=dict(inspector.event_counts)
-            graph["initial_evidence"]=inspector.report()
+            initial["stage"]="complete"
         finally:
-            context.close()
+            preserve(initial,inspector,context)
     except Exception as exc:
-        graph["initial_error"]=type(exc).__name__+": "+str(exc)[:180]
+        graph["initial_error"]=type(exc).__name__+": "+str(exc).split("\n",1)[0][:180]
         graph["elapsed_seconds"]=round(time.monotonic()-started,3)
+        graph["frontier_exhausted"]=False
+        if "evidence" in initial:
+            graph["initial_evidence"]=initial.pop("evidence")
+            graph["initial_events"]=graph["initial_evidence"]["event_counts"]
         return graph
+    graph["initial_evidence"]=initial.pop("evidence")
+    graph["initial_events"]=graph["initial_evidence"]["event_counts"]
 
     while queue:
         node,path,actions=queue.popleft()
@@ -277,26 +408,28 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
             edge={"from":node["id"],"action":action,"to":None,"status":"unverified"}
             context=None
             try:
-                context,page,inspector,before=open_path(path)
+                context,page,inspector,before=open_path(path,edge)
                 edge["stage"]="state_verification"
                 edge["source_evidence_equal"]=before["evidence_key"]==node["evidence_key"]
                 edge["source_semantic_equal"]=before["key"]==node["key"]
                 edge["source_normalizations"]=before["normalizations"]
                 if before["key"]!=node["key"]:
+                    edge["state_difference"]=state_difference(states[node["key"]],before,page.url,policy)
                     raise ValueError("source replay mismatch")
                 event_start=len(inspector.events)
                 edge["event_start_index"]=event_start
                 edge["stage"]="interaction"
                 edge["interaction"]=apply(page,action,device,policy)
                 edge["stage"]="transition_verification"
-                ready(page)
-                after=stable(inspector,policy)
+                after=ready_state(page,inspector,ready,policy,action.get("destination"))
+                edge["readiness_retries"]=after["readiness_retries"]
+                edge["stability_samples"]=after["stability_samples"]
                 edge["destination_evidence_key"]=after["evidence_key"]
                 edge["destination_normalizations"]=after["normalizations"]
                 if not policy["fixture"] and policy.get("interaction_gate") and page.url.rstrip("/")!=action["destination"].rstrip("/"):
                     raise ValueError("expected destination not reached")
                 edge["animation_events"]=sum(e["event"]=="Animation.animationStarted" for e in inspector.events[event_start:])
-                edge["protocol_errors"]=inspector.errors
+                edge["protocol_errors"]=[dict(e) for e in inspector.errors]
                 edge["dropped_events"]=inspector.dropped_events
                 if inspector.errors or inspector.dropped_events:
                     raise ValueError("incomplete CDP evidence")
@@ -307,14 +440,17 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
                     edge["to"]=add_node(page,inspector,after,path+[(action,after["key"])])
                     edge["status"]="new_state"
             except Exception as exc:
+                if hasattr(exc,"samples"):
+                    edge["stability_samples"]=exc.samples
                 if hasattr(exc,"report"):
                     edge["interaction"]=exc.report
-                    edge["stage"]=exc.report["stage"]
+                    edge["interaction_failure_stage"]=exc.report["stage"]
+                    if edge.get("stage")=="interaction":
+                        edge["stage"]=exc.report["stage"]
                 edge["reason"]=type(exc).__name__+": "+str(exc).split("\n",1)[0][:180]
             finally:
                 if context is not None:
-                    edge["evidence"]=inspector.report()
-                    context.close()
+                    preserve(edge,inspector,context)
             graph["edges"].append(edge)
     graph["frontier_exhausted"]=not graph["unexpanded"]
     graph["elapsed_seconds"]=round(time.monotonic()-started,3)
