@@ -6,8 +6,8 @@ explicitly permitted actions. Each edge is tested from a freshly replayed path.
 import hashlib
 import json
 import time
-from collections import deque
-from urllib.parse import urlsplit
+from collections import Counter, deque
+from urllib.parse import urlsplit, urljoin, urlunsplit
 
 from web_explore import attach, generated_locator, locator
 from capture_quality import context_options
@@ -69,10 +69,47 @@ def snapshot(inspector):
             "truncated":total>MAX_LAYOUT,"document_count":len(raw["documents"])}
 
 
-def stable(inspector):
-    first=snapshot(inspector)
+def semantic_signature(state, url, policy):
+    """Scoped replay identity; never general design equivalence."""
+    ids=Counter(row["id"] for row in state["rows"] if row["id"])
+    normalized=[]
+    rows=[]
+    for row in state["rows"]:
+        href=row["href"]
+        if (row["tag"]=="a" and row["id"] in policy.get("volatile_href_ids",())
+                and ids[row["id"]]==1 and href):
+            try:
+                p=urlsplit(urljoin(url,href))
+                # A specifically authorized, out-of-scope external HTTPS anchor only.
+                # Keep scheme, host, port and path; no blanket external URL exclusion.
+                if (p.scheme=="https" and p.hostname not in policy.get("hosts",())
+                        and p.hostname and p.username is None and p.password is None
+                        and p.port in (None,443) and (p.query or p.fragment)):
+                    canonical=urlunsplit((p.scheme,p.netloc,p.path,"",""))
+                    normalized.append({"id":row["id"],"href_hash":digest(href),
+                                       "canonical_hash":digest(canonical)})
+                    href=canonical
+            except ValueError:
+                pass
+        rows.append([row["tag"],row["id"],row["role"],href,row["aria"],row["disabled"],
+                     row.get("pointer"),row.get("type")])
+    return digest([url,rows]),normalized
+
+
+def state_identity(state,url,policy):
+    state["evidence_key"]=state["key"]
+    state["normalizations"]=[]
+    if policy.get("semantic_replay"):
+        state["key"],state["normalizations"]=semantic_signature(state,url,policy)
+    return state
+
+
+def stable(inspector,policy=None):
+    policy=policy or {}
+    first=state_identity(snapshot(inspector),inspector.page.url,policy)
     inspector.page.wait_for_timeout(180)
-    second=snapshot(inspector)
+    second=state_identity(snapshot(inspector),inspector.page.url,policy)
+    second["previous_evidence_key"]=first["evidence_key"]
     if first["key"]!=second["key"] or first["truncated"] or second["truncated"]:
         raise ValueError("unstable or truncated state")
     return second
@@ -106,7 +143,7 @@ def candidates(inspector, state, policy):
             # Same public destination may have repeated navigation widgets. Explicitly count
             # this as an omission of alternative interaction paths, not equivalence of design.
             dest=href.rstrip("/")
-            if dest in seen:
+            if dest in seen and not policy.get("interaction_gate"):
                 duplicate+=1
                 continue
             seen.add(dest)
@@ -116,18 +153,36 @@ def candidates(inspector, state, policy):
         if not replay:
             omitted+=1
             continue
-        result.append({"target":"@path:"+replay["url"]+":"+replay["selector"],
-                       "tag":row["tag"],"replay":replay,"action":"activate",
-                       "id":row["id"] if policy["fixture"] else "",
-                       "destination":href})
+        candidate={"target":"@path:"+replay["url"]+":"+replay["selector"],
+                   "tag":row["tag"],"replay":replay,"action":"activate",
+                   "id":row["id"] if policy["fixture"] else "","destination":href}
+        if not policy["fixture"] and policy.get("interaction_gate"):
+            from web_graph_interaction import anchor_identity
+            try:
+                candidate["identity"]=anchor_identity(locator(inspector.page,candidate))
+            except Exception:
+                omitted+=1
+                continue
+        result.append(candidate)
         if len(result)>=MAX_CANDIDATES:
             omitted+=sum(1 for x in state["rows"] if x["semantic"])
             break
+    if policy.get("interaction_gate") and not policy["fixture"]:
+        # One path per destination first; alternatives retain distinct edge identity.
+        first,extra,covered=[],[],set()
+        for item in result:
+            key=item["destination"].rstrip("/")
+            (extra if key in covered else first).append(item)
+            covered.add(key)
+        result=first+extra
     return result,{"locator_or_budget_omissions_upper_bound":omitted,
                    "policy_filtered":filtered,"duplicate_destination_paths":duplicate}
 
 
 def apply(page, action, device, policy):
+    if policy.get("interaction_gate"):
+        from web_graph_interaction import run_interaction
+        return run_interaction(page,action,device,policy)
     loc=locator(page,action)
     if not policy["fixture"]:
         from urllib.parse import urljoin
@@ -148,7 +203,8 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
     started=time.monotonic()
     graph={"device":device,"root":None,"nodes":[],"edges":[],"unexpanded":[],
            "coverage":"bounded","limits":{"depth":max_depth,"states":max_states,"edges":max_edges,"seconds":max_seconds},
-           "state_identity":"URL plus ordered visible semantic/id/region attributes; no pixels or arbitrary JS state",
+           "state_identity":"scoped semantic signature + separate evidence hash" if policy.get("semantic_replay") else
+                            "URL plus ordered visible semantic/id/region attributes; no pixels or arbitrary JS state",
            "frame_scope":"main document only","initial_error":None}
     keys={}
     queue=deque()
@@ -164,11 +220,11 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
             if response is None or not response.ok:
                 raise ValueError("root navigation unsuccessful")
             ready(page)
-            current=stable(inspector)
+            current=stable(inspector,policy)
             for action,expected in path:
                 apply(page,action,device,policy)
                 ready(page)
-                current=stable(inspector)
+                current=stable(inspector,policy)
                 if current["key"]!=expected:
                     raise ValueError("replay state mismatch")
             return context,page,inspector,current
@@ -180,7 +236,8 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
         node_id="s"+str(len(graph["nodes"]))
         actions,stats=candidates(inspector,current,policy)
         # Store no raw DOM, content text, cookies or network payloads.
-        node={"id":node_id,"key":current["key"],"url":page.url,"depth":len(path),
+        node={"id":node_id,"key":current["key"],"evidence_key":current["evidence_key"],
+              "normalizations":current["normalizations"],"url":page.url,"depth":len(path),
               "layout_count":current["layout_count"],"document_count":current["document_count"],
               "candidate_count":len(actions),"candidate_stats":stats,
               "path":[{"action":a,"expected_key":k} for a,k in path],
@@ -214,12 +271,22 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
             context=None
             try:
                 context,page,inspector,before=open_path(path)
+                edge["stage"]="state_verification"
+                edge["source_evidence_equal"]=before["evidence_key"]==node["evidence_key"]
+                edge["source_semantic_equal"]=before["key"]==node["key"]
+                edge["source_normalizations"]=before["normalizations"]
                 if before["key"]!=node["key"]:
                     raise ValueError("source replay mismatch")
                 event_start=len(inspector.events)
-                apply(page,action,device,policy)
+                edge["stage"]="interaction"
+                edge["interaction"]=apply(page,action,device,policy)
+                edge["stage"]="transition_verification"
                 ready(page)
-                after=stable(inspector)
+                after=stable(inspector,policy)
+                edge["destination_evidence_key"]=after["evidence_key"]
+                edge["destination_normalizations"]=after["normalizations"]
+                if not policy["fixture"] and policy.get("interaction_gate") and page.url.rstrip("/")!=action["destination"].rstrip("/"):
+                    raise ValueError("expected destination not reached")
                 edge["animation_events"]=sum(e["event"]=="Animation.animationStarted" for e in inspector.events[event_start:])
                 edge["protocol_errors"]=inspector.errors
                 edge["dropped_events"]=inspector.dropped_events
@@ -235,7 +302,10 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
                     edge["status"]="state_budget"
                     edge["observed_key"]=after["key"]
             except Exception as exc:
-                edge["reason"]=type(exc).__name__+": "+str(exc)[:180]
+                if hasattr(exc,"report"):
+                    edge["interaction"]=exc.report
+                    edge["stage"]=exc.report["stage"]
+                edge["reason"]=type(exc).__name__+": "+str(exc).split("\n",1)[0][:180]
             finally:
                 if context is not None:
                     context.close()

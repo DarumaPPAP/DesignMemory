@@ -2,7 +2,7 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from web_state_graph import digest,safe_url
+from web_state_graph import digest,safe_url,semantic_signature
 
 
 class GraphTests(unittest.TestCase):
@@ -19,3 +19,33 @@ class GraphTests(unittest.TestCase):
     def test_identity(self):
         self.assertEqual(digest(["a",{"a":1,"b":2}]),digest(["a",{"b":2,"a":1}]))
         self.assertNotEqual(digest(["a",False]),digest(["a",True]))
+
+
+    def test_scoped_semantic_signature(self):
+        policy={"hosts":{"example.com"},"paths":{"","/system"},"volatile_href_ids":("footer_link",)}
+        url="https://example.com/"
+        def row(ident,href,aria=None):
+            return {"tag":"a","id":ident,"role":"","href":href,"aria":aria or ["","","","",""],
+                    "disabled":False,"pointer":"auto","type":""}
+        def sig(rows):
+            return semantic_signature({"rows":rows},url,policy)[0]
+        original=[row("footer_link","https://external.example/store?nonce=1"),
+                  row("menu","/system")]
+        changed=[row("footer_link","https://external.example/store?nonce=2"),row("menu","/system")]
+        self.assertEqual(sig(original),sig(changed))
+        self.assertNotEqual(digest(original),digest(changed))
+        for rows in (
+            [row("footer_link","https://external.example/other?nonce=2"),original[1]],
+            [row("footer_link","https://another.example/store?nonce=2"),original[1]],
+            [original[0],row("menu","/news")],
+            [original[0],row("menu","/system",["true","","","",""])],
+            list(reversed(original)),
+            [row("other","https://external.example/store?nonce=2"),original[1]],
+            [row("footer_link","https://example.com/system?nonce=2"),original[1]],
+            [changed[0],original[1],original[0]],
+        ):
+            self.assertNotEqual(sig(original),sig(rows))
+        self.assertNotEqual(sig([row("footer_link","https://example.com/system?nonce=1")]),
+                            sig([row("footer_link","https://example.com/system?nonce=2")]))
+        self.assertNotEqual(sig([original[0],original[0]]),sig([changed[0],original[0]]))
+        self.assertNotEqual(sig([original[0],original[1]]),sig([original[0],{**original[1],"pointer":"none"}]))

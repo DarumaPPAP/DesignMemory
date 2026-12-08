@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'tools/web_state_graph.py'
+      - 'tools/web_graph_interaction.py'
+      - 'tools/cdp_interaction_fixture.py'
       - 'tools/cdp_graph_fixture.py'
       - 'tools/cdp_graph_real.py'
       - 'tools/cdp_graph_diagnostics.py'
@@ -28,7 +30,8 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r tools/requirements.txt
       - run: python -m playwright install --with-deps chromium
-      - run: python tools/cdp_graph_fixture.py --device ${{ matrix.device }} --output .cache/graph
+      - run: python tools/cdp_graph_fixture.py --device ${{ matrix.device }} --output .cache/graph/state
+      - run: python tools/cdp_interaction_fixture.py --device ${{ matrix.device }} --output .cache/graph/interaction
       - run: python -m unittest discover -s tools/tests -p test_web_state_graph.py -v
       - uses: actions/upload-artifact@v4
         if: always()
@@ -53,8 +56,9 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r tools/requirements.txt
       - run: python -m playwright install --with-deps chromium
-      - run: python tools/cdp_graph_real.py --site ${{ matrix.site }} --device ${{ matrix.device }} --output .cache/graph/baseline
-      - run: python tools/cdp_graph_real.py --site ${{ matrix.site }} --device ${{ matrix.device }} --diagnose --output .cache/graph/diagnostics
+      - run: python tools/cdp_graph_real.py --site ${{ matrix.site }} --device ${{ matrix.device }} --variant fixed-blocked --output .cache/graph/fixed-blocked
+      - run: python tools/cdp_graph_real.py --site ${{ matrix.site }} --device ${{ matrix.device }} --variant fixed-media --output .cache/graph/fixed-media
+        if: matrix.site == 'gakuen'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

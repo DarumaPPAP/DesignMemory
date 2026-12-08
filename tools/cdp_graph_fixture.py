@@ -26,7 +26,7 @@ def run(device):
             def configure(context):
                 context.route("**/*",lambda r:r.fulfill(status=200,content_type="text/html",body=HTML)
                               if r.request.url==URL and r.request.is_navigation_request() else r.abort())
-            g=run_graph(browser,p,device,URL,{"fixture":True},configure,
+            g=run_graph(browser,p,device,URL,{"fixture":True,"semantic_replay":True,"interaction_gate":True},configure,
                         lambda page:page.wait_for_timeout(100))
         finally:
             browser.close()

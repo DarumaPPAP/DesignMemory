@@ -26,3 +26,12 @@ PoC側に限り、既存 choose_button のcookieスコープ・一意性・可�
 ## 状態再現・Locator診断
 前回最終実測の学マスPC/Mobile 8 edgeのGraph JSONを回収。7件はsource replay mismatch（実操作前）、PC introduction 1件はLocator.click 3500ms timeout。DOM差分は旧Artifactにないため原因要素は未確定。
 診断は同一contextの時間差と新規contextのStrict Hash、順序を無視したmultiset、追加/削除行を分離。raw DOM/本文/非許可URLは保存しない。候補ごとに旧Locatorの解決、実DOMから再発見した別経路のactionability trial、hit test、href一意性/同一要素判定を記録。許可済み公開リンクに限り、live pathから実際に遷移してready・安定Stateを検証する。Strict replay mismatchの回避を成功に数えない。Graph本体は変更せず、別実験のOBSERVEDとして記録。最大4 destination・各2 path、既存通信制限とGate維持。前回の失敗と新規診断を比較するが別時点のWeb状態であり完全な対照ではない。
+
+
+## State Identity / Interaction Gate 修正実験
+基点 `d635ad352a93ffdacc33d513e65acbcc6692ab0dbf094c32c585cf5e4074bdca`。前回実測: 学マスの8/8新規contextで a#footer_link のhref hashだけが変化、13/13 actionability trialでpointer_intercepted。旧Locatorは8/8解決済み。原因を一括してLocator不良としない。
+- Evidence keyは従来の順序付き構造Hashを保存。Semantic keyは全行のタグ/ID/role/href/ARIA/disabled/pointer/type/順序を保持し、学マスの明示指定・一意な a#footer_link の外部HTTPS query/fragmentのみ正規化。scheme/host/pathは不変条件、内部リンク・重複ID・その他の属性は正規化しない。除外したhrefとcanonicalのHashを記録。URL構造が異なる場合は引き続きBLOCKED。探索範囲内の再現用であり、デザイン同一性を意味しない。サイト固有実験、汎用ルールではない。
+- Locatorは元DOM pathのidentity照合、必要時同一の公開href・landmark・label/id/title hashの一意な候補へ再解決。曖昧なら停止。label hashは厳密なAccessible Name計算ではない。Header/Footer等の別経路は保存し、5 edgeの既存上限内で各destinationを優先。State、Locator、trial、入力、期待URL、ready、Stateを別々に検証。
+- pointer遮蔽診断は対象中心のelementsFromPoint、祖先、position/z-index/opacity/pointerEvents、media readiness。trialが自然に操作可能になるまで待つ（3500ms、強制クリック・DOM操作なし）。恒久遮蔽はFAIL。Fixtureのみ合成OverlayとDOM変更を使って負の対照を検証。
+- 学マスのfixed-blockedとfixed-mediaは同一修正コード・端末・URL/edge/state/time上限、同じpublic HTTPS/GET HEAD/DNS/WSガード。後者だけ通常media要求を許可し、各context8要求まで、取得元hostを記録。録画/本文保存なし、厳密なネットワークbyte上限や完全なsandboxではない。各条件1試行、ライブサイト変動の交絡あり。媒体の有無と遮蔽の相関を確認し、因果を断定するには追加反復が必要。既存production Skill/CLI/Libraryは変更しない。
+- Fixtureは従来の4状態・9遷移に加えて、恒久遮蔽拒否、自然消失、限定fallback、曖昧拒否、Semantic signatureのnegative cases。実サイトは観測成功と未確認を区別。旧実測は固定HEADとActionsに保持。

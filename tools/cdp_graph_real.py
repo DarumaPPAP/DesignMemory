@@ -32,16 +32,21 @@ class GraphNoticeSession(NoticeSession):
         return True
 
 
-def run(site,device,diagnose=False):
+def run(site,device,diagnose=False,variant="baseline"):
     url,hosts,paths=SITES[site]
-    policy={"fixture":False,"hosts":hosts,"paths":paths}
+    policy={"fixture":False,"hosts":hosts,"paths":paths,
+            "semantic_replay":variant!="baseline","interaction_gate":variant!="baseline",
+            "volatile_href_ids":("footer_link",) if site=="gakuen" and variant!="baseline" else ()}
     blocked={"non_public_or_unsafe":0,"navigation":0,"non_read":0,"websocket":0,"media":0}
+    media={"allowed":0,"request_budget_blocked":0,"origins":[]}
     with sync_playwright() as p:
         browser=p.chromium.launch()
         try:
             def configure(context):
                 checked={}
+                media_count=0
                 def route(r):
+                    nonlocal media_count
                     req=r.request
                     try:
                         if req.method not in ("GET","HEAD"):
@@ -55,13 +60,24 @@ def run(site,device,diagnose=False):
                             return
                         if u.scheme!="https" or u.username or u.password or u.port not in (None,443):
                             raise ValueError("unsafe request")
-                        if req.resource_type=="media":
+                        if req.resource_type=="media" and variant!="fixed-media":
                             blocked["media"]+=1
                             r.abort()
                             return
                         if u.netloc not in checked:
                             public_network(req.url)
                             checked[u.netloc]=True
+                        if req.resource_type=="media":
+                            # Same public HTTPS guard as other resources; request count bound.
+                            # Browser loads normally; no response bytes saved. Not a byte cap.
+                            if media_count>=8:
+                                media["request_budget_blocked"]+=1
+                                r.abort()
+                                return
+                            media_count+=1
+                            media["allowed"]+=1
+                            if u.hostname not in media["origins"]:
+                                media["origins"].append(u.hostname)
                         r.continue_()
                     except Exception:
                         blocked["non_public_or_unsafe"]+=1
@@ -88,12 +104,14 @@ def run(site,device,diagnose=False):
         finally:
             browser.close()
     g["site"]=site
+    g["variant"]=variant
     g["blocked_requests"]=blocked
+    g["media"]=media
     g["limitations"]=["public navigation anchors only; no arbitrary button clicks",
-                      "no official captures or motion analysis; media requests blocked",
+                      "no official captures or motion analysis; media policy="+variant,
                       "no general Recall ground truth; readiness heuristic not visual approval",
                       "DNS guard is not a network sandbox; CI isolated context, fixed sites",
-                      "bounded sample, duplicates by destination not design equivalence"]
+                      "bounded sample; fixed variants retain alternate paths within edge budget"]
     g["status"]="BLOCKED" if g["initial_error"] else (
         "OBSERVED" if any(e["to"] and e["from"]!=e["to"] for e in g["edges"]) else "INCONCLUSIVE")
     return g
@@ -104,10 +122,11 @@ if __name__=="__main__":
     p.add_argument("--device",choices=("pc","mobile"),required=True)
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--diagnose",action="store_true")
+    p.add_argument("--variant",choices=("baseline","fixed-blocked","fixed-media"),default="baseline")
     a=p.parse_args()
     a.output.mkdir(parents=True,exist_ok=False)
     try:
-        g=run(a.site,a.device,a.diagnose)
+        g=run(a.site,a.device,a.diagnose,a.variant)
     except Exception as exc:
         g={"site":a.site,"device":a.device,"status":"BLOCKED","initial_error":type(exc).__name__+": "+str(exc)[:180],"nodes":[],"edges":[]}
     if a.diagnose:
@@ -120,5 +139,11 @@ if __name__=="__main__":
                       "edge_statuses":[e["status"] for e in g["edges"]],
                       "urls":[n["url"] for n in g["nodes"]],
                       "elapsed_seconds":g.get("elapsed_seconds"),
-                      "blocked_requests":g.get("blocked_requests")},ensure_ascii=False))
+                      "blocked_requests":g.get("blocked_requests"),"variant":a.variant,"media":g.get("media"),
+                      "edge_diagnostics":[{"destination":e["action"].get("destination"),"from":e["from"],"to":e["to"],
+                           "status":e["status"],"stage":e.get("stage"),"reason":e.get("reason"),
+                           "source_semantic_equal":e.get("source_semantic_equal"),
+                           "source_evidence_equal":e.get("source_evidence_equal"),
+                           "source_normalizations":e.get("source_normalizations"),
+                           "interaction":e.get("interaction")} for e in g["edges"]]},ensure_ascii=False))
     # A blocked real site is a recorded limitation, not a passing capability test.
