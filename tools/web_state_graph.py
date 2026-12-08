@@ -1,4 +1,4 @@
-"""Bounded state-flow graph PoC. No registration, recording or production plan.
+"""State-flow graph PoC. No registration, recording or production plan.
 
 CDP DOMSnapshot provides state and candidate evidence. Playwright executes
 explicitly permitted actions. Each edge is tested from a freshly replayed path.
@@ -13,11 +13,6 @@ from urllib.parse import urlsplit, urljoin, urlunsplit
 from web_explore import attach, generated_locator, locator
 from capture_quality import context_options
 
-MAX_DEPTH = 3
-MAX_STATES = 16
-MAX_EDGES = 36
-MAX_LAYOUT = 6000
-MAX_CANDIDATES = 24
 
 
 def digest(value):
@@ -43,8 +38,6 @@ def snapshot(inspector):
         if bounds[2]<=0 or bounds[3]<=0:
             continue
         total+=1
-        if total>MAX_LAYOUT:
-            continue
         if n["nodeType"][idx]!=1:
             continue
         tag=st(n["nodeName"][idx]).lower()
@@ -67,7 +60,7 @@ def snapshot(inspector):
     # Attribute values stay in memory; persisted signature is a hash.
     key=[[a["tag"],a["id"],a["role"],a["href"],a["aria"],a["disabled"]] for a in records]
     return {"key":digest([inspector.page.url,key]),"rows":records,"layout_count":total,
-            "truncated":total>MAX_LAYOUT,"document_count":len(raw["documents"])}
+            "truncated":False,"document_count":len(raw["documents"])}
 
 
 def semantic_signature(state, url, policy):
@@ -182,11 +175,8 @@ def candidates(inspector, state, policy):
                 omitted+=1
                 continue
         result.append(candidate)
-        if len(result)>=MAX_CANDIDATES:
-            omitted+=sum(1 for x in state["rows"] if x["semantic"])
-            break
     if policy.get("interaction_gate") and not policy["fixture"]:
-        # One path per destination first; alternatives retain distinct edge identity.
+        # One path per destination first; all alternatives retain distinct edge identity.
         first,extra,covered=[],[],set()
         for item in result:
             key=item["destination"].rstrip("/")
@@ -216,11 +206,10 @@ def apply(page, action, device, policy):
 
 
 def run_graph(browser, playwright, device, url, policy, configure, ready, *,
-              max_depth=MAX_DEPTH,max_states=MAX_STATES,max_edges=MAX_EDGES,
-              max_seconds=120):
+              max_seconds=None):
     started=time.monotonic()
     graph={"device":device,"root":None,"nodes":[],"edges":[],"unexpanded":[],
-           "coverage":"bounded","limits":{"depth":max_depth,"states":max_states,"edges":max_edges,"seconds":max_seconds},
+           "coverage":"until frontier exhausted","limits":{"depth":None,"states":None,"edges":None,"seconds":max_seconds},
            "state_identity":"scoped semantic signature + separate evidence hash" if policy.get("semantic_replay") else
                             "URL plus ordered visible semantic/id/region attributes; no pixels or arbitrary JS state",
            "frame_scope":"main document only","initial_error":None}
@@ -270,6 +259,7 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
         try:
             graph["root"]=add_node(page,inspector,current,[])
             graph["initial_events"]=dict(inspector.event_counts)
+            graph["initial_evidence"]=inspector.report()
         finally:
             context.close()
     except Exception as exc:
@@ -280,10 +270,9 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
     while queue:
         node,path,actions=queue.popleft()
         for i,action in enumerate(actions):
-            if (len(path)>=max_depth or len(graph["edges"])>=max_edges
-                    or time.monotonic()-started>=max_seconds):
+            if max_seconds is not None and time.monotonic()-started>=max_seconds:
                 graph["unexpanded"].append({"node":node["id"],"remaining":len(actions)-i,
-                                           "reason":"depth/edge/time budget"})
+                                           "reason":"explicit test-run deadline"})
                 break
             edge={"from":node["id"],"action":action,"to":None,"status":"unverified"}
             context=None
@@ -296,6 +285,7 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
                 if before["key"]!=node["key"]:
                     raise ValueError("source replay mismatch")
                 event_start=len(inspector.events)
+                edge["event_start_index"]=event_start
                 edge["stage"]="interaction"
                 edge["interaction"]=apply(page,action,device,policy)
                 edge["stage"]="transition_verification"
@@ -313,12 +303,9 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
                 if after["key"] in keys:
                     edge["to"]=keys[after["key"]]
                     edge["status"]="same_state" if edge["to"]==node["id"] else "existing_state"
-                elif len(graph["nodes"])<max_states:
+                else:
                     edge["to"]=add_node(page,inspector,after,path+[(action,after["key"])])
                     edge["status"]="new_state"
-                else:
-                    edge["status"]="state_budget"
-                    edge["observed_key"]=after["key"]
             except Exception as exc:
                 if hasattr(exc,"report"):
                     edge["interaction"]=exc.report
@@ -326,7 +313,9 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
                 edge["reason"]=type(exc).__name__+": "+str(exc).split("\n",1)[0][:180]
             finally:
                 if context is not None:
+                    edge["evidence"]=inspector.report()
                     context.close()
             graph["edges"].append(edge)
+    graph["frontier_exhausted"]=not graph["unexpanded"]
     graph["elapsed_seconds"]=round(time.monotonic()-started,3)
     return graph

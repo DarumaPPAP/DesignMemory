@@ -42,7 +42,8 @@ def run(device):
             "details_close_cycle":edge(("menu","details"),"details",("menu",),"existing_state"),
             "noop_self_loop":edge((),"noop",(),"same_state"),
             "no_unverified":not any(e["status"] in ("unverified","state_budget") for e in g["edges"]),
-            "depth_limit_reported":any(x["node"]==paths.get(expected[-1]) for x in g["unexpanded"]),
+            "frontier_exhausted":g["frontier_exhausted"] and not g["unexpanded"] and len(g["edges"])==13,
+            "deepest_state_expanded":edge(("menu","details","tab"),"tab",("menu","details"),"existing_state"),
             "no_initial_error":g["initial_error"] is None}
     g["checks"]=checks
     g["status"]="PASS" if all(checks.values()) else "FAIL"

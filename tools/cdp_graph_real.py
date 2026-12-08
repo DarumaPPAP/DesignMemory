@@ -63,7 +63,7 @@ def close_observed_gakuen_promotion(page):
     return True
 
 
-def run(site,device,diagnose=False,variant="baseline"):
+def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None):
     url,hosts,paths=SITES[site]
     policy={"fixture":False,"hosts":hosts,"paths":paths,
             "semantic_replay":variant!="baseline","interaction_gate":variant!="baseline",
@@ -77,9 +77,7 @@ def run(site,device,diagnose=False,variant="baseline"):
         try:
             def configure(context):
                 checked={}
-                media_count=0
                 def route(r):
-                    nonlocal media_count
                     req=r.request
                     try:
                         if req.method not in ("GET","HEAD"):
@@ -101,13 +99,8 @@ def run(site,device,diagnose=False,variant="baseline"):
                             public_network(req.url)
                             checked[u.netloc]=True
                         if req.resource_type=="media":
-                            # Same public HTTPS guard as other resources; request count bound.
-                            # Browser loads normally; no response bytes saved. Not a byte cap.
-                            if media_count>=8:
-                                media["request_budget_blocked"]+=1
-                                r.abort()
-                                return
-                            media_count+=1
+                            # Normal media loading; same public HTTPS guard as other resources.
+                            # No application-imposed request count cap.
                             media["allowed"]+=1
                             if u.hostname not in media["origins"]:
                                 media["origins"].append(u.hostname)
@@ -138,7 +131,7 @@ def run(site,device,diagnose=False,variant="baseline"):
                 g["blocked_requests"]=blocked
                 return g
             g=run_graph(browser,p,device,url,policy,configure,ready,
-                        max_depth=2,max_states=5,max_edges=5,max_seconds=110)
+                        max_seconds=max_seconds)
         finally:
             browser.close()
     g["site"]=site
@@ -150,7 +143,7 @@ def run(site,device,diagnose=False,variant="baseline"):
                       "no official captures or motion analysis; media policy="+variant,
                       "no general Recall ground truth; readiness heuristic not visual approval",
                       "DNS guard is not a network sandbox; CI isolated context, fixed sites",
-                      "bounded sample; fixed variants retain alternate paths within edge budget"]
+                      "all discovered permitted paths retained; explicit test deadline if provided"]
     g["status"]="BLOCKED" if g["initial_error"] else (
         "OBSERVED" if any(e["to"] and e["from"]!=e["to"] for e in g["edges"]) else "INCONCLUSIVE")
     return g
@@ -161,11 +154,13 @@ if __name__=="__main__":
     p.add_argument("--device",choices=("pc","mobile"),required=True)
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--diagnose",action="store_true")
-    p.add_argument("--variant",choices=("baseline","fixed-blocked","fixed-media"),default="baseline")
+    p.add_argument("--variant",choices=("baseline","fixed-blocked","fixed-media"),default="fixed-media",
+                   help="legacy baseline/blocked are explicit comparison modes only")
+    p.add_argument("--max-seconds",type=float,default=None,help="optional experiment deadline; no default")
     a=p.parse_args()
     a.output.mkdir(parents=True,exist_ok=False)
     try:
-        g=run(a.site,a.device,a.diagnose,a.variant)
+        g=run(a.site,a.device,a.diagnose,a.variant,a.max_seconds)
     except Exception as exc:
         g={"site":a.site,"device":a.device,"status":"BLOCKED","initial_error":type(exc).__name__+": "+str(exc)[:180],"nodes":[],"edges":[]}
     if a.diagnose:

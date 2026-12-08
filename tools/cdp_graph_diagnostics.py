@@ -42,9 +42,9 @@ def compare_states(reference,current,policy):
     return {"strict_equal":reference["key"]==current["key"],
             "multiset_equal":a==b,"reference_layout":reference["layout_count"],"current_layout":current["layout_count"],
             "added_count":sum(added.values()),"removed_count":sum(removed.values()),
-            "added":[{**safe_row(k,policy),"count":v} for k,v in added.most_common(12)],
-            "removed":[{**safe_row(k,policy),"count":v} for k,v in removed.most_common(12)],
-            "diff_rows_omitted":max(0,len(added)-12)+max(0,len(removed)-12)}
+            "added":[{**safe_row(k,policy),"count":v} for k,v in added.most_common()],
+            "removed":[{**safe_row(k,policy),"count":v} for k,v in removed.most_common()],
+            "diff_rows_omitted":0}
 
 
 def live_candidates(page,inspector,state,policy):
@@ -69,7 +69,7 @@ def describe(loc,page):
       const x=r.left+r.width/2,y=r.top+r.height/2;
       const inView=x>=0 && y>=0 && x<innerWidth && y<innerHeight;
       const hit=inView?document.elementFromPoint(x,y):null;
-      const h=hit?{tag:hit.localName,id:hit.id.slice(0,80)}:null;
+      const h=hit?{tag:hit.localName,id:hit.id}:null;
       return {rect:[r.x,r.y,r.width,r.height].map(n=>Math.round(n)),
               pointerEvents:s.pointerEvents,visibility:s.visibility,opacity:s.opacity,
               inView,hitWithin:!!hit&&(el===hit||el.contains(hit)),hit:h,
@@ -133,8 +133,7 @@ def run_diagnostic(browser,playwright,device,url,policy,configure,ready):
     report={"device":device,"root":url,"baseline":None,"comparisons":[],"destinations":[],
             "limitations":["strict state identity unchanged; live discovery is not a replay pass",
                            "main document, public allowlisted links only; trial can scroll/move pointer",
-                           "maximum four destinations and two candidate paths per destination",
-                           "no arbitrary menu clicks, no media, no design analysis"]}
+                           "no arbitrary menu clicks or design analysis"]}
     def open_root():
         ctx=browser.new_context(**context_options(playwright,device),accept_downloads=False)
         try:
@@ -163,8 +162,7 @@ def run_diagnostic(browser,playwright,device,url,policy,configure,ready):
     except Exception as exc:
         report["initial_error"]=type(exc).__name__+": "+str(exc).split("\n",1)[0][:180]
         return report
-    for dest in list(groups)[:4]:
-        if time.monotonic()-started>105: break
+    for dest in groups:
         item={"destination":dest,"attempts":[]}
         report["destinations"].append(item)
         ctx=None
@@ -182,7 +180,7 @@ def run_diagnostic(browser,playwright,device,url,policy,configure,ready):
                 item["original_locator"]={"status":"unverified","reason":classify_error(exc)}
             live=live_candidates(page,inspector,current,policy).get(dest,[])
             item["live_paths"]=len(live)
-            for candidate in live[:2]:
+            for candidate in live:
                 attempt=probe_anchor(page,candidate,device,policy,perform=True)
                 item["attempts"].append(attempt)
                 if attempt["status"]!="input_sent":

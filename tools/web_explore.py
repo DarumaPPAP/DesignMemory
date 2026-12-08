@@ -1,4 +1,4 @@
-"""Fixture-only bounded candidate discovery and action probes.
+"""Fixture-only candidate discovery and action probes.
 
 No arbitrary URLs, writes to library, or supplied selectors/action lists.
 Unique IDs and generated light-DOM paths are fixture replay locators, not production state identities.
@@ -12,12 +12,10 @@ from collections import Counter
 from PIL import Image, ImageChops
 from web_inspect import Inspector
 
-MAX_NODES = 64
-MAX_ACTIONS = 32
 POINTER = {"mouseenter", "mouseover", "mousemove", "pointerenter", "pointerover", "pointermove"}
 CLICK = {"click", "pointerdown", "pointerup", "touchstart", "touchend"}
 VISUAL = ("display", "visibility", "opacity", "transform", "background-color", "color")
-ID = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{0,79}$")
+ID = re.compile(r"^[A-Za-z][A-Za-z0-9_-]*$")
 
 
 def attach(context, page):
@@ -78,18 +76,18 @@ def discover(inspector, sheets, device):
     structure = layout(inspector)
     hover_ids = set()
     # Deliberately limited selector heuristic; never execute stylesheet text.
-    for sid in sorted(sheets)[:20]:
+    for sid in sorted(sheets):
         result = inspector.call("CSS.getStyleSheetText", {"styleSheetId": sid})
         if result is not None:
-            hover_ids.update(re.findall(r"#([A-Za-z][A-Za-z0-9_-]{0,79})\s*:hover\b",
-                                        result["text"][:200000]))
+            hover_ids.update(re.findall(r"#([A-Za-z][A-Za-z0-9_-]*)\s*:hover\b",
+                                        result["text"]))
     rows = structure["layout_rows"]
     ids = Counter(row["id"] for row in rows if ID.fullmatch(row["id"]))
     candidates, unknown = [], []
     eligible = [row for row in rows if (row["id"] and ID.fullmatch(row["id"]) and ids[row["id"]] == 1)
                 or (not row["id"] and row["tag"] in ("button","a","canvas"))]
     idless_unresolved = 0
-    for row in eligible[:MAX_NODES]:
+    for row in eligible:
         target = row["id"]
         replay = None
         if not target:
@@ -122,11 +120,11 @@ def discover(inspector, sheets, device):
         candidates.append({"target": "@page", "action": "scroll", "tag": "document",
                            "document_index": 0, "signals": ["scrollable_document"]})
     idless = sum(row["tag"] in ("button", "a", "canvas") and not row["id"] for row in rows)
-    return {"candidates": candidates[:MAX_ACTIONS], "omitted_actions": max(0, len(candidates)-MAX_ACTIONS),
-            "omitted_nodes": max(0, len(eligible)-MAX_NODES) + structure["omitted_rows"],
+    return {"candidates": candidates, "omitted_actions": 0,
+            "omitted_nodes": structure["omitted_rows"],
             "idless_semantic_rows": idless, "idless_unresolved": idless_unresolved, "duplicate_id_rows": sum(v for v in ids.values() if v > 1),
             "unknown": unknown, "document_count": structure["document_count"],
-            "omitted_stylesheets": max(0, len(sheets)-20), "hover_rule_ids": sorted(hover_ids)}
+            "omitted_stylesheets": 0, "hover_rule_ids": sorted(hover_ids)}
 
 
 def locator(page, candidate):
@@ -291,7 +289,7 @@ def explore(context, device, url):
         finally:
             page.close()
     return {"discovery": discovery, "initial": initial, "probes": results,
-            "limitations": ["fixture-only; bounded unique IDs and light-DOM paths for idless semantic elements",
+            "limitations": ["fixture-only; unique IDs and light-DOM paths for idless semantic elements",
                             "same-origin iframe and open shadow roots only",
                             "fresh page per action; no multi-step graph traversal",
                             "sampled states and canvas crop; no continuous motion guarantee",

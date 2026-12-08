@@ -1,4 +1,4 @@
-"""Phase 01: bounded, read-only CDP evidence for an already isolated Page.
+"""Phase 01: untruncated, read-only CDP evidence for an already isolated Page.
 
 Fixture-only CLI; not a crawler, recorder, Capture Plan or production Skill.
 Callers own browser/network isolation and authorization. No arbitrary evaluation,
@@ -13,11 +13,9 @@ from pathlib import Path
 STYLES = ("display", "position", "visibility", "opacity", "transform",
           "background-color", "color", "transition-property",
           "transition-duration", "animation-name", "animation-duration")
-MAX_ROWS = 300
-MAX_EVENTS = 400
 
 
-def normalize_snapshot(raw, max_rows=MAX_ROWS):
+def normalize_snapshot(raw):
     strings = raw["strings"]
 
     def string(index):
@@ -34,16 +32,14 @@ def normalize_snapshot(raw, max_rows=MAX_ROWS):
             if bounds[2] <= 0 or bounds[3] <= 0:
                 continue
             count += 1
-            if len(rows) >= max_rows:
-                continue
             attrs = nodes["attributes"][node]
             attrs = {string(k): string(v) for k, v in zip(attrs[::2], attrs[1::2])}
             rows.append({
                 "document_index": doc_index,
                 "backend_node_id": nodes["backendNodeId"][node],
                 "tag": string(nodes["nodeName"][node]).lower(),
-                "id": attrs.get("id", "")[:120],
-                "role": attrs.get("role", "")[:60],
+                "id": attrs.get("id", ""),
+                "role": attrs.get("role", ""),
                 "bounds_document_css_px": bounds,
                 "style": dict(zip(STYLES, map(string, layout["styles"][i]))),
             })
@@ -58,6 +54,7 @@ class Inspector:
         self.start = time.monotonic()
         self.events = []
         self.event_counts = Counter()
+        # Retained for report compatibility: no application-imposed event truncation.
         self.dropped_events = 0
         self.capabilities = {}
         self.errors = []
@@ -76,9 +73,6 @@ class Inspector:
 
     def event(self, name, value):
         self.event_counts[name] += 1
-        if len(self.events) >= MAX_EVENTS:
-            self.dropped_events += 1
-            return
         self.events.append({"event": name, "received_ms": round(
             (time.monotonic() - self.start) * 1000, 2), **value})
 
@@ -86,7 +80,7 @@ class Inspector:
         # Subscribe before first navigation and before enabling event domains.
         extractors = {
             "Animation.animationStarted": lambda p: {
-                "animation_name": p["animation"].get("name", "")[:120],
+                "animation_name": p["animation"].get("name", ""),
                 "animation_type": p["animation"].get("type")},
             "Page.lifecycleEvent": lambda p: {"name": p["name"], "frame_id": p["frameId"]},
             "Page.frameNavigated": lambda p: {"frame_id": p["frame"]["id"],
@@ -138,8 +132,8 @@ class Inspector:
             finally:
                 self.call("Runtime.releaseObject", {"objectId": object_id})
         selectors = None if matched is None else [
-            x["rule"]["selectorList"]["text"][:160]
-            for x in matched.get("matchedCSSRules", [])][:60]
+            x["rule"]["selectorList"]["text"]
+            for x in matched.get("matchedCSSRules", [])]
         return {"selector": selector,
                 "computed": None if computed is None else {
                     x["name"]: x["value"] for x in computed["computedStyle"] if x["name"] in STYLES},

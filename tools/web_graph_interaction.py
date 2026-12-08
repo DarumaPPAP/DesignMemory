@@ -32,8 +32,6 @@ def resolve_anchor(page,action):
     # href and the original landmark/name/id/title fingerprint, not destination alone.
     all_links=page.locator("a[href]")
     indexes=all_links.evaluate_all("(els,href)=>els.map((e,i)=>e.href===href?i:-1).filter(i=>i>=0)",identity["href"])
-    if len(indexes)>16:
-        raise ValueError("href candidate budget exceeded")
     matches=[]
     for i in indexes:
         loc=all_links.nth(i)
@@ -51,19 +49,19 @@ def hit_stack(loc):
       const inside=x>=0&&y>=0&&x<innerWidth&&y<innerHeight;
       const describe=e=>{
         const s=getComputedStyle(e),b=e.getBoundingClientRect();
-        const safe=v=>String(v||'').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,64);
+        const safe=v=>String(v||'').replace(/[^a-zA-Z0-9_-]/g,'');
         return {tag:e.localName,id:safe(e.id),
-          classes:typeof e.className==='string'?e.className.split(/\\s+/).slice(0,5).map(safe):[],
+          classes:typeof e.className==='string'?e.className.split(/\\s+/).map(safe):[],
           role:safe(e.getAttribute('role')),position:s.position,zIndex:s.zIndex,
           pointerEvents:s.pointerEvents,opacity:s.opacity,visibility:s.visibility,
           rect:[b.x,b.y,b.width,b.height].map(Math.round)};
       };
-      const stack=inside?document.elementsFromPoint(x,y).slice(0,5):[];
+      const stack=inside?document.elementsFromPoint(x,y):[];
       const top=stack[0],ancestors=[];
-      for(let n=top;n&&ancestors.length<6;n=n.parentElement)ancestors.push(describe(n));
+      for(let n=top;n;n=n.parentElement)ancestors.push(describe(n));
       return {target:describe(el),inViewport:inside,
         hitWithin:!!top&&(top===el||el.contains(top)),stack:stack.map(describe),ancestors,
-        media:Array.from(document.querySelectorAll('video,audio')).slice(0,6).map(m=>({
+        media:Array.from(document.querySelectorAll('video,audio')).map(m=>({
           tag:m.localName,readyState:m.readyState,networkState:m.networkState,
           paused:m.paused,error:m.error?m.error.code:null}))};
     }""")

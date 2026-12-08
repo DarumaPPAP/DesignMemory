@@ -42,3 +42,7 @@ PoC側に限り、既存 choose_button のcookieスコープ・一意性・可�
 - 公開HomeのHTMLを確認（2026-12-08）：a#footer_link.footer-chara__link のhrefは同origin /idol/ume/ 等のフッターキャラクター詳細ページで、旧外部query仮説は不適合。学マスの明示policyで一意なIDと厳密な同origin /idol/<slug>/ family、かつallowlist外の場合のみsemantic replay用に正規化する。元hrefはEvidence Hashに残す。キャラクター表示の違いをデザイン同一性と主張せず、将来詳細探索対象に入れば除外禁止。外部queryルールは実サイトpolicyから外す。
 - 同HTMLの `.modal__inner.js-show` に #modal_box のキャラクター告知画像と `a.modal__close.js-modal-close` の CLOSE が存在。画像alt（プロデュース開始）、画像の公式origin/path、単一close、同ページhref、formなしを確認して通常click、非表示を確認して既存readyを再実行する。別内容や曖昧なmodalはBLOCKED。Cookie consent/age gate回避なし。サイト専用実験、一般化やProduction採用は別判断。
 - 同じPC/Mobile、edge/state/time/Media予算で再検証。追加fixtureで既知告知close、未知modal拒否とcharacter familyのnegative casesを確認。
+
+
+## 取得能力優先モード（ユーザー指示）
+現行PoCから固定件数制限を撤廃。CDP受信イベント400件、DOM行300/6000、64候補要素・32操作、20 CSS/200000文字、24 Graph候補、3/2深度・16/5状態・36/5 edge、href候補16、Media要求8、診断差分12行・4遷移先・各2候補、Hit Stack・祖先・Mediaの件数切捨てを削除。Graphは探索frontierが尽きるまで、任意の実験用deadlineは指定された時だけ適用。旧Media遮断方式は明示比較モードだけに残す。新規既定は通常Media読み込み。Graphには初期および全edgeの購読済み正規化イベント、開始index、error/countを保存。購読していないCDP domainや正規化前の全ペイロードを保存するものではない。個人情報/秘密除去、許可範囲、公開HTTPS GET/HEAD、WebSocket制限、正常UI、曖昧Locator拒否、通信/操作タイムアウト、完全性Gateは維持。CI実サイトだけは明示180秒の試験期限を設け、未探索を報告（edge開始時チェックで強制停止ではない）。旧結果の各上限は当時の履歴。正式Capture/Record/Analysis Skillの既存保存契約は変更しない。定量的な最適化は後から実測で判断。Fixture最深状態の残り4 edgeも検証する。未実装の汎用CSS parser、closed shadow/OOPIF/複数frame、Motion統合は別課題。
