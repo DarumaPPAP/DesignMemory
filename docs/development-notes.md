@@ -45,3 +45,32 @@ PR #23で読み込み途中、Mobile幅不一致、Cookie案内を検出。取�
 ## 2026-12-03 — 静的分析の実運用改善
 
 Zenlessの正式登録・静的分析で発見したネイティブFull Pageの状態差、縦長図の番号、Layout表示量、派生PNG容量を改善。取得時のDetail照合を追加し、不一致Full Pageのみ除外。新規v3静的Runはrecipe 4。縮小プレビュー・原寸Crop・可逆PNG、完全同一のMacro/Meso記述の表示重複除去。旧Run・元PNG・登録Metadata・保存構造・Manifest項目は変更しない。Token実測は別途。
+
+## 2026-12-04 — Capture Plan 起点への再設計（検討中）
+
+ユーザー方針：Home URLを起点に必要な静止画・録画・操作範囲を計画し、計画内の必須資料がすべて揃い品質確認を終えるまで正式なデザイン分析を禁止する。計画のための探索・取得候補の観測と、正式な分析Run生成は区別する。新規の動画録画はLocal Codex（OBS + WGC）を必須とし、計画・静的取得・取込・分析はChat/Workでも実行可能な構成を目指す。ここでの記載は開発課題であり現行mainの実装・正式仕様変更ではない。
+
+### 探索・取得計画の精度向上（将来の自己改善ループ）
+
+- URL一覧だけでなく、同一URL内のUI状態・操作・遷移を探索対象にする。候補はDOM・アクセシビリティ情報・CSS/イベント情報・実画面を組み合わせて抽出する。Hover enter/leave、pointer move、Click/Press、Scroll、Tab/Carousel、Menu/Modal、画面遷移、初回Load/Loader、遷移中の遮蔽・演出、戻る操作、MobileのTap/Swipeなどを観点とする。操作は公開ページの安全な通常UIに限定する。
+- Playwrightのlocator.hover()/page.mouse.move()による入力は実装候補。Hoverの候補発見と再現は別課題。座標依存・連続軌跡・滞在時間・ネスト・動的生成・イベント委譲・Canvas/WebGL・iframe/Shadow DOM・独自JSアニメーションの漏れ、ブラウザ内ポインターとOSカーソルの不一致を検証する。必要時のみ実OS入力を比較する。擬似クラスの強制や時刻変更で正式素材を生成しない。
+- 画面遷移・Loadingは開始前から終了後まで録画対象とし、URLが不変でも状態変化を記録する。初回と再訪の状態差を分ける。意図したLoaderを異常な読み込み途中の静止画と混同しない。ロードや演出の完了をnetwork idleや固定待ちだけで断定しない。
+- 初期版では完全網羅を保証しない。探索範囲、候補、実施した操作、未探索・未取得理由、重複として省略した根拠を記録する。必須資料の不足・取得失敗は分析をBLOCKEDとする。計画から項目を黙って削除して完了扱いにしない。探索漏れが判明した場合は計画改訂・不足取得・再Gateを行う。
+- 将来は人間による指摘（見落としたHover、遷移、Load、演出範囲など）と独立した正解を基に、探索ルール・収集計画の候補を評価・改善する。既知の状態遷移を持つfixture、実サイトの手動操作を基準に候補Recall/Precision、誤検出、不要動画数、必須素材の取得率、操作再現性、視覚品質、時間・Token・保存bytesを計測する。自己評価のみで採用せず、未使用の検証サイトでも回帰を確認する。自己改善ループの実装や自動Mergeは今回対象外。
+
+### 設計・検証時の注意
+
+計画はユーザーが許可した範囲（主要ページ・端末・状態・操作）で有限にし、サイト全体や全ての状態の完全網羅を主張しない。既存C案の正本は templates/（旧temp/は除去済み）。静的v3・動的v4の既存契約、UUID・素材Hash、旧Run、保存/AI入力予算を維持する方針。計画の保存単位、登録とGateの関係、異なるページ間の遷移録画の所属、必須項目の範囲・除外承認、GateのCLI強制方法は正式設計時に確定する。現行の同一origin/1 Run=1録画の契約と通常画面確認に注意する。録画方式比較の成果は元MP4を必須とし、視覚的な優劣を最重要とする。
+
+参考（設計調査、依存採用ではない）：
+- [Crawljax / state-flow graph](https://github.com/crawljax/crawljax)
+- [Mesbah et al., Crawling Ajax-Based Web Applications through Dynamic Analysis of User Interface State Changes (2012)](https://doi.org/10.1145/2109205.2109208)
+- [Playwright Locator.hover](https://playwright.dev/docs/api/class-locator#locator-hover) / [Mouse.move](https://playwright.dev/docs/api/class-mouse#mouse-move)
+- [Chrome DevTools Recorder — hoverの手動追加](https://developer.chrome.com/docs/devtools/recorder/reference)
+- [Document.getAnimations](https://developer.mozilla.org/en-US/docs/Web/API/Document/getAnimations)
+
+## 2026-12-08 — Website Skill基盤と録画検証PR整理
+
+- [#62](https://github.com/DarumaPPAP/DesignMemory/pull/62) の探索精度・将来改善課題と [#63](https://github.com/DarumaPPAP/DesignMemory/pull/63) のフラット4 Skillを正式mainに反映。現状はAgent運用の資料完了Gateであり、正式Plan Schema・CDP探索・CLI強制Gate・統括Agent・汎用録画CLIは未実装。ゲーム等は別Workflowとして後日検討。
+- ユーザー承認に基づき検証専用PR #43–49, #52–54, #56–61（16件）はMergeせずClose。ブランチ・コミット・PRの比較履歴は削除しない。Actions Artifactは保存期限の制約がある。試験コード・一時素材をmainへ混入させない。
+- [#55](https://github.com/DarumaPPAP/DesignMemory/pull/55) の旧X11既定・代替Backend候補は採用せず、構図補正、描画と録画負荷の分離、全フレーム診断、連続視聴の判定を新 [録画品質診断](../.agents/skills/designmemory-web-record/references/quality-diagnostics.md) に移植する。旧資料は固定SHAで参照可能。現行はLocal Codex / OBS WGC限定。実機再検証はこの変更の範囲外。

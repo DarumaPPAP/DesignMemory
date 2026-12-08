@@ -4,6 +4,7 @@
 
 ## 登録の対象と役割
 
+- 静的取得は [designmemory-web-capture](../.agents/skills/designmemory-web-capture/SKILL.md) の責務。取得済みPNGとManifestを正式登録Skillに渡す。新規状態別素材は既存role契約に収まらなければ一時資料とし、分析や録画は登録の責務外。
 - Web専用登録Skillを .agents/skills/designmemory-register-web/ に置く。Agent Skills標準のname/descriptionと参照ファイルを使用する。Codex以外では自動認識を前提とせず、WorkではSKILL.mdを明示して実行する。
 - 指定URL単位。関連ページの候補提示は行ってよいが自動登録しない。
 - 対象端末で最下部までスクロール分割取得後、先頭へ戻ってFull Pageを原則取得（Full Page First + Detail Capture）。短いページは先頭が全体を兼ねる。Native取得不能時は理由を報告し同一Detailから検証付き合成を試す。両方式が不能なら全体Layout品質Gate未達としてDetailを保持。動画の自動取得・HTML/CSS/JS一括保存は対象外。

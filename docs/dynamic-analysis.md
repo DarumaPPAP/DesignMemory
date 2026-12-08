@@ -13,11 +13,13 @@
 
 正常画面確認のCookie状態は静的登録と同じ absent / rejected / necessary-only / closed / accepted（Cookie同意のみ）を許容する。拒否・必須Cookie優先、専用一時ブラウザ内の正規UI操作に限り、同意操作だけでは正常画面承認としない。認証・規約等への同意は対象外。
 
-正式CLIの対象は録画済みローカル素材の取り込みと観測の記録。録画が必要な場合は[動的録画手順](../.agents/skills/designmemory-analyze/references/dynamic-capture.md)に従い、取込CLIと独立した一時作業で実録画を取得できる。恒久的な取得CLI、音声収録の自動化、音声認識、Easingフィッティング、操作ログの自動同期、全画面の自動状態探索は本変更の範囲外。時間軸は先頭動画フレームのbest effort PTSを0 msとする。整数msは丸め値であり、入力遅延・描画フレーム・音声時刻の精密測定ではない。
+正式CLIの対象は録画済み素材の取り込みと観測の記録。新規録画は[Web録画Skill](../.agents/skills/designmemory-web-record/SKILL.md)に従うLocal Codex / Windows / OBS WGC限定。Chat/Workは録画せず、取得済み動画を受け取る。新規分析は[暫定資料完了Gate](../.agents/skills/designmemory-web-analyze/references/material-gate.md)通過後にのみ行う。計画・自動取込・CLI強制Gateは未実装。時間軸は先頭動画フレームのbest effort PTSを0 msとする。整数msは丸め値であり、入力遅延・描画フレーム・音声時刻の精密測定ではない。
 
 ## 動的録画の既定候補と品質Gate
 
-実録画を優先し、PCのCPU描画環境では正規UIによる短い入力・停止後の演出観測と、X11＋FFmpeg H.264 30fpsを第一候補とする。特定サイトのスクロール速度・距離・待ち時間は全サイト共通の固定値にしない。対象端末の実Viewport、実操作結果、演出終了を確認する。既存の正常画面Gate・保存予算・時刻整合を維持し、録画フレーム間隔の安定性と実際の描画状態の忠実性を別々に評価する。具体的な取得・検証手順と[PR #49](https://github.com/DarumaPPAP/DesignMemory/pull/49)の適用範囲は[動的録画手順](../.agents/skills/designmemory-analyze/references/dynamic-capture.md)を正本とする。Mobile・音声・他サイトの一般化・AI精度は別途検証する。既定候補が品質Gate未達または環境・方式比較が必要な場合は[バックエンドの選定・比較・診断](../.agents/skills/designmemory-analyze/references/dynamic-capture-backends.md)に従い、Playwrightを共通操作層としてCapture/Encoderを独立に評価する。Cap・TabCapture等は未検証候補であり必須依存ではない。全フレームの自動品質診断と連続視聴は別判定とし、元動画・入力予算・保存契約・既定候補を変更しない。
+新規録画はOBS WGC・Hardware H.264 60fpsを第一候補とし、30fpsは計画で許可された場合のみ。実環境・品質確認を必須とし、他端末・サイト・Encoderへの一般化は未検証。X11＋FFmpegの旧比較は[固定履歴](https://github.com/DarumaPPAP/DesignMemory/blob/fa223a25ed2f3a7864241218e8e73aca2ab0a54abf8470c72f6b995e769bdd61/.agents/skills/designmemory-analyze/references/dynamic-capture.md)に残し、新規録画の代替とはしない。特定サイトの操作条件は固定共通値にしない。既存保存予算・通常画面Gate・時刻整合を維持する。初回Loadingやページ間Transitionのうち現行v4の正常画面・所属契約に適合しない資料は一時素材として保持し、正式取込はBLOCKED。詳細は[録画手順](../.agents/skills/designmemory-web-record/references/obs-wgc.md)。
+
+品質不足・構図不一致・明示的な比較検証時は[録画品質の診断・比較](../.agents/skills/designmemory-web-record/references/quality-diagnostics.md)を参照する。旧Backend調査は履歴であり、正式録画への代替許可ではない。
 
 ## 保存契約
 

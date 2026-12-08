@@ -9,6 +9,8 @@
 - 元データを意図せず変更・削除しない。差分とリンクを確認する。
 - 外部素材の保存・利用条件を確認し、公開や再配布の許可を推測しない。秘密情報や認証情報を登録しない。
 - 変更はPRで提示し、ユーザーの承認なしにMergeしない。
+- Web静的取得は [designmemory-web-capture](.agents/skills/designmemory-web-capture/SKILL.md) を使用し、正式保存と分離する。新規録画は [designmemory-web-record](.agents/skills/designmemory-web-record/SKILL.md) に従うLocal Codex / Windows / OBS WGC限定。Chat/Workで録画しない。
+- 新規Web分析は [暫定資料完了Gate](.agents/skills/designmemory-web-analyze/references/material-gate.md) に従い、事前確定計画の全必須資料が実ファイル・品質確認済みとなるまで開始禁止。不足はBLOCKED。正式なCapture Plan SchemaとCLIによるGate強制は未実装であり、直接CLI実行で迂回しない。旧Run閲覧・回帰検証は維持。
 - Web登録は [.agents/skills/designmemory-register-web/SKILL.md](.agents/skills/designmemory-register-web/SKILL.md) と tools/designmemory.py を使い、validateを通す。CLIを実行できない場合は独自手順で登録済みとせず、制約を報告する。他の登録Skill、検索・活用は後続作業。
 
 ## 命名と資料品質（必須）
@@ -18,10 +20,10 @@
 - Markdownは人間が読む資料。プレビューを先に置き、空見出し・テンプレートの指示コメント・捏造した評価を生成しない。Metadataは文末の初期状態が閉じた `<details>` 内の表を正本とし、先頭YAML Front Matterは禁止。
 - サイトIndexはページ一覧、個別資料は実物・取得状態・制約・任意の評価を担う。URLのみの場合も理由を残す。全リンクと画像の存在、ID・SHA-256を検証する。
 
-- 登録済みWebの視覚分析は [.agents/skills/designmemory-analyze/SKILL.md](.agents/skills/designmemory-analyze/SKILL.md) と tools/analyze.py を使う。実画像を確認できない場合は分析しない。観測・解釈・技法を分離し、本人評価と登録Metadataは変更しない。Runは対象の *_analysis_index.md に集約し、CLIがジャンル別分析を生成する。
+- 登録済みWebの視覚分析は [.agents/skills/designmemory-web-analyze/SKILL.md](.agents/skills/designmemory-web-analyze/SKILL.md) と tools/analyze.py を使う。実画像を確認できない場合は分析しない。観測・解釈・技法を分離し、本人評価と登録Metadataは変更しない。Runは対象の *_analysis_index.md に集約し、CLIがジャンル別分析を生成する。
 - 新規静的Web分析は全体Layout・領域間の関係・個別要素の3層方式（analysis_version:3）を使用。元画像を変更せず、CLIによるLayout Map・Wireframe・番号付き要素マップ・Cropのみ assets/ 直下に追加できる。派生画像は分析Metadataのrunsで管理し、登録Assets・本人評価と混同しない。詳細は[分析規約](docs/visual-analysis.md)。
 
-- 知識統合は [designmemory-distill](.agents/skills/designmemory-distill/SKILL.md) を使う。ページ分析・素材・登録Metadataを維持し、タイトル×ジャンルの技法を重複なく整理する。既存分析Runへの根拠参照と実画像を必須とし、本人評価は変更しない。
+- 知識統合は [designmemory-web-distill](.agents/skills/designmemory-web-distill/SKILL.md) を使う。ページ分析・素材・登録Metadataを維持し、タイトル×ジャンルの技法を重複なく整理する。既存分析Runへの根拠参照と実画像を必須とし、本人評価は変更しない。
 - 新規Web画像は[通常画面の取得Gate](.agents/skills/designmemory-register-web/references/normal-page-gate.md)必須。Cookie案内・初回告知等で対象画面が遮蔽されたPNGを通常ページとして登録しない。指定公開URLのCapture専用一時コンテキスト内ではCookieの自動同意を許可（拒否・必須Cookie優先）。認証・年齢確認・利用規約等への同意は対象外。各最終画像を目視し、visual_reviewをHash・最終URLに紐付ける。未解消画像は除外し、取得できたroleだけを報告する。旧画像に確認記録がない場合は通常画面承認済みと扱わない。
 
 - Web取得では[スクロール取得規約](.agents/skills/designmemory-register-web/references/scroll-capture.md)必須。対象端末のViewportで先頭から末尾まで観測し、長いページの先頭のみをCAPTUREDとしない。固定UIを残し未取得範囲を明記する。
