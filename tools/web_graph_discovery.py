@@ -86,6 +86,20 @@ def collect(graph):
                    "graph.json#/expanded_scan/nested_hover_probes/"+str(i),
                    ["causality","visual appearance","independent replay"],
                    {"path":p["path"],"newly_visible_count":len(p.get("newly_visible_candidates",[]))})
+    for i,p in enumerate(scan.get("fixed_viewport_probes",[])):
+        if p.get("post_input_structural_change"):
+            record("fixed_viewport_input_change",scan["from"],"document","undetermined",True,
+                   "graph.json#/expanded_scan/fixed_viewport_probes/"+str(i),
+                   ["causality","independent replay","visual appearance"],
+                   {"before_index":p["before_index"],"after_index":p["after_index"],
+                    "idle_structural_change":p["idle_structural_change"]})
+    for i,viewport in enumerate(scan.get("viewports",[])):
+        for j,animation in enumerate(viewport.get("animations") or []):
+            if animation["play_state"]=="running" and animation["progress"] is not None:
+                target=key([animation["selector"],animation.get("pseudo")])
+                record("viewport_animation_sample",scan["from"],target,"undetermined",True,
+                       f"graph.json#/expanded_scan/viewports/{i}/animations/{j}",
+                       ["trigger","visual appearance","continuous duration"])
     return list(result.values())
 
 

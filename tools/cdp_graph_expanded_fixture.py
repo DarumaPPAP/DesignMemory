@@ -115,6 +115,10 @@ def run(device):
         a["selector"] in panel_selectors and a["play_state"]=="running" and a["progress"] is not None
         for probe in f.get("fixed_viewport_probes",[]) if "after_index" in probe
         for a in (f["viewports"][probe["after_index"]].get("animations") or []))
+    checks["fixed_viewport_discovery_handoff"]=all(
+        any(d["phenomenon"]==kind and d["disposition"]=="pending_plan_review"
+            for d in fixed.get("discoveries",[]))
+        for kind in ("fixed_viewport_input_change","viewport_animation_sample"))
     scrollports=supplemental_run(device,SCROLLPORT_HTML)
     g["scrollports_fixture"]=scrollports
     sp=scrollports["expanded_scan"]

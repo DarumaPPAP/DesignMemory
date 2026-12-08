@@ -19,8 +19,9 @@
 | 入力後に動作中のWeb Animations API演出を検出 | なし → あり | なし → あり |
 | 未探索の描画・DOM境界を種別で記録 | 0/4 → 4/4 | 0/4 → 4/4 |
 | 同一オリジンiframe／open Shadow内から候補を読取 | 0/2 → 2/2 | 0/2 → 2/2 |
-| 拡張Fixtureの合格項目 | 18/26 → 26/26 | 14/22 → 22/22 |
-| Graph JSONのサイズ | 108,463 → 171,652 B | 76,896 → 135,119 B |
+| 固定画面の変化とMotionをDiscovery Logへ引き継ぎ | 0/2 → 2/2 | 0/2 → 2/2 |
+| 拡張Fixtureの合格項目 | 18/27 → 27/27 | 14/23 → 23/23 |
+| Graph JSONのサイズ | 108,527 → 175,937 B | 76,937 → 135,035 B |
 
 固定画面の構造再訪・構造無変化・試験期限は明示する。可視構造が同一でも画素や内部状態が変わり得る。Scrollport境界は現在のレイアウトに対する測定値。画面外の領域や別コンテキストでの再現は未観測として扱う。絶対的な `coverage_complete` は立てず、`document_scroll_complete` と `observed_scope_drained` を報告する。
 
@@ -81,7 +82,7 @@
 
 ## Capture Planへの受け渡し
 
-候補ごとに端末と読取時URL、source state key、操作対象のlocatorとidentity hash、操作種別と前後状態、イベント区間、根拠ファイルとSHA-256、失敗した段階、未探索範囲を引き継ぐ。スクロールに依存する候補ではScrollportのlocatorと入力軸、位置・可視領域の観測が追加で必要。見た目の根拠・再現経路・人間の判断を後段で確認する。正式なPlan Schema、登録、録画、Material Gateの実装は別工程。Firefox/WebKitはこの検証の対象外。
+候補ごとに端末と読取時URL、source state key、操作対象のlocatorとidentity hash、操作種別と前後状態、イベント区間、根拠ファイルとSHA-256、失敗した段階、未探索範囲を引き継ぐ。固定画面の入力前後の構造差とビューポートで動作中の演出は、観測位置を指すJSON Pointer付きでDiscovery Logに出す。因果・見た目・フレームの継続時間・採否は未判定として残す。スクロールに依存する候補ではScrollportのlocatorと入力軸、位置・可視領域の観測が追加で必要。見た目の根拠・再現経路・人間の判断を後段で確認する。正式なPlan Schema、登録、録画、Material Gateの実装は別工程。Firefox/WebKitはこの検証の対象外。
 
 ## 完了条件
 
@@ -90,7 +91,7 @@
 | 1 | 部分確認 | P0〜P5の現行範囲と残件を確認。 |
 | 2 | 未達 | 未知の非リンク操作、多段Replay、描画面への到達に未解決問題。 |
 | 3 | 最終CIで確認 | 引継ぎHEADでValidatorとPoC CI成功。 |
-| 4 | ローカル合格 | 拡張Fixture PC 26/26、Mobile 22/22。 |
+| 4 | ローカル合格 | 拡張Fixture PC 27/27、Mobile 23/23。 |
 | 5 | 最終CIで確認 | 既存8条件の引継ぎArtifactを確認。修正後結果はCIで計測。 |
 | 6 | 部分確認 | fullPage.jsで構造変化を実測。Swiper・three.jsの初回再試験は操作前に停止。Vue Router Docsを追加。 |
 | 7 | 部分確認 | fullPage.jsはPC／Mobile各2試行で再現。ゼンゼロMobileは同条件2試行で成功と失敗を再現。 |
