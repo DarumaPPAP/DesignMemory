@@ -36,6 +36,9 @@ BENCHMARKS={
      "https://posva-sponsors.pages.dev/logos/sendcloud-light.svg":"image"}),
  "mdn-scroll-snap":("https://mdn.github.io/css-examples/scroll-snap/mandatory-proximity.html",{}),
  "three-geometry":("https://threejs.org/examples/webgl_geometry_shapes.html",{}),
+ "apg-tabs":("https://www.w3.org/WAI/ARIA/apg/patterns/tabs/examples/tabs-manual/",{}),
+ "apg-disclosure":("https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-card/",{}),
+ "uswds-accordion":("https://designsystem.digital.gov/components/accordion/",{}),
 }
 BENCHMARK_NAVIGATION={
  "vue-router-docs":{"/guide/advanced/composition-api","/guide/advanced/navigation-failures"},
@@ -136,7 +139,8 @@ def forward_benchmark_request(route, blocked, redirect_observations=None):
         response.dispose()
 
 
-def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active_motion=False,expanded_scan=False):
+def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active_motion=False,expanded_scan=False,
+        anchor_only=False):
     strict=site in BENCHMARKS
     assets={}
     if strict:
@@ -154,13 +158,21 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
             "volatile_href_ids":(),
             "probe_fixed_viewport":expanded_scan,
             "gakuen_rotating_footer":site=="gakuen" and variant!="baseline"}
+    ui_locked=set()
+    if site in ("apg-tabs","apg-disclosure","uswds-accordion"):
+        policy["safe_ui"]=not anchor_only
+        policy["ui_network_guard"]=lambda page:ui_locked.add(page.context)
+        expanded_scan=False
+    policy["visual_motion"]=site in ("three-geometry","three-animation") and not anchor_only
+    policy["scroll_navigation"]=(site=="wutheringwaves" and variant!="baseline") or policy["visual_motion"]
+    policy["scan_after_graph"]=site=="vue-router-docs"
     promotion={"closed":0}
     notices_log=[]
     locations=[]
     redirects=[]
     readiness_log=[]
     blocked={"non_public_or_unsafe":0,"navigation":0,"non_read":0,"websocket":0,"media":0,
-             "external_host":0,"redirect":0}
+             "external_host":0,"redirect":0,"ui_network_locked":0}
     media={"allowed":0,"request_budget_blocked":0,"origins":[]}
     with sync_playwright() as p:
         browser=p.chromium.launch()
@@ -170,6 +182,10 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
                 def route(r):
                     req=r.request
                     try:
+                        if context in ui_locked:
+                            blocked["ui_network_locked"]+=1
+                            r.abort()
+                            return
                         if req.method not in ("GET","HEAD"):
                             blocked["non_read"]+=1
                             r.abort()
@@ -213,6 +229,7 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
                     blocked["websocket"]+=1
                     route.close()
                 context.route_web_socket("**/*",ws)
+                context.on("close",lambda _:ui_locked.discard(context))
                 # A separate page should not execute arbitrary actions.
             def ready(page):
                 if not safe_url(page.url,hosts,paths):
@@ -257,6 +274,7 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
     g["site"]=site
     g["benchmark_policy"]="entry origin and reviewed exact resource URLs; redirects refused" if strict else "known-site regression"
     g["variant"]=variant
+    g["anchor_only"]=anchor_only
     g["blocked_requests"]=blocked
     g["media"]=media
     g["promotion"]=promotion
@@ -284,10 +302,11 @@ if __name__=="__main__":
     p.add_argument("--max-seconds",type=float,default=None,help="optional experiment deadline; no default")
     p.add_argument("--active-motion",action="store_true",help="probe authorized hover and one viewport scroll per graph state after navigation")
     p.add_argument("--expanded-scan",action="store_true",help="scan the root document and non-navigation hover candidates")
+    p.add_argument("--anchor-only",action="store_true",help="comparable link-only control on public UI benchmark pages")
     a=p.parse_args()
     a.output.mkdir(parents=True,exist_ok=False)
     try:
-        g=run(a.site,a.device,a.diagnose,a.variant,a.max_seconds,a.active_motion,a.expanded_scan)
+        g=run(a.site,a.device,a.diagnose,a.variant,a.max_seconds,a.active_motion,a.expanded_scan,a.anchor_only)
     except Exception as exc:
         g={"site":a.site,"device":a.device,"status":"BLOCKED","initial_error":type(exc).__name__+": "+str(exc)[:180],"nodes":[],"edges":[]}
     if a.diagnose:

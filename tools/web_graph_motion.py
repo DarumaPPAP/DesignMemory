@@ -26,7 +26,8 @@ def candidates(page,actions,device):
     result=[]
     if device=="pc":
         for action in actions:
-            result.append({**action,"action":"hover"})
+            if action["action"]=="activate":
+                result.append({**action,"action":"hover"})
     metrics=page.evaluate("() => ({height:document.scrollingElement.scrollHeight, viewport:innerHeight})")
     if metrics["height"]>metrics["viewport"]:
         result.append({"target":"@page","action":"scroll","tag":"document","id":"","destination":None})

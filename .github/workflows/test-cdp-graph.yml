@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - 'tools/web_state_graph.py'
+      - 'tools/web_graph_ui.py'
+      - 'tools/web_graph_scroll_transition.py'
+      - 'tools/web_graph_visual.py'
+      - 'tools/cdp_graph_ui_fixture.py'
       - 'tools/web_graph_motion.py'
       - 'tools/web_graph_scan.py'
       - 'tools/web_graph_readiness.py'
@@ -12,6 +16,7 @@ on:
       - 'tools/cdp_graph_motion_fixture.py'
       - 'tools/tests/test_web_graph_discovery.py'
       - 'tools/tests/test_web_graph_benchmark.py'
+      - 'tools/tests/test_web_graph_ui.py'
       - 'tools/web_inspect.py'
       - 'tools/cdp_graph_quality_fixture.py'
       - 'tools/web_graph_interaction.py'
@@ -46,6 +51,7 @@ jobs:
       - run: python tools/cdp_graph_quality_fixture.py --device ${{ matrix.device }} --output .cache/graph/quality
       - run: python tools/cdp_graph_motion_fixture.py --device ${{ matrix.device }} --output .cache/graph/motion
       - run: python tools/cdp_graph_expanded_fixture.py --device ${{ matrix.device }} --output .cache/graph/expanded
+      - run: python tools/cdp_graph_ui_fixture.py --device ${{ matrix.device }} --output .cache/graph/ui
       - run: python tools/cdp_graph_fragment_fixture.py --device ${{ matrix.device }} --output .cache/graph/fragment
       - run: python -m unittest discover -s tools/tests -p 'test_web_graph*.py' -v
       - run: python -m unittest discover -s tools/tests -p test_web_state_graph.py -v
@@ -53,6 +59,32 @@ jobs:
         if: always()
         with:
           name: graph-fixture-${{ matrix.device }}
+          path: .cache/graph/
+          retention-days: 14
+  public-ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [apg-tabs, apg-disclosure, uswds-accordion]
+        device: [pc, mobile]
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tools/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: |
+          python tools/cdp_graph_real.py --site ${{ matrix.site }} --device ${{ matrix.device }} --anchor-only --max-seconds 120 --output .cache/graph/before
+          python tools/cdp_graph_real.py --site ${{ matrix.site }} --device ${{ matrix.device }} --max-seconds 120 --output .cache/graph/after
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: graph-public-ui-${{ matrix.site }}-${{ matrix.device }}
           path: .cache/graph/
           retention-days: 14
   real:

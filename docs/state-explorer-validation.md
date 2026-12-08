@@ -99,3 +99,36 @@
 | 9 | 部分確認 | 後続が参照するデータと不足を整理。全候補に再現可能な経路がそろう段階かは未確認。 |
 | 10 | 部分確認 | 実装、ローカル数値、手順、制約を記載。最終CIの生データが残る。 |
 | 11 | 最終CIで確認 | このファイルの比較条件は修正前と修正後のローカル実行。 |
+
+## 継続検証 — 非リンク操作、Scroll Navigation、画素の観測
+
+比較元はレビュー済みHEAD `41d1e253c779afc46d0138fee32f8b7521b5652f627a4687f2b95b8ef7bce8a5` と [Graph CI](https://github.com/DarumaPPAP/DesignMemory/actions/runs/48060510158)。既存の公開ベンチマーク6件は回帰用として維持する。
+
+### 操作許可とReplay
+
+候補の収集、意図の判定、Source状態とLocatorの照合、通常入力、操作効果とGraph遷移の確定を分離した。対象はnative details、tablistとtabpanelが対応するTab、現在の表示とaria-expandedが一致する開閉UI、対象と方向を識別できるCarousel操作。委譲リスナーの有無だけで許可しない。無効、曖昧、未分類、保護対象を別に記録する。公開検証の非リンク入力は事前確認した公開デモでのみ有効。入力前に対象Contextからの新規リクエストを遮断し、そのContextの終了まで維持する。後続にネットワークが必要な経路は未確認として残る。DOM変更・強制発火・直接URLへの移動による操作代用は行わない。
+
+Stateには分類済みUIの離散値を含める。画素と連続Scroll位置はEvidenceに記録する。前提・効果の確認には、操作前後の状態、独立Contextでの経路照合、Motionイベント範囲を使う。DOM内の直接Locatorが失効したHoverには、現在表示されている一意のIDと同じtag・role・hrefが揃う場合に限り再解決を試す。
+
+同一オリジンのiframeとopen Shadow DOMでは、フレームの経路と各Shadow境界の構造を照合して通常入力を再現する。クロスオリジン／opaque frameは内部を読まず、境界にある候補の制約を記録する。OOPIFとclosed Shadowの内部操作は未対応。公開範囲に含まれるホスト座標と画素の観測が代替候補となる。隠れた内部Stateの等価性は判定できない。
+
+### ScrollとVisual Motion
+
+鳴潮と独立Fixtureで、DocumentへのWheel／TouchをGraph操作として再生する。主フレームのCDPイベント、許可範囲、URL、前後のScroll位置を照合し、Fragment、History API、同一オリジンDocument、許可範囲外、外部オリジン、未確認を区別する。Scroll Containerの入力は従来の観測Evidenceに残す。複数回のContainer操作を含む一般的なReplayは残件。
+
+一時的なPNGをメモリ内で小さい色画像へ変換し、Idle前後と入力後の三標本を比較する。Idleで動く領域との重なり、別領域の変化、取得時間を記録し、画像ファイルは保存しない。Canvas 2D FixtureではDOM Stateが増えない画素変化を評価する。三標本の間に始まり終わる演出、周期位相、背景動画、視点変化とShader変化の分離、ROI単位の因果判定は未確定。
+
+操作分類は [WAI-ARIA APG Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) と [Disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/) の関係・Stateを利用した。実入力は [Playwright Actionability](https://playwright.dev/docs/actionability)、境界の照合は [Locators](https://playwright.dev/python/docs/locators) を参照した。遷移の分類は [Chrome DevTools Protocol Page](https://chromedevtools.github.io/devtools-protocol/tot/Page/) のイベントに基づく。
+
+### 前回失敗の内訳と比較条件
+
+| 条件 | レビュー時Artifactから確認した事実 | 今回の切り分け |
+| --- | --- | --- |
+| three.js Animation | PCは候補発見前に適格2標本でtimeout。最初の2標本間隔は3.152秒。Mobileも同系統 | 1回のReadiness Probe所要時間を記録し、内容不適格と標本処理の遅れを区別する。タイムアウト・必要標本数は維持 |
+| Vue Router | MobileはLocator・実入力を通過し、2件とも目的URLの待機で失敗。PCは先行の探索が時間を消費 | 実操作Graphを先に処理。後段スキャン開始前に元ContextとStateを照合する |
+| 学園アイドルマスター Mobile | 3件中2件はSource、1件はRootのReplay一致前に停止 | 不一致理由を再観測する。State比較の一致条件を拡大しない |
+| ゼンゼロ PC | 失敗13件の内訳はIdentity/曖昧8、Hover timeout3、表示位置への移動timeout2 | 同一候補の一意ID経路の回復だけを追加し、移動や遮蔽の根拠は維持 |
+
+公開UIの比較は同じURL・サイズ・ルート範囲・期限で `--anchor-only` と許可付き実行を別Contextで行う。[APG Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/examples/tabs-manual/) は開発用。[APG Disclosure Card](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-card/) と別運営の [USWDS Accordion](https://designsystem.digital.gov/components/accordion/) は比較対象に加えた。正解判定は原典の選択・開閉の契約と実測した効果に基づく。デモ固有のボタンIDを探索器に渡さない。サイト全体のRecallの母集団は未確定。
+
+当該改善の進捗はINCOMPLETE。許可UIの種類と実サイト適用、初期表示から継続するWebGLや動画の検出、通信が必要なUI、Portalの多段操作、保護対象外Modalの開閉、Tooltipの独立Replay、closed Shadow／OOPIFの観測範囲は別々に評価する。

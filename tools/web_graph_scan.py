@@ -115,13 +115,36 @@ def inventory(page):
         return {"selector":row["selector"],"tag":ident["tag"],"id_hash":digest(ident["id"]),
                 "identity_hash":digest(ident),"signals":row["signals"],"rect":row["rect"]}
     return {**{k:v for k,v in raw.items() if k not in ("candidates","visible","scrollables","boundary_candidates")},
-            "candidates":[clean(x) for x in raw["candidates"]],
+            "candidates":[{**clean(x),"replay_identity":hover_identity(x["identity"])} for x in raw["candidates"]],
             "visible":[clean(x) for x in raw["visible"]],
             "boundary_candidates":[{**{k:v for k,v in x.items() if k not in ("id","role")},
                                     "id_hash":digest(x["id"]),"role_hash":digest(x["role"])}
                                    for x in raw["boundary_candidates"]],
             "scrollables":[{**{k:v for k,v in x.items() if k!="identity"},
                             "identity_hash":digest(x["identity"])} for x in raw["scrollables"]]}
+
+
+def hover_identity(row):
+    from web_state_graph import digest
+    return digest([row[k] for k in ("tag","id","role","href")]) if row["id"] else None
+
+
+def resolve_root_hover(page,target):
+    from web_state_graph import digest
+    loc=page.locator(target["selector"])
+    if loc.count()==1 and digest(loc.evaluate(IDENTITY))==target["identity_hash"]:
+        return loc,target["selector"],"verified_dom_path"
+    if target.get("replay_identity"):
+        # Do not substitute a similar unlabeled div or a duplicate ID. The
+        # second resolution is limited to a currently visible equivalent ID.
+        matches=[r for r in inventory(page)["candidates"]
+                 if r.get("replay_identity")==target["replay_identity"]]
+        if len(matches)==1:
+            loc=page.locator(matches[0]["selector"])
+            if (loc.count()==1 and hover_identity(loc.evaluate(IDENTITY))==target["replay_identity"]
+                    and loc.evaluate("e=>Array.from(document.querySelectorAll('[id]')).filter(x=>x.id===e.id).length===1")):
+                return loc,matches[0]["selector"],"unique_live_id"
+    raise ValueError("hover target changed or ambiguous")
 
 
 def viewport_signature(view):
@@ -433,9 +456,9 @@ def scan(page,inspector,device,policy,deadline=None):
                 event_start=None
                 try:
                     scope()
-                    loc=page.locator(target["selector"])
-                    if loc.count()!=1 or digest(loc.evaluate(IDENTITY))!=target["identity_hash"]:
-                        raise ValueError("hover target changed or ambiguous")
+                    loc,live_selector,method=resolve_root_hover(page,target)
+                    out["locator_method"]=method
+                    live_hash=digest(loc.evaluate(IDENTITY))
                     page.mouse.move(0,0)
                     loc.scroll_into_view_if_needed(timeout=3500)
                     page.wait_for_timeout(100)
@@ -446,7 +469,7 @@ def scan(page,inspector,device,policy,deadline=None):
                     page.wait_for_timeout(100)
                     idle=inventory(page)
                     idle_style=target_fingerprint(loc)
-                    if digest(loc.evaluate(IDENTITY))!=target["identity_hash"]:
+                    if digest(loc.evaluate(IDENTITY))!=live_hash:
                         raise ValueError("hover target changed before input")
                     event_start=len(inspector.events)
                     loc.hover(timeout=3500)
@@ -462,8 +485,8 @@ def scan(page,inspector,device,policy,deadline=None):
                                 "window":window,"style_changes":change,"idle_style_changes":idle_change,
                                 "target_before":idle_style,"target_after":current,
                                 "newly_visible_candidates":new,"scroll_y":after["scroll_y"]})
-                    root_step={"selector":target["selector"],"relation":"root",
-                               "hashes":list({target["identity_hash"],digest(loc.evaluate(IDENTITY))})}
+                    root_step={"selector":live_selector,"relation":"root",
+                               "hashes":list({live_hash,digest(loc.evaluate(IDENTITY))})}
                     nested(new,[root_step],set())
                     page.mouse.move(0,0)
                 except Exception as exc:

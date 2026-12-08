@@ -146,6 +146,17 @@ def stable(inspector,policy=None,*,timeout=8):
     while True:
         url=inspector.page.url
         current=state_identity(snapshot(inspector),url,policy)
+        if policy.get("safe_ui"):
+            from web_graph_ui import observe
+            ui,omissions=observe(inspector.page)
+            current["ui_observations"]=ui
+            current["ui_omissions"]=omissions
+            # Animation progress and scroll offsets are evidence, separate from
+            # the persistent selection/disclosure state used to verify replay.
+            selected=[[r["frame"],r["identity"],r["state"][2:] if r["kind"]=="carousel_navigation" else r["state"]]
+                      for r in ui if r["status"]=="classified"]
+            current["key"]=digest([current["key"],selected])
+            current["evidence_key"]=digest([current["evidence_key"],ui])
         same_url=inspector.page.url==url
         samples.append({"key":current["key"],"evidence_key":current["evidence_key"],
                         "layout_count":current["layout_count"],"same_url":same_url,
@@ -291,7 +302,13 @@ def candidates(inspector, state, policy):
                    "policy_filtered":filtered,"duplicate_destination_paths":duplicate}
 
 
-def apply(page, action, device, policy):
+def apply(page, action, device, policy, inspector=None):
+    if action["action"]=="scroll_navigation":
+        from web_graph_scroll_transition import run_scroll
+        return run_scroll(page,inspector,action,device,policy)
+    if action["action"]=="ui_activate":
+        from web_graph_ui import run_ui
+        return run_ui(page,action,device,policy)
     if policy.get("interaction_gate"):
         from web_graph_interaction import run_interaction
         return run_interaction(page,action,device,policy)
@@ -316,7 +333,8 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
            "coverage":"until frontier exhausted","limits":{"depth":None,"states":None,"edges":None,"seconds":max_seconds},
            "state_identity":"scoped semantic signature + separate evidence hash" if policy.get("semantic_replay") else
                             "URL plus ordered visible semantic/id/region attributes; no pixels or arbitrary JS state",
-           "frame_scope":"main document only","initial_error":None}
+           "frame_scope":"reviewed same-origin UI frames with strict replay" if policy.get("safe_ui")
+                         else "main document only","initial_error":None}
     from web_graph_motion import candidates as motion_candidates, event_window, probe as motion_probe
     from web_graph_discovery import collect
     graph["motion_probes"]=[]
@@ -372,9 +390,11 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
                 step={"action":action,"expected_key":expected}
                 attempt["replay_steps"].append(step)
                 attempt["stage"]="replay_interaction"
-                step["interaction"]=apply(page,action,device,policy)
+                step["interaction"]=apply(page,action,device,policy,inspector)
                 attempt["stage"]="replay_transition"
-                current=ready_state(page,inspector,ready,policy,action.get("destination"))
+                current=ready_state(page,inspector,ready,policy,
+                                    step["interaction"].get("observed_destination") if action["action"]=="scroll_navigation"
+                                    else action.get("destination"))
                 step.update({"actual_key":current["key"],"evidence_key":current["evidence_key"],
                              "readiness_retries":current["readiness_retries"],
                              "stability_samples":current["stability_samples"]})
@@ -391,12 +411,21 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
     def add_node(page,inspector,current,path):
         node_id="s"+str(len(graph["nodes"]))
         actions,stats=candidates(inspector,current,policy)
+        if policy.get("safe_ui"):
+            from web_graph_ui import ui_actions
+            actions=ui_actions(page,current["ui_observations"])+actions
+        if policy.get("scroll_navigation"):
+            actions.append({"target":"@document","id":"","tag":"document","action":"scroll_navigation",
+                            "destination":None,"source_url":page.url,
+                            "position_before":page.evaluate("() => [scrollX,scrollY]")})
         # Store no raw DOM, content text, cookies or network payloads.
         node={"id":node_id,"key":current["key"],"evidence_key":current["evidence_key"],
               "normalizations":current["normalizations"],"url":page.url,"depth":len(path),
               "layout_count":current["layout_count"],"document_count":current["document_count"],
               "candidate_count":len(actions),"candidate_stats":stats,
               "candidate_observations":current["discovered"],
+              "ui_observations":current.get("ui_observations",[]),
+              "ui_observation_omissions":current.get("ui_omissions",[]),
               "path":[{"action":a,"expected_key":k} for a,k in path],
               "candidate_ids":[a["id"] for a in actions] if policy["fixture"] else None}
         keys[current["key"]]=node_id
@@ -412,7 +441,23 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
                 node["motion_discovery_error"]=type(exc).__name__
         return node_id
 
+    def run_initial_scan(context,page,inspector,attempt):
+        from web_graph_scan import scan
+        try:
+            if page.url!=graph["nodes"][0]["url"]:
+                raise ValueError("root URL changed before expanded scan")
+            if policy.get("scan_after_graph") and stable(inspector,policy)["key"]!=attempt["source_key"]:
+                raise ValueError("root changed while graph had priority")
+            attempt["event_start_index"]=len(inspector.events)
+            attempt.update(scan(page,inspector,device,policy,
+                                deadline=started+max_seconds if max_seconds is not None else None))
+        except Exception as exc:
+            attempt["reason"]=type(exc).__name__+": "+str(exc).split("\n",1)[0][:180]
+        finally:
+            preserve(attempt,inspector,context)
+
     initial={}
+    pending_scan=None
     graph["initial_attempt"]=initial
     try:
         context,page,inspector,current=open_path([],initial)
@@ -425,7 +470,6 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
             # The observational scan cannot alter graph nodes or edge replay
             # contexts; each graph edge still starts from a disposable context.
             if expanded_scan:
-                from web_graph_scan import scan
                 preserve(initial,inspector,None)
                 attempt={"from":graph["root"],"status":"unverified",
                          "source":"verified_initial_context",
@@ -433,16 +477,13 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
                          "event_start_index":initial["evidence"]["event_count"],
                          "stage":"expanded_scan"}
                 graph["expanded_scan"]=attempt
-                try:
-                    if page.url!=graph["nodes"][0]["url"]:
-                        raise ValueError("root URL changed before expanded scan")
-                    result=scan(page,inspector,device,policy,
-                                deadline=started+max_seconds if max_seconds is not None else None)
-                    attempt.update(result)
-                except Exception as exc:
-                    attempt["reason"]=type(exc).__name__+": "+str(exc).split("\n",1)[0][:180]
+                if policy.get("scan_after_graph"):
+                    pending_scan=(context,page,inspector,attempt)
+                else:
+                    run_initial_scan(context,page,inspector,attempt)
         finally:
-            preserve(attempt if attempt is not None else initial,inspector,context)
+            if attempt is None:
+                preserve(initial,inspector,context)
     except Exception as exc:
         graph["initial_error"]=type(exc).__name__+": "+str(exc).split("\n",1)[0][:180]
         graph["elapsed_seconds"]=round(time.monotonic()-started,3)
@@ -477,14 +518,17 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
                 event_start=len(inspector.events)
                 edge["event_start_index"]=event_start
                 edge["stage"]="interaction"
-                edge["interaction"]=apply(page,action,device,policy)
+                edge["interaction"]=apply(page,action,device,policy,inspector)
                 edge["stage"]="transition_verification"
-                after=ready_state(page,inspector,ready,policy,action.get("destination"))
+                after=ready_state(page,inspector,ready,policy,
+                                  edge["interaction"].get("observed_destination") if action["action"]=="scroll_navigation"
+                                  else action.get("destination"))
                 edge["readiness_retries"]=after["readiness_retries"]
                 edge["stability_samples"]=after["stability_samples"]
                 edge["destination_evidence_key"]=after["evidence_key"]
                 edge["destination_normalizations"]=after["normalizations"]
-                if not policy["fixture"] and policy.get("interaction_gate") and page.url.rstrip("/")!=action["destination"].rstrip("/"):
+                if (not policy["fixture"] and action.get("destination") is not None
+                        and page.url.rstrip("/")!=action["destination"].rstrip("/")):
                     raise ValueError("expected destination not reached")
                 edge["animation_events"]=sum(e["event"]=="Animation.animationStarted" for e in inspector.events[event_start:])
                 edge["protocol_errors"]=[dict(e) for e in inspector.errors]
@@ -513,6 +557,8 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
                 events=edge["evidence"]["events"]
                 edge["motion"]=event_window(events,edge["event_start_index"],len(events))
             graph["edges"].append(edge)
+    if pending_scan:
+        run_initial_scan(*pending_scan)
     # Motion is intentionally a separate observation frontier, not a new
     # persistent state for each transient style or scroll offset.
     while motion_queue:
@@ -547,5 +593,7 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
     graph["motion_frontier_exhausted"]=(not graph["unexpanded_motion"] and not any(
         n.get("motion_discovery_error") for n in graph["nodes"])) if active_motion else None
     graph["frontier_exhausted"]=not graph["unexpanded"]
+    graph["unclassified_ui_observations"]=sum(
+        row["status"]=="unclassified_intent" for node in graph["nodes"] for row in node["ui_observations"])
     graph["elapsed_seconds"]=round(time.monotonic()-started,3)
     return graph
