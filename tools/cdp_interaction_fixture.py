@@ -5,6 +5,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 from capture_quality import context_options
 from web_graph_interaction import anchor_identity, resolve_anchor, run_interaction, InteractionFailure
+from cdp_graph_real import close_observed_gakuen_promotion
 
 URL="https://interaction-fixture.invalid/"
 PATH="html > body > header > a:nth-of-type(1)"
@@ -53,6 +54,24 @@ def run(device):
                     checks["ambiguous_rejected"]=False
                 except ValueError:
                     checks["ambiguous_rejected"]=True
+                # Synthetic HTML only: known ordinary close vs unclassified modal.
+                page.set_content("""<div class="modal__inner js-show">
+                  <div id="modal_box"><a class="modal__img"><img
+                   src="https://gakuen.idolmaster-official.jp/assets/img/top/modal/test.png"
+                   alt="キャラクター プロデュース開始！"></a></div>
+                  <a href="#" class="modal__close js-modal-close"
+                   onclick="event.preventDefault();this.parentElement.classList.remove('js-show')">CLOSE</a></div>""")
+                checks["known_promotion_close"]=close_observed_gakuen_promotion(page)
+                page.set_content("""<div class="modal__inner js-show">
+                  <div id="modal_box"><a class="modal__img"><img
+                   src="https://gakuen.idolmaster-official.jp/assets/img/top/modal/test.png"
+                   alt="年齢確認"></a></div>
+                  <a href="#" class="modal__close js-modal-close">CLOSE</a></div>""")
+                try:
+                    close_observed_gakuen_promotion(page)
+                    checks["unknown_modal_rejected"]=False
+                except ValueError:
+                    checks["unknown_modal_rejected"]=page.locator(".modal__inner.js-show").is_visible()
             finally:c.close()
         finally:b.close()
     return {"device":device,"checks":checks,"status":"PASS" if all(checks.values()) else "FAIL","evidence":evidence}

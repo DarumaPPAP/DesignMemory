@@ -5,6 +5,7 @@ explicitly permitted actions. Each edge is tested from a freshly replayed path.
 """
 import hashlib
 import json
+import re
 import time
 from collections import Counter, deque
 from urllib.parse import urlsplit, urljoin, urlunsplit
@@ -88,6 +89,23 @@ def semantic_signature(state, url, policy):
                     canonical=urlunsplit((p.scheme,p.netloc,p.path,"",""))
                     normalized.append({"id":row["id"],"href_hash":digest(href),
                                        "canonical_hash":digest(canonical)})
+                    href=canonical
+            except ValueError:
+                pass
+        # Gakuen's observed rotating footer character card is not in this smoke scope.
+        # Preserve the original href in the evidence hash; canonicalize ONLY its
+        # known character detail family, never an allowed navigation destination.
+        if (policy.get("gakuen_rotating_footer") and row["tag"]=="a"
+                and row["id"]=="footer_link" and ids[row["id"]]==1 and href):
+            try:
+                p=urlsplit(urljoin(url,href))
+                if (p.scheme=="https" and p.netloc=="gakuen.idolmaster-official.jp"
+                        and not p.query and not p.fragment
+                        and re.fullmatch(r"/idol/[a-z0-9_-]+/?",p.path)
+                        and not safe_url(p.geturl(),policy["hosts"],policy["paths"])):
+                    canonical="https://gakuen.idolmaster-official.jp/idol/<character>/"
+                    normalized.append({"id":row["id"],"rule":"out_of_scope_rotating_character",
+                                       "href_hash":digest(href),"canonical_hash":digest(canonical)})
                     href=canonical
             except ValueError:
                 pass

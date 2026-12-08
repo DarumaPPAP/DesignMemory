@@ -2,7 +2,7 @@
 import argparse
 import json
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urljoin
 
 from playwright.sync_api import sync_playwright
 from capture_web import public_network
@@ -32,11 +32,44 @@ class GraphNoticeSession(NoticeSession):
         return True
 
 
+def close_observed_gakuen_promotion(page):
+    """Only the observed public character announcement and its ordinary CLOSE link."""
+    modal=page.locator(".modal__inner.js-show")
+    if modal.count()==0:
+        return False
+    if modal.count()!=1 or not modal.is_visible():
+        raise ValueError("unclassified active modal")
+    # No generic backdrop click; do not touch forms, access controls or consent.
+    if modal.locator("form,input,select,textarea").count():
+        raise ValueError("modal contains form controls")
+    img=modal.locator("#modal_box > a.modal__img > img")
+    close=modal.locator("a.modal__close.js-modal-close")
+    if img.count()!=1 or close.count()!=1 or not close.is_visible():
+        raise ValueError("unclassified promotion controls")
+    alt=img.get_attribute("alt") or ""
+    src=urlsplit(urljoin(page.url,img.get_attribute("src") or ""))
+    if ("プロデュース開始" not in alt
+            or src.scheme!="https" or src.netloc!="gakuen.idolmaster-official.jp"
+            or not src.path.startswith("/assets/img/top/modal/")):
+        raise ValueError("unclassified modal content")
+    if close.inner_text().strip()!="CLOSE" or close.get_attribute("target") not in (None,"","_self") or close.get_attribute("download") is not None:
+        raise ValueError("unclassified close action")
+    href=urljoin(page.url,close.get_attribute("href") or "")
+    if href.rstrip("#").rstrip("/")!=page.url.rstrip("#").rstrip("/"):
+        raise ValueError("close action would navigate away")
+    # Standard Playwright actionability; no DOM mutation, no force click.
+    close.click(timeout=3500)
+    modal.wait_for(state="hidden",timeout=3500)
+    return True
+
+
 def run(site,device,diagnose=False,variant="baseline"):
     url,hosts,paths=SITES[site]
     policy={"fixture":False,"hosts":hosts,"paths":paths,
             "semantic_replay":variant!="baseline","interaction_gate":variant!="baseline",
-            "volatile_href_ids":("footer_link",) if site=="gakuen" and variant!="baseline" else ()}
+            "volatile_href_ids":(),
+            "gakuen_rotating_footer":site=="gakuen" and variant!="baseline"}
+    promotion={"closed":0}
     blocked={"non_public_or_unsafe":0,"navigation":0,"non_read":0,"websocket":0,"media":0}
     media={"allowed":0,"request_budget_blocked":0,"origins":[]}
     with sync_playwright() as p:
@@ -91,8 +124,13 @@ def run(site,device,diagnose=False,variant="baseline"):
             def ready(page):
                 if not safe_url(page.url,hosts,paths):
                     raise ValueError("URL outside scope")
+                notices=GraphNoticeSession("reject")
                 wait_ready(page,VIEWPORT[device],public_url(page.url),public_url,
-                           notices=GraphNoticeSession("reject"),timeout=8)
+                           notices=notices,timeout=8)
+                if site=="gakuen" and variant!="baseline" and close_observed_gakuen_promotion(page):
+                    promotion["closed"]+=1
+                    wait_ready(page,VIEWPORT[device],public_url(page.url),public_url,
+                               notices=notices,timeout=8)
             if diagnose:
                 from cdp_graph_diagnostics import run_diagnostic
                 g=run_diagnostic(browser,p,device,url,policy,configure,ready)
@@ -107,6 +145,7 @@ def run(site,device,diagnose=False,variant="baseline"):
     g["variant"]=variant
     g["blocked_requests"]=blocked
     g["media"]=media
+    g["promotion"]=promotion
     g["limitations"]=["public navigation anchors only; no arbitrary button clicks",
                       "no official captures or motion analysis; media policy="+variant,
                       "no general Recall ground truth; readiness heuristic not visual approval",
@@ -139,7 +178,7 @@ if __name__=="__main__":
                       "edge_statuses":[e["status"] for e in g["edges"]],
                       "urls":[n["url"] for n in g["nodes"]],
                       "elapsed_seconds":g.get("elapsed_seconds"),
-                      "blocked_requests":g.get("blocked_requests"),"variant":a.variant,"media":g.get("media"),
+                      "blocked_requests":g.get("blocked_requests"),"variant":a.variant,"media":g.get("media"),"promotion":g.get("promotion"),
                       "edge_diagnostics":[{"destination":e["action"].get("destination"),"from":e["from"],"to":e["to"],
                            "status":e["status"],"stage":e.get("stage"),"reason":e.get("reason"),
                            "source_semantic_equal":e.get("source_semantic_equal"),

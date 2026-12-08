@@ -49,3 +49,27 @@ class GraphTests(unittest.TestCase):
                             sig([row("footer_link","https://example.com/system?nonce=2")]))
         self.assertNotEqual(sig([original[0],original[0]]),sig([changed[0],original[0]]))
         self.assertNotEqual(sig([original[0],original[1]]),sig([original[0],{**original[1],"pointer":"none"}]))
+
+
+    def test_rotating_character_is_scoped(self):
+        host="gakuen.idolmaster-official.jp"
+        url="https://"+host+"/"
+        policy={"hosts":{host},"paths":{"","/idol"},"gakuen_rotating_footer":True}
+        def row(href,ident="footer_link"):
+            return {"tag":"a","id":ident,"role":"","href":href,"aria":["","","","",""],
+                    "disabled":False,"pointer":"auto","type":""}
+        def sig(rows,p=policy):
+            return semantic_signature({"rows":rows},url,p)[0]
+        a=row("/idol/ume/")
+        b=row("/idol/saki/")
+        self.assertEqual(sig([a]),sig([b]))
+        self.assertNotEqual(digest(a),digest(b))
+        for other in (row("/idol/"),row("/system/"),row("/idol/ume/?q=1"),
+                      row("https://other.example/idol/ume/"),row("/idol/ume/extra/"),
+                      row("/idol/saki/","other")):
+            self.assertNotEqual(sig([a]),sig([other]))
+        self.assertNotEqual(sig([a,a]),sig([b,a]))
+        self.assertNotEqual(sig([a],{**policy,"paths":{"","/idol","/idol/ume"}}),
+                            sig([b],{**policy,"paths":{"","/idol","/idol/ume"}}))
+        self.assertNotEqual(sig([a],{**policy,"gakuen_rotating_footer":False}),
+                            sig([b],{**policy,"gakuen_rotating_footer":False}))

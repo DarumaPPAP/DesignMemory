@@ -35,3 +35,10 @@ PoC側に限り、既存 choose_button のcookieスコープ・一意性・可�
 - pointer遮蔽診断は対象中心のelementsFromPoint、祖先、position/z-index/opacity/pointerEvents、media readiness。trialが自然に操作可能になるまで待つ（3500ms、強制クリック・DOM操作なし）。恒久遮蔽はFAIL。Fixtureのみ合成OverlayとDOM変更を使って負の対照を検証。
 - 学マスのfixed-blockedとfixed-mediaは同一修正コード・端末・URL/edge/state/time上限、同じpublic HTTPS/GET HEAD/DNS/WSガード。後者だけ通常media要求を許可し、各context8要求まで、取得元hostを記録。録画/本文保存なし、厳密なネットワークbyte上限や完全なsandboxではない。各条件1試行、ライブサイト変動の交絡あり。媒体の有無と遮蔽の相関を確認し、因果を断定するには追加反復が必要。既存production Skill/CLI/Libraryは変更しない。
 - Fixtureは従来の4状態・9遷移に加えて、恒久遮蔽拒否、自然消失、限定fallback、曖昧拒否、Semantic signatureのnegative cases。実サイトは観測成功と未確認を区別。旧実測は固定HEADとActionsに保持。
+
+
+### 第1修正の実測と観測に基づく限定修正
+[第1修正CI](https://github.com/DarumaPPAP/DesignMemory/actions/runs/48019543816)、HEAD `c1295958125db100b2891bc124fd72b38d388c788f0a45ddb6533c99260a32e8`。学マスのSemantic normalizationは0件、State不一致がPC各条件4/5、Mobile各条件5/5。PC各1件はActionabilityに到達するがpointer_intercepted。Hit Stackで `.modal__bg.js-modal-close` と `.modal__inner.js-show` (fixed, z-index 99999) が前面を占める。Media遮断でvideo readyState=0/error=4、許可でreadyState=4/error=null/paused=falseになっても同じ遮蔽。Mediaだけでの改善なし。Blue Archive両端末とFixture回帰は成功。
+- 公開HomeのHTMLを確認（2026-12-08）：a#footer_link.footer-chara__link のhrefは同origin /idol/ume/ 等のフッターキャラクター詳細ページで、旧外部query仮説は不適合。学マスの明示policyで一意なIDと厳密な同origin /idol/<slug>/ family、かつallowlist外の場合のみsemantic replay用に正規化する。元hrefはEvidence Hashに残す。キャラクター表示の違いをデザイン同一性と主張せず、将来詳細探索対象に入れば除外禁止。外部queryルールは実サイトpolicyから外す。
+- 同HTMLの `.modal__inner.js-show` に #modal_box のキャラクター告知画像と `a.modal__close.js-modal-close` の CLOSE が存在。画像alt（プロデュース開始）、画像の公式origin/path、単一close、同ページhref、formなしを確認して通常click、非表示を確認して既存readyを再実行する。別内容や曖昧なmodalはBLOCKED。Cookie consent/age gate回避なし。サイト専用実験、一般化やProduction採用は別判断。
+- 同じPC/Mobile、edge/state/time/Media予算で再検証。追加fixtureで既知告知close、未知modal拒否とcharacter familyのnegative casesを確認。
