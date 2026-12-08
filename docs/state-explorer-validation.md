@@ -44,7 +44,7 @@
 | 対象 | 構造 | 入口・選定根拠 |
 | --- | --- | --- |
 | fullPage.js Default | 固定ViewportでのWheel／Touch、セクション切替 | [公式デモ](https://alvarotrigo.com/fullPage/examples/default.html) |
-| Swiper CSS Mode | ネイティブ横スクロール、Carousel、Scroll Snap | [公式の単独デモ](https://swiperjs.com/demos/145-css-mode/core.html) |
+| Swiper CSS Mode | ネイティブ横スクロール、Carousel、Scroll Snap | [公式の単独デモ](https://swiperjs.com/demos/145-css-mode/core) |
 | three.js Animation Keyframes | WebGLと時間変化 | [公式デモ](https://threejs.org/examples/webgl_animation_keyframes.html) |
 | three.js Geometry Shapes | WebGLの候補検出を異なるシーンで検証 | [公式デモ](https://threejs.org/examples/webgl_geometry_shapes.html) |
 | Vue Router Docs | 読み取り専用のVitePress内リンクと履歴遷移を評価 | [Programmatic Navigation](https://router.vuejs.org/guide/essentials/navigation) |
@@ -56,7 +56,7 @@
 
 [次の試験](https://github.com/DarumaPPAP/DesignMemory/actions/runs/48058529858) のfullPage.jsは、PC両試行で4回の構造変化（5候補）、Mobile両試行で2回の構造変化（4候補）を観測。次の操作で無変化となり、スキャンの判定は未完了。Swiper単独デモは入口からのredirect拒否、three.jsはPC/Mobileとも適格標本が2件にとどまり操作前に停止した。描画・全経路のRecallは算出していない。
 
-[案内操作後に標本を取り直す修正の試験](https://github.com/DarumaPPAP/DesignMemory/actions/runs/48059372322) では、ゼンゼロMobileの再試行で5ビューポート・85候補を再観測。Vue Routerの最初の構成では、原HTMLが参照する外部の画像が遮断された。確認済みの画像3点だけを追加し、広告・計測のスクリプトは引き続き遮断する。Swiperとthree.jsの失敗証跡を保持し、MDNのネイティブScroll Snapと別のWebGLシーンを追加した。
+[案内操作後に標本を取り直す修正の試験](https://github.com/DarumaPPAP/DesignMemory/actions/runs/48059372322) では、ゼンゼロMobileの2試行で5ビューポート・85候補を再観測。Vue Routerの最初の構成では、原HTMLが参照する外部の画像が遮断された。確認済みの画像3点だけを追加し、広告・計測のスクリプトは引き続き遮断する。Swiperの307応答の送信先を確認し、200を返す正規の入口を使う。redirectの遮断は維持する。three.js Animation Keyframesはこの試験でPC／Mobileとも表示を観測した。画素の動きと操作領域は計測の対象外だった。MDNのネイティブScroll Snapと別のWebGLシーンを追加した。
 
 ## 技術調査と採用判断
 

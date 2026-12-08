@@ -27,7 +27,7 @@ BENCHMARKS={
      "https://cdn.jsdelivr.net/npm/fullpage.js/dist/fullpage.min.css":"stylesheet",
      "https://cdn.jsdelivr.net/npm/fullpage.js/dist/fullpage.min.js":"script"}),
  "three-animation":("https://threejs.org/examples/webgl_animation_keyframes.html",{}),
- "swiper-css-mode":("https://swiperjs.com/demos/145-css-mode/core.html",{
+ "swiper-css-mode":("https://swiperjs.com/demos/145-css-mode/core",{
      "https://cdn.jsdelivr.net/npm/swiper@14.0.1/swiper-bundle.min.css":"stylesheet",
      "https://cdn.jsdelivr.net/npm/swiper@14.0.1/swiper-bundle.min.js":"script"}),
  "vue-router-docs":("https://router.vuejs.org/guide/essentials/navigation",{
