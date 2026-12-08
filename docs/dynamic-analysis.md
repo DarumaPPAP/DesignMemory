@@ -19,6 +19,8 @@
 
 新規録画はOBS WGC・Hardware H.264 60fpsを第一候補とし、30fpsは計画で許可された場合のみ。実環境・品質確認を必須とし、他端末・サイト・Encoderへの一般化は未検証。X11＋FFmpegの旧比較は[固定履歴](https://github.com/DarumaPPAP/DesignMemory/blob/fa223a25ed2f3a7864241218e8e73aca2ab0a54abf8470c72f6b995e769bdd61/.agents/skills/designmemory-analyze/references/dynamic-capture.md)に残し、新規録画の代替とはしない。特定サイトの操作条件は固定共通値にしない。既存保存予算・通常画面Gate・時刻整合を維持する。初回Loadingやページ間Transitionのうち現行v4の正常画面・所属契約に適合しない資料は一時素材として保持し、正式取込はBLOCKED。詳細は[録画手順](../.agents/skills/designmemory-web-record/references/obs-wgc.md)。
 
+品質不足・構図不一致・明示的な比較検証時は[録画品質の診断・比較](../.agents/skills/designmemory-web-record/references/quality-diagnostics.md)を参照する。旧Backend調査は履歴であり、正式録画への代替許可ではない。
+
 ## 保存契約
 
 analysis_index.mdのrunsにanalysis_version:4、recipe_version:1、coverage:recorded-sequenceを追加。temporal_manifestに元動画のHash・URL・取得日時・Device・取得方法・通常画面確認・連続再生確認・終了時URL・試聴可否・サンプル番号・操作・各要素の状態観測・解釈・応用・制約・限界。mediaに元動画パス・Hash・寸法・長さ・音声有無・フレーム数・先頭PTS。derivedはサンプル番号・時刻・元動画とフレーム画像のHash。

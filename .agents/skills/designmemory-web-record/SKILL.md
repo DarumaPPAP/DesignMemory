@@ -11,7 +11,7 @@ compatibility: Local Codex on Windows with OBS Studio WGC, a dedicated Chrome co
 ## 手順
 
 1. 対象HEAD・AGENTS.md・docs/dynamic-analysis.md、許可された公開URL、対象端末、操作シナリオ、開始/終了状態、既存の収集計画を確認。計画なしの場合は指定された有限の録画対象を明確にし、未確定の計画を創作しない。
-2. [OBS WGC実行・品質確認](references/obs-wgc.md) に従い、Local Codex上の実環境を確認し、Chrome専用ウィンドウを録画する。元MP4（無加工）と実操作ログを生成する。正式録画に重い探索計測を混在させない。
+2. [OBS WGC実行・品質確認](references/obs-wgc.md) に従い、Local Codex上の実環境を確認し、Chrome専用ウィンドウを録画する。元MP4（無加工）と実操作ログを生成する。正式録画に重い探索計測を混在させない。品質不足・構図不一致・比較検証時のみ[録画品質の診断・比較](references/quality-diagnostics.md)を読む。
 3. 全クリップをprobe・デコードし、PTS、実効FPS、欠落/重複、構図、操作前〜反応〜終了の収録範囲、実際の連続再生を確認する。未確認・不適合はBLOCKEDまたは再取得。動画を実際に再生できないAgentは人間の確認を得るまで連続再生GateをPASSとしない。
 4. [受け渡し手順](references/handoff.md) に従い、成果物ZIPを作る。録画を登録・分析済みと扱わない。取得済み素材の再利用と不足を区別して返す。
 

@@ -68,3 +68,9 @@ Zenlessの正式登録・静的分析で発見したネイティブFull Pageの�
 - [Playwright Locator.hover](https://playwright.dev/docs/api/class-locator#locator-hover) / [Mouse.move](https://playwright.dev/docs/api/class-mouse#mouse-move)
 - [Chrome DevTools Recorder — hoverの手動追加](https://developer.chrome.com/docs/devtools/recorder/reference)
 - [Document.getAnimations](https://developer.mozilla.org/en-US/docs/Web/API/Document/getAnimations)
+
+## 2026-12-08 — Website Skill基盤と録画検証PR整理
+
+- [#62](https://github.com/DarumaPPAP/DesignMemory/pull/62) の探索精度・将来改善課題と [#63](https://github.com/DarumaPPAP/DesignMemory/pull/63) のフラット4 Skillを正式mainに反映。現状はAgent運用の資料完了Gateであり、正式Plan Schema・CDP探索・CLI強制Gate・統括Agent・汎用録画CLIは未実装。ゲーム等は別Workflowとして後日検討。
+- ユーザー承認に基づき検証専用PR #43–49, #52–54, #56–61（16件）はMergeせずClose。ブランチ・コミット・PRの比較履歴は削除しない。Actions Artifactは保存期限の制約がある。試験コード・一時素材をmainへ混入させない。
+- [#55](https://github.com/DarumaPPAP/DesignMemory/pull/55) の旧X11既定・代替Backend候補は採用せず、構図補正、描画と録画負荷の分離、全フレーム診断、連続視聴の判定を新 [録画品質診断](../.agents/skills/designmemory-web-record/references/quality-diagnostics.md) に移植する。旧資料は固定SHAで参照可能。現行はLocal Codex / OBS WGC限定。実機再検証はこの変更の範囲外。

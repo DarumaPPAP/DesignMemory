@@ -16,6 +16,8 @@
 
 ## 品質
 
+構図不一致や品質不足があれば[録画品質の診断・比較](quality-diagnostics.md)に従う。別Backendへの自動切替は行わない。
+
 - 元ファイルを無加工保持。ffprobeでCodec、寸法、時間、フレーム数、音声、実PTSを確認。ffmpegの全体デコードと既存 `python tools/dynamic_analysis.py --clip <local.mp4> --output <scratch>` を実行する。非増加PTS、形式・サイズ・時間・フレーム予算の違反は拒否。
 - 30fps期待間隔約33.3ms、60fps約16.7ms。p95/p99/max・実効FPS・OBS rendering/encoding lag・重複/欠落の兆候を記録。過去比較用の目安（30fps最大40ms、60fps最大20ms）は新しい正式Validator閾値ではない。CFR/PTSが正常でもブラウザ描画の重複はあり得る。録画の滑らかさ・実操作の忠実性・意図した構図・主要状態を連続再生で確認する。
 - 連続再生未確認や音声未試聴をPASSとしない（音声分析を要求しない場合は未試聴を明記）。必要に応じ同条件で再試行し、失敗を理由付きで返す。重いCDP/Trace計測は品質比較の別試行で行う。
