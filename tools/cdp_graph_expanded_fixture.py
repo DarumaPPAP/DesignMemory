@@ -16,6 +16,25 @@ HTML="""<!doctype html><meta name="viewport" content="width=device-width,initial
 <div id="late" class="tile" role="button">Lazy candidate</div><div style="height:400px"></div></main>
 <script>new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))document.querySelector('#late').classList.add('shown')}).observe(document.querySelector('#marker'));</script>"""
 
+FIXED_HTML="""<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;overflow:hidden;touch-action:none}main{height:100%}
+[hidden]{display:none!important}</style>
+<main><div id="first" role="button">First panel</div><div id="second" role="button" hidden>Second panel</div></main>
+<script>function advance(){document.querySelector('#first').hidden=true;document.querySelector('#second').hidden=false}
+addEventListener('wheel',advance);addEventListener('touchend',advance);</script>"""
+
+def fixed_viewport_run(device):
+    with sync_playwright() as p:
+        b=p.chromium.launch()
+        try:
+            def configure(ctx):
+                ctx.route("**/*",lambda r:r.fulfill(status=200,content_type="text/html",body=FIXED_HTML)
+                          if r.request.url==URL and r.request.is_navigation_request() else r.abort())
+            return run_graph(b,p,device,URL,{"fixture":False,"hosts":{"expanded-fixture.invalid"},"paths":{""},
+                   "semantic_replay":True,"interaction_gate":True,"probe_fixed_viewport":True},configure,
+                   lambda page:page.wait_for_timeout(100),expanded_scan=True)
+        finally:b.close()
+
 def run(device):
     with sync_playwright() as p:
         b=p.chromium.launch()
@@ -46,6 +65,12 @@ def run(device):
         checks["nested_hover_child"]=len(children)==1 and children[0]["status"]=="observed" and ":background-color" in children[0]["style_changes"]
         checks["nested_hover_grandchild"]=any(p["target"]["id_hash"]==digest("grandchild") and p["status"]!="unverified" for p in nested)
     else:checks["no_desktop_hover"]=not s.get("hover_probes") and not s.get("nested_hover_probes")
+    fixed=fixed_viewport_run(device)
+    f=fixed["expanded_scan"]
+    g["fixed_viewport_fixture"]=fixed
+    checks["fixed_viewport_not_complete"]=f.get("scroll_status")=="fixed_viewport_unverified" and not f.get("coverage_complete")
+    checks["fixed_viewport_gesture_discovered_panel"]=any(c["id_hash"]==digest("second") for c in f.get("candidates",[]))
+    checks["fixed_viewport_no_arbitrary_activation"]=len(fixed["edges"])==0
     g["checks"]=checks;g["status"]="PASS" if all(checks.values()) else "FAIL";return g
 
 if __name__=="__main__":

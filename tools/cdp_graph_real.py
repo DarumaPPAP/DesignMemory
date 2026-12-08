@@ -104,10 +104,12 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
     policy={"fixture":False,"hosts":hosts,"paths":paths,
             "semantic_replay":variant!="baseline","interaction_gate":variant!="baseline",
             "volatile_href_ids":(),
+            "probe_fixed_viewport":expanded_scan and site in ("zenless","wutheringwaves"),
             "gakuen_rotating_footer":site=="gakuen" and variant!="baseline"}
     promotion={"closed":0}
     notices_log=[]
     locations=[]
+    readiness_log=[]
     blocked={"non_public_or_unsafe":0,"navigation":0,"non_read":0,"websocket":0,"media":0}
     media={"allowed":0,"request_budget_blocked":0,"origins":[]}
     with sync_playwright() as p:
@@ -160,8 +162,14 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
                 # consent in disposable public contexts, with rejection first.
                 notices=GraphNoticeSession("auto" if site in ("zenless","wutheringwaves") else "reject")
                 try:
-                    wait_ready(page,VIEWPORT[device],public_url(page.url),public_url,
-                               notices=notices,timeout=8)
+                    if expanded_scan and site in ("zenless","wutheringwaves"):
+                        from web_graph_readiness import wait_exploration_ready
+                        observation=wait_exploration_ready(page,VIEWPORT[device],public_url(page.url),
+                                                          public_url,notices=notices,timeout=8)
+                        readiness_log.append({"url":safe_location_summary(page.url,hosts),**observation})
+                    else:
+                        wait_ready(page,VIEWPORT[device],public_url(page.url),public_url,
+                                   notices=notices,timeout=8)
                 finally:
                     notices_log.append({"policy":notices.policy,"cookie":notices.cookie,
                                         "url":safe_location_summary(page.url,hosts)})
@@ -186,6 +194,7 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
     g["promotion"]=promotion
     g["notice_observations"]=notices_log
     g["out_of_scope_locations"]=locations
+    g["exploration_readiness"]=readiness_log
     g["limitations"]=["public navigation anchors only; no arbitrary button clicks",
                       "passive animation event windows; optional active hover/scroll samples; no official recordings; media policy="+variant,
                       "no general Recall ground truth; readiness heuristic not visual approval",
@@ -230,12 +239,15 @@ if __name__=="__main__":
                          "nested_hover_counts":{s:sum(p["status"]==s for p in scan.get("nested_hover_probes",[])) for s in ("observed","no_change_observed","unverified")},
                          "unexpanded_nested_hover":len(scan.get("unexpanded_nested_hover",[])),
                          "unexpanded_hover":len(scan.get("unexpanded_hover",[])),
+                         "fixed_viewport_probes":scan.get("fixed_viewport_probes",[]),
                          "elapsed_seconds":scan.get("elapsed_seconds")},
                       "discovery_count":len(g.get("discoveries",[])),
                       "motion_probes":[{"from":p["from"],"action":p["action"]["action"],
                           "status":p["status"],"reason":p.get("reason")} for p in g.get("motion_probes",[])],
                       "unexpanded_motion":g.get("unexpanded_motion",[]),
                       "notice_observations":g.get("notice_observations"),"out_of_scope_locations":g.get("out_of_scope_locations"),
+                      "exploration_readiness":{"samples":len(g.get("exploration_readiness",[])),
+                        "geometry_dynamic":sum(not x["geometry_stable"] for x in g.get("exploration_readiness",[]))},
                       "initial_error":g.get("initial_error"),"nodes":len(g["nodes"]),"edges":len(g["edges"]),
                       "edge_statuses":[e["status"] for e in g["edges"]],
                       "urls":[n["url"] for n in g["nodes"]],

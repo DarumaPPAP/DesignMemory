@@ -78,3 +78,11 @@ PoC側に限り、既存 choose_button のcookieスコープ・一意性・可�
 - 既存AGENTS/CaptureのCookie専用auto（拒否・必須のみ優先、既存grace、同じchoose_button scope・protectedText）を新規2サイトの使い捨てContextで使用。確認・Reject Allを正確なlabelとして扱う。一般のOK/確認、年齢/規約/認証への同意はしない。未解決ならBLOCKED、cookie結果・URL shape（query/fragment値・外部pathなし）を記録。鳴潮Mobileは公式同host /m/jp/mainを開始候補として明示。実端末のredirect先は前回未記録であり、この変更で一致したとはまだ断定しない。
 - 既存のsafe_urlは基底pathと完全一致したfragmentの両方が許可集合にある場合だけ通過させる。鳴潮で事前指定されたmain/news/resonators/lore/regionsを明示。任意query・未知fragment・外部origin・任意ボタンは禁止のまま。Fixtureで通常のsame-document anchor navigation、CDPイベント、未許可fragment拒否、Cookie拒否優先と保護dialogの非操作を検証。
 - Hover後の新規可視候補はselectorが初出のものとし、同じ要素のclass変化と区別。既存Hoverの子孫かつ現在のhit領域内だけを親のhover状態を保ちながら通常hoverで再帰観測。path・前後style・event index・子候補を保存。親状態が消失した場合はunverified、別領域/portalは未探索理由を保存。CI期限以外の固定件数/深さ制限なし。独立Contextでの再現、任意click、浮遊menuの再帰操作、一般SPA queryは未実装。正式Skill/Library/main不変。
+
+
+## 未知サイト探索の改善 — Geometryと固定viewportの観測
+- 基点 `d03165fe932bf8b451458d85d7a4590615340ee03590fdb26604eb91e80ec557`。CI 48051497723 全10 job成功。鳴潮PCは1 viewport・59 newly visible・12 nested hover observed、Mobileは2 state/1 edge。ゼンゼロPCは7 viewport・152候補・35 hover observed・12 unverified・56未展開子候補。Mobileの独立scanはgeometry安定待ちtimeout。
+- 鳴潮・ゼンゼロのexpanded scanで正式Captureの全document geometry同一性を探索readinessから分離。URL・viewport・cookie/notice・loader・font・visible image等の既存gateと連続eligible sampleを維持。geometry sampleを保存。状態semantic hashの連続照合、通常入力のactionability、通信・許可path制約は維持。正式Capture変更なし。
+- 最初から1 viewportの場合、通常wheel/touchを1回観測し、idle対照と可視構造差分・イベント区間を保存。scrollTopが変化しない場合は網羅済みにしない。未知custom scrollingの全状態・URL遷移・再帰探索を保証しない。
+- 独立PC/Mobile fixtureで固定viewportのwheel/touchによるpanel出現と未完了表示、単体で動的geometryとmodal拒否・構造signatureを検証する。実サイト再計測前に成功と断定しない。portal/sibling hover、任意button/SPA query、nested scroll、iframe/shadow、画素状態識別は残る。正式Skill・Library・保存予算・依存変更なし。
+- 根拠: [Playwright actionability](https://playwright.dev/python/docs/actionability)、[MDN wheel event](https://developer.mozilla.org/en-US/docs/Web/API/Element/wheel_event)、[Crawljax](https://github.com/crawljax/crawljax/)。

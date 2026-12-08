@@ -3,9 +3,39 @@ import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from web_state_graph import digest,safe_url,semantic_signature,state_difference
+from unittest.mock import patch, Mock
+from web_graph_readiness import wait_exploration_ready
+from web_graph_scan import viewport_signature
 
 
 class GraphTests(unittest.TestCase):
+    def test_exploration_readiness_dynamic_geometry(self):
+        page=Mock()
+        page.url="https://example.com/"
+        states=[{"ready":True,"geometry":{"width":100,"height":100,"document_height":h,"y":0}}
+                for h in (100,120,140)]
+        with patch("web_graph_readiness.probe",side_effect=states), patch("web_graph_readiness.known_blocker",return_value=None), patch("web_graph_readiness.geometry_issue",return_value=None), patch("web_graph_readiness.content_issue",return_value=None):
+            r=wait_exploration_ready(page,{"width":100,"height":100},page.url,lambda s:s,notices=Mock())
+        self.assertFalse(r["geometry_stable"])
+        self.assertFalse(r["capture_approved"])
+        self.assertEqual(len(r["samples"]),3)
+
+    def test_exploration_readiness_does_not_bypass_blockers(self):
+        page=Mock()
+        page.url="https://example.com/"
+        notice=Mock()
+        notice.resolve.return_value=False
+        state={"ready":True,"geometry":{}}
+        with patch("web_graph_readiness.probe",return_value=state), patch("web_graph_readiness.known_blocker",return_value="modal"), patch("web_graph_readiness.geometry_issue",return_value=None), patch("web_graph_readiness.content_issue",return_value=None), patch("web_graph_readiness.time.monotonic",side_effect=[0,0,1,2,9]):
+            with self.assertRaisesRegex(ValueError,"modal"):
+                wait_exploration_ready(page,{},page.url,lambda s:s,notices=notice)
+
+    def test_viewport_signature_ignores_geometry_not_identity(self):
+        def view(identity,rect):
+            return {"visible":[{"selector":"a","identity_hash":identity,"rect":rect}]}
+        self.assertEqual(viewport_signature(view("a",[1,2])),viewport_signature(view("a",[3,4])))
+        self.assertNotEqual(viewport_signature(view("a",[1,2])),viewport_signature(view("b",[1,2])))
+
     def test_allowlist(self):
         hosts={"example.com"}
         paths={"","/system"}

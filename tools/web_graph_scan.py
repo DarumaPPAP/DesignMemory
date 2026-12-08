@@ -73,13 +73,18 @@ def inventory(page):
             "visible":[clean(x) for x in raw["visible"]]}
 
 
+def viewport_signature(view):
+    """Structural visible-state signature, excluding changing geometry."""
+    return tuple((row["selector"],row["identity_hash"]) for row in view["visible"])
+
+
 def scan(page,inspector,device,policy,deadline=None):
     from web_state_graph import digest,safe_url
     start=time.monotonic()
     url=page.url
     report={"status":"partial","viewports":[],"hover_probes":[],"candidates":[],
             "unexpanded_hover":[],"nested_hover_probes":[],"unexpanded_nested_hover":[],
-            "scroll_status":"not_started","limitations":[
+            "scroll_status":"not_started","fixed_viewport_probes":[],"limitations":[
             "main document and center hit test only","simple CSS hover heuristic; inaccessible/complex selectors counted",
             "finite hover observations; descendant hover only, no arbitrary clicks or floating sibling replay",
             "vertical document only; no nested scroll containers"]}
@@ -166,6 +171,35 @@ def scan(page,inspector,device,policy,deadline=None):
             except Exception as exc:
                 out["reason"]=type(exc).__name__+": "+str(exc).split("\n",1)[0][:180]
 
+    def gesture():
+        if device=="pc":
+            size=page.viewport_size
+            page.mouse.move(round(size["width"]*.9),round(size["height"]*.5))
+            page.mouse.wheel(0,round(size["height"]*.8))
+        else:
+            swipe(inspector,page)
+        page.wait_for_timeout(350)
+
+    def fixed_probe(v):
+        # One finite challenge is observation, never proof of full coverage.
+        if expired():
+            return v,"deadline"
+        page.wait_for_timeout(180)
+        scope()
+        idle=inventory(page)
+        event_start=len(inspector.events)
+        gesture()
+        after=capture()
+        window=event_window(inspector.events,event_start,len(inspector.events))
+        report["fixed_viewport_probes"].append({
+            "before_index":len(report["viewports"])-2,"after_index":len(report["viewports"])-1,
+            "idle_structural_change":viewport_signature(v)!=viewport_signature(idle),
+            "post_input_structural_change":viewport_signature(idle)!=viewport_signature(after),
+            "scroll_delta":after["scroll_y"]-idle["scroll_y"],"window":window})
+        if after["scroll_y"]>idle["scroll_y"]:
+            return after,"progress"
+        return after,"fixed_viewport_unverified"
+
     try:
         v=capture()
         report["starts_at_top"]=v["scroll_y"]==0
@@ -173,19 +207,19 @@ def scan(page,inspector,device,policy,deadline=None):
         # is reported, not silently equated with reaching the end.
         while True:
             if v["scroll_y"]+v["viewport"]>=v["height"]-1:
-                report["scroll_status"]="bottom_reached"
+                if policy.get("probe_fixed_viewport") and len(report["viewports"])==1:
+                    v,status=fixed_probe(v)
+                    if status=="progress":
+                        continue
+                    report["scroll_status"]=status
+                else:
+                    report["scroll_status"]="bottom_reached"
                 break
             if expired():
                 report["scroll_status"]="deadline"
                 break
             previous=v["scroll_y"]
-            if device=="pc":
-                size=page.viewport_size
-                page.mouse.move(round(size["width"]*.9),round(size["height"]*.5))
-                page.mouse.wheel(0,round(size["height"]*.8))
-            else:
-                swipe(inspector,page)
-            page.wait_for_timeout(350)
+            gesture()
             v=capture()
             if v["scroll_y"]<=previous:
                 report["scroll_status"]="no_progress"
