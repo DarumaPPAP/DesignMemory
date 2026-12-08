@@ -71,3 +71,10 @@ PoC側に限り、既存 choose_button のcookieスコープ・一意性・可�
 - 新規検証対象は鳴潮 https://wutheringwaves.kurogames.com/jp/main とゼンレスゾーンゼロ https://zenless.hoyoverse.com/ja-jp/main （mobileは公式 /m/ja-jp/main）。既存の厳格な許可パス、公開HTTPS GET/HEAD、WebSocket拒否・通常画面Gateを共通適用。専用の正規化/告知回避ルールは追加しない。query/fragment、未知パス、実サイトの任意button activationは未対応。
 - --expanded-scan はrootの独立再現Contextで通常Wheel/Touchを繰り返し、実viewportごとの可視要素・候補、初発見scroll位置、bottom/no_progress/deadlineを記録。全件保持。PCはCSSOMの単純hover selector・cursor/transition・semanticから非リンクも候補化、通常hover後に新規可視候補・target style・Animation eventを保持。原本のDOM/CSS改変なし、任意clickなし。新規候補の再帰的操作経路の確定は未実装。候補抽出はmain DOM・center hit testのみ、CSSOM不可/複雑selector数を記録。連続画素・横/内部scroll・iframe/shadowは未対応。
 - root scan優先で既存180s CI試験期限を共有。navigation/hover未実施を報告、試験期限は通常CLI既定ではない。新サイトの結果はsmokeでありRecall/全サイト網羅の保証ではない。独立Fixtureで遅延表示候補・非リンクhover・新規子要素・任意activationなしをPC/Mobileで検証。Discovery候補へ拡張hoverを引き継ぐ。正式Skill/Library/依存/予算変更なし。
+
+
+## 未知サイトの入口改善・Fragment・子Hover探索
+基点 `97dbed8f91558cfccdf5285864871acfec792d3f207e3f30dd4d840aafaf8941`。前回 [CI 48049992322](https://github.com/DarumaPPAP/DesignMemory/actions/runs/48049992322) 全successだが、新規サイト4条件は探索前BLOCKED（鳴潮PC Cookie「確認」、Mobile URL outside scope、ゼンゼロ両端末 Cookie「OK」）。拡張Fixture PC8/8・Mobile7/7、学マス12/14・13/13、ブルアカ各1/1。
+- 既存AGENTS/CaptureのCookie専用auto（拒否・必須のみ優先、既存grace、同じchoose_button scope・protectedText）を新規2サイトの使い捨てContextで使用。確認・Reject Allを正確なlabelとして扱う。一般のOK/確認、年齢/規約/認証への同意はしない。未解決ならBLOCKED、cookie結果・URL shape（query/fragment値・外部pathなし）を記録。鳴潮Mobileは公式同host /m/jp/mainを開始候補として明示。実端末のredirect先は前回未記録であり、この変更で一致したとはまだ断定しない。
+- 既存のsafe_urlは基底pathと完全一致したfragmentの両方が許可集合にある場合だけ通過させる。鳴潮で事前指定されたmain/news/resonators/lore/regionsを明示。任意query・未知fragment・外部origin・任意ボタンは禁止のまま。Fixtureで通常のsame-document anchor navigation、CDPイベント、未許可fragment拒否、Cookie拒否優先と保護dialogの非操作を検証。
+- Hover後の新規可視候補はselectorが初出のものとし、同じ要素のclass変化と区別。既存Hoverの子孫かつ現在のhit領域内だけを親のhover状態を保ちながら通常hoverで再帰観測。path・前後style・event index・子候補を保存。親状態が消失した場合はunverified、別領域/portalは未探索理由を保存。CI期限以外の固定件数/深さ制限なし。独立Contextでの再現、任意click、浮遊menuの再帰操作、一般SPA queryは未実装。正式Skill/Library/main不変。

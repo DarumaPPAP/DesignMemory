@@ -78,9 +78,10 @@ def scan(page,inspector,device,policy,deadline=None):
     start=time.monotonic()
     url=page.url
     report={"status":"partial","viewports":[],"hover_probes":[],"candidates":[],
-            "unexpanded_hover":[],"scroll_status":"not_started","limitations":[
+            "unexpanded_hover":[],"nested_hover_probes":[],"unexpanded_nested_hover":[],
+            "scroll_status":"not_started","limitations":[
             "main document and center hit test only","simple CSS hover heuristic; inaccessible/complex selectors counted",
-            "finite hover observations; no arbitrary clicks or nested hover replay",
+            "finite hover observations; descendant hover only, no arbitrary clicks or floating sibling replay",
             "vertical document only; no nested scroll containers"]}
     seen={}
     def expired():return deadline is not None and time.monotonic()>=deadline
@@ -96,6 +97,75 @@ def scan(page,inspector,device,policy,deadline=None):
                 seen[k]={**x,"first_scroll_y":v["scroll_y"]}
         report["viewports"].append(v)
         return v
+    def newly_visible(before,idle,after):
+        # A changed class/href on an already visible path is not a new element.
+        visible=lambda x:{a["selector"] for a in x["visible"]}
+        old=visible(idle)|visible(before)
+        return [a for a in after["candidates"] if a["selector"] not in old]
+
+    def nested(parent,targets,chain,visited):
+        # Preserve the live ancestor hover state. Do not scroll, click, or move
+        # off that chain to force a target into existence. Explicitly report
+        # other emerging targets (e.g. portal menus) for a later replay strategy.
+        for target in targets:
+            k=(target["selector"],target["identity_hash"])
+            if k in visited:
+                continue
+            visited.add(k)
+            path=chain+[target["selector"]]
+            if expired():
+                report["unexpanded_nested_hover"].append({"path":path,"reason":"explicit test-run deadline"})
+                continue
+            if not target["selector"].startswith(parent["selector"]+" > "):
+                report["unexpanded_nested_hover"].append({"path":path,"reason":"not a descendant of active hover"})
+                continue
+            out={"path":path,"target":target,"status":"unverified"}
+            report["nested_hover_probes"].append(out)
+            try:
+                scope()
+                for ancestor in chain:
+                    anchor=page.locator(ancestor)
+                    if anchor.count()!=1 or not anchor.evaluate("e=>e.matches(':hover')"):
+                        raise ValueError("ancestor hover precondition lost")
+                loc=page.locator(target["selector"])
+                if loc.count()!=1 or digest(loc.evaluate(IDENTITY))!=target["identity_hash"]:
+                    raise ValueError("nested hover identity changed or ambiguous")
+                box=loc.bounding_box()
+                if not box:
+                    raise ValueError("nested hover has no bounds")
+                pos={"x":box["width"]/2,"y":box["height"]/2}
+                # hover() may scroll if offscreen; require the target's center
+                # already hit-testable and within the current viewport.
+                if not loc.evaluate("""e=>{const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+                    const h=document.elementFromPoint(x,y);return x>=0&&y>=0&&x<innerWidth&&y<innerHeight&&!!h&&(h===e||e.contains(h))}"""):
+                    raise ValueError("nested hover target not in current hit region")
+                before=inventory(page)
+                baseline=target_fingerprint(loc)
+                page.wait_for_timeout(100)
+                idle=inventory(page)
+                idle_style=target_fingerprint(loc)
+                if digest(loc.evaluate(IDENTITY))!=target["identity_hash"]:
+                    raise ValueError("nested hover identity changed before input")
+                event_start=len(inspector.events)
+                loc.hover(position=pos,timeout=3500)
+                page.wait_for_timeout(180)
+                scope()
+                after=inventory(page)
+                current=target_fingerprint(loc)
+                if not all(page.locator(x).count()==1 and page.locator(x).evaluate("e=>e.matches(':hover')") for x in path):
+                    raise ValueError("nested hover chain did not persist")
+                new=newly_visible(before,idle,after)
+                change=target_changes(idle_style,current)
+                idle_change=target_changes(baseline,idle_style)
+                window=event_window(inspector.events,event_start,len(inspector.events))
+                out.update({"status":"observed" if new or set(change)-set(idle_change) or window["animation_event_indexes"] else "no_change_observed",
+                            "style_changes":change,"idle_style_changes":idle_change,
+                            "target_before":idle_style,"target_after":current,"window":window,
+                            "newly_visible_candidates":new})
+                nested(target,new,path,visited)
+            except Exception as exc:
+                out["reason"]=type(exc).__name__+": "+str(exc).split("\n",1)[0][:180]
+
     try:
         v=capture()
         report["starts_at_top"]=v["scroll_y"]==0
@@ -151,10 +221,7 @@ def scan(page,inspector,device,policy,deadline=None):
                     scope()
                     after=inventory(page)
                     current=target_fingerprint(loc)
-                    visible=lambda x:{(a["selector"],a["identity_hash"]) for a in x["visible"]}
-                    new=[a for a in after["candidates"] if (a["selector"],a["identity_hash"]) not in visible(idle)]
-                    idle_new=visible(idle)-visible(before)
-                    new=[a for a in new if (a["selector"],a["identity_hash"]) not in idle_new]
+                    new=newly_visible(before,idle,after)
                     change=target_changes(idle_style,current)
                     idle_change=target_changes(style,idle_style)
                     window=event_window(inspector.events,event_start,len(inspector.events))
@@ -162,6 +229,7 @@ def scan(page,inspector,device,policy,deadline=None):
                                 "window":window,"style_changes":change,"idle_style_changes":idle_change,
                                 "target_before":idle_style,"target_after":current,
                                 "newly_visible_candidates":new,"scroll_y":after["scroll_y"]})
+                    nested(target,new,[target["selector"]],set())
                     page.mouse.move(0,0)
                 except Exception as exc:
                     out["reason"]=type(exc).__name__+": "+str(exc).split("\n",1)[0][:180]
@@ -170,7 +238,8 @@ def scan(page,inspector,device,policy,deadline=None):
         report["reason"]=type(exc).__name__+": "+str(exc).split("\n",1)[0][:180]
     report["candidates"]=list(seen.values())
     report["coverage_complete"]=bool(report.get("starts_at_top") and report["scroll_status"]=="bottom_reached"
-         and not report["unexpanded_hover"] and not any(p["status"]=="unverified" for p in report["hover_probes"])
+         and not report["unexpanded_hover"] and not report["unexpanded_nested_hover"]
+         and not any(p["status"]=="unverified" for p in report["hover_probes"]+report["nested_hover_probes"])
          and not inspector.errors and not inspector.dropped_events and "reason" not in report)
     report["elapsed_seconds"]=round(time.monotonic()-start,3)
     return report

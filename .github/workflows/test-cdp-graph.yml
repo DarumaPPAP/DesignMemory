@@ -6,6 +6,7 @@ on:
       - 'tools/web_graph_motion.py'
       - 'tools/web_graph_scan.py'
       - 'tools/cdp_graph_expanded_fixture.py'
+      - 'tools/cdp_graph_fragment_fixture.py'
       - 'tools/web_graph_discovery.py'
       - 'tools/cdp_graph_motion_fixture.py'
       - 'tools/tests/test_web_graph_discovery.py'
@@ -43,6 +44,7 @@ jobs:
       - run: python tools/cdp_graph_quality_fixture.py --device ${{ matrix.device }} --output .cache/graph/quality
       - run: python tools/cdp_graph_motion_fixture.py --device ${{ matrix.device }} --output .cache/graph/motion
       - run: python tools/cdp_graph_expanded_fixture.py --device ${{ matrix.device }} --output .cache/graph/expanded
+      - run: python tools/cdp_graph_fragment_fixture.py --device ${{ matrix.device }} --output .cache/graph/fragment
       - run: python -m unittest discover -s tools/tests -p 'test_web_graph*.py' -v
       - run: python -m unittest discover -s tools/tests -p test_web_state_graph.py -v
       - uses: actions/upload-artifact@v4

@@ -80,6 +80,12 @@ def collect(graph):
                    "graph.json#/expanded_scan/hover_probes/"+str(i),
                    ["causality","visual appearance","continuous motion"],
                    {"newly_visible_count":len(p.get("newly_visible_candidates",[]))})
+    for i,p in enumerate(scan.get("nested_hover_probes",[])):
+        if p["status"]=="observed":
+            record("nested_hover_observation",scan["from"],p["target"]["identity_hash"],"undetermined",True,
+                   "graph.json#/expanded_scan/nested_hover_probes/"+str(i),
+                   ["causality","visual appearance","independent replay"],
+                   {"path":p["path"],"newly_visible_count":len(p.get("newly_visible_candidates",[]))})
     return list(result.values())
 
 

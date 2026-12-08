@@ -16,6 +16,16 @@ class GraphTests(unittest.TestCase):
                     "https://example.com/#x","https://user@example.com/"):
             self.assertFalse(safe_url(url,hosts,paths))
 
+    def test_explicit_fragment_allowlist(self):
+        host="example.com"
+        paths={"/main","/main#news"}
+        self.assertTrue(safe_url("https://example.com/main#news",{host},paths))
+        self.assertTrue(safe_url("https://example.com/main",{host},paths))
+        for url in ("https://example.com/main#login","https://example.com/main?token=1#news",
+                    "https://example.com.evil.org/main#news","https://example.com/other#news"):
+            self.assertFalse(safe_url(url,{host},paths))
+        self.assertFalse(safe_url("https://example.com/main#news",{host},{"/main#news"}))
+
     def test_identity(self):
         self.assertEqual(digest(["a",{"a":1,"b":2}]),digest(["a",{"b":2,"a":1}]))
         self.assertNotEqual(digest(["a",False]),digest(["a",True]))

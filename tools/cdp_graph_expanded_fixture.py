@@ -8,9 +8,10 @@ from web_graph_discovery import write_log
 URL="https://expanded-fixture.invalid/"
 HTML="""<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>body{margin:0}main{padding:12px}.tile{width:180px;height:80px;background:#eee}
-#tile:hover{background:#aca}#child{display:none}#tile:hover #child{display:block}
+#tile:hover{background:#aca}#child{display:none;height:24px;width:120px;position:relative;margin-top:42px}#tile:hover #child{display:block}
+#child:hover{background:#aac}#grandchild{display:none}#child:hover #grandchild{display:block}
 #late{display:none}#late.shown{display:block} [hidden]{display:none!important}</style>
-<main><div id="tile" class="tile">Hover<div id="child" role="button">New target</div></div>
+<main><div id="tile" class="tile" style="height:120px">Hover<div id="child" role="button">New target<span id="grandchild" role="button">Nested</span></div></div>
 <div style="height:1650px"></div><div id="marker" style="height:100px">Marker</div>
 <div id="late" class="tile" role="button">Lazy candidate</div><div style="height:400px"></div></main>
 <script>new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))document.querySelector('#late').classList.add('shown')}).observe(document.querySelector('#marker'));</script>"""
@@ -40,7 +41,11 @@ def run(device):
         hits=[p for p in s.get("hover_probes",[]) if cs[p["candidate_index"]]["id_hash"]==digest("tile")]
         checks["non_link_css_hover"]=len(hits)==1 and hits[0]["status"]=="observed" and ":background-color" in hits[0]["style_changes"]
         checks["hover_new_target"]=len(hits)==1 and any(x["id_hash"]==digest("child") for x in hits[0]["newly_visible_candidates"])
-    else:checks["no_desktop_hover"]=not s.get("hover_probes")
+        nested=s.get("nested_hover_probes",[])
+        children=[p for p in nested if p["target"]["id_hash"]==digest("child")]
+        checks["nested_hover_child"]=len(children)==1 and children[0]["status"]=="observed" and ":background-color" in children[0]["style_changes"]
+        checks["nested_hover_grandchild"]=any(p["target"]["id_hash"]==digest("grandchild") and p["status"]!="unverified" for p in nested)
+    else:checks["no_desktop_hover"]=not s.get("hover_probes") and not s.get("nested_hover_probes")
     g["checks"]=checks;g["status"]="PASS" if all(checks.values()) else "FAIL";return g
 
 if __name__=="__main__":
@@ -52,5 +57,6 @@ if __name__=="__main__":
     print(json.dumps({"device":a.device,"status":g["status"],"checks":g["checks"],"scroll_status":s.get("scroll_status"),
       "reason":s.get("reason"),"viewports":len(s.get("viewports",[])),"candidates":len(s.get("candidates",[])),
       "hover_probes":[{"status":x["status"],"reason":x.get("reason"),"newly_visible":len(x.get("newly_visible_candidates",[]))} for x in s.get("hover_probes",[])],
+      "nested_hover_probes":[{"status":x["status"],"reason":x.get("reason"),"path":x["path"]} for x in s.get("nested_hover_probes",[])],
       "elapsed_seconds":g["elapsed_seconds"]}))
     raise SystemExit(0 if g["status"]=="PASS" else 1)

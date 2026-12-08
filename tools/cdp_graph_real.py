@@ -1,37 +1,69 @@
 """Read-only public site graph smoke; fixed allowlist, no arbitrary URL input."""
 import argparse
 import json
+import re
+import time
 from pathlib import Path
 from urllib.parse import urlsplit, urljoin
 
 from playwright.sync_api import sync_playwright
 from capture_web import public_network
-from capture_quality import VIEWPORT, NoticeSession, wait_ready, choose_button
+from capture_quality import (VIEWPORT, NoticeSession, wait_ready, choose_button,
+                             REJECT_LABELS, NECESSARY_LABELS, ACCEPT_LABELS, ACCEPT_GRACE_SECONDS)
 from designmemory import public_url
 from web_state_graph import run_graph, safe_url
 
 SITES={
  "gakuen":("https://gakuen.idolmaster-official.jp/",{"gakuen.idolmaster-official.jp"},{ "","/system","/idol","/media","/introduction"}),
  "bluearchive":("https://bluearchive.jp/",{"bluearchive.jp","www.bluearchive.jp"},{"","/news","/help"}),
- "wutheringwaves":("https://wutheringwaves.kurogames.com/jp/main",{"wutheringwaves.kurogames.com"},{"/jp/main","/jp/main/news"}),
+ "wutheringwaves":("https://wutheringwaves.kurogames.com/jp/main",{"wutheringwaves.kurogames.com"},
+    {"/jp/main","/jp/main/news","/m/jp/main","/m/jp/main/news"} |
+    {base+"#"+section for base in ("/jp/main","/m/jp/main")
+     for section in ("main","news","resonators","lore","regions")}),
  "zenless":("https://zenless.hoyoverse.com/ja-jp/main",{"zenless.hoyoverse.com"},{"/ja-jp/main","/m/ja-jp/main"}),
 }
 
 class GraphNoticeSession(NoticeSession):
-    """PoC only: exact observed rejection label, same existing scoped predicate."""
+    """Reuse the existing scoped cookie controls in a disposable context.
+
+    Prefer rejection/necessary-only. Only an exact, uniquely scoped cookie
+    button may be accepted after the existing grace period in auto mode.
+    Never accept an age gate, terms, login or arbitrary generic OK.
+    """
     def resolve(self,page,state):
-        if super().resolve(page,state):
+        if self.policy=="manual" or not state["cookie"] or self.cookie is not None:
+            return super().resolve(page,state)
+        now=time.monotonic()
+        if self.cookie_seen is None:
+            self.cookie_seen=now
+        controls=state["controls"]
+        for labels,result in ((REJECT_LABELS+("Reject All",),"rejected"),
+                              (NECESSARY_LABELS,"necessary-only"),
+                              (ACCEPT_LABELS+("確認",),"accepted")):
+            if result=="accepted" and (self.policy!="auto" or now-self.cookie_seen<ACCEPT_GRACE_SECONDS):
+                break
+            if not any(label in controls for label in labels):
+                continue
+            candidates=choose_button(page,labels,"cookie",controls)
+            if len(candidates)!=1:
+                return False
+            candidates[0].click(timeout=3000)
+            self.cookie=result
             return True
-        if self.policy!="reject" or not state["cookie"] or self.cookie is not None:
-            return False
-        if "Reject All" not in state["controls"]:
-            return False
-        candidates=choose_button(page,("Reject All",),"cookie",state["controls"])
-        if len(candidates)!=1:
-            return False
-        candidates[0].click(timeout=3000)
-        self.cookie="rejected"
-        return True
+        return False
+
+
+def safe_location_summary(url,hosts):
+    """Never emit query values, arbitrary external paths or credentials."""
+    from web_state_graph import digest
+    try:
+        p=urlsplit(url)
+        return {"scheme":p.scheme,"host":p.hostname if p.hostname in hosts else None,
+                "path":p.path if p.hostname in hosts and re.fullmatch(r"/[A-Za-z0-9/_-]*",p.path) else None,
+                "query_present":bool(p.query),"fragment_present":bool(p.fragment),
+                "url_hash":digest(url)}
+    except ValueError:
+        return {"url_hash":digest(url),"invalid":True}
 
 
 def close_observed_gakuen_promotion(page):
@@ -68,11 +100,14 @@ def close_observed_gakuen_promotion(page):
 def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active_motion=False,expanded_scan=False):
     url,hosts,paths=SITES[site]
     if site=="zenless" and device=="mobile":url="https://zenless.hoyoverse.com/m/ja-jp/main"
+    if site=="wutheringwaves" and device=="mobile":url="https://wutheringwaves.kurogames.com/m/jp/main"
     policy={"fixture":False,"hosts":hosts,"paths":paths,
             "semantic_replay":variant!="baseline","interaction_gate":variant!="baseline",
             "volatile_href_ids":(),
             "gakuen_rotating_footer":site=="gakuen" and variant!="baseline"}
     promotion={"closed":0}
+    notices_log=[]
+    locations=[]
     blocked={"non_public_or_unsafe":0,"navigation":0,"non_read":0,"websocket":0,"media":0}
     media={"allowed":0,"request_budget_blocked":0,"origins":[]}
     with sync_playwright() as p:
@@ -119,10 +154,17 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
                 # A separate page should not execute arbitrary actions.
             def ready(page):
                 if not safe_url(page.url,hosts,paths):
+                    locations.append(safe_location_summary(page.url,hosts))
                     raise ValueError("URL outside scope")
-                notices=GraphNoticeSession("reject")
-                wait_ready(page,VIEWPORT[device],public_url(page.url),public_url,
-                           notices=notices,timeout=8)
+                # Existing AGENTS/Capture rule permits scoped cookie-only auto
+                # consent in disposable public contexts, with rejection first.
+                notices=GraphNoticeSession("auto" if site in ("zenless","wutheringwaves") else "reject")
+                try:
+                    wait_ready(page,VIEWPORT[device],public_url(page.url),public_url,
+                               notices=notices,timeout=8)
+                finally:
+                    notices_log.append({"policy":notices.policy,"cookie":notices.cookie,
+                                        "url":safe_location_summary(page.url,hosts)})
                 if site=="gakuen" and variant!="baseline" and close_observed_gakuen_promotion(page):
                     promotion["closed"]+=1
                     wait_ready(page,VIEWPORT[device],public_url(page.url),public_url,
@@ -142,6 +184,8 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
     g["blocked_requests"]=blocked
     g["media"]=media
     g["promotion"]=promotion
+    g["notice_observations"]=notices_log
+    g["out_of_scope_locations"]=locations
     g["limitations"]=["public navigation anchors only; no arbitrary button clicks",
                       "passive animation event windows; optional active hover/scroll samples; no official recordings; media policy="+variant,
                       "no general Recall ground truth; readiness heuristic not visual approval",
@@ -183,12 +227,15 @@ if __name__=="__main__":
                          "viewports":len(scan.get("viewports",[])),"candidates":len(scan.get("candidates",[])),
                          "hover_counts":{s:sum(p["status"]==s for p in scan.get("hover_probes",[])) for s in ("observed","no_change_observed","unverified")},
                          "newly_visible":sum(len(p.get("newly_visible_candidates",[])) for p in scan.get("hover_probes",[])),
+                         "nested_hover_counts":{s:sum(p["status"]==s for p in scan.get("nested_hover_probes",[])) for s in ("observed","no_change_observed","unverified")},
+                         "unexpanded_nested_hover":len(scan.get("unexpanded_nested_hover",[])),
                          "unexpanded_hover":len(scan.get("unexpanded_hover",[])),
                          "elapsed_seconds":scan.get("elapsed_seconds")},
                       "discovery_count":len(g.get("discoveries",[])),
                       "motion_probes":[{"from":p["from"],"action":p["action"]["action"],
                           "status":p["status"],"reason":p.get("reason")} for p in g.get("motion_probes",[])],
                       "unexpanded_motion":g.get("unexpanded_motion",[]),
+                      "notice_observations":g.get("notice_observations"),"out_of_scope_locations":g.get("out_of_scope_locations"),
                       "initial_error":g.get("initial_error"),"nodes":len(g["nodes"]),"edges":len(g["edges"]),
                       "edge_statuses":[e["status"] for e in g["edges"]],
                       "urls":[n["url"] for n in g["nodes"]],

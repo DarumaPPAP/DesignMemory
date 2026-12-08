@@ -213,9 +213,12 @@ def ready_state(page, inspector, ready, policy, destination=None):
 
 def safe_url(url, hosts, paths):
     p=urlsplit(url)
+    path=p.path.rstrip("/")
+    # The base document AND exact fragment must both be explicitly authorized.
+    # Never broaden permissions to arbitrary query strings or hash routes.
     return (p.scheme=="https" and p.hostname in hosts and p.netloc==p.hostname
             and not p.username and not p.password and not p.query
-            and p.path.rstrip("/") in paths and not p.fragment)
+            and path in paths and (not p.fragment or path+"#"+p.fragment in paths))
 
 
 def candidates(inspector, state, policy):
