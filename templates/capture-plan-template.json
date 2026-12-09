@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "plan_id": "example-home-pc",
+  "revision": 1,
+  "previous_plan_sha256": null,
+  "device": "pc",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "entry_url": "https://example.invalid/",
+  "allowed_urls": [
+    "https://example.invalid/"
+  ],
+  "scope": "公開Homeの通常画面のみ（合成例）",
+  "unexplored": [
+    "他のページ・端末は対象外"
+  ],
+  "evidence": [],
+  "discoveries": [],
+  "tasks": [
+    {
+      "id": "home-full",
+      "required": true,
+      "kind": "full_page",
+      "purpose": "Homeの全体構成",
+      "entry_url": "https://example.invalid/",
+      "target_url": "https://example.invalid/",
+      "region": "document",
+      "state": "通常画面",
+      "variant": null,
+      "preconditions": [
+        "専用Context・通常画面"
+      ],
+      "steps": [],
+      "replay": "not_checked",
+      "start_condition": "通常画面の表示",
+      "end_condition": "末尾まで観測後Full Page取得",
+      "quality_conditions": [
+        "通常画面Gate",
+        "スクロール取得規約"
+      ],
+      "discovery_ids": [],
+      "evidence_ids": [],
+      "limitations": [],
+      "capture_set_id": "home-normal"
+    },
+    {
+      "id": "home-detail",
+      "required": true,
+      "kind": "detail",
+      "purpose": "Homeの個別要素",
+      "entry_url": "https://example.invalid/",
+      "target_url": "https://example.invalid/",
+      "region": "document",
+      "state": "通常画面",
+      "variant": null,
+      "preconditions": [
+        "専用Context・通常画面"
+      ],
+      "steps": [],
+      "replay": "not_checked",
+      "start_condition": "通常画面の表示",
+      "end_condition": "末尾までDetail取得",
+      "quality_conditions": [
+        "同一取得一式",
+        "通常画面Gate"
+      ],
+      "discovery_ids": [],
+      "evidence_ids": [],
+      "limitations": [],
+      "capture_set_id": "home-normal"
+    }
+  ],
+  "static_only_reason": "合成例では時間変化を目的としない。実計画では事前の本人承認が必要。",
+  "revision_reason": null,
+  "changed_tasks": []
+}
