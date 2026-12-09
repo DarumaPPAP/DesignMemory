@@ -6,7 +6,7 @@
 
 探索中に遭遇した予期しない状態差、動的表示、操作反応を単なるエラーやノイズとして消さず、再利用可能なデザインアイデアの候補として残す。探索上の不具合とデザイン発見は独立した判定であり、両方に該当できる。例外が意図的な仕様であると自動認定しない。
 
-本章は人間・Agentによる運用契約。[State Explorer](state-explorer.md) による公開Web探索、Discovery Logと未承認Capture Planの候補生成、および [Capture Plan v1](capture-plan.md) のSchema・オフラインValidatorを実装する。計画実行器・Material Gate CLI、自動知識化は未実装。既存の探索・取得・分析の品質条件を変更しない。
+本章は人間・Agentによる運用契約。[State Explorer](state-explorer.md) による公開Web探索、Discovery Logと未承認Capture Planの候補生成、および [Capture Plan v1](capture-plan.md) のSchema・オフラインValidatorを実装する。[計画実行・Material Gate](material-collection.md) を通して実素材を照合する。自動知識化は未実装。既存の探索・取得・分析の品質条件を変更しない。
 
 ## Workflow
 
@@ -41,7 +41,7 @@ Engineering IssueとDesign Discoveryは並行して追跡する。Graph上で同
 
 ## Capture Planへの反映
 
-[Capture Planのひな形](../templates/capture-plan-template.md) は人間向けMarkdown例。正式な機械検証用のデータ契約は [Capture Plan v1](capture-plan.md) とし、機械実行器は未実装。
+[Capture Planのひな形](../templates/capture-plan-template.md) は人間向けMarkdown例。正式な機械検証用のデータ契約は [Capture Plan v1](capture-plan.md) とし、[収集CLI](material-collection.md) を利用する。
 
 事象ごとに資料の目的を選ぶ。静的なVariant差は比較可能な同一端末・同一領域のPNG、時間依存や切替・操作反応は開始前から終了後の連続録画、発生条件不明なら再訪・操作条件の観測を計画する。実際に観測できたVariantと未確認Variantを分ける。探索時点で必須資料数を恣意的な一律件数で制限せず、目的・実測・許可範囲に従う。
 

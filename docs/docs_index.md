@@ -36,6 +36,7 @@ flowchart LR
 | [7. Web探索時のデザイン発見](design-discovery.md) | 予期しない状態差、候補記録、Capture Planへの反映（Agent運用） |
 | [8. Capture Plan v1](capture-plan.md) | 収集計画のSchema・承認・改訂・検証境界 |
 | [9. State Explorer](state-explorer.md) | 公開Web探索・Discovery Log・未承認計画生成 |
+| [10. 資料収集・Material Gate](material-collection.md) | 承認済み計画・取得・録画引継ぎ・分析開始判定 |
 
 ## 操作と開発
 

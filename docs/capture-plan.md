@@ -4,7 +4,7 @@
 
 ## 責務
 
-State Explorerの観測と正式取得の間に、有限のユーザー確定計画を置く。探索結果・操作成功・計画承認・素材品質・正式分析を別の判定にする。SchemaとオフラインValidator、および [State Explorer](state-explorer.md) からの未承認計画候補生成を扱う。実行器、素材照合、Material Gate CLI、Skillの機械的統合、正式登録・分析は別工程。暫定Material Gateを維持する。
+State Explorerの観測と正式取得の間に、有限のユーザー確定計画を置く。探索結果・操作成功・計画承認・素材品質・正式分析を別の判定にする。SchemaとオフラインValidator、および [State Explorer](state-explorer.md) からの未承認計画候補生成を扱う。[収集・Material Gate](material-collection.md) は承認済み計画の実行・実素材照合を扱う。統括Skillと実運用検証は後続。
 
 ```mermaid
 flowchart LR
@@ -38,7 +38,7 @@ python tools/capture_plan.py .cache/web-workflow/job-001/plan.json --approval .c
 
 終了コード0は構造・整合性検証成功（VALID_DRAFT、またはAPPROVAL_RECORD_MATCHED）。1はINVALID、引数エラーは2。APPROVAL_RECORD_MATCHEDは記録とバイト列の一致だけで、権限の確認・実資料・実行可能性・READY_TO_ANALYZEを保証しない。直前版のハッシュ照合は全履歴の真正性や最新改訂を証明しない。
 
-後続のMaterial Gateは承認済み計画に対して全必須タスク、実ファイル・Hash・URL/端末/状態・取得条件、目視/再生・権利・全対象計画を照合する。必要な追加発見は改訂・承認・再Gate。既存role/Runに格納できない状態・ページ横断録画は作業領域で保持し、正式取込をBLOCKEDとする。所属の解決は後続工程。既存4ジャンル、保存構造、既存素材は変更しない。
+Material Gateは承認済み計画に対して全必須タスク、実ファイル・Hash・URL/端末/状態・取得条件、目視/再生・権利・全対象計画を照合する。必要な追加発見は改訂・承認・再Gate。既存role/Runに格納できない状態・ページ横断録画は作業領域で保持し、正式取込をBLOCKEDとする。所属の解決は正式保存前に必要。既存4ジャンル、保存構造、既存素材は変更しない。
 
 ## 技術根拠・設計上の選択
 

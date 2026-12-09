@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "plan_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "task_id": "home-full",
+  "material": {
+    "path": "captures/home-normal/manifest.json",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "trace": {
+    "path": "captures/home-normal/trace.json",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "review": {
+    "reviewer": "合成例（実確認者に置換）",
+    "reviewed_at": "2026-12-09T00:00:00+00:00",
+    "note": "未確認の合成例",
+    "rights_reference": "未確認",
+    "registration_note": "未確認",
+    "state": "通常画面",
+    "variant": null,
+    "region": "document",
+    "conditions_confirmed": false,
+    "registration_eligible": false,
+    "material_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "trace_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  }
+}

@@ -40,7 +40,7 @@ def plan_for(device="pc"):
 def save_plan(job, plan):
     path = write(job / "capture-plan.json", plan)
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    write(job / "approval.json", {"plan_id": plan["plan_id"], "revision": plan["revision"],
+    write(job / "approval.json", {"schema_version": 1, "plan_id": plan["plan_id"], "revision": plan["revision"],
           "plan_sha256": digest, "approved_by": "synthetic fixture", "approved_at": STAMP,
           "approval_reference": "fixture approval only"})
     return digest
