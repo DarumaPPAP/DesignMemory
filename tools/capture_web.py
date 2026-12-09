@@ -23,8 +23,13 @@ def public_network(url):
     return normalized
 
 
+class CaptureStateChanged(ValueError):
+    pass
+
+
 def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=True, *, device,
-            cookie_policy="auto", ready_selector=None, loading_selector=None):
+            cookie_policy="auto", ready_selector=None, loading_selector=None,
+            configure_context=None, prepare=None):
     from playwright.sync_api import sync_playwright
     if device not in VIEWPORT:
         raise ValueError("device must be pc or mobile")
@@ -50,8 +55,11 @@ def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=Tru
                         route.continue_()
                     except Exception:
                         route.abort()
-                context.route("http://**/*",route_request)
-                context.route("https://**/*",route_request)
+                if configure_context is None:
+                    context.route("http://**/*",route_request)
+                    context.route("https://**/*",route_request)
+                else:
+                    configure_context(context)
                 page=context.new_page()
                 response=page.goto(requested,wait_until="domcontentloaded",timeout=30000)
                 if response is None or not response.ok:
@@ -62,6 +70,8 @@ def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=Tru
                     print(f"{role}: Cookie/初回告知を正規UIで解消し、対象ページを確認してください。",file=sys.stderr)
                     input("通常画面を表示した状態でEnter（画像の最終承認は別途必要）: ")
                 final=public_network(page.url)
+                if configure_context is not None and final!=requested:
+                    raise ValueError("planned entry URL changed")
                 if origin(final)!=origin(requested):
                     raise ValueError("cross-origin navigation; manual review required")
                 manifest["url"]=final
@@ -77,12 +87,19 @@ def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=Tru
                     ready(page,initial=True)
                 except ValueError:
                     redirected=public_network(page.url)
-                    if notices.cookie is not None or notices.promotion or redirected==final or origin(redirected)!=origin(requested):
+                    if configure_context is not None or notices.cookie is not None or notices.promotion or redirected==final or origin(redirected)!=origin(requested):
                         raise
                     final=redirected
                     manifest["url"]=final
                     manifest["page_title"]=page.title() or final
                     ready(page,initial=True)
+                state_guard = None
+                if prepare is not None:
+                    state_guard = prepare(page)
+                    final = public_network(page.url)
+                    manifest["url"] = final
+                    ready(page, initial=True)
+                    state_guard()
                 manifest["page_title"]=page.title() or final
                 started=time.monotonic()
 
@@ -102,7 +119,11 @@ def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=Tru
                             raise CaptureGeometryChanged("full page geometry changed before screenshot")
                     check_after_capture(page,measured,expected,final,public_url,full=full,
                                         ready_selector=ready_selector,loading_selector=loading_selector)
+                    if state_guard is not None:
+                        state_guard()
                     data=page.screenshot(full_page=full,scale="css",timeout=15000)
+                    if state_guard is not None:
+                        state_guard()
                     check_after_capture(page,measured,expected,final,public_url,full=full,
                                         ready_selector=ready_selector,loading_selector=loading_selector)
                     checked_png(data,kind,measured,MAX_IMAGE)
@@ -140,6 +161,10 @@ def capture(url, output, interactive=False, max_frames=MAX_FRAMES, full_page=Tru
                             capture_full_after_scroll(page,role,bottom,screenshot,settle_fn=settle)
                         elif bottom["document_height"]!=bottom["height"]:
                             manifest["errors"].append(role+"-full: explicitly disabled; detail fallback")
+                        break
+                    except CaptureStateChanged as exc:
+                        discard_batch()
+                        manifest["errors"].append(role+": "+str(exc)[:260])
                         break
                     except CaptureGeometryChanged as exc:
                         discard_batch()
