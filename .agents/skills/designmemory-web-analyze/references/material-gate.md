@@ -9,3 +9,5 @@
 5. Gate後に既存のResource登録・分析前提、登録Validator・分析Validatorを確認する。正式分析本文、Run、Manifestの観測/解釈記述、派生分析資料の作成はGate通過後だけ。取得のための探索・素材確認・技術的な検証と正式デザイン分析を区別する。
 
 既存Runの閲覧・Validatorによる回帰検証は新規分析ではない。未実装の自動Gateを成功と称さない。
+
+[Discovery LogとCapture Plan](../../../../docs/design-discovery.md)を使用する場合も、候補のDisposition・確定計画への対応・改訂承認・実資料の一致を確認する。追加発見が必須資料に影響する場合はBLOCKEDとして追加取得・再Gateを行う。Discovery候補だけで正式分析・Runを生成しない。

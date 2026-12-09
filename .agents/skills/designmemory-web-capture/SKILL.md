@@ -18,6 +18,8 @@ description: Capture and verify real static screenshots of public DesignMemory w
 
 ## 境界
 
+- 計画中・取得中に新たなVariantや予期しない状態差を発見した場合は[発見記録](../../../docs/design-discovery.md)へ観測・根拠・未確認範囲を引き継ぐ。技術的な失敗とデザイン候補を独立判定し、候補のために確定計画を無断変更しない。
+
 - 通常画面の正式登録は [designmemory-register-web](../designmemory-register-web/SKILL.md) に引き継ぐ。登録するまでは作業領域だけに保存し、libraryを書き換えない。
 - 同一端末・同一取得一式の元PNGを保持。別端末や旧取得の画像で不足を埋めない。
 - 生のHTML/JS/CSSの一括保存、動画録画、デザイン分析、認証・CAPTCHA回避、DOM/CSS変更、素材の加工は禁止。

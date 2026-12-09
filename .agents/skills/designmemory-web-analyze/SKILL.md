@@ -9,6 +9,8 @@ description: Analyze registered DesignMemory Web screenshots at macro layout, me
 
 ## 開始条件（必須）
 
+[Design Discovery Log](../../../docs/design-discovery.md)は分析候補・収集計画の追跡補助であり、根拠画像・動画・Runの代替ではない。Gate通過後に実素材を比較し、Variantと発生条件、観測事実・仮説を区別して既存4ジャンルの該当要素へ記録する。
+
 [暫定の資料完了Gate](references/material-gate.md) を正式な分析開始前に実行する。計画または必須資料が不足している場合はBLOCKED。Gate通過前は観測・解釈の分析本文やRunを生成しない。新規録画は [designmemory-web-record](../designmemory-web-record/SKILL.md) の責務であり、分析Skillで録画しない。
 
 ## 手順

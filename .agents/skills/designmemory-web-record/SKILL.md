@@ -17,6 +17,9 @@ compatibility: Local Codex on Windows with OBS Studio WGC, a dedicated Chrome co
 
 ## 禁止
 
+新しい演出やVariantを観測した場合は[発見記録](../../../docs/design-discovery.md)へ事実・条件・証跡参照を引き継ぐ。正式分析はせず、必要な追加録画は計画改訂承認後に実行する。
+
+
 - 本人のPCで動作していない環境をLocal Codexと偽ること。WGC/Encoder未確認を採用済みとすること。
 - 本人の個人情報、アカウント情報、他アプリ、ブラウザ枠・通知の収録。認証回避、DOM/CSS変更、仮想時間、事後Crop/速度変更/補間による品質の偽装。
 - 正式分析・libraryへの書込・PR作成・Merge。比較用の素材を許可なく正式Libraryへ複製すること。
