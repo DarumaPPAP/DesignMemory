@@ -26,7 +26,7 @@ flowchart LR
 
 ## 承認・改訂
 
-実計画の正本は作業領域 `.cache/web-workflow/<job-id>/` のJSONファイル。登録MetadataやLibraryには保存しない。計画IDは資産UUIDと別物。初版はrevision=1、previous_plan_sha256=null。改訂は同じplan_id・device、revisionを1増加し、直前版の実バイト列SHA-256を設定する。直前版を保存し、改訂理由と削除/変更したタスクの影響を承認参照に記録する。以前のDiscovery IDは維持しDispositionを更新する。別端末の計画は新IDとする。
+実計画の正本は作業領域 `.cache/web-workflow/<job-id>/` のJSONファイル。登録MetadataやLibraryには保存しない。計画IDは資産UUIDと別物。初版はrevision=1、previous_plan_sha256=null。改訂は同じplan_id・device、revisionを1増加し、直前版の実バイト列SHA-256を設定する。直前版を保存し、revision_reasonとchanged_tasksに全追加・削除・変更タスクのIDと理由を記録する。Validatorは直前版との差分とID集合を照合し、黙示的な削除や必須フラグ変更を拒否する。変更の影響と妥当性は本人が承認時に確認する。初版はrevision_reason=null、changed_tasks=[]。以前のDiscovery IDは維持しDispositionを更新する。別端末の計画は新IDとする。
 
 計画を確定する前に本人が範囲、必須/任意、録画要否、候補の除外、変更内容を確認する。承認を [別JSON](../schemas/capture-plan-approval.schema.json) に記録する（plan_id、revision、plan_sha256、approved_by、approved_at、approval_reference）。plan_sha256はファイルの実バイト列を対象とし、整形変更でも旧承認は無効。承認参照は実際の本人承認を指す。Agentが本人の承認を捏造しない。署名や本人確認機構ではないため、承認記録の真正性・最新性は別途確認する。改訂を承認されない限り旧承認を新計画に流用しない。
 

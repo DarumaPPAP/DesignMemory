@@ -99,18 +99,43 @@ class CapturePlanTests(unittest.TestCase):
         self.discovery()
         old = self.write("old.json", self.plan)
         receipt = self.approval(old, self.plan)
-        self.plan.update(revision=2, previous_plan_sha256=hashlib.sha256(old.read_bytes()).hexdigest())
+        self.plan.update(revision=2, previous_plan_sha256=hashlib.sha256(old.read_bytes()).hexdigest(),
+                         revision_reason="synthetic revision")
         new = self.write("new.json", self.plan)
         with self.assertRaises(ValueError):
             validate_files(new)
         with self.assertRaises(ValueError):
             validate_files(new, receipt, old)
         self.assertEqual(validate_files(new, self.approval(new, self.plan), old)["status"], "APPROVAL_RECORD_MATCHED")
+        self.plan["tasks"].pop()
+        new = self.write("new.json", self.plan)
+        with self.assertRaises(ValueError):
+            validate_files(new, previous_path=old)
+        self.plan["changed_tasks"] = [{"task_id": "home-detail", "reason": "synthetic removal"}]
+        new = self.write("new.json", self.plan)
+        self.assertEqual(validate_files(new, previous_path=old)["status"], "VALID_DRAFT")
         self.plan["discoveries"] = []
         self.plan["tasks"][0]["discovery_ids"] = []
         new = self.write("new.json", self.plan)
         with self.assertRaises(ValueError):
             validate_files(new, previous_path=old)
+
+    def test_operation_path(self):
+        target = "https://example.invalid/#panel"
+        self.plan["allowed_urls"].append(target)
+        task = self.plan["tasks"][0]
+        task["target_url"] = target
+        task["steps"] = [{"action": "click", "target": "open panel", "locator": "role button name Open",
+                          "identity_sha256": None, "expected_url": target,
+                          "expected_state": "panel open", "timeout_ms": 5000}]
+        validate_plan(self.plan)
+        task["steps"][0]["locator"] = None
+        with self.assertRaises(ValueError):
+            validate_plan(self.plan)
+        task["steps"][0]["locator"] = "role button name Open"
+        task["steps"][0]["expected_url"] = self.plan["entry_url"]
+        with self.assertRaises(ValueError):
+            validate_plan(self.plan)
 
     def test_duplicate_json_and_cli_exit(self):
         path = self.root / "bad.json"

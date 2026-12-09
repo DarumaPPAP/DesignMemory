@@ -110,6 +110,41 @@
           "type": "null"
         }
       ]
+    },
+    "revision_reason": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "changed_tasks": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task_id",
+          "reason"
+        ],
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        }
+      }
     }
   },
   "required": [
@@ -126,7 +161,9 @@
     "evidence",
     "discoveries",
     "tasks",
-    "static_only_reason"
+    "static_only_reason",
+    "revision_reason",
+    "changed_tasks"
   ],
   "additionalProperties": false,
   "$defs": {

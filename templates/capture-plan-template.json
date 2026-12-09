@@ -70,5 +70,7 @@
       "limitations": []
     }
   ],
-  "static_only_reason": "合成例では時間変化を目的としない。実計画では事前の本人承認が必要。"
+  "static_only_reason": "合成例では時間変化を目的としない。実計画では事前の本人承認が必要。",
+  "revision_reason": null,
+  "changed_tasks": []
 }

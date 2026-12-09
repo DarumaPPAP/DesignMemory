@@ -53,7 +53,7 @@ def _origin(url):
     parts = urlsplit(url)
     if parts.scheme not in ("http", "https") or not parts.hostname or parts.username is not None:
         raise ValueError("only HTTP(S) URLs without credentials are allowed")
-    return (parts.scheme, parts.hostname.lower(), parts.port or (443 if parts.scheme == "https" else 80))
+    return (parts.scheme, parts.hostname.lower(), parts.port if parts.port is not None else (443 if parts.scheme == "https" else 80))
 
 
 def _timestamp(value):
@@ -72,6 +72,13 @@ def validate_plan(plan):
     _validate_schema(plan, "capture-plan.schema.json")
     if (plan["revision"] == 1) != (plan["previous_plan_sha256"] is None):
         raise ValueError("revision/previous_plan_sha256 mismatch")
+    if plan["revision"] == 1 and (plan["revision_reason"] is not None or plan["changed_tasks"]):
+        raise ValueError("initial plan cannot declare revision changes")
+    if plan["revision"] > 1 and plan["revision_reason"] is None:
+        raise ValueError("revision requires a reason")
+    change_ids = [item["task_id"] for item in plan["changed_tasks"]]
+    if len(change_ids) != len(set(change_ids)):
+        raise ValueError("duplicate changed task id")
     allowed = set(plan["allowed_urls"])
     origin = _origin(plan["entry_url"])
     if plan["entry_url"] not in allowed or any(_origin(url) != origin for url in allowed):
@@ -142,6 +149,12 @@ def validate_files(plan_path, approval_path=None, previous_path=None):
             raise ValueError("previous plan identity/revision/hash mismatch")
         if not {d["id"] for d in previous["discoveries"]} <= {d["id"] for d in plan["discoveries"]}:
             raise ValueError("previous discovery dispositions must be retained")
+        old_tasks = _indexed(previous["tasks"], "previous task")
+        new_tasks = _indexed(plan["tasks"], "task")
+        changed_ids = {key for key in old_tasks.keys() | new_tasks.keys()
+                       if old_tasks.get(key) != new_tasks.get(key)}
+        if changed_ids != {item["task_id"] for item in plan["changed_tasks"]}:
+            raise ValueError("changed_tasks must disclose every added, removed or modified task")
     elif previous_path is not None:
         raise ValueError("revision 1 cannot have a previous plan")
     if approval_path is None:
