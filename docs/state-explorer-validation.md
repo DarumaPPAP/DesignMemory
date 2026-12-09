@@ -2,7 +2,73 @@
 
 [PoCの設計と履歴](cdp-state-graph-poc.md) / [PR #64](https://github.com/DarumaPPAP/DesignMemory/pull/64) / [Discovery運用案 PR #65](https://github.com/DarumaPPAP/DesignMemory/pull/65)
 
-改善フェーズは継続中。新規Fixtureで、固定画面の複数回入力、横方向のScroll Snap、入れ子の縦スクロール、遅延候補の発見を確認した。実サイト上の操作・再現性・未探索範囲は別の判定を持つ。
+## 実用開始の判定
+
+**探索フェーズのGoal判定は COMPLETE。** 対象はDesignMemoryのデザイン発見に必要な公開ページの観測と、後続Capture Planへ渡せる根拠の作成。操作後に確定した状態、未実行、操作失敗、観測不能を別々に扱う。対象範囲はアクセス許可・対象Viewport・操作許可・取得面に従う。
+
+対象コードの検証HEADは `3ccfe2a885eed14eaf0364f1bda3a52c439d37989d73a7a4d5e75b213c752f29`。[収束時のGraph CI](https://github.com/DarumaPPAP/DesignMemory/actions/runs/48214687789) / [Validator](https://github.com/DarumaPPAP/DesignMemory/actions/runs/48214687744) / [CDP Inspector](https://github.com/DarumaPPAP/DesignMemory/actions/runs/48214687749)。比較元 `52480eebe81c27d46f57c7ca2f81c7631470f97273c677e0759f2c865d5bef63` の[検証Artifact](https://github.com/DarumaPPAP/DesignMemory/actions/runs/48143732376)も継続して参照する。
+
+### 完成した探索能力
+
+| 能力 | 根拠 |
+| --- | --- |
+| 公開UI候補と操作 | 独立FixtureでTab、Disclosure、Accordion相当の開閉、Carousel、委譲クリック、Portal、PC Hoverを評価。W3C APG TabsはPC／Mobile各2試行で4/4、USWDS Accordionは標準PC／Mobileで5/5を確認。探索の対照群では各0件。 |
+| State・遷移・Replay | 新規Contextからの三段操作と各途中Stateの照合、Cycle、Scroll起点のHistory API遷移をFixtureで確認。Vue Routerの公開二記事も、PC／Mobileの実入力から確定した。 |
+| Scroll | 縦Document、固定Viewportの複数入力、横・入れ子ScrollをFixtureで確認。実サイトではfullPage.jsの構造変化をPC4回／Mobile2回ずつ各2試行で再現し、Swiper・MDNのScroll領域で正方向末尾に到達。 |
+| Motion・描画面 | fullPage.js PCの実サイトでWeb Animations APIの標本を両試行で取得。Vue Router PCでも演出標本を観測。Canvas 2D／WebGLのFixtureでIdleと入力後の画素を比較し、同一DOM Stateの画素差を記録。 |
+| 操作境界 | 入れ子の同一オリジンiframe＋open Shadow内の入力と独立ReplayをFixtureで確認。不透明なframeは省略理由を記録。保護対象、曖昧なLocator、未分類候補、許可外の通信は操作・確定の条件から外す。 |
+
+### 修正したCORE
+
+| 不具合 | 再現・修正・回帰 |
+| --- | --- |
+| 通常の開閉ラベルが変わると入力の効果が未確定になる | 同一のボタンが `Show panel` から `Hide panel` に変わるFixtureで、修正前はPC／Mobileともeffect observationが失敗。操作前の完全Identityを維持しつつ、操作後に同じDOM要素・同じ参照先・保護条件・実際の開閉を再確認した場合にラベル変更を記録して確定する。ノードを取り替えた負例と通常の開閉を区別する。 |
+| Discovery Logで失敗や未探索の範囲が伝わりにくい | 旧出力は成功候補を優先して列挙し、初期停止・試験期限・省略範囲の把握にGraph全体の点検を要した。Logの先頭に開始不能、未確定、未実行、保護／未分類候補、観測省略と対応する参照を追加。混在と初期停止の両条件をテストした。 |
+
+### 新規公開Holdout
+
+未使用だった [GOV.UK Design Systemの標準Accordion](https://design-system.service.gov.uk/components/accordion/default/) を選定した。公開例の4つのパネルは実行後の判定にだけ使う。探索器への事前情報は公開入口と既存のネットワーク・操作許可に限る。実行プロファイルはPC 1440×900、Mobile 390×844。
+
+| 端末 | Anchor限定 → 操作許可あり | 独立Contextで確認 | 確定State | 確定操作 | 期限未実行 |
+| --- | --- | --- | ---: | ---: | ---: |
+| PC | 0/4 → 4/4 | 4/4 | 13 | 25 | 27 |
+| Mobile | 0/4 → 4/4 | 4/4 | 13 | 26 | 26 |
+
+両端末で確定した全操作に開閉ラベルの変化を記録した。未確定操作は各0件。Discovery Logの未実行件数はGraphの明細と照合済み。全サイトカバレッジは未判定。[HoldoutのGraphとoracle.json](https://github.com/DarumaPPAP/DesignMemory/actions/runs/48214687789)
+
+### 残存問題とBacklog
+
+| 分類・対象 | 証拠と影響 | 検出と後続への通知・代替 |
+| --- | --- | --- |
+| ENVIRONMENT · WebGL負荷のあるCIでのReadiness返却遅延 | three.js Animationの比較元では、ブラウザ内部の各Probeが約0.3〜1.0ms、適格3標本のホスト返却はPC 15.231秒／Mobile 18.957秒。8秒の期限内に返らない。個々のスケジューラや転送の寄与は未確定。 | `exploration_readiness[].samples` の内部時間と返却時間を確認し、停止を `initial_error` に保持。表示確認や演出キャプチャが必要なら別実行環境で計測し、探索専用の時間設定を別案件で評価する。正式Capture Gateと標本数は今回の比較条件のまま。 |
+| ENVIRONMENT · Workの外部名前解決 | GOV.UKのPC／Mobileローカル試行は起動前の外部名前解決段階で停止し、Graphにネットワーク拒否を1件記録。 | Work試行はBLOCKEDとして保持。公開検証は既存の隔離されたGitHub Actionsで比較する。 |
+| SITE_SPECIFIC · 鳴潮Mobileのフォント待機 | 旧最終試行では終盤の標本で `fonts=false`、Loaderと未完了画像は0。別の試行では同条件の通常入力で4件のHistory API遷移を確定した。 | フォント未準備の試行をBLOCKEDとして保持。計画に使うときは表示が成立した試行のURL、Viewport、経路、リソース条件を固定して再確認。 |
+| SITE_SPECIFIC · 学マスの実サイトReplay・ゼンゼロPCのHover | 学マスMobileは12/12確定の試行があり、別試行でRoot／Sourceの不一致も確認。ゼンゼロでは実ViewportやLocatorの差による未確定が残る。 | `edges[].stage`、`state_difference`、`expanded_scan.hover_probes` から原因を個別に確認。失敗した経路を自動承認せず、同一条件の取得可能な経路を計画候補にする。アルゴリズムの回帰は独立Fixtureで判定する。 |
+| SITE_SPECIFIC · APG Disclosure Card Mobileの表示寸法 | 比較元で390×844指定が394×853、430×932指定が435×941。PCのフォーム付き3カードはポリシーで操作を許可しなかった。 | Viewport不一致はReadiness、フォームは保護候補として通知。正常表示と許可が確認された経路だけを採用する。 |
+| CAPABILITY_LIMIT · OOPIF／closed Shadow／任意Canvasの内部構造 | 同一オリジン＋open Shadowの正常範囲をFixtureで検証。OOPIFはフレーム・実行コンテキスト境界、closed Shadowは通常のLocatorから到達できない範囲、CanvasやWebGLの画素にはコントロールと内部Stateの対応情報がない。 | 検出できたSurface、flow再現の可否、画素差を別フィールドで示す。可視ホストと静止画の候補を引き継ぎ、操作未確認の内部構造は推定しない。 |
+| FUTURE · 追加操作と原因分離 | 安全なModal、横・入れ子Scroll Containerを含む一般的な多段Replay、動画・Shader・一瞬のエフェクトの原因分離は未実装または未検証。 | 未分類、未展開Surface、Idleと入力後の比較範囲を通知し、必要な資料や手動の操作方法をCapture Planで指定する。 |
+
+### Capture Planへの暫定データ契約
+
+| 目的 | 読み取る箇所と利用条件 |
+| --- | --- |
+| 観測条件 | ArtifactのRun ID・検証HEADと `graph.json` の `device`、`viewport`、State URL、適用した通信制約をセットで参照する。Discovery LogのSHA-256でJSONを照合する。 |
+| 操作経路・再現性 | `nodes[].path`、`edges[].action`、`replay_steps`、`source_semantic_equal`、`to`、`status`。取得タスク化には対象・起点・入力・期待する状態を明記する。未確定Edgeは追加確認として扱う。 |
+| 候補と観測 | `nodes[].candidate_observations`、`ui_observations`、`discoveries[].evidence`、`expanded_scan`、`motion_probes`。JSON Pointerで実測に戻り、イベントや画素差から原因・連続時間・価値を確定しない。 |
+| 未探索と取得可否 | `initial_error`、`unexpanded`、`unexpanded_motion`、失敗したEdge、`ui_observation_omissions`、Surface報告を確認する。探索時の候補が皆無でも観測範囲外の不存在は推論しない。必要な根拠が欠けるときは計画で追加取得を要求する。 |
+
+### 完了条件
+
+| # | 判定と根拠 |
+| --- | --- |
+| 1 | 独立UI Fixture PC／Mobile各22/22。スクロール・Motion・iframe／Shadowの独立例を含む。 |
+| 2 | PC／MobileでFixtureと公開例を検証。Desktop専用Hover等は端末ごとに記録。 |
+| 3 | 公開GOV.UK・APG・USWDSの操作、Vue Routerの遷移、MDN／SwiperのScroll、fullPage.jsのMotionを実測。 |
+| 4 | 開閉IdentityとDiscovery LogのCOREを修正し回帰検証。確認した対象範囲で実用開始を妨げる未解決COREは 確認されていない。 |
+| 5 | 初期停止、操作失敗、期限、保護、観測境界をGraphとLogに保持。 |
+| 6 | 状態、入口、操作列、Replay、観測、未探索を契約に記載。 |
+| 7 | 区分・証拠・影響・検出・代替と後続通知をBacklogに記録。 |
+| 8 | コード検証HEADのValidator、関連テスト31件、独立UI Fixture各22/22、既存拡張Fixture PC 27/27・Mobile 23/23、CI 3本が成功。GitHub上の差分7ファイルを照合済み。 |
 
 ## 比較条件と結果
 
@@ -131,7 +197,7 @@ Stateには分類済みUIの離散値を含める。画素と連続Scroll位置�
 
 公開UIの比較は同じURL・サイズ・ルート範囲・期限で `--anchor-only` と許可付き実行を別Contextで行う。[APG Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/examples/tabs-manual/) は開発用。[APG Disclosure Card](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-card/) と別運営の [USWDS Accordion](https://designsystem.digital.gov/components/accordion/) は比較対象に加えた。正解判定は原典の選択・開閉の契約と実測した効果に基づく。デモ固有のボタンIDを探索器に渡さない。サイト全体のRecallの母集団は未確定。
 
-当該改善の進捗はINCOMPLETE。許可UIの種類と実サイト適用、初期表示から継続するWebGLや動画の検出、通信が必要なUI、Portalの多段操作、保護対象外Modalの開閉、Tooltipの独立Replay、closed Shadow／OOPIFの観測範囲は別々に評価する。
+この試行時点の判定はINCOMPLETE。許可UIの種類と実サイト適用、初期表示から継続するWebGLや動画の検出、通信が必要なUI、Portalの多段操作、保護対象外Modalの開閉、Tooltipの独立Replay、closed Shadow／OOPIFの観測範囲は別々に評価する。
 
 ### 最初の実サイト比較と追加の検証
 
