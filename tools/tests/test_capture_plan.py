@@ -52,7 +52,7 @@ class CapturePlanTests(unittest.TestCase):
 
     def test_recording_and_discovery(self):
         self.discovery()
-        self.plan["tasks"][0]["kind"] = "recording"
+        self.plan["tasks"][0].update(kind="recording", capture_set_id=None)
         self.plan["static_only_reason"] = None
         self.plan["tasks"][0]["evidence_ids"] = ["graph"]
         self.plan["tasks"][0]["replay"] = "confirmed"
@@ -124,6 +124,7 @@ class CapturePlanTests(unittest.TestCase):
         target = "https://example.invalid/#panel"
         self.plan["allowed_urls"].append(target)
         task = self.plan["tasks"][0]
+        task["capture_set_id"] = "panel-open"
         task["target_url"] = target
         task["steps"] = [{"action": "click", "target": "open panel", "locator": "role button name Open",
                           "identity_sha256": None, "expected_url": target,
@@ -136,6 +137,60 @@ class CapturePlanTests(unittest.TestCase):
         task["steps"][0]["expected_url"] = self.plan["entry_url"]
         with self.assertRaises(ValueError):
             validate_plan(self.plan)
+
+    def test_strict_ids_and_hashes(self):
+        self.discovery()
+        for key, value in (("plan_id", "example\n"),):
+            plan = copy.deepcopy(self.plan)
+            plan[key] = value
+            with self.assertRaises(ValueError):
+                validate_plan(plan)
+        self.plan["evidence"][0]["sha256"] += "\n"
+        with self.assertRaises(ValueError):
+            validate_plan(self.plan)
+
+    def test_capture_sets(self):
+        plan = copy.deepcopy(self.plan)
+        plan["tasks"][1]["state"] = "different state"
+        with self.assertRaises(ValueError):
+            validate_plan(plan)
+        plan["tasks"][1]["capture_set_id"] = "different-state"
+        validate_plan(plan)
+        plan["tasks"][1].update(kind="variant_image", variant=None)
+        with self.assertRaises(ValueError):
+            validate_plan(plan)
+        plan["tasks"][1]["variant"] = "observed variant"
+        validate_plan(plan)
+        plan["tasks"][1]["capture_set_id"] = None
+        with self.assertRaises(ValueError):
+            validate_plan(plan)
+
+    def test_revision_identity_and_evidence(self):
+        self.discovery()
+        old = self.write("old.json", self.plan)
+        self.plan.update(revision=2, previous_plan_sha256=hashlib.sha256(old.read_bytes()).hexdigest(),
+                         revision_reason="synthetic revision")
+        for mutate in (
+            lambda p: p["viewport"].update(width=1200),
+            lambda p: p["evidence"][0].update(sha256="b" * 64),
+            lambda p: (p["evidence"].append(dict(p["evidence"][0], id="new-graph")),
+                       p["discoveries"][0].update(evidence_ids=["new-graph"])),
+        ):
+            plan = copy.deepcopy(self.plan)
+            mutate(plan)
+            with self.assertRaises(ValueError):
+                validate_files(self.write("new.json", plan), previous_path=old)
+        plan = copy.deepcopy(self.plan)
+        plan["entry_url"] = "https://other.invalid/"
+        plan["allowed_urls"] = [plan["entry_url"]]
+        for task in plan["tasks"]:
+            task.update(entry_url=plan["entry_url"], target_url=plan["entry_url"])
+        plan["changed_tasks"] = [{"task_id": task["id"], "reason": "changed origin"} for task in plan["tasks"]]
+        with self.assertRaises(ValueError):
+            validate_files(self.write("new.json", plan), previous_path=old)
+        self.plan["evidence"].append(dict(self.plan["evidence"][0], id="new-graph"))
+        self.plan["discoveries"][0]["evidence_ids"].append("new-graph")
+        self.assertEqual(validate_files(self.write("new.json", self.plan), previous_path=old)["status"], "VALID_DRAFT")
 
     def test_duplicate_json_and_cli_exit(self):
         path = self.root / "bad.json"

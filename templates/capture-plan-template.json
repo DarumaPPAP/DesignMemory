@@ -42,7 +42,8 @@
       ],
       "discovery_ids": [],
       "evidence_ids": [],
-      "limitations": []
+      "limitations": [],
+      "capture_set_id": "home-normal"
     },
     {
       "id": "home-detail",
@@ -67,7 +68,8 @@
       ],
       "discovery_ids": [],
       "evidence_ids": [],
-      "limitations": []
+      "limitations": [],
+      "capture_set_id": "home-normal"
     }
   ],
   "static_only_reason": "合成例では時間変化を目的としない。実計画では事前の本人承認が必要。",

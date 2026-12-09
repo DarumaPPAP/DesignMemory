@@ -19,14 +19,14 @@ flowchart LR
 ## データ契約
 
 - [Plan Schema](../schemas/capture-plan.schema.json) は JSON Schema Draft 2020-12。schema_version 1、未知項目・未知version・重複JSON keyは拒否する。Planは1 origin・1 device・1 viewport、複数の明示URLを持つ。PC/Mobile・別Viewportは別計画で管理し、利用者が指定した対象計画全体の完了判定は後続Gateで行う。URLのquery/fragmentは保持し、許可URLを完全一致で検査する。実ネットワーク許可の代替ではない。
-- tasksは一つの収集目的・資料種別につき一件。full_page、detail、variant_image、recording、observationを区別する。全体と詳細は別タスクだが同一取得一式を要求できる。詳細画像の枚数は固定しない。observationは追加調査であり単独で必須素材を満たさない。required=falseは任意。必須録画がない計画はstatic_only_reasonを必須とし、本人承認の対象に含める。recordingはLocal Codex / Windows / OBS WGC限定。録画と実操作ログ・連続再生など既存品質条件を省略できない。
+- tasksは一つの収集目的・資料種別につき一件。full_page、detail、variant_image、recording、observationを区別する。静的タスク（full_page、detail、variant_image）はcapture_set_idで同一取得一式を指定する。同じIDのタスクは入口・目的URL、state、variant、前提、操作列が一致すること。regionや品質条件は個別に指定できる。短いページや単独の詳細は一件の取得一式でもよいが、既存のFull Page First・Detailの品質条件は省略できない。variant_imageはvariantの記録必須。recordingとobservationのcapture_set_idはnull。実際に同一取得一式であるかは後続Material Gateが実資料を照合する。詳細画像の枚数は固定しない。observationは追加調査であり単独で必須素材を満たさない。required=falseは任意。必須録画がない計画はstatic_only_reasonを必須とし、本人承認の対象に含める。recordingはLocal Codex / Windows / OBS WGC限定。録画と実操作ログ・連続再生など既存品質条件を省略できない。
 - taskは入口・目的URL、region、state、variant、前提、順序付き操作列、開始/終了条件、品質条件、replay状態、制約を持つ。stepsは通常操作を記述する宣言的契約であり、locatorは再解決するための記述（実行可能なコードではない）。expected_stateとURLは期待結果で、実測と区別する。timeout_msは計画された各操作の上限。待機やスクロールの具体条件はtargetとexpected_stateに記述する。任意JS、強制操作、認証回避を許可しない。実行器でactionability、identity、前後状態、通信範囲を再検証する。未確認・失敗経路は成功と扱わない。
 - evidenceは観測原本のsource参照、SHA-256、JSON Pointer、観測日時を保持する。GraphのRun ID・固定HEAD・相対パス等はsourceに記録する。discoveryは安定ID、根拠参照、採用・保留・範囲外・重複・不採用の判定理由、task対応を持つ。採用時の対応は双方向で整合させる。重複は別の非重複候補を参照する。Variantや未探索範囲を捨てない。
 - 未探索範囲はunexplored、個別の制約・再現失敗はlimitationsとreplayで保持する。探索候補の全件転記・原本SHA・JSON Pointerの実在・証拠の内容はこのValidatorが保証しない。人間/Agentが原本に照合する。GraphのState ID、Edge、Motionなどは根拠参照およびtaskの条件として引き継ぐ。ExplorerのPoCコードには依存しない。
 
 ## 承認・改訂
 
-実計画の正本は作業領域 `.cache/web-workflow/<job-id>/` のJSONファイル。登録MetadataやLibraryには保存しない。計画IDは資産UUIDと別物。初版はrevision=1、previous_plan_sha256=null。改訂は同じplan_id・device、revisionを1増加し、直前版の実バイト列SHA-256を設定する。直前版を保存し、revision_reasonとchanged_tasksに全追加・削除・変更タスクのIDと理由を記録する。Validatorは直前版との差分とID集合を照合し、黙示的な削除や必須フラグ変更を拒否する。変更の影響と妥当性は本人が承認時に確認する。初版はrevision_reason=null、changed_tasks=[]。以前のDiscovery IDは維持しDispositionを更新する。別端末の計画は新IDとする。
+実計画の正本は作業領域 `.cache/web-workflow/<job-id>/` のJSONファイル。登録MetadataやLibraryには保存しない。計画IDは資産UUIDと別物。初版はrevision=1、previous_plan_sha256=null。改訂は同じplan_id・device・viewport・origin、revisionを1増加し、直前版の実バイト列SHA-256を設定する。直前版を保存し、revision_reasonとchanged_tasksに全追加・削除・変更タスクのIDと理由を記録する。Validatorは直前版との差分とID集合を照合し、黙示的な削除や必須フラグ変更を拒否する。変更の影響と妥当性は本人が承認時に確認する。初版はrevision_reason=null、changed_tasks=[]。以前のDiscovery IDと根拠参照は維持しDispositionを更新する。既存Evidence IDの内容は変更・削除せず、追加観測は新IDで保持する。別端末・別Viewport・別originの計画は新IDとする。tasks配列の順序は実行順ではなく、steps配列のみ順序付きとする。
 
 計画を確定する前に本人が範囲、必須/任意、録画要否、候補の除外、変更内容を確認する。承認を [別JSON](../schemas/capture-plan-approval.schema.json) に記録する（plan_id、revision、plan_sha256、approved_by、approved_at、approval_reference）。plan_sha256はファイルの実バイト列を対象とし、整形変更でも旧承認は無効。承認参照は実際の本人承認を指す。Agentが本人の承認を捏造しない。署名や本人確認機構ではないため、承認記録の真正性・最新性は別途確認する。改訂を承認されない限り旧承認を新計画に流用しない。
 

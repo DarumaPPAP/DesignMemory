@@ -8,7 +8,7 @@
     },
     "plan_id": {
       "type": "string",
-      "pattern": "^[a-z0-9][a-z0-9-]*$"
+      "pattern": "^[a-z0-9][a-z0-9-]*(?![\\s\\S])"
     },
     "revision": {
       "type": "integer",
@@ -18,7 +18,7 @@
       "anyOf": [
         {
           "type": "string",
-          "pattern": "^[0-9a-f]{64}$"
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
         },
         {
           "type": "null"
@@ -136,7 +136,7 @@
         "properties": {
           "task_id": {
             "type": "string",
-            "pattern": "^[a-z0-9][a-z0-9-]*$"
+            "pattern": "^[a-z0-9][a-z0-9-]*(?![\\s\\S])"
           },
           "reason": {
             "type": "string",
@@ -176,7 +176,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^[a-z0-9][a-z0-9-]*$"
+          "pattern": "^[a-z0-9][a-z0-9-]*(?![\\s\\S])"
         },
         "source": {
           "type": "string",
@@ -185,7 +185,7 @@
         },
         "sha256": {
           "type": "string",
-          "pattern": "^[0-9a-f]{64}$"
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
         },
         "json_pointer": {
           "type": "string",
@@ -211,13 +211,13 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^[a-z0-9][a-z0-9-]*$"
+          "pattern": "^[a-z0-9][a-z0-9-]*(?![\\s\\S])"
         },
         "evidence_ids": {
           "type": "array",
           "items": {
             "type": "string",
-            "pattern": "^[a-z0-9][a-z0-9-]*$"
+            "pattern": "^[a-z0-9][a-z0-9-]*(?![\\s\\S])"
           },
           "minItems": 1,
           "uniqueItems": true
@@ -240,7 +240,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "pattern": "^[a-z0-9][a-z0-9-]*$"
+            "pattern": "^[a-z0-9][a-z0-9-]*(?![\\s\\S])"
           },
           "minItems": 0,
           "uniqueItems": true
@@ -249,7 +249,7 @@
           "anyOf": [
             {
               "type": "string",
-              "pattern": "^[a-z0-9][a-z0-9-]*$"
+              "pattern": "^[a-z0-9][a-z0-9-]*(?![\\s\\S])"
             },
             {
               "type": "null"
@@ -305,7 +305,7 @@
           "anyOf": [
             {
               "type": "string",
-              "pattern": "^[0-9a-f]{64}$"
+              "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
             },
             {
               "type": "null"
@@ -341,7 +341,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^[a-z0-9][a-z0-9-]*$"
+          "pattern": "^[a-z0-9][a-z0-9-]*(?![\\s\\S])"
         },
         "required": {
           "type": "boolean"
@@ -435,7 +435,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "pattern": "^[a-z0-9][a-z0-9-]*$"
+            "pattern": "^[a-z0-9][a-z0-9-]*(?![\\s\\S])"
           },
           "minItems": 0,
           "uniqueItems": true
@@ -444,7 +444,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "pattern": "^[a-z0-9][a-z0-9-]*$"
+            "pattern": "^[a-z0-9][a-z0-9-]*(?![\\s\\S])"
           },
           "minItems": 0,
           "uniqueItems": true
@@ -458,6 +458,17 @@
           },
           "minItems": 0,
           "uniqueItems": true
+        },
+        "capture_set_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -478,7 +489,8 @@
         "quality_conditions",
         "discovery_ids",
         "evidence_ids",
-        "limitations"
+        "limitations",
+        "capture_set_id"
       ],
       "additionalProperties": false
     }

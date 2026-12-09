@@ -94,7 +94,18 @@ def validate_plan(plan):
     has_recording = any(t["kind"] == "recording" for t in required)
     if has_recording == (plan["static_only_reason"] is not None):
         raise ValueError("a plan without required recording needs a static_only_reason; otherwise use null")
+    capture_sets = {}
     for task in tasks.values():
+        capture_set_id = task["capture_set_id"]
+        is_static = task["kind"] in ("full_page", "detail", "variant_image")
+        if is_static != (capture_set_id is not None):
+            raise ValueError("only static tasks require a capture_set_id")
+        if task["kind"] == "variant_image" and task["variant"] is None:
+            raise ValueError("variant_image requires an identified variant")
+        if capture_set_id is not None:
+            context = tuple(task[key] for key in ("entry_url", "target_url", "state", "variant", "preconditions", "steps"))
+            if capture_sets.setdefault(capture_set_id, context) != context:
+                raise ValueError("capture set tasks must share acquisition conditions")
         if task["entry_url"] not in allowed or task["target_url"] not in allowed:
             raise ValueError("task URL outside approved scope")
         _references(task["evidence_ids"], evidence, "evidence")
@@ -145,10 +156,20 @@ def validate_files(plan_path, approval_path=None, previous_path=None):
         if (previous_digest != plan["previous_plan_sha256"]
                 or previous["plan_id"] != plan["plan_id"]
                 or previous["revision"] + 1 != plan["revision"]
-                or previous["device"] != plan["device"]):
+                or previous["device"] != plan["device"]
+                or previous["viewport"] != plan["viewport"]
+                or _origin(previous["entry_url"]) != _origin(plan["entry_url"])):
             raise ValueError("previous plan identity/revision/hash mismatch")
         if not {d["id"] for d in previous["discoveries"]} <= {d["id"] for d in plan["discoveries"]}:
             raise ValueError("previous discovery dispositions must be retained")
+        new_evidence = _indexed(plan["evidence"], "evidence")
+        for item in previous["evidence"]:
+            if new_evidence.get(item["id"]) != item:
+                raise ValueError("previous evidence must be retained unchanged")
+        new_discoveries = _indexed(plan["discoveries"], "discovery")
+        for item in previous["discoveries"]:
+            if not set(item["evidence_ids"]) <= set(new_discoveries[item["id"]]["evidence_ids"]):
+                raise ValueError("previous discovery evidence references must be retained")
         old_tasks = _indexed(previous["tasks"], "previous task")
         new_tasks = _indexed(plan["tasks"], "task")
         changed_ids = {key for key in old_tasks.keys() | new_tasks.keys()

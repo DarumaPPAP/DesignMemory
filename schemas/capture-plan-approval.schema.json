@@ -8,7 +8,7 @@
     },
     "plan_id": {
       "type": "string",
-      "pattern": "^[a-z0-9][a-z0-9-]*$"
+      "pattern": "^[a-z0-9][a-z0-9-]*(?![\\s\\S])"
     },
     "revision": {
       "type": "integer",
@@ -16,7 +16,7 @@
     },
     "plan_sha256": {
       "type": "string",
-      "pattern": "^[0-9a-f]{64}$"
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
     },
     "approved_by": {
       "type": "string",

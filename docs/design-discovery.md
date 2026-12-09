@@ -6,7 +6,7 @@
 
 探索中に遭遇した予期しない状態差、動的表示、操作反応を単なるエラーやノイズとして消さず、再利用可能なデザインアイデアの候補として残す。探索上の不具合とデザイン発見は独立した判定であり、両方に該当できる。例外が意図的な仕様であると自動認定しない。
 
-本章は人間・Agentによる運用契約。CDP Explorer / State-Flow Graphは検証中であり、Discovery Logの自動生成、正式Capture Plan Schema、Plan Gate / Material Gate CLI、自動知識化は未実装。既存の探索・取得・分析の品質条件を変更しない。
+本章は人間・Agentによる運用契約。CDP Explorer / State-Flow Graphは検証中であり、[Capture Plan v1](capture-plan.md) のSchema・オフラインValidatorは実装済み。Discovery Logの自動生成、計画実行器・Material Gate CLI、自動知識化は未実装。既存の探索・取得・分析の品質条件を変更しない。
 
 ## Workflow
 
