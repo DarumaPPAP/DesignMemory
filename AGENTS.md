@@ -8,6 +8,7 @@
 - 本人の嗜好、観測事実、AIの解釈、制作者本人の主張を混同しない。不明情報は捏造しない。
 - 元データを意図せず変更・削除しない。差分とリンクを確認する。
 - 外部素材の保存・利用条件を確認し、公開や再配布の許可を推測しない。秘密情報や認証情報を登録しない。
+- 開発検証のEvidence保存・CIは [開発検証Evidence・CI運用規約](docs/development-evidence-ci.md) に従う。生の開発検証成果物はGitに追加せず、検証前にDevelopmentEvidenceの既存結果を照合し、必要な成果を外部保管・参照する。正式Libraryの素材と分析根拠は従来規約を維持する。重量級の実サイト検証・録画比較・探索行列は通常CIに追加しない。既存必須検証の省略・CI回避・未確認の成功報告は禁止。
 - 変更はPRで提示し、ユーザーの承認なしにMergeしない。
 - Web静的取得は [designmemory-web-capture](.agents/skills/designmemory-web-capture/SKILL.md) を使用し、正式保存と分離する。新規録画は [designmemory-web-record](.agents/skills/designmemory-web-record/SKILL.md) に従うLocal Codex / Windows / OBS WGC限定。Chat/Workで録画しない。
 - 新規Web分析は [暫定資料完了Gate](.agents/skills/designmemory-web-analyze/references/material-gate.md) に従い、事前確定計画の全必須資料が実ファイル・品質確認済みとなるまで開始禁止。不足はBLOCKED。正式なCapture Plan SchemaとCLIによるGate強制は未実装であり、直接CLI実行で迂回しない。旧Run閲覧・回帰検証は維持。

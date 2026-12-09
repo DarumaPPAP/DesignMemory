@@ -37,6 +37,8 @@ flowchart LR
 
 ## 操作と開発
 
+[開発検証Evidence・CI運用規約](development-evidence-ci.md)：開発実験の保管・再利用、軽量CI、検証の完了判定。
+
 [CLI操作リファレンス](../tools/readme.md) · [資料テンプレート](../templates/readme.md) · [開発メモ](development-notes.md)
 
 検索にはライブラリ内のIndexと `tools/read_analysis.py` を使用します。専用横断検索フォルダは設けません。新書式の生成対応など未実装の事項は開発メモを確認してください。
