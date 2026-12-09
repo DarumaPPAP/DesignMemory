@@ -130,17 +130,17 @@ def write_result(graph, output):
     output.mkdir(parents=True, exist_ok=False)
     raw = (json.dumps(graph, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     (output / "graph.json").write_bytes(raw)
-    write_log(graph, output)
     if graph["status"] == "BLOCKED":
+        write_log(graph, output)
         return {"status": "BLOCKED", "graph": str(output / "graph.json")}
-    plan = draft_plan(raw)
+    try:
+        plan = draft_plan(raw)
+    except ValueError:
+        write_log(graph, output)
+        raise
+    write_log(graph, output, plan)
     (output / "capture-plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n",
                                                encoding="utf-8")
-    with (output / "design-discovery-log.md").open("a", encoding="utf-8") as stream:
-        stream.write("\n## Capture Plan候補（未承認）\n\n")
-        for item in plan["discoveries"]:
-            stream.write("- " + item["id"] + ": " + item["disposition"] + " / " + item["reason"] + "\n")
-        stream.write("\n正式なタスク・根拠・未探索範囲は capture-plan.json を参照。\n")
     return {"status": "VALID_DRAFT", "graph": str(output / "graph.json"),
             "plan": str(output / "capture-plan.json"), "tasks": len(plan["tasks"]),
             "discoveries": len(plan["discoveries"])}

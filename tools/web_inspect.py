@@ -103,36 +103,6 @@ class Inspector:
                                                "cssContentSize") if k in metrics} if metrics is not None else None,
         }
 
-    def focus(self, selector):
-        # Only an explicit selector from the trusted fixture runner, never page instructions.
-        doc = self.call("DOM.getDocument", {"depth": 0})
-        if doc is None:
-            return None
-        node = self.call("DOM.querySelector", {"nodeId": doc["root"]["nodeId"],
-                                               "selector": selector})
-        if not node or not node["nodeId"]:
-            return None
-        node_id = node["nodeId"]
-        computed = self.call("CSS.getComputedStyleForNode", {"nodeId": node_id})
-        matched = self.call("CSS.getMatchedStylesForNode", {"nodeId": node_id})
-        remote = self.call("DOM.resolveNode", {"nodeId": node_id})
-        listeners = None
-        if remote and remote["object"].get("objectId"):
-            object_id = remote["object"]["objectId"]
-            try:
-                result = self.call("DOMDebugger.getEventListeners", {"objectId": object_id})
-                if result is not None:
-                    listeners = sorted({x["type"] for x in result["listeners"]})
-            finally:
-                self.call("Runtime.releaseObject", {"objectId": object_id})
-        selectors = None if matched is None else [
-            x["rule"]["selectorList"]["text"]
-            for x in matched.get("matchedCSSRules", [])]
-        return {"selector": selector,
-                "computed": None if computed is None else {
-                    x["name"]: x["value"] for x in computed["computedStyle"] if x["name"] in STYLES},
-                "matched_selectors": selectors, "listener_types": listeners}
-
     def report(self):
         # Freeze at report time, before context.close() can dispatch more callbacks.
         # Counts describe exactly this event sequence, not a live mutable list.

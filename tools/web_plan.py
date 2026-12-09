@@ -59,6 +59,7 @@ def draft_plan(raw):
     tasks = []
     discoveries = []
     detail_by_state = {}
+    recording_by_path = {}
     limitations = ["Observation is not independent replay of the final task or capture approval.",
                    "Exact states and locators must be revalidated at acquisition."]
     unexplored = ["Complete site coverage has not been established.",
@@ -108,6 +109,12 @@ def draft_plan(raw):
         tasks.append(item)
         return item
 
+    def recording(node, purpose, ids, steps, did):
+        key = digest([node["key"], steps])
+        if key not in recording_by_path:
+            recording_by_path[key] = task("recording", node, purpose, ids, steps=steps, discovery_id=did)
+        return recording_by_path[key]
+
     # One baseline Full Page + Detail set per observed URL. Additional UI
     # states are proposed only when backed by a verified discovery.
     seen_urls = set()
@@ -133,16 +140,22 @@ def draft_plan(raw):
             edge = pointer_value(graph, pointers[0])
             if edge.get("to") in nodes and edge.get("interaction", {}).get("effect_verified"):
                 destination = nodes[edge["to"]]
-                selected = detail_by_state.get(destination["id"])
-                if selected is None:
-                    selected = task("detail", destination, "Observed UI state detail",
-                                    [node_ref(destination), *ids], discovery_id=did)
-                    detail_by_state[destination["id"]] = selected
+                if edge["to"] == edge["from"]:
+                    # E.g. a tooltip is deliberately excluded from the persistent
+                    # signature. A baseline screenshot would not prove its effect.
+                    steps = path(destination) + [action_step(edge["action"], destination, graph["device"],
+                                "Reobserve the verified transient UI effect.")]
+                    selected = recording(destination, "Observe transient UI effect", ids, steps, did)
+                else:
+                    selected = detail_by_state.get(destination["id"])
+                    if selected is None:
+                        selected = task("detail", destination, "Observed UI state detail",
+                                        [node_ref(destination), *ids], discovery_id=did)
+                        detail_by_state[destination["id"]] = selected
         # A motion observation is a reason to propose continuous recording,
         # not evidence of exact duration or author intent.
         elif phenomenon == "initial_animation_event":
-            selected = task("recording", root, "Observe initial animation continuously",
-                            ids, discovery_id=did)
+            selected = recording(root, "Observe initial animation continuously", ids, [], did)
         elif phenomenon in ("action_window_animation_event", "scroll_navigation", "viewport_pixel_difference"):
             parts = pointers[0].split("/")
             if len(parts) >= 3 and parts[1] == "edges":
@@ -151,8 +164,7 @@ def draft_plan(raw):
                     destination = nodes[edge["to"]]
                     source = nodes[edge["from"]]
                     steps = path(source) + [action_step(edge["action"], destination, graph["device"])]
-                    selected = task("recording", destination, "Observe transition or motion candidate",
-                                    ids, steps=steps, discovery_id=did)
+                    selected = recording(destination, "Observe transition or motion candidate", ids, steps, did)
         elif phenomenon in ("sampled_hover", "sampled_scroll"):
             parts = pointers[0].split("/")
             if len(parts) >= 3 and parts[1] == "motion_probes":
@@ -161,8 +173,7 @@ def draft_plan(raw):
                     source = nodes[probe["from"]]
                     steps = path(source) + [action_step(probe["action"], source, graph["device"],
                                                         "Reobserve the sampled motion; verify actual effect.")]
-                    selected = task("recording", source, "Observe sampled motion continuously", ids,
-                                    steps=steps, discovery_id=did)
+                    selected = recording(source, "Observe sampled motion continuously", ids, steps, did)
         if selected is not None:
             selected["discovery_ids"] = list(dict.fromkeys([*selected["discovery_ids"], did]))
             selected["evidence_ids"] = list(dict.fromkeys([*selected["evidence_ids"], *ids]))

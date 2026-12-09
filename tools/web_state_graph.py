@@ -202,9 +202,14 @@ def ready_state(page, inspector, ready, policy, destination=None):
 
 
 def safe_url(url, hosts, allowed_urls):
-    p=urlsplit(url)
-    return (p.scheme=="https" and p.hostname in hosts and p.netloc==p.hostname
-            and p.username is None and p.password is None and url in allowed_urls)
+    if url not in allowed_urls:
+        return False
+    try:
+        p=urlsplit(url)
+        return (p.scheme=="https" and p.hostname in hosts and p.netloc==p.hostname
+                and p.username is None and p.password is None)
+    except ValueError:
+        return False
 
 
 
@@ -221,13 +226,17 @@ def candidates(inspector, state, policy):
         # Fixture: safe synthetic buttons. Real: only visible allowlisted public anchors.
         if not policy["fixture"]:
             from urllib.parse import urljoin
-            href=urljoin(inspector.page.url,row["href"]) if row["href"] else ""
+            try:
+                href=urljoin(inspector.page.url,row["href"]) if row["href"] else ""
+            except ValueError:
+                filtered+=1
+                continue
             if row["tag"]!="a" or not safe_url(href,policy["hosts"],policy["allowed_urls"]):
                 if row["tag"]=="a" and href:
-                    from designmemory import public_url
+                    from designmemory import origin, public_url
                     try:
                         candidate_url=public_url(href)
-                        if urlsplit(candidate_url).hostname in policy["hosts"] and urlsplit(candidate_url).scheme=="https":
+                        if origin(candidate_url)==origin(inspector.page.url):
                             proposed.add(candidate_url)
                     except ValueError:
                         pass

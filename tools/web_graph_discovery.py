@@ -117,9 +117,10 @@ def collect(graph):
     return list(result.values())
 
 
-def write_log(graph,output):
+def write_log(graph,output,plan=None):
     """Write observed candidate records; the draft plan contains proposed dispositions."""
     items=graph.get("discoveries",[])
+    proposed={item["id"]:item for item in (plan or {}).get("discoveries",[])}
     graph_hash=sha256((Path(output)/"graph.json").read_bytes()).hexdigest()
     lines=["# Design Discovery Log", "",
            "探索候補。正式分析・知識化・Capture Plan承認ではない。",
@@ -154,7 +155,9 @@ def write_log(graph,output):
                       "- State: "+item["state"],
                       "- Engineering: "+item["engineering"],
                       "- Discovery: "+item["discovery"],
-                      "- Disposition: "+item["disposition"],
+                      "- Disposition (draft): "+proposed.get(item["id"],item)["disposition"],
+                      "- Proposed tasks: "+", ".join(proposed.get(item["id"],{}).get("task_ids",[])),
+                      "- Proposal reason: "+proposed.get(item["id"],{}).get("reason","not generated"),
                       "- Design value: "+item["design_value"],
                       "- Unknown: "+", ".join(item["unknown"]),
                       "- Capture requirement: "+item["capture_requirement"],

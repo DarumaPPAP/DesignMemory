@@ -86,3 +86,7 @@ Zenlessの正式登録・静的分析で発見したネイティブFull Pageの�
 ## 2026-12-09 — Capture Plan Schema v1（PRレビュー対象）
 
 #65 Merge後のmainから計画Schema・承認記録・Validator・合成例・回帰テストを追加する。State Explorerの検証専用 #64 は取り込まない。DevelopmentEvidence DV-20261209-001 の採用判定はCONDITIONAL。Capture / Record、Material Gate CLI、Skill統合、E2Eは後続。検証結果は当該PRのCIで確認する。詳細は[Capture Plan v1](capture-plan.md)。
+
+## 2026-12-09 — 探索・計画生成（Phase 2）
+
+#66 Merge後にState Explorerの探索本体を正式CLIへ移植し、固定サイト・PoC実験Runnerから分離する。Discovery LogとCapture Plan v1の未承認候補を生成し、全候補のDisposition・実GraphのHashとPointerを保持する。[正式化の契約](state-explorer.md)を参照。旧PoCの結果はDevelopmentEvidence DV-20261209-001（CONDITIONAL）の履歴として維持。新HEADのCI結果は当該PRで確認する。実サイト再検証と収集・Material Gate・Skill統合は別途。
