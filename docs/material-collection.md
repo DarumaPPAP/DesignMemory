@@ -56,7 +56,7 @@ Traceは実取得記録。手動収集時も実観測から以下を記録する
 
 自由記述の期待状態は実観測とレビューで判定。Graph状態Hash・明示Identity・URL・操作順・経過時間は機械照合する。録画はprobe・デコード・品質診断結果をquality_noteに記録。無同期ログを精密なPTSへ変換しない。30fpsを許可する場合は計画quality_conditionsに `30fps allowed` を本人承認前に明記。
 
-reviewは実確認後のみ作成。reviewer, reviewed_at, note, rights_reference, registration_note, state, variant, region, conditions_confirmed, registration_eligible, material_sha256, trace_sha256を保持。録画はさらにplayback_reviewed, audio_reviewed, cookie, overlayを記録。conditions_confirmedは実状態・前提・開始/終了・品質条件を確認した場合だけtrue。registration_eligibleは既存role/Run・所属・保存権利が解決した場合だけtrue。初回Loading・横断録画・状態別素材を既存契約へ格納できない場合はfalse。Manifest更新後はmaterialとreviewのHashを再照合し、traceは変更しない。
+reviewは実確認後のみ作成。reviewer, reviewed_at, note, rights_reference, registration_note, state, variant, region, conditions_confirmed, registration_eligible, material_sha256, trace_sha256を保持。録画はさらにplayback_reviewed, audio_reviewed, cookie, overlayを記録。conditions_confirmedは実状態・前提・開始/終了・品質条件を確認した場合だけtrue。静止画・録画のregistration_eligibleは既存role/Run・所属・保存権利が解決した場合だけtrue。追加観測は登録素材ではないため登録適合の真偽で合否を決めない。初回Loading・横断録画・状態別素材を既存契約へ格納できない場合はfalse。Manifest更新後はmaterialとreviewのHashを再照合し、traceは変更しない。
 
 [結果の合成例](../templates/material-result-template.json) / [全対象scopeの合成例](../templates/material-scope-template.json)。例のHash・確認は実承認ではない。
 
@@ -66,8 +66,8 @@ reviewは実確認後のみ作成。reviewer, reviewed_at, note, rights_referenc
 python tools/material_gate.py .cache/web-workflow/scope.json
 ```
 
-全対象計画と承認、原本Evidence、全必須タスク、実ファイル・Hash、Capture Set、実端末・URL・状態・操作、レビューを再検査する。静的取得はPNGデコード・寸法・role・連続範囲、Native Full PageのDetail整合または合成再構成ピクセルを検査。録画は既存v4のファイル/時間/フレーム/PTS予算、実Viewport、全体デコードを検査する。画面の意味、音声、見た目の滑らかさ、権利・環境申告の真正性は人間が確認する。
+全対象計画と承認、原本Evidence、全必須タスク、実ファイル・Hash、Capture Set、実端末・URL・状態・操作、レビューを再検査する。静的取得はPNGデコード・寸法・role・連続範囲、Native Full PageのDetail整合または合成再構成ピクセルを検査。録画は既存v4のファイル/時間/フレーム/PTS予算、実Viewport、全体デコードを検査し、申告fpsと実PTSから算出した実効fpsを区別して報告する。新しい一律品質閾値は追加しない。画面の意味、音声、見た目の滑らかさ、権利・環境申告の真正性は人間が確認する。
 
 全必須PASSのみREADY_TO_ANALYZE（exit 0）。欠落・未確認・Hash不一致・既存保存契約不適合はBLOCKED（exit 1）。任意不足を区別する。追加発見が必須資料に影響するなら計画/scopeを改訂・本人承認して再Gate。古いPASSのJSONを許可証にしない。
 
-Gate後に既存登録手順を行う。新規 `tools/analyze.py append --material-scope <scope.json>` はdry-run/apply双方で全対象Gateを再検査し、登録URL/端末と分析のPNGまたは録画Hashを照合する。旧Run閲覧・validate・既存内部関数回帰テストは維持。任意Python実行を禁止するセキュリティ境界ではない。統括Skill・実サイトE2EはPhase 4。
+Gate後に既存登録手順を行う。新規 `tools/analyze.py append --material-scope <scope.json>` はdry-run/apply双方で全対象Gateを再検査し、登録URL/端末と分析のPNGまたは録画Hashを照合する。音声を観測済みとする分析は録画側の試聴確認も必要。旧Run閲覧・validate・既存内部関数回帰テストは維持。任意Python実行を禁止するセキュリティ境界ではない。統括Skill・実サイトE2EはPhase 4。

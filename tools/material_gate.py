@@ -116,8 +116,10 @@ def verify_review(review, result, task):
     _timestamp(review["reviewed_at"])
     require(review["state"] == task["state"] and review["variant"] == task["variant"]
             and review["region"] == task["region"], "reviewed state/variant/region mismatch")
-    require(review["conditions_confirmed"] is True and review["registration_eligible"] is True,
-            "quality, conditions, rights or existing registration contract unresolved")
+    require(review["conditions_confirmed"] is True, "quality or conditions unresolved")
+    if task["kind"] != "observation":
+        require(review["registration_eligible"] is True,
+                "existing registration contract unresolved")
 
 
 def verify_static(path, plan, task, trace):
@@ -196,8 +198,11 @@ def verify_recording(path, plan, task, trace, review):
             "invalid recording action log time")
     if trace["time_basis"] == "video_pts":
         require(all(ms <= info["duration_ms"] for ms in times), "action outside video")
-    # Review is a human attestation; PTS checks do not certify perceived smoothness.
-    return [sha_file(path)]
+    # Report measured cadence without inventing a new quality threshold.
+    return {"hashes": [sha_file(path)], "audio_reviewed": review["audio_reviewed"],
+            "declared_fps": env["fps"],
+            "effective_fps": round(1000 * (info["frame_count"] - 1) / info["times_ms"][-1], 3),
+            "duration_ms": info["duration_ms"]}
 
 
 def verify_task(job, plan, digest, task, result_path):
@@ -210,10 +215,12 @@ def verify_task(job, plan, digest, task, result_path):
     verify_trace(trace, plan, task, digest)
     review = result["review"]
     verify_review(review, result, task)
+    recording = None
     if task["kind"] in STATIC:
         hashes = verify_static(material, plan, task, trace)
     elif task["kind"] == "recording":
-        hashes = verify_recording(material, plan, task, trace, review)
+        recording = verify_recording(material, plan, task, trace, review)
+        hashes = recording["hashes"]
     else:
         require(material.suffix == ".json", "observation must be a JSON record")
         observation, _ = _load(material)
@@ -222,7 +229,8 @@ def verify_task(job, plan, digest, task, result_path):
         hashes = [sha_file(material)]
     return {"task_id": task["id"], "status": "PASS", "required": task["required"],
             "kind": task["kind"], "entry_url": task["entry_url"], "target_url": task["target_url"],
-            "material": result["material"], "trace": result["trace"], "hashes": hashes}
+            "material": result["material"], "trace": result["trace"], "hashes": hashes,
+            "recording": recording}
 
 
 def check_job(job, expected_sha):
@@ -280,7 +288,9 @@ def require_analysis_material(scope_path, resource, manifest, clip=None):
         digest = sha_file(clip)
         require(any(t["kind"] == "recording" and t["entry_url"] == resource["source_url"]
                     and t["entry_url"] == capture["url"] and t["target_url"] == capture["end_url"]
-                    and digest in t["hashes"] for t in tasks), "recording not in approved material")
+                    and digest in t["hashes"]
+                    and (not capture.get("audio_reviewed") or t["recording"]["audio_reviewed"])
+                    for t in tasks), "recording/audio review not in approved material")
     else:
         allowed = {digest for t in tasks if t["kind"] in STATIC and t["target_url"] == resource["source_url"]
                    for digest in t["hashes"]}

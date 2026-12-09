@@ -202,6 +202,13 @@ class GateTests(unittest.TestCase):
         review_result(self.job, self.plan, self.digest, task, clip, trace_path, **kwargs)
         self.status("BLOCKED")
 
+    def test_analysis_cli_requires_complete_scope(self):
+        result = subprocess.run([sys.executable, str(ROOT / "tools" / "analyze.py"), "append",
+                                 "--manifest", str(self.manifest)], capture_output=True,
+                                text=True, timeout=30)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--material-scope", result.stderr)
+
     def test_no_approval_no_capture(self):
         (self.job / "approval.json").unlink()
         with patch("capture_execute.capture") as capture:
@@ -250,6 +257,77 @@ class CollectionBrowserTests(unittest.TestCase):
             before = (batch / "trace.json").read_bytes()
             self.assertEqual(execute(job, [], None)["status"], "BLOCKED")
             self.assertEqual((batch / "trace.json").read_bytes(), before)
+
+    def test_observed_graph_route_replayed_in_capture_context(self):
+        from playwright.sync_api import sync_playwright
+        from web_state_graph import run_graph
+        from web_plan import draft_plan
+        target = URL + "next"
+        pages = {
+            URL: """<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
+                <main><a id="next" href="/next">Next fixture</a></main>""",
+            target: """<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
+                <main><h1>Observed destination</h1></main>"""}
+        allowed = set(pages)
+
+        def respond(route):
+            if route.request.method == "GET" and route.request.url in allowed:
+                route.fulfill(status=200, content_type="text/html", body=pages[route.request.url])
+            else:
+                route.abort()
+
+        policy = {"fixture": False, "hosts": {"fixture.example"}, "allowed_urls": allowed,
+                  "semantic_replay": True, "interaction_gate": True, "safe_ui": True,
+                  "viewport": VIEWPORT["pc"]}
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            try:
+                graph = run_graph(browser, playwright, "pc", URL, policy,
+                                  lambda context: context.route("**/*", respond),
+                                  lambda page: None, max_seconds=25)
+            finally:
+                browser.close()
+        self.assertIsNone(graph["initial_error"], graph["initial_error"])
+        self.assertTrue(any(n["url"] == target for n in graph["nodes"]))
+        graph.update(schema_version=1, status="OBSERVED", entry_url=URL, allowed_urls=sorted(allowed),
+                     viewport=VIEWPORT["pc"], observed_at=STAMP)
+        with tempfile.TemporaryDirectory() as temp:
+            job = Path(temp) / "pc"
+            raw_graph = write(job / "graph.json", graph)
+            plan = draft_plan(raw_graph.read_bytes())
+            digest = save_plan(job, plan)
+            task = next(t for t in plan["tasks"] if t["target_url"] == target)
+            self.assertTrue(task["steps"])
+            self.assertEqual(task["steps"][0]["action"], "click")
+            with patch("capture_web.public_network", side_effect=lambda url: url), \
+                    patch("capture_execute.route_request", side_effect=lambda route, *args, **kwargs: respond(route)):
+                result = execute(job, [], [task["capture_set_id"]])
+            self.assertEqual(result["status"], "PENDING_REVIEW", result)
+            batch = job / "captures" / task["capture_set_id"]
+            trace = json.loads((batch / "trace.json").read_bytes())
+            self.assertEqual(trace["status"], "observed")
+            self.assertEqual(trace["entry_url"], URL)
+            self.assertEqual(trace["target_url"], target)
+            self.assertEqual(trace["observed_state"], task["state"])
+            self.assertEqual(trace["steps"][0]["url"], target)
+            self.assertEqual(trace["steps"][0]["identity_sha256"], task["steps"][0]["identity_sha256"])
+            self.assertTrue(trace["steps"][0]["interaction"]["input_sent"])
+            manifest_path = batch / "manifest.json"
+            manifest = json.loads(manifest_path.read_bytes())
+            self.assertTrue(manifest["assets"])
+            for asset in manifest["assets"]:
+                asset["visual_review"].update(state="normal", cookie="absent", overlay="absent",
+                                              note="synthetic known destination fixture")
+            write(manifest_path, manifest)
+            for item in plan["tasks"]:
+                if item["capture_set_id"] == task["capture_set_id"]:
+                    review_result(job, plan, digest, item, manifest_path, batch / "trace.json")
+            from material_gate import check_job
+            checked = check_job(job, digest)
+            self.assertEqual(checked["status"], "BLOCKED")  # other required sets remain uncollected
+            selected = [r for r in checked["tasks"] if r["task_id"] in
+                        {t["id"] for t in plan["tasks"] if t["capture_set_id"] == task["capture_set_id"]}]
+            self.assertTrue(selected and all(r["status"] == "PASS" for r in selected), selected)
 
 
 if __name__ == "__main__":
