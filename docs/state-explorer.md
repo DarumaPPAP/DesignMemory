@@ -42,4 +42,4 @@ GraphのOBSERVEDは何らかの入口Stateを観測できたことのみ。VALID
 
 UI分類はnative disclosure、Tab、関連Panelを持つ開閉、Carousel等の構造的に確認できる操作に限定する。不透明Frame、closed Shadow、通信必須UI、一般のカスタム操作、動的変動、複雑Hover、Canvas内部状態の完全探索は未保証。Motion標本は動画の正確な時刻・演出の因果・見た目の評価を保証しない。録画はLocal Codex / Windows / OBS WGC限定のまま。
 
-CIは既存オフラインUnit Testと隔離した小規模Chromium fixtureを使用する。外部実サイトの広範探索、Holdout・Benchmark、Artifact uploadは通常CIへ追加しない。新しい正式CLIの実サイト再検証と実素材取得・分析E2Eは別途必要。旧PoCの[検証報告](https://github.com/DarumaPPAP/DesignMemory/blob/5319aafa03e54a7acf0e9d22f2254d0390b50179dba82c99d7d1b46bf6be4510/docs/state-explorer-validation.md)は設計根拠であり、現HEADの実測ではない。
+CIは既存オフラインUnit Testと隔離した小規模Chromium fixtureを使用する。 FixtureはPC/Mobileの状態遷移とReplay、および正式CLIのオーケストレーション・Scroll・Hover/Motion・計画出力を検証する。外部通信は合成ページの輸送に差し替え、通信許可の判定はオフラインテストで別途検証する。外部実サイトの広範探索、Holdout・Benchmark、Artifact uploadは通常CIへ追加しない。新しい正式CLIの実サイト再検証と実素材取得・分析E2Eは別途必要。旧PoCの[検証報告](https://github.com/DarumaPPAP/DesignMemory/blob/5319aafa03e54a7acf0e9d22f2254d0390b50179dba82c99d7d1b46bf6be4510/docs/state-explorer-validation.md)は設計根拠であり、現HEADの実測ではない。

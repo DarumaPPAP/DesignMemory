@@ -233,5 +233,55 @@ class BrowserExplorerTests(unittest.TestCase):
                 browser.close()
 
 
+    def test_formal_explorer_scan_motion_and_output(self):
+        from state_explorer import explore
+        html = """<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
+        <style>body{margin:24px} #hover{display:block;width:160px;height:80px;
+        background-color:rgb(30,60,90)} #hover:hover{background-color:rgb(200,80,40)}
+        main{min-height:1800px}</style>
+        <a id="hover" href="/next">Next</a><main>Scrollable document</main>"""
+        next_url = URL + "next"
+        next_html = """<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
+        <h1>Next observed page</h1>"""
+
+        # Exercise the formal orchestration, readiness, expanded scan and motion.
+        # Substitute only the external transport; never use the public network.
+        def fixture_transport(route, entry, documents, resources, blocked, *, locked=False):
+            self.assertEqual(entry, URL)
+            self.assertEqual(documents, {URL, next_url})
+            self.assertEqual(resources, set())
+            if locked or route.request.method != "GET" or route.request.url not in documents:
+                route.abort()
+            else:
+                route.fulfill(status=200, content_type="text/html",
+                              body=html if route.request.url == URL else next_html)
+
+        with patch("state_explorer.public_network") as network, \
+                patch("state_explorer.route_request", side_effect=fixture_transport):
+            graph = explore(URL, [next_url], [], "pc", 75)
+        network.assert_called_once_with(URL)
+        self.assertEqual(graph["status"], "OBSERVED")
+        self.assertIsNone(graph["initial_error"])
+        self.assertTrue(graph["active_motion"])
+        self.assertTrue(graph["expanded_scan_enabled"])
+        scan = graph["expanded_scan"]
+        self.assertEqual(scan["status"], "observed")
+        self.assertTrue(scan["document_scroll_complete"])
+        self.assertFalse(scan["coverage_complete"])
+        self.assertTrue(any(p["status"] == "observed" and p["style_changes"]
+                            for p in scan["hover_probes"]))
+        self.assertTrue(any(n["url"] == next_url for n in graph["nodes"]))
+        self.assertTrue(any(p["status"] == "observed" and p["action"]["action"] == "hover"
+                            for p in graph["motion_probes"]))
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "run"
+            self.assertEqual(write_result(graph, output)["status"], "VALID_DRAFT")
+            self.assertEqual(validate_files(output / "capture-plan.json")["status"], "VALID_DRAFT")
+            plan = json.loads((output / "capture-plan.json").read_text(encoding="utf-8"))
+            self.assertTrue(any(t["kind"] == "recording" and t["steps"] and
+                                t["steps"][-1]["action"] == "hover" for t in plan["tasks"]))
+            self.assertFalse((output / "approval.json").exists())
+
+
 if __name__ == "__main__":
     unittest.main()
