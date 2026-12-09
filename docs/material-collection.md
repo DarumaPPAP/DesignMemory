@@ -70,4 +70,4 @@ python tools/material_gate.py .cache/web-workflow/scope.json
 
 全必須PASSのみREADY_TO_ANALYZE（exit 0）。欠落・未確認・Hash不一致・既存保存契約不適合はBLOCKED（exit 1）。任意不足を区別する。追加発見が必須資料に影響するなら計画/scopeを改訂・本人承認して再Gate。古いPASSのJSONを許可証にしない。
 
-Gate後に既存登録手順を行う。新規 `tools/analyze.py append --material-scope <scope.json>` はdry-run/apply双方で全対象Gateを再検査し、登録URL/端末と分析のPNGまたは録画Hashを照合する。音声を観測済みとする分析は録画側の試聴確認も必要。旧Run閲覧・validate・既存内部関数回帰テストは維持。任意Python実行を禁止するセキュリティ境界ではない。統括Skill・実サイトE2EはPhase 4。
+Gate後に既存登録手順を行う。新規 `tools/analyze.py append --material-scope <scope.json>` はdry-run/apply双方で全対象Gateを再検査し、登録URL/端末と分析のPNGまたは録画Hashを照合する。音声を観測済みとする分析は録画側の試聴確認も必要。旧Run閲覧・validate・既存内部関数回帰テストは維持。任意Python実行を禁止するセキュリティ境界ではない。[統括Skill](web-workflow.md) が工程を接続する。実サイトE2Eの検証条件は [実運用検証](web-workflow-validation.md) を参照。

@@ -94,3 +94,7 @@ Zenlessの正式登録・静的分析で発見したネイティブFull Pageの�
 ## 2026-12-09 — 資料収集・完了判定（Phase 3）
 
 #68 Merge後のmainから承認済みCapture Planの静止画取得と録画引継ぎ・実ファイル照合・分析CLIの開始Gateを実装する。固定Schema・Library・録画Backendは維持。[収集・Material Gate](material-collection.md) が現行契約。旧PoCの実測は再利用判定に用いない。既存CIと新規小規模Fixtureで検証し、実サイト・実機録画・統括Skill検証は後続。
+
+## 2026-12-09 — 統合・実運用検証（Phase 4）
+
+#69 Merge後のmainから [統括Workflow](web-workflow.md) と専門Skill接続を整備する。新規の録画Backend・Library構造・汎用実行基盤は追加しない。合成Fixtureで工程間の接続を検証する。実サイト・実機・独立した分析品質レビューは [実運用検証手順](web-workflow-validation.md) に従い、未実施時は未完了とする。実サイトDNS解決・Chromium実行ファイル・Windows OBS環境が現Chat環境に不足するため、当該実測は別環境で必要。固定HEADのCI結果はPRで確認する。
