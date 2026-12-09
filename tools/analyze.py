@@ -130,7 +130,7 @@ def manifest_digest(m):
                                       separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
-def append(root, manifest, apply=False, clip=None):
+def append(root, manifest, apply=False, clip=None, *, material_scope=None):
     state = validate(root)
     m = json.loads(manifest.read_text(encoding="utf-8"))
     require(isinstance(m, dict), "manifest must be an object")
@@ -146,6 +146,9 @@ def append(root, manifest, apply=False, clip=None):
     require(resource["assets"], "URL_ONLY: no registered image evidence")
     temporal = m.get("analysis_version")==4
     require(temporal == (clip is not None), "v4 requires --clip; static analysis forbids it")
+    if material_scope is not None:
+        from material_gate import require_analysis_material
+        require_analysis_material(material_scope, resource, m, clip)
     if temporal:
         dynamic.input_args(clip)
         require(dynamic.sha(clip.read_bytes())==m.get("capture",{}).get("sha256"), "recording hash mismatch")
@@ -241,12 +244,13 @@ def main():
     sub.add_parser("validate")
     cmd = sub.add_parser("append")
     cmd.add_argument("--manifest", type=Path, required=True)
+    cmd.add_argument("--material-scope", type=Path, required=True, help="confirmed collection scope; recheck every required task")
     cmd.add_argument("--apply", action="store_true")
     cmd.add_argument("--clip", type=Path, help="reviewed local MP4/WebM for analysis_version 4")
     args = parser.parse_args()
     try:
         root = args.root.resolve()
-        result = validate_all(root) if args.command == "validate" else append(root, args.manifest, args.apply, args.clip)
+        result = validate_all(root) if args.command == "validate" else append(root, args.manifest, args.apply, args.clip, material_scope=args.material_scope.resolve())
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
     except Exception as e:

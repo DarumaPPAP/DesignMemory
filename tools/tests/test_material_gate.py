@@ -1,0 +1,256 @@
+"""Small isolated collection fixtures; no external site or OBS recording."""
+import copy
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from capture_execute import execute, observed_path
+from material_gate import check_scope, make_reference, require_analysis_material
+from capture_quality import VIEWPORT
+
+ROOT = Path(__file__).resolve().parents[2]
+URL = "https://fixture.example/"
+STAMP = "2026-12-09T12:00:00+00:00"
+
+
+def write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    return path
+
+
+def plan_for(device="pc"):
+    plan = json.loads((ROOT / "templates/capture-plan-template.json").read_text(encoding="utf-8"))
+    plan.update(plan_id="fixture-" + device, device=device, entry_url=URL, allowed_urls=[URL],
+                viewport={"width": 24, "height": 16})
+    for task in plan["tasks"]:
+        task.update(entry_url=URL, target_url=URL)
+    return plan
+
+
+def save_plan(job, plan):
+    path = write(job / "capture-plan.json", plan)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    write(job / "approval.json", {"plan_id": plan["plan_id"], "revision": plan["revision"],
+          "plan_sha256": digest, "approved_by": "synthetic fixture", "approved_at": STAMP,
+          "approval_reference": "fixture approval only"})
+    return digest
+
+
+def review_result(job, plan, digest, task, material, trace, **extra):
+    result = {"schema_version": 1, "plan_sha256": digest, "task_id": task["id"],
+              "material": make_reference(job, material), "trace": make_reference(job, trace)}
+    result["review"] = {"reviewer": "synthetic test", "reviewed_at": STAMP,
+        "note": "Fixture expectations only", "rights_reference": "locally generated synthetic fixture",
+        "registration_note": "fixture existing role", "state": task["state"],
+        "variant": task["variant"], "region": task["region"], "conditions_confirmed": True,
+        "registration_eligible": True, "material_sha256": result["material"]["sha256"],
+        "trace_sha256": result["trace"]["sha256"], **extra}
+    return write(job / "results" / (task["id"] + ".json"), result)
+
+
+class GateTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.job = self.root / "pc"
+        self.plan = plan_for()
+        self.digest = save_plan(self.job, self.plan)
+        self.scope = write(self.root / "scope.json", {"schema_version": 1, "approved_by": "synthetic",
+                           "approved_at": STAMP, "approval_reference": "fixture scope",
+                           "plans": [{"plan": "pc/capture-plan.json", "sha256": self.digest}]})
+        self.batch = self.job / "captures" / "home-normal"
+        self.batch.mkdir(parents=True)
+        self.image = self.batch / "desktop.png"
+        Image.new("RGB", (24, 16), (30, 60, 90)).save(self.image)
+        image_hash = make_reference(self.batch, self.image)["sha256"]
+        self.asset = {"path": self.image.name, "role": "desktop", "viewport": self.plan["viewport"],
+                      "scroll": {"y": 0, "document_height": 16}, "captured_at": STAMP,
+                      "visual_review": {"state": "normal", "sha256": image_hash, "url": URL,
+                                        "cookie": "absent", "overlay": "absent", "note": "fixture"}}
+        self.manifest = write(self.batch / "manifest.json", {"device": "pc", "url": URL,
+                              "requested_url": URL, "assets": [self.asset], "errors": []})
+        self.trace_data = {"plan_sha256": self.digest, "capture_set_id": "home-normal", "device": "pc",
+                           "viewport": self.plan["viewport"], "status": "observed", "entry_url": URL,
+                           "target_url": URL, "observed_state": "normal fixture", "captured_at": STAMP,
+                           "steps": [], "assets": {self.image.name: {"sha256": image_hash,
+                           **{k: self.asset[k] for k in ("role", "viewport", "scroll", "captured_at")}}}}
+        self.trace = write(self.batch / "trace.json", self.trace_data)
+        self.refresh_results()
+
+    def refresh_results(self):
+        for task in self.plan["tasks"]:
+            if task["kind"] != "recording":
+                review_result(self.job, self.plan, self.digest, task, self.manifest, self.trace)
+
+    def status(self, expected):
+        result = check_scope(self.scope)
+        self.assertEqual(result["status"], expected, result)
+        return result
+
+    def test_full_page_equivalent_and_detail_same_set(self):
+        self.status("READY_TO_ANALYZE")
+        self.assertTrue(all(t["status"] == "PASS" for t in check_scope(self.scope)["plans"][0]["tasks"]))
+
+    def test_missing_review_and_tamper(self):
+        path = self.job / "results" / "home-full.json"
+        original = path.read_bytes()
+        result = json.loads(original)
+        result["review"] = None
+        write(path, result)
+        self.status("BLOCKED")
+        path.write_bytes(original)
+        Image.new("RGB", (24, 16), (20, 60, 90)).save(self.image)
+        self.status("BLOCKED")
+
+    def test_changed_approval_and_scope(self):
+        original = (self.job / "capture-plan.json").read_bytes()
+        (self.job / "capture-plan.json").write_bytes(original + b"\n")
+        self.status("BLOCKED")
+        (self.job / "capture-plan.json").write_bytes(original)
+        scope = json.loads(self.scope.read_bytes())
+        scope["plans"].append({"plan": "mobile/capture-plan.json", "sha256": "0" * 64})
+        write(self.scope, scope)
+        self.status("BLOCKED")
+
+    def test_geometry_review_and_separate_acquisition_block(self):
+        self.asset["scroll"]["document_height"] = 32
+        write(self.manifest, {"device": "pc", "url": URL, "requested_url": URL,
+                              "assets": [self.asset], "errors": []})
+        self.refresh_results()
+        self.status("BLOCKED")
+        self.asset["scroll"]["document_height"] = 16
+        write(self.manifest, {"device": "pc", "url": URL, "requested_url": URL,
+                              "assets": [self.asset], "errors": []})
+        self.refresh_results()
+        duplicate_trace = write(self.batch / "second-trace.json", self.trace_data)
+        review_result(self.job, self.plan, self.digest, self.plan["tasks"][1], self.manifest, duplicate_trace)
+        self.status("BLOCKED")
+
+    def test_unconfirmed_registration_and_path_escape(self):
+        path = self.job / "results" / "home-detail.json"
+        data = json.loads(path.read_bytes())
+        data["review"]["registration_eligible"] = False
+        write(path, data)
+        self.status("BLOCKED")
+        self.refresh_results()
+        data = json.loads(path.read_bytes())
+        data["material"]["path"] = "../scope.json"
+        write(path, data)
+        self.status("BLOCKED")
+
+    def test_analysis_bound_to_exact_approved_material_and_device(self):
+        resource = {"source_url": URL, "device": "pc"}
+        analysis = {"analysis_version": 3, "evidence": [{"sha256": self.asset["visual_review"]["sha256"]}]}
+        require_analysis_material(self.scope, resource, analysis)
+        for bad in ({"source_url": URL + "other", "device": "pc"}, {"source_url": URL, "device": "mobile"}):
+            with self.assertRaises(ValueError):
+                require_analysis_material(self.scope, bad, analysis)
+        analysis["evidence"][0]["sha256"] = "0" * 64
+        with self.assertRaises(ValueError):
+            require_analysis_material(self.scope, resource, analysis)
+
+    def test_recording_handoff_and_gate(self):
+        task = copy.deepcopy(self.plan["tasks"][0])
+        task.update(id="motion", kind="recording", capture_set_id=None, quality_conditions=["60fps"],
+                    steps=[])
+        self.plan["tasks"].append(task)
+        self.plan["static_only_reason"] = None
+        self.digest = save_plan(self.job, self.plan)
+        scope = json.loads(self.scope.read_bytes())
+        scope["plans"][0]["sha256"] = self.digest
+        write(self.scope, scope)
+        self.trace_data["plan_sha256"] = self.digest
+        write(self.trace, self.trace_data)
+        self.refresh_results()
+        # Empty selected set: handoff only. Must not recapture approved PNGs.
+        self.assertTrue(execute(self.job, [], [])["recording_handoff"])
+        handoff = json.loads((self.job / "recording-handoff.json").read_bytes())
+        self.assertEqual(handoff["tasks"], [task])
+        self.assertEqual(handoff["plan_sha256"], self.digest)
+        self.status("BLOCKED")
+        clip = self.job / "clip.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i",
+                        "color=c=blue:s=24x16:r=60:d=0.2", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                        str(clip)], check=True, capture_output=True, timeout=30)
+        trace = copy.deepcopy(self.trace_data)
+        trace.update(capture_set_id=None, environment={"platform": "Windows", "runner": "Local Codex",
+            "method": "OBS WGC", "obs_version": "synthetic fixture", "chrome_version": "fixture",
+            "encoder": "fixture", "gpu": "fixture", "display": "fixture", "quality_note": "fixture", "fps": 60},
+            time_basis="operation_log_unsynced")
+        trace_path = write(self.job / "motion-trace.json", trace)
+        kwargs = {"playback_reviewed": False, "audio_reviewed": False, "cookie": "absent", "overlay": "absent"}
+        review_result(self.job, self.plan, self.digest, task, clip, trace_path, **kwargs)
+        self.status("BLOCKED")
+        kwargs["playback_reviewed"] = True
+        review_result(self.job, self.plan, self.digest, task, clip, trace_path, **kwargs)
+        self.status("READY_TO_ANALYZE")
+        analysis = {"analysis_version": 4, "capture": {"url": URL, "end_url": URL}}
+        require_analysis_material(self.scope, {"source_url": URL, "device": "pc"}, analysis, clip)
+        trace["environment"]["runner"] = "Cloud"
+        write(trace_path, trace)
+        review_result(self.job, self.plan, self.digest, task, clip, trace_path, **kwargs)
+        self.status("BLOCKED")
+
+    def test_no_approval_no_capture(self):
+        (self.job / "approval.json").unlink()
+        with patch("capture_execute.capture") as capture:
+            with self.assertRaises(ValueError):
+                execute(self.job, [], None)
+            capture.assert_not_called()
+
+
+@unittest.skipUnless(os.environ.get("DESIGNMEMORY_BROWSER_TESTS") == "1", "browser fixture opt-in")
+class CollectionBrowserTests(unittest.TestCase):
+    def test_real_capture_path_pending_until_review(self):
+        from capture_execute import approved_job
+        html = """<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
+        <style>body{background:#123456;color:white;margin:20px}</style><main>Fixture</main>"""
+        with tempfile.TemporaryDirectory() as temp:
+            job = Path(temp) / "pc"
+            plan = plan_for()
+            plan["viewport"] = VIEWPORT["pc"]
+            digest = save_plan(job, plan)
+            def transport(route, entry, documents, resources, blocked, *, locked=False):
+                if route.request.url == URL and route.request.method == "GET" and not locked:
+                    route.fulfill(status=200, content_type="text/html", body=html)
+                else:
+                    route.abort()
+            with patch("capture_web.public_network", side_effect=lambda url: url), \
+                    patch("capture_execute.route_request", side_effect=transport):
+                collected = execute(job, [], None)
+            self.assertEqual(collected["status"], "PENDING_REVIEW", collected)
+            self.assertEqual(approved_job(job)[1], digest)
+            batch = job / "captures" / "home-normal"
+            manifest_path = batch / "manifest.json"
+            manifest = json.loads(manifest_path.read_bytes())
+            self.assertEqual(len(manifest["assets"]), 1)
+            self.assertEqual(manifest["assets"][0]["visual_review"]["state"], "pending")
+            scope = write(Path(temp) / "scope.json", {"schema_version": 1, "approved_by": "fixture",
+                          "approved_at": STAMP, "approval_reference": "fixture scope",
+                          "plans": [{"plan": "pc/capture-plan.json", "sha256": digest}]})
+            self.assertEqual(check_scope(scope)["status"], "BLOCKED")
+            manifest["assets"][0]["visual_review"].update(state="normal", cookie="absent", overlay="absent",
+                                                        note="synthetic known fixture")
+            write(manifest_path, manifest)
+            for task in plan["tasks"]:
+                review_result(job, plan, digest, task, manifest_path, batch / "trace.json")
+            result = check_scope(scope)
+            self.assertEqual(result["status"], "READY_TO_ANALYZE", result)
+            before = (batch / "trace.json").read_bytes()
+            self.assertEqual(execute(job, [], None)["status"], "BLOCKED")
+            self.assertEqual((batch / "trace.json").read_bytes(), before)
+
+
+if __name__ == "__main__":
+    unittest.main()

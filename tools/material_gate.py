@@ -7,6 +7,7 @@ import re
 
 from capture_plan import _load, _timestamp, validate_files
 from capture_composition import decode, full_page_state, verify_composition
+from capture_quality import full_page_conflicts
 from designmemory import validate_capture_review
 from scroll_capture import DEVICE_ROLES, base_role, coverage
 import dynamic_analysis as dynamic
@@ -143,7 +144,8 @@ def verify_static(path, plan, task, trace):
         review = asset["visual_review"]
         validate_capture_review(review, digest, manifest["url"])
         if "composition" not in review:
-            require(captured_assets.get(name) == digest, "image not from this acquisition")
+            require(captured_assets.get(name) == {"sha256": digest, **{k: asset[k] for k in
+                    ("role", "viewport", "scroll", "captured_at")}}, "image/geometry not from this acquisition")
         if asset["captured_at"] is not None:
             _timestamp(asset["captured_at"])
         require(name not in hashes, "duplicate asset path")
@@ -159,6 +161,11 @@ def verify_static(path, plan, task, trace):
             require(set(recipe["sources"]) == set(details), "composition source set mismatch")
             verify_composition(recipe, asset, local_path(path.parent, asset["path"]).read_bytes(),
                                details, lambda record: local_path(path.parent, record["path"]).read_bytes())
+        elif asset["role"].endswith("-full"):
+            conflicts = full_page_conflicts(local_path(path.parent, asset["path"]).read_bytes(),
+                ((a["role"], a["scroll"]["y"], local_path(path.parent, a["path"]).read_bytes())
+                 for a in details.values()))
+            require(not conflicts, "native Full Page differs from Detail")
     require(coverage(assets, geometry, plan["device"])[role]["state"] == "complete",
             "Detail traversal incomplete")
     require(full_page_state(assets, geometry, reviews) != "missing", "Full Page missing")
@@ -214,6 +221,7 @@ def verify_task(job, plan, digest, task, result_path):
                 "actual observation missing")
         hashes = [sha_file(material)]
     return {"task_id": task["id"], "status": "PASS", "required": task["required"],
+            "kind": task["kind"], "entry_url": task["entry_url"], "target_url": task["target_url"],
             "material": result["material"], "trace": result["trace"], "hashes": hashes}
 
 
@@ -260,6 +268,25 @@ def check_scope(scope_path):
         results.append(result)
     return {"status": "READY_TO_ANALYZE" if all(r["status"] == "READY_TO_ANALYZE" for r in results)
             else "BLOCKED", "scope_sha256": scope_hash, "plans": results}
+
+
+def require_analysis_material(scope_path, resource, manifest, clip=None):
+    checked = check_scope(scope_path)
+    require(checked["status"] == "READY_TO_ANALYZE", "complete Material Gate is BLOCKED")
+    tasks = [task for plan in checked["plans"] if plan["device"] == resource.get("device")
+             for task in plan["tasks"] if task["status"] == "PASS"]
+    if manifest["analysis_version"] == 4:
+        capture = manifest["capture"]
+        digest = sha_file(clip)
+        require(any(t["kind"] == "recording" and t["entry_url"] == resource["source_url"]
+                    and t["entry_url"] == capture["url"] and t["target_url"] == capture["end_url"]
+                    and digest in t["hashes"] for t in tasks), "recording not in approved material")
+    else:
+        allowed = {digest for t in tasks if t["kind"] in STATIC and t["target_url"] == resource["source_url"]
+                   for digest in t["hashes"]}
+        require(bool(manifest["evidence"]) and all(e["sha256"] in allowed for e in manifest["evidence"]),
+                "analysis PNG not in approved material")
+    return checked
 
 
 def main():

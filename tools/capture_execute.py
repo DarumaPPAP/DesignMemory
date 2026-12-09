@@ -115,8 +115,9 @@ def collect_set(job, plan, digest, tasks, resource_urls):
     manifest_path = capture(entry, output, device=plan["device"], cookie_policy="reject",
                             configure_context=configure, prepare=prepare)
     manifest, _ = _load(manifest_path)
-    trace["assets"] = {a["path"]: a["visual_review"]["sha256"] for a in manifest["assets"]
-                       if "composition" not in a["visual_review"]}
+    trace["assets"] = {a["path"]: {"sha256": a["visual_review"]["sha256"],
+                       **{k: a[k] for k in ("role", "viewport", "scroll", "captured_at")}}
+                       for a in manifest["assets"] if "composition" not in a["visual_review"]}
     trace["blocked_requests"] = dict(blocked)
     if not trace["assets"]:
         trace["status"] = "blocked"
