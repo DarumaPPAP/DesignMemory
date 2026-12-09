@@ -35,6 +35,8 @@ flowchart LR
 | [6. デザイン知識の統合](design-knowledge.md) | 元分析を保持した技法整理 |
 | [7. Web探索時のデザイン発見](design-discovery.md) | 予期しない状態差、候補記録、Capture Planへの反映（Agent運用） |
 
+| [8. Capture Plan v1](capture-plan.md) | 収集計画のSchema・承認・改訂・検証境界 |
+
 ## 操作と開発
 
 [CLI操作リファレンス](../tools/readme.md) · [資料テンプレート](../templates/readme.md) · [開発メモ](development-notes.md)

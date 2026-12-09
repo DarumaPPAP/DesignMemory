@@ -28,6 +28,10 @@ validate は library/ の構造、命名、末尾Metadata v2、ID、親子関係
 
 Playwrightは取得の補助であり、Workのブラウザで実ファイルを取得してManifestを作る方法でも登録可能。実際に表示された画面か、保存可否、本人の嗜好、関連性はAI/人間が確認する。SkillがPR作成・報告を担当し、CLIはGitHubに書き込まない。ブラウザのDNS検査はネットワーク隔離の代替ではない。ネットワーク実行は隔離環境で行う。
 
+## Capture Plan
+
+[計画v1の契約](../docs/capture-plan.md) に従い、オフラインで `python tools/capture_plan.py <plan.json> --approval <approval.json>` を実行する。改訂版は `--previous <直前版JSON>` を追加。承認未添付はVALID_DRAFT、記録一致はAPPROVAL_RECORD_MATCHED。いずれも素材完了・正式分析の許可ではない。
+
 ## 視覚分析
 
 新規Web分析は [暫定資料完了Gate](../.agents/skills/designmemory-web-analyze/references/material-gate.md) の通過後にのみ実行する。既存CLIのコマンド・保存契約は変更していない。CLI自体による計画完全性の強制は未実装。

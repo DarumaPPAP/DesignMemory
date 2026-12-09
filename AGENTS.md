@@ -10,7 +10,7 @@
 - 外部素材の保存・利用条件を確認し、公開や再配布の許可を推測しない。秘密情報や認証情報を登録しない。
 - 変更はPRで提示し、ユーザーの承認なしにMergeしない。
 - Web静的取得は [designmemory-web-capture](.agents/skills/designmemory-web-capture/SKILL.md) を使用し、正式保存と分離する。新規録画は [designmemory-web-record](.agents/skills/designmemory-web-record/SKILL.md) に従うLocal Codex / Windows / OBS WGC限定。Chat/Workで録画しない。
-- 新規Web分析は [暫定資料完了Gate](.agents/skills/designmemory-web-analyze/references/material-gate.md) に従い、事前確定計画の全必須資料が実ファイル・品質確認済みとなるまで開始禁止。不足はBLOCKED。正式なCapture Plan SchemaとCLIによるGate強制は未実装であり、直接CLI実行で迂回しない。旧Run閲覧・回帰検証は維持。
+- 新規Web分析は [暫定資料完了Gate](.agents/skills/designmemory-web-analyze/references/material-gate.md) に従い、事前確定計画の全必須資料が実ファイル・品質確認済みとなるまで開始禁止。不足はBLOCKED。新規の正式計画は [Capture Plan v1](docs/capture-plan.md) のJSONと承認記録を使用する。計画Validatorは実素材のGateではない。CLIによるMaterial Gate強制は未実装であり、直接CLI実行で迂回しない。旧Run閲覧・回帰検証は維持。
 - Web探索で予期しない状態差・操作反応を発見した場合は[デザイン発見記録](docs/design-discovery.md)を使用する。技術課題とデザイン候補は独立判定し、正規化でVariantの根拠を失わない。Discovery Logは作業領域の候補記録であり、正式分析・Libraryへの登録・第5ジャンルの追加は禁止。収集計画への対応付けと承認、Material Gateを経て既存4ジャンルへ知識化する。
 - Web登録は [.agents/skills/designmemory-register-web/SKILL.md](.agents/skills/designmemory-register-web/SKILL.md) と tools/designmemory.py を使い、validateを通す。CLIを実行できない場合は独自手順で登録済みとせず、制約を報告する。他の登録Skill、検索・活用は後続作業。
 

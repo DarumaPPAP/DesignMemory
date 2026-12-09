@@ -10,7 +10,7 @@
 | デザイン分析 | Layout / UI / Effect / Visual Designの4ジャンルで実画像を分析 |
 | 動的デザイン分析 | 取得済み短尺録画から操作・時系列・演出を観測 |
 | デザイン知識の統合 | ページ別分析を根拠に、タイトル別の再利用可能な技法を整理 |
-| デザイン発見の記録（Agent運用） | [探索時の事象・Variant](docs/design-discovery.md)をアイデア候補として保持し、収集計画へ反映。自動Explorer・正式Plan Schemaは未実装 |
+| デザイン発見の記録（Agent運用） | [探索時の事象・Variant](docs/design-discovery.md)をアイデア候補として保持し、収集計画へ反映。正式Plan SchemaとValidatorに対応。自動Explorer・機械実行・Material Gate CLIは未実装 |
 | 選択的な参照 | 各Indexと検索CLIで、必要なページ・ジャンル・Runを選択 |
 
 ## 利用入口

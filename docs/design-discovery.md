@@ -41,7 +41,7 @@ Engineering IssueとDesign Discoveryは並行して追跡する。Graph上で同
 
 ## Capture Planへの反映
 
-[Capture Planのひな形](../templates/capture-plan-template.md) は既存の任意形式の明示的な収集計画を具体化するMarkdown例であり、新しい機械実行Schemaではない。
+[Capture Planのひな形](../templates/capture-plan-template.md) は人間向けMarkdown例。正式な機械検証用のデータ契約は [Capture Plan v1](capture-plan.md) とし、機械実行器は未実装。
 
 事象ごとに資料の目的を選ぶ。静的なVariant差は比較可能な同一端末・同一領域のPNG、時間依存や切替・操作反応は開始前から終了後の連続録画、発生条件不明なら再訪・操作条件の観測を計画する。実際に観測できたVariantと未確認Variantを分ける。探索時点で必須資料数を恣意的な一律件数で制限せず、目的・実測・許可範囲に従う。
 

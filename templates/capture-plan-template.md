@@ -2,7 +2,7 @@
 
 [テンプレート一覧](readme.md) / [Discovery運用規約](../docs/design-discovery.md)
 
-> 任意形式の明示的な収集計画のMarkdown例。機械実行Schema・Manifestではない。以下は合成例。ユーザーが実際の計画を確定するまではDRAFT。
+> 人間向けの収集計画のMarkdown例。正式な機械検証用JSONは [Capture Plan v1](../docs/capture-plan.md) と [JSON例](capture-plan-template.json) を参照。Markdown自体はManifestではない。以下は合成例。ユーザーが実際の計画を確定するまではDRAFT。
 
 ## 計画と承認
 

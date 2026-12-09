@@ -1,0 +1,129 @@
+"""Regression tests for the plan contract, not browser execution."""
+import copy
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from capture_plan import validate_files, validate_plan
+
+
+class CapturePlanTests(unittest.TestCase):
+    def setUp(self):
+        self.plan = json.loads((ROOT / "templates/capture-plan-template.json").read_text(encoding="utf-8"))
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+
+    def write(self, name, value):
+        path = self.root / name
+        path.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
+        return path
+
+    def approval(self, path, plan):
+        return self.write("approval.json", {
+            "schema_version": 1, "plan_id": plan["plan_id"], "revision": plan["revision"],
+            "plan_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            "approved_by": "synthetic", "approved_at": "2026-12-09T00:00:00+00:00",
+            "approval_reference": "synthetic-test-only"})
+
+    def discovery(self):
+        self.plan["evidence"] = [{"id": "graph", "source": "synthetic graph",
+                                  "sha256": "a" * 64, "json_pointer": "/discoveries/0",
+                                  "observed_at": "2026-12-09T00:00:00Z"}]
+        self.plan["discoveries"] = [{"id": "candidate", "evidence_ids": ["graph"],
+                                     "disposition": "adopted", "reason": "compare",
+                                     "task_ids": ["home-full"], "duplicate_of": None}]
+        self.plan["tasks"][0]["discovery_ids"] = ["candidate"]
+
+    def test_draft_and_exact_approval(self):
+        path = self.write("plan.json", self.plan)
+        self.assertEqual(validate_files(path)["status"], "VALID_DRAFT")
+        receipt = self.approval(path, self.plan)
+        self.assertEqual(validate_files(path, receipt)["status"], "APPROVAL_RECORD_MATCHED")
+        path.write_bytes(path.read_bytes() + b" ")
+        with self.assertRaises(ValueError):
+            validate_files(path, receipt)
+
+    def test_recording_and_discovery(self):
+        self.discovery()
+        self.plan["tasks"][0]["kind"] = "recording"
+        self.plan["static_only_reason"] = None
+        self.plan["tasks"][0]["evidence_ids"] = ["graph"]
+        self.plan["tasks"][0]["replay"] = "confirmed"
+        validate_plan(self.plan)
+
+    def test_reject_invalid_contracts(self):
+        mutations = [
+            lambda p: p.update(schema_version=2),
+            lambda p: p.update(revision=True),
+            lambda p: p.update(status="READY_TO_ANALYZE"),
+            lambda p: p.update(static_only_reason=None),
+            lambda p: p.update(tasks=[]),
+            lambda p: p["tasks"][0].update(required="true"),
+            lambda p: [t.update(required=False) for t in p["tasks"]],
+            lambda p: p["tasks"][0].update(id=p["tasks"][1]["id"]),
+            lambda p: p["tasks"][0].update(target_url="https://other.invalid/"),
+            lambda p: p["tasks"][0].update(evidence_ids=["missing"]),
+            lambda p: p["tasks"][0].update(replay="confirmed"),
+            lambda p: p["allowed_urls"].append("https://other.invalid/"),
+            lambda p: p["allowed_urls"].append("https://user@example.invalid/"),
+            lambda p: p.update(previous_plan_sha256="a" * 64),
+            lambda p: p["tasks"][0].update(discovery_ids=["missing"]),
+            lambda p: p["tasks"][0].update(kind="recording"),
+        ]
+        for index, mutate in enumerate(mutations):
+            with self.subTest(index=index):
+                plan = copy.deepcopy(self.plan)
+                mutate(plan)
+                with self.assertRaises(ValueError):
+                    validate_plan(plan)
+
+    def test_discovery_mapping_and_duplicate(self):
+        self.discovery()
+        validate_plan(self.plan)
+        self.plan["discoveries"][0]["task_ids"] = []
+        with self.assertRaises(ValueError):
+            validate_plan(self.plan)
+        self.plan["tasks"][0]["discovery_ids"] = []
+        self.plan["discoveries"][0].update(disposition="duplicate", duplicate_of="candidate")
+        with self.assertRaises(ValueError):
+            validate_plan(self.plan)
+
+    def test_revision_keeps_discoveries_and_requires_new_approval(self):
+        self.discovery()
+        old = self.write("old.json", self.plan)
+        receipt = self.approval(old, self.plan)
+        self.plan.update(revision=2, previous_plan_sha256=hashlib.sha256(old.read_bytes()).hexdigest())
+        new = self.write("new.json", self.plan)
+        with self.assertRaises(ValueError):
+            validate_files(new)
+        with self.assertRaises(ValueError):
+            validate_files(new, receipt, old)
+        self.assertEqual(validate_files(new, self.approval(new, self.plan), old)["status"], "APPROVAL_RECORD_MATCHED")
+        self.plan["discoveries"] = []
+        self.plan["tasks"][0]["discovery_ids"] = []
+        new = self.write("new.json", self.plan)
+        with self.assertRaises(ValueError):
+            validate_files(new, previous_path=old)
+
+    def test_duplicate_json_and_cli_exit(self):
+        path = self.root / "bad.json"
+        path.write_text('{"schema_version": 1, "schema_version": 1}', encoding="utf-8")
+        result = subprocess.run([sys.executable, str(ROOT / "tools/capture_plan.py"), str(path)],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("INVALID", result.stderr)
+        valid = subprocess.run([sys.executable, str(ROOT / "tools/capture_plan.py"),
+                                str(self.write("plan.json", self.plan))], capture_output=True, text=True)
+        self.assertEqual(valid.returncode, 0)
+        self.assertEqual(json.loads(valid.stdout)["status"], "VALID_DRAFT")
+
+
+if __name__ == "__main__":
+    unittest.main()
