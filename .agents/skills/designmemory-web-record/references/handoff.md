@@ -1,6 +1,6 @@
 # 録画結果の受け渡し
 
-正式Capture Plan/Material Manifest Schemaと自動ZIP取込の実装前は、既存の任意形式のユーザー確定計画と実ファイルを対応づける一時成果物として扱う。下記はZIPの最小構成であり、正式Library構造の変更ではない。
+[収集・Material Gate](../../../../docs/material-collection.md) の承認済み計画・recording-handoff.jsonに対応づける。安全に展開後、元動画・実操作Trace・実確認結果を各results/<task-id>.jsonとして照合する。ZIP自動取込は未実装。下記はZIPの最小構成であり、正式Library構造の変更ではない。
 
 ```text
 recording-result/

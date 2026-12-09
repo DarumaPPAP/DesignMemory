@@ -6,7 +6,7 @@ compatibility: Local Codex on Windows with OBS Studio WGC, a dedicated Chrome co
 
 # Web動的資料録画 — Local Codex限定
 
-録画だけを担当する。OBS WGCを正式な新規録画方式とし、Cloud/Chat、Linux RunnerのX11、フレーム生成・補間による代替は禁止。既存の適切な元録画は条件・品質を確認して再利用する。汎用録画CLI、Capture Planの機械実行、ZIP自動取込は未実装。計画Schemaは [Capture Plan v1](../../../docs/capture-plan.md) を参照。
+録画だけを担当する。OBS WGCを正式な新規録画方式とし、Cloud/Chat、Linux RunnerのX11、フレーム生成・補間による代替は禁止。既存の適切な元録画は条件・品質を確認して再利用する。[承認済み計画の録画引継ぎ](../../../docs/material-collection.md) のrecording-handoff.jsonを使用する。汎用録画CLI、ZIP自動取込は未実装。計画Schemaは [Capture Plan v1](../../../docs/capture-plan.md) を参照。
 
 ## 手順
 

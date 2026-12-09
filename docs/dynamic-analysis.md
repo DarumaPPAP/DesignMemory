@@ -13,7 +13,7 @@
 
 正常画面確認のCookie状態は静的登録と同じ absent / rejected / necessary-only / closed / accepted（Cookie同意のみ）を許容する。拒否・必須Cookie優先、専用一時ブラウザ内の正規UI操作に限り、同意操作だけでは正常画面承認としない。認証・規約等への同意は対象外。
 
-正式CLIの対象は録画済み素材の取り込みと観測の記録。新規録画は[Web録画Skill](../.agents/skills/designmemory-web-record/SKILL.md)に従うLocal Codex / Windows / OBS WGC限定。Chat/Workは録画せず、取得済み動画を受け取る。新規分析は[暫定資料完了Gate](../.agents/skills/designmemory-web-analyze/references/material-gate.md)通過後にのみ行う。計画・自動取込・CLI強制Gateは未実装。時間軸は先頭動画フレームのbest effort PTSを0 msとする。整数msは丸め値であり、入力遅延・描画フレーム・音声時刻の精密測定ではない。
+正式CLIの対象は録画済み素材の取り込みと観測の記録。新規録画は[Web録画Skill](../.agents/skills/designmemory-web-record/SKILL.md)に従うLocal Codex / Windows / OBS WGC限定。Chat/Workは録画せず、取得済み動画を受け取る。新規分析は[資料完了Gate](../.agents/skills/designmemory-web-analyze/references/material-gate.md)通過後にのみ行う。[計画引継ぎ・Gate CLI](material-collection.md) を使用する。自動ZIP取込・汎用録画CLIは未実装。時間軸は先頭動画フレームのbest effort PTSを0 msとする。整数msは丸め値であり、入力遅延・描画フレーム・音声時刻の精密測定ではない。
 
 ## 動的録画の既定候補と品質Gate
 

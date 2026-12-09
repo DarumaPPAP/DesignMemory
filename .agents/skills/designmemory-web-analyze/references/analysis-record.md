@@ -67,9 +67,9 @@ layout.viewsはevidenceごとに1件必須。regionsは1〜24件、idは一意�
 ```sh
 python tools/designmemory.py validate
 python tools/analyze.py validate
-python tools/analyze.py append --manifest .cache/analysis/run-001.json
-python tools/analyze.py append --manifest .cache/analysis/run-001.json --apply
-python tools/analyze.py append --manifest .cache/analysis/run-001.json --apply
+python tools/analyze.py append --material-scope .cache/web-workflow/scope.json --manifest .cache/analysis/run-001.json
+python tools/analyze.py append --material-scope .cache/web-workflow/scope.json --manifest .cache/analysis/run-001.json --apply
+python tools/analyze.py append --material-scope .cache/web-workflow/scope.json --manifest .cache/analysis/run-001.json --apply
 python tools/analyze.py validate
 python tools/designmemory.py validate
 python -m unittest discover -s tools/tests -v

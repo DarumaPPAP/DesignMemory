@@ -40,15 +40,24 @@ Playwrightは取得の補助であり、Workのブラウザで実ファイルを
 python tools/state_explorer.py https://example.com/ --device pc --max-seconds 60 --output .cache/web-workflow/job-001
 ```
 
+## 資料収集・Material Gate
+
+[収集・完了判定の契約](../docs/material-collection.md) を参照。
+
+```sh
+python tools/capture_execute.py .cache/web-workflow/pc
+python tools/material_gate.py .cache/web-workflow/scope.json
+```
+
 ## 視覚分析
 
-新規Web分析は [暫定資料完了Gate](../.agents/skills/designmemory-web-analyze/references/material-gate.md) の通過後にのみ実行する。既存CLIのコマンド・保存契約は変更していない。CLI自体による計画完全性の強制は未実装。
+新規Web分析は [資料完了Gate](../.agents/skills/designmemory-web-analyze/references/material-gate.md) 通過後にのみ実行する。appendでは全対象scopeを必須とし、実素材を再照合する。保存契約・validateは従来どおり。
 
 [分析Skill](../.agents/skills/designmemory-web-analyze/SKILL.md) の手順で実画像を観測してManifestを作成する。
 
 ```sh
-python tools/analyze.py append --manifest .cache/analysis/run-001.json
-python tools/analyze.py append --manifest .cache/analysis/run-001.json --apply
+python tools/analyze.py append --material-scope .cache/web-workflow/scope.json --manifest .cache/analysis/run-001.json
+python tools/analyze.py append --material-scope .cache/web-workflow/scope.json --manifest .cache/analysis/run-001.json --apply
 python tools/analyze.py validate
 ```
 
@@ -87,8 +96,8 @@ FFmpeg/ffprobeをPATHに用意（録画Runの生成・分析Validator・動的�
 
 ```sh
 python tools/dynamic_analysis.py --clip .cache/motion/clip.mp4 --output .cache/motion/samples --frames 0,4,10,20
-python tools/analyze.py append --manifest .cache/motion/analysis.json --clip .cache/motion/clip.mp4
-python tools/analyze.py append --manifest .cache/motion/analysis.json --clip .cache/motion/clip.mp4 --apply
+python tools/analyze.py append --material-scope .cache/web-workflow/scope.json --manifest .cache/motion/analysis.json --clip .cache/motion/clip.mp4
+python tools/analyze.py append --material-scope .cache/web-workflow/scope.json --manifest .cache/motion/analysis.json --clip .cache/motion/clip.mp4 --apply
 python tools/designmemory.py validate
 python tools/analyze.py validate
 ```
