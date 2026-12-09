@@ -90,3 +90,7 @@ Zenlessの正式登録・静的分析で発見したネイティブFull Pageの�
 ## 2026-12-09 — 探索・計画生成（Phase 2）
 
 #66 Merge後にState Explorerの探索本体を正式CLIへ移植し、固定サイト・PoC実験Runnerから分離する。Discovery LogとCapture Plan v1の未承認候補を生成し、全候補のDisposition・実GraphのHashとPointerを保持する。[正式化の契約](state-explorer.md)を参照。旧PoCの結果はDevelopmentEvidence DV-20261209-001（CONDITIONAL）の履歴として維持。新HEADのCI結果は当該PRで確認する。実サイト再検証と収集・Material Gate・Skill統合は別途。
+
+## 2026-12-09 — 資料収集・完了判定（Phase 3）
+
+#68 Merge後のmainから承認済みCapture Planの静止画取得と録画引継ぎ・実ファイル照合・分析CLIの開始Gateを実装する。固定Schema・Library・録画Backendは維持。[収集・Material Gate](material-collection.md) が現行契約。旧PoCの実測は再利用判定に用いない。既存CIと新規小規模Fixtureで検証し、実サイト・実機録画・統括Skill検証は後続。

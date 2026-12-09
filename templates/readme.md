@@ -38,3 +38,5 @@
 **生成規約：** 新規登録・新規分析はC案（分析Indexの`document_format: "genre-v2"`）。見本は人間向けの完成イメージであり、`tools/markdown_format.py`と`tools/visual_analysis_format.py`が観測済みデータから決定的に生成します。見本の文章やSVGをコピーして登録しません。観測していないPalette・Anatomy番号・状態・時刻は生成しません。旧genre-v1は検証互換として保持します。
 
 参考：[Carbon Grid](https://carbondesignsystem.com/guidelines/2x-grid/overview/) / [Carbon Tile](https://www.carbondesignsystem.com/building-blocks/core/components/tile/guidelines) / [Atlassian Motion](https://atlassian.design/foundations/motion/applying-motion) / [GOV.UK Accordion](https://design-system.service.gov.uk/components/accordion/)
+
+[資料結果の合成例](material-result-template.json) / [全対象scopeの合成例](material-scope-template.json)：実Hash・確認結果を持つ [収集・Material Gate契約](../docs/material-collection.md) の一時作業用。例は未承認・未確認。
