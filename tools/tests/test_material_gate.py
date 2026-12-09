@@ -197,10 +197,56 @@ class GateTests(unittest.TestCase):
         self.status("READY_TO_ANALYZE")
         analysis = {"analysis_version": 4, "capture": {"url": URL, "end_url": URL}}
         require_analysis_material(self.scope, {"source_url": URL, "device": "pc"}, analysis, clip)
+        # Exercise the actual v4 append CLI with a Gate-approved synthetic clip.
+        from designmemory import register
+        from markdown_format import analysis_name, read_md, resource_name
+        from dynamic_analysis import inspect
+        root = self.root / "repo"
+        for rel in ("library", "library/references", "library/references/web",
+                    "library/references/web/pc", "library/references/web/mobile",
+                    "library/references/game", "library/references/graphics",
+                    "library/references/video", "library/creations", "library/knowledge"):
+            folder = root / rel
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / (folder.name + "_index.md")).write_text("# fixture\n", encoding="utf-8")
+        registered = register(root, self.manifest, True)
+        folder = root / registered["path"]
+        resource, _ = read_md(folder / resource_name(folder))
+        last = inspect(clip)["frame_count"] - 1
+        analysis.update(resource_id=resource["id"], source_commit="a"*64, analyst="synthetic fixture",
+                        model=None, samples=[0,last], actions=[],
+                        elements=[{"id":"surface","name":"Blue surface","genre":"visual-design",
+                                   "trigger":None,"states":[{"frame":0,"observation":"Synthetic blue frame"},
+                                                           {"frame":last,"observation":"Synthetic blue frame"}],
+                                   "audio_observation":None,"interpretation":"Constant surface",
+                                   "application":"Synthetic fixture only","constraints":"No motion inferred"}],
+                        limitations=["Generated clip, not an OBS recording."])
+        analysis["capture"].update(sha256=make_reference(self.job,clip)["sha256"],
+                                   captured_at=STAMP, device="desktop", method="synthetic fixture",
+                                   review={"state":"normal","cookie":"absent","overlay":"absent",
+                                           "note":"Synthetic fixture oracle"},
+                                   playback_reviewed=True, audio_reviewed=False)
+        analysis_manifest = write(self.job/"analysis.json",analysis)
+        args = [sys.executable,str(ROOT/"tools/analyze.py"),"--root",str(root),"append",
+                "--manifest",str(analysis_manifest),"--material-scope",str(self.scope),"--clip",str(clip)]
+        analysis_path = folder/analysis_name(folder)
+        for apply, expected in (([], "PLAN"), (["--apply"], "APPENDED"), (["--apply"], "UNCHANGED")):
+            proc = subprocess.run(args+apply,capture_output=True,text=True,encoding="utf-8",timeout=60)
+            self.assertEqual(proc.returncode,0,proc.stdout+proc.stderr)
+            self.assertEqual(json.loads(proc.stdout)["status"],expected)
+            if not apply:
+                self.assertFalse(analysis_path.exists())
+        saved = analysis_path.read_bytes()
+        run = read_md(analysis_path)[0]["runs"][0]
+        self.assertEqual((folder/run["media"]["path"]).read_bytes(),clip.read_bytes())
+        self.assertEqual(read_md(folder/resource_name(folder))[0],resource)
         trace["environment"]["runner"] = "Cloud"
         write(trace_path, trace)
         review_result(self.job, self.plan, self.digest, task, clip, trace_path, **kwargs)
         self.status("BLOCKED")
+        proc = subprocess.run(args+["--apply"],capture_output=True,text=True,encoding="utf-8",timeout=60)
+        self.assertNotEqual(proc.returncode,0,proc.stdout)
+        self.assertEqual(analysis_path.read_bytes(),saved)
 
     def test_analysis_cli_requires_complete_scope(self):
         result = subprocess.run([sys.executable, str(ROOT / "tools" / "analyze.py"), "append",

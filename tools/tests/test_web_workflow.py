@@ -1,5 +1,4 @@
 """Small deterministic integration fixture, not a live-site or analyst-quality evaluation."""
-import hashlib
 import json
 import os
 from pathlib import Path
