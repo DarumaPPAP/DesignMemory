@@ -149,6 +149,18 @@ class CapturePlanTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_plan(self.plan)
 
+    def test_json_pointer_contract(self):
+        self.discovery()
+        for pointer in ("", "/a~1b/~0", "/line\n"):
+            with self.subTest(pointer=pointer):
+                self.plan["evidence"][0]["json_pointer"] = pointer
+                validate_plan(self.plan)
+        for pointer in ("\n", "no-slash", "/bad~2", "/bad~\n"):
+            with self.subTest(pointer=pointer):
+                self.plan["evidence"][0]["json_pointer"] = pointer
+                with self.assertRaises(ValueError):
+                    validate_plan(self.plan)
+
     def test_capture_sets(self):
         plan = copy.deepcopy(self.plan)
         plan["tasks"][1]["state"] = "different state"

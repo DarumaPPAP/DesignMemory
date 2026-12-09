@@ -34,10 +34,11 @@ flowchart LR
 | [5. 動的デザイン分析](dynamic-analysis.md) | 録画・時系列・音声・制約 |
 | [6. デザイン知識の統合](design-knowledge.md) | 元分析を保持した技法整理 |
 | [7. Web探索時のデザイン発見](design-discovery.md) | 予期しない状態差、候補記録、Capture Planへの反映（Agent運用） |
-
 | [8. Capture Plan v1](capture-plan.md) | 収集計画のSchema・承認・改訂・検証境界 |
 
 ## 操作と開発
+
+[開発検証Evidence・CI運用規約](development-evidence-ci.md)：開発実験の保管・再利用、軽量CI、検証の完了判定。
 
 [CLI操作リファレンス](../tools/readme.md) · [資料テンプレート](../templates/readme.md) · [開発メモ](development-notes.md)
 

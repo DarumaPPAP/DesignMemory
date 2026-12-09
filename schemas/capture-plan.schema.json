@@ -189,7 +189,7 @@
         },
         "json_pointer": {
           "type": "string",
-          "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+          "pattern": "^(?:/(?:[^~/]|~[01])*)*(?![\\s\\S])"
         },
         "observed_at": {
           "type": "string",
