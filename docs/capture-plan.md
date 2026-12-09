@@ -4,7 +4,7 @@
 
 ## 責務
 
-State Explorerの観測と正式取得の間に、有限のユーザー確定計画を置く。探索結果・操作成功・計画承認・素材品質・正式分析を別の判定にする。今回の実装はSchemaとオフラインValidatorのみ。実行器、素材照合、Material Gate CLI、Skillの機械的統合、自動探索、正式登録・分析は別工程。暫定Material Gateを維持する。
+State Explorerの観測と正式取得の間に、有限のユーザー確定計画を置く。探索結果・操作成功・計画承認・素材品質・正式分析を別の判定にする。SchemaとオフラインValidator、および [State Explorer](state-explorer.md) からの未承認計画候補生成を扱う。実行器、素材照合、Material Gate CLI、Skillの機械的統合、正式登録・分析は別工程。暫定Material Gateを維持する。
 
 ```mermaid
 flowchart LR

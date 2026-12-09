@@ -1,0 +1,45 @@
+# State Explorer — 探索・収集計画候補の生成
+
+[説明書](docs_index.md) / [Discovery Log](design-discovery.md) / [Capture Plan v1](capture-plan.md)
+
+## 責務
+
+公開Webの許可された入口・URL・端末から、CDPによるDOM/Animation/状態観測、Playwrightの通常入力、独立Contextからの経路再生、探索候補と未確認範囲を記録する。正式な取得・録画・登録・分析は実行しない。計画は未承認の候補。ユーザー承認前の自動実行は禁止。
+
+PR #64の固定HEAD `5319aafa03e54a7acf0e9d22f2254d0390b50179dba82c99d7d1b46bf6be4510` の探索本体・状態比較・UI分類・Scroll/Motion・Discovery集約を再利用する。実験用CLI、固定サイト名、比較用Oracle、巨大Matrix、Evidence実体は取り込まない。サイト固有の正規化を廃止し、未知の差分を同一状態と断定しない。従来PoCの性能・成功率は正式CLIの実測に読み替えない。
+
+## 使用方法
+
+Repositoryルートで既存requirementsとChromiumを導入する。許可された隔離環境で実行すること。入力例は合成URL。
+
+```sh
+python -m pip install -r tools/requirements.txt
+python -m playwright install chromium
+python tools/state_explorer.py https://example.com/ --device pc --allow-url https://example.com/page --max-seconds 60 --output .cache/web-workflow/job-001
+python tools/capture_plan.py .cache/web-workflow/job-001/capture-plan.json
+```
+
+- 1回につき1端末・既存のViewport。入口と `--allow-url` の同一HTTPS origin・既定ポート・完全一致URLのみを操作対象とする。query/fragmentも保持する。未許可の同originリンクは観測候補として記録し、Agentが勝手に許可範囲を広げない。
+- `--allow-resource` は必要な第三者HTTPSリソースの明示URL（繰り返し可）。同originのGET/HEADリソースは許可し、HTTPリダイレクト・WebSocket・非読み取りRequest・未許可外部リソースを拒否する。Service Workerを無効化し、使い捨てContextで実行。非リンクUI入力以降、そのContextの通信をロックする。公開DNS確認はネットワーク隔離の代替ではない。認証・保護UIを探索しない。外部リソース不足や通信ロックの影響は結果の制約。
+- `--max-seconds` は有限の正数必須。期限後に新しい探索試行を開始しない目安であり、実行中のReplay・ブラウザ操作を強制停止するHard timeoutではない。未展開のfrontier・操作失敗を保持する。全状態・全操作の網羅は保証しない。
+- 出力はGit管理外の `.cache/` 以下、または許可されたRepository外の作業領域。既存出力を上書きしない。Graphに含まれるURLや観測値を外部へ公開しない。開発検証結果の長期保存は[Evidence規約](development-evidence-ci.md)に従う。
+
+## 出力と候補生成
+
+| ファイル | 内容 |
+|---|---|
+| graph.json | 状態ID、観測Identity、操作結果、途中Replay、Motion/Scroll標本、未展開、制約、Discovery候補。実バイト列のSHA-256が計画の根拠。 |
+| design-discovery-log.md | 技術課題とデザイン候補の独立判定、未知事項、根拠Pointer、提案DispositionとTask ID。 |
+| capture-plan.json | 既存Schemaで検証済みの初版DRAFT。承認JSONは生成しない。開始不能時は作成しない。 |
+
+観測済みURLごとに代表StateのFull Page/Detail一式を提案する。検証済みUI効果は到達StateのDetail候補、持続Stateに含まれない一過性効果やAnimation・Scroll遷移・比較可能なMotion標本は連続録画候補とする。同じStateのDetail・同じ録画経路を重複作成しない。未確認の原因・描画Variant・独立Replay・再現手順が不足する候補は保留し、理由と根拠を残す。生成したadoptedは提案状態の採用であり、本人の承認や正式素材の取得成功ではない。
+
+各根拠はgraph.jsonの実バイトSHA-256、存在するJSON Pointer、観測Runの記録時刻に紐付ける。計画IDはGraphバイト列から生成し、Discovery IDの安定性は同一Run内の対応付けを指す。別Runの同一性は自動認定しない。操作列のLocator・期待状態は宣言的記述で、実行可能Scriptではない。最終タスクの独立Replayを自動保証しないのでreplayはnot_checked。静止画のみの提案は保留候補をレビューし、動画不要を本人が確認するまで確定しない。
+
+GraphのOBSERVEDは何らかの入口Stateを観測できたことのみ。VALID_DRAFTは計画Validator成功のみ。BLOCKEDは開始不能・計画生成不能を示す。これらはいずれもREADY_TO_ANALYZEではない。
+
+## 適用上の制約と検証
+
+UI分類はnative disclosure、Tab、関連Panelを持つ開閉、Carousel等の構造的に確認できる操作に限定する。不透明Frame、closed Shadow、通信必須UI、一般のカスタム操作、動的変動、複雑Hover、Canvas内部状態の完全探索は未保証。Motion標本は動画の正確な時刻・演出の因果・見た目の評価を保証しない。録画はLocal Codex / Windows / OBS WGC限定のまま。
+
+CIは既存オフラインUnit Testと隔離した小規模Chromium fixtureを使用する。 FixtureはPC/Mobileの状態遷移とReplay、および正式CLIのオーケストレーション・Scroll・Hover/Motion・計画出力を検証する。外部通信は合成ページの輸送に差し替え、通信許可の判定はオフラインテストで別途検証する。外部実サイトの広範探索、Holdout・Benchmark、Artifact uploadは通常CIへ追加しない。新しい正式CLIの実サイト再検証と実素材取得・分析E2Eは別途必要。旧PoCの[検証報告](https://github.com/DarumaPPAP/DesignMemory/blob/5319aafa03e54a7acf0e9d22f2254d0390b50179dba82c99d7d1b46bf6be4510/docs/state-explorer-validation.md)は設計根拠であり、現HEADの実測ではない。
