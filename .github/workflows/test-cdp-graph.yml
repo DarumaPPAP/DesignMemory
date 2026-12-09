@@ -68,7 +68,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        site: [apg-tabs, apg-disclosure, uswds-accordion]
+        site: [apg-tabs, apg-disclosure, uswds-accordion, govuk-accordion]
         device: [pc, mobile]
         repeat: [false]
         wide: [false]

@@ -9,6 +9,8 @@ ORACLES={
     "apg-disclosure":("controlled_disclosure",
                       ["details-symphonic-structure","details-folk-futures","details-playful-dissonance"],True),
     "uswds-accordion":("controlled_disclosure",["a1","a2","a3","a4","a5"],False),
+    "govuk-accordion":("controlled_disclosure",
+                       ["accordion-default-content-"+str(i) for i in range(1,5)],False),
 }
 
 

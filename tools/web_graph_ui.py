@@ -2,6 +2,8 @@
 import time
 from urllib.parse import urlsplit
 
+from playwright.sync_api import Error as BrowserError
+
 # Read descriptors only. IDs, label text and href are kept in memory.
 INSPECT = r"""(target) => {
   const denied=/\b(login|log in|sign in|sign up|subscribe|checkout|purchase|payment|delete|submit|consent|accept|agree|cookie|download|register|share)\b|購入|登録|削除|送信|同意|決済|ログイン|年齢確認|クッキー/i;
@@ -109,9 +111,11 @@ def frame_key(frame, entry):
     return chain
 
 
-def identity(row):
+def identity(row,*,include_label=True):
     from web_state_graph import digest
-    return digest([row[k] for k in ("kind","label","tag","role","address","related")])
+    if include_label:
+        return digest([row[k] for k in ("kind","label","tag","role","address","related")])
+    return digest([row[k] for k in ("kind","tag","role","address","related","related_id")])
 
 
 def observe(page):
@@ -163,6 +167,7 @@ def run_ui(page,action,device,policy):
     from web_graph_interaction import InteractionFailure, failure_kind
     spec=action["ui"]
     report={"stage":"ui_permission","input_sent":False,"kind":spec["kind"]}
+    source_element=None
     try:
         if page.url!=action["source_url"] or not policy.get("ui_network_guard"):
             raise ValueError("UI source changed or network guard absent")
@@ -183,6 +188,9 @@ def run_ui(page,action,device,policy):
         if spec["kind"]!="tooltip":
             execute(trial=True,timeout=3500)
         verify_source()
+        if spec["kind"]=="controlled_disclosure":
+            source_element=loc.element_handle()
+            verify_source()
         report["stage"]="input"
         report["input_attempted"]=True
         execute(timeout=3500)
@@ -192,8 +200,16 @@ def run_ui(page,action,device,policy):
         while time.monotonic()<end:
             if page.url!=action["source_url"]:
                 raise ValueError("unexpected UI navigation")
-            after=resolve(page,spec).evaluate(INSPECT)
-            if after["unsafe"] or identity(after)!=spec["identity"]:
+            observed=resolve(page,spec)
+            after=observed.evaluate(INSPECT)
+            label_changed=after["label"]!=before["label"]
+            same_identity=identity(after)==spec["identity"]
+            if (label_changed and source_element is not None and not after["unsafe"]
+                    and identity(after,include_label=False)==identity(before,include_label=False)):
+                # Disclosures often exchange Show/Hide text on the same button.
+                # Only accept that change on the original element and panel.
+                same_identity=observed.evaluate("(element, source) => element === source",source_element)
+            if after["unsafe"] or not same_identity:
                 raise ValueError("UI identity changed after input")
             report["observed_ui_state"]=after["state"]
             report["result_scroll"]=after["scroll"]
@@ -206,6 +222,7 @@ def run_ui(page,action,device,policy):
                 changed=changed and after["state"]==[True]
             if changed:
                 report["effect_verified"]=True
+                report["label_changed"]=label_changed
                 return report
             page.wait_for_timeout(100)
         raise ValueError("expected UI effect was not observed")
@@ -213,3 +230,9 @@ def run_ui(page,action,device,policy):
         report["failure"]=failure_kind(exc)
         report["reason"]=str(exc).split("\n",1)[0][:180]
         raise InteractionFailure(report) from exc
+    finally:
+        if source_element is not None:
+            try:
+                source_element.dispose()
+            except BrowserError:
+                pass  # The browsing context may already have been replaced.

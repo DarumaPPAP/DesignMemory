@@ -51,10 +51,19 @@ PORTAL=BODY+"""
   <button id="help" aria-describedby="hint">Help</button><div id="hint" role="tooltip" hidden>Slide navigation</div>
 </section>
 <script>
-trigger.onclick=()=>{portal.hidden=!portal.hidden;trigger.setAttribute('aria-expanded',!portal.hidden)};
+trigger.onclick=()=>{portal.hidden=!portal.hidden;trigger.setAttribute('aria-expanded',!portal.hidden);
+  trigger.textContent=portal.hidden?'View slides':'Hide slides'};
 next.onclick=()=>{for(const slide of slides.children){slide.hidden=!slide.hidden;slide.setAttribute('aria-current',!slide.hidden)}};
 help.onpointerenter=()=>{hint.hidden=false};help.onpointerleave=()=>{hint.hidden=true};
 </script>"""
+REPLACEMENT=BODY+"""
+<button id="toggle" aria-expanded="false" aria-controls="result">Show details</button>
+<section id="result" hidden>Details</section>
+<script>toggle.onclick=()=>{
+  const other=toggle.cloneNode(true);
+  other.textContent='Hide details';other.setAttribute('aria-expanded','true');
+  toggle.replaceWith(other);document.getElementById('result').hidden=false;
+};</script>"""
 ALIAS=BODY+"""
 <a id="link" href="/article">Article</a>
 <script>link.onclick=e=>{e.preventDefault(); history.pushState({},'','/article.html')};</script>"""
@@ -125,6 +134,7 @@ def run(device):
             main=exercise(browser,playwright,device,CONTROLS)
             frame=exercise(browser,playwright,device,FRAME)
             portal=exercise(browser,playwright,device,PORTAL)
+            replacement=exercise(browser,playwright,device,REPLACEMENT)
             scroll=exercise(browser,playwright,device,SCROLL,scroll_navigation=True,visual_motion=True,
                             expanded_scan=True,probe_fixed_viewport=True)
             webgl=exercise(browser,playwright,device,WEBGL,scroll_navigation=True,visual_motion=True,
@@ -169,6 +179,10 @@ def run(device):
         "webgl_motion_without_new_state":any(r["pixel_counts"]["outside_idle"]>300 for r in gl_motion),
         "portal_carousel_replay":any(e["to"] and e["action"]["ui"]["kind"]=="carousel_navigation"
                                     and e["replay_steps"] for e in portal["edges"]),
+        "disclosure_label_change":any(e["to"] and e.get("interaction",{}).get("label_changed")
+                                      for e in portal["edges"]),
+        "replaced_disclosure_control_rejected":any(e["status"]=="unverified" and
+          e.get("interaction",{}).get("reason")=="UI identity changed after input" for e in replacement["edges"]),
         "tooltip_device_input":any(e["to"] and e["action"]["ui"]["kind"]=="tooltip"
                                    and e["interaction"]["effect_verified"] for e in portal["edges"])==(device=="pc"),
         "verified_named_url_alias":any(n["url"]==URL+"article.html" for n in alias["nodes"]) and
@@ -176,7 +190,7 @@ def run(device):
     }
     return {"status":"PASS" if all(checks.values()) else "FAIL",
             "device":device,"checks":checks,"main":main,"frame":frame,"scroll":scroll,"webgl":webgl,
-            "portal":portal,"alias":alias}
+            "portal":portal,"alias":alias,"replacement":replacement}
 
 
 if __name__=="__main__":

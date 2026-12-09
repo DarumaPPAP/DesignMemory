@@ -39,6 +39,7 @@ BENCHMARKS={
  "apg-tabs":("https://www.w3.org/WAI/ARIA/apg/patterns/tabs/examples/tabs-manual/",{}),
  "apg-disclosure":("https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-card/",{}),
  "uswds-accordion":("https://designsystem.digital.gov/components/accordion/",{}),
+ "govuk-accordion":("https://design-system.service.gov.uk/components/accordion/default/",{}),
 }
 BENCHMARK_NAVIGATION={
  "vue-router-docs":{"/guide/advanced/composition-api","/guide/advanced/navigation-failures"},
@@ -170,7 +171,7 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
             "probe_fixed_viewport":expanded_scan,
             "gakuen_rotating_footer":site=="gakuen" and variant!="baseline"}
     ui_locked=set()
-    public_ui=site in ("apg-tabs","apg-disclosure","uswds-accordion")
+    public_ui=site in ("apg-tabs","apg-disclosure","uswds-accordion","govuk-accordion")
     if wide_mobile and (not public_ui or device!="mobile"):
         raise ValueError("wide mobile is limited to reviewed public UI comparisons on mobile")
     viewport={"width":430,"height":932} if wide_mobile else VIEWPORT[device]
@@ -300,7 +301,8 @@ def run(site,device,diagnose=False,variant="fixed-media",max_seconds=None,active
     g["out_of_scope_locations"]=locations
     g["refused_redirect_observations"]=redirects
     g["exploration_readiness"]=readiness_log
-    g["limitations"]=["public navigation anchors only; no arbitrary button clicks",
+    g["limitations"]=["reviewed non-link UI and allowlisted anchors" if policy.get("safe_ui")
+                      else "allowlisted public navigation anchors",
                       "passive animation event windows; optional active hover/scroll samples; no official recordings; media policy="+variant,
                       "no general Recall ground truth; readiness heuristic not visual approval",
                       "DNS guard is not a network sandbox; CI isolated context, fixed sites",

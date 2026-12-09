@@ -126,7 +126,27 @@ def write_log(graph,output):
            "",f"Device: {graph['device']}", "",
            "Evidence: graph.json (JSON Pointer references below).",
            "SHA-256: "+graph_hash,
-           "", "## Discovery一覧", ""]
+           "", "## 観測範囲と引継ぎ", ""]
+    if graph.get("initial_error"):
+        lines.append("- 探索開始を確認できなかった。停止理由は `graph.json#/initial_error`。")
+    else:
+        scope=graph.get("expanded_scan") or {}
+        failed=sum(edge.get("status")=="unverified" for edge in graph.get("edges",[]))
+        pending=sum(row["remaining"] for row in graph.get("unexpanded",[]))
+        not_attemptable=sum(row["status"]!="classified" for node in graph.get("nodes",[])
+                            for row in node.get("ui_observations",[]))
+        omissions=sum(len(node.get("ui_observation_omissions",[])) for node in graph.get("nodes",[]))
+        lines.extend([
+            f"- 確定State {len(graph.get('nodes',[]))}件、未確定操作 {failed}件。経路と結果は `graph.json#/nodes` と `graph.json#/edges`。",
+            f"- 期限による未実行操作 {pending}件。明細は `graph.json#/unexpanded`。",
+            f"- 保護・未分類・状態不一致の候補 {not_attemptable}件、フレーム等の観測省略 {omissions}件。明細は各Stateの `ui_observations` と `ui_observation_omissions`。",
+            "- サイト全体のカバレッジは未判定。",
+        ])
+        if scope:
+            lines.append("- Scroll・Hover・Surfaceの観測範囲と未探索領域は `graph.json#/expanded_scan`。")
+        if graph.get("active_motion"):
+            lines.append("- Motionの実測と未実行範囲は `graph.json#/motion_probes` と `graph.json#/unexpanded_motion`。")
+    lines.extend(["", "## Discovery一覧", ""])
     if not items:lines.append("観測に基づく候補なし（未探索・未確認を否定しない）。")
     for item in items:
         lines.extend(["", "## "+item["id"], "", 
