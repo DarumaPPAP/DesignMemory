@@ -24,6 +24,8 @@ python tools/capture_plan.py .cache/web-workflow/job-001/capture-plan.json
 - `--max-seconds` は有限の正数必須。期限後に新しい探索試行を開始しない目安であり、実行中のReplay・ブラウザ操作を強制停止するHard timeoutではない。未展開のfrontier・操作失敗を保持する。全状態・全操作の網羅は保証しない。
 - 出力はGit管理外の `.cache/` 以下、または許可されたRepository外の作業領域。既存出力を上書きしない。Graphに含まれるURLや観測値を外部へ公開しない。開発検証結果の長期保存は[Evidence規約](development-evidence-ci.md)に従う。
 
+探索と収集で共用する通信処理は、許可判定を通過したGET/HEADに限り、[PlaywrightのRoute.fetch](https://playwright.dev/python/docs/api/class-route#route-fetch)で接続リセット時に最大1回再試行する。HTTPエラー応答や操作の再試行は行わない。再試行後も通信に失敗した場合は従来どおり要求を中止し、`request_failed` に計上する。
+
 ## 出力と候補生成
 
 | ファイル | 内容 |

@@ -170,13 +170,26 @@ class ScopeTests(unittest.TestCase):
             route.fetch.assert_not_called()
             self.assertEqual(blocked[reason], 1)
         route, blocked = request(URL, navigation=True, status=302)
-        route.fetch.assert_called_once_with(max_redirects=0, max_retries=0, timeout=15000)
+        route.fetch.assert_called_once_with(max_redirects=0, max_retries=1, timeout=15000)
         route.abort.assert_called_once()
         route.fulfill.assert_not_called()
         self.assertEqual(blocked["redirect"], 1)
         route, blocked = request("https://cdn.example/image.png")
         route.fulfill.assert_called_once()
         self.assertFalse(blocked)
+
+    def test_exhausted_network_retry_blocks_read(self):
+        route = Mock()
+        route.request.url = URL
+        route.request.method = "GET"
+        route.fetch.side_effect = ConnectionResetError()
+        blocked = Counter()
+        with patch("state_explorer.public_network"):
+            route_request(route, URL, {URL}, set(), blocked)
+        route.fetch.assert_called_once_with(max_redirects=0, max_retries=1, timeout=15000)
+        route.abort.assert_called_once()
+        route.fulfill.assert_not_called()
+        self.assertEqual(blocked, {"request_failed": 1})
 
 
 @unittest.skipUnless(os.environ.get("DESIGNMEMORY_BROWSER_TESTS") == "1", "browser fixture opt-in")
