@@ -8,7 +8,7 @@ import uuid
 from pathlib import Path
 
 from designmemory import ROOT, require, now, timestamp, sha, uuid4, string_list, validate
-from markdown_format import (read_md, md_bytes, resource_name, analysis_name, analysis_file,
+from markdown_format import (MARKER, read_md, md_bytes, resource_name, analysis_name, analysis_file,
                              nav_name, render_source, visible, update_page_analysis)
 from analysis_projection import FORMAT, FORMATS, project_documents, legacy_text, validate_projection
 import dynamic_analysis as dynamic
@@ -197,10 +197,13 @@ def append(root, manifest, apply=False, clip=None, *, material_scope=None):
         writes[folder/name] = data
     # Only replace generated analysis navigation. Keep registration Metadata byte-for-byte.
     raw = path.read_bytes()
-    marker = b"\n---\n\n<details>\n<summary>Metadata / " + "登録情報</summary>".encode("utf-8")
+    separator = "\n---\n\n" + MARKER
+    newline = "\n" if separator.encode("utf-8") in raw else "\r\n"
+    marker = separator.replace("\n", newline).encode("utf-8")
     require(raw.count(marker) == 1, "invalid registration metadata")
     _, suffix = raw.split(marker, 1)
-    registration = update_page_analysis(resource_body,folder,set(genres),d).rstrip().encode("utf-8")+b"\n"+marker+suffix
+    body = update_page_analysis(resource_body,folder,set(genres),d).rstrip() + "\n"
+    registration = body.replace("\n", newline).encode("utf-8") + marker + suffix
     if registration != raw:
         writes[path] = registration
     if previous and old_path != dest:

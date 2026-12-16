@@ -181,6 +181,31 @@ class ScopeTests(unittest.TestCase):
 
 @unittest.skipUnless(os.environ.get("DESIGNMEMORY_BROWSER_TESTS") == "1", "browser fixture opt-in")
 class BrowserExplorerTests(unittest.TestCase):
+    def test_readiness_timeout_retains_signals_without_proposing_a_plan(self):
+        from state_explorer import explore
+        from web_graph_readiness import wait_exploration_ready
+
+        def loader(route, *args, **kwargs):
+            route.fulfill(status=200, content_type="text/html", body="<main>Loading...</main>")
+
+        def short_wait(*args, **kwargs):
+            kwargs["timeout"] = 2
+            return wait_exploration_ready(*args, **kwargs)
+
+        with patch("state_explorer.public_network"), \
+                patch("state_explorer.route_request", side_effect=loader), \
+                patch("state_explorer.wait_exploration_ready", side_effect=short_wait):
+            graph = explore(URL, [], [], "pc", 5)
+        self.assertEqual(graph["status"], "BLOCKED")
+        self.assertEqual(graph["initial_attempt"]["stage"], "root_readiness")
+        samples = graph["initial_attempt"]["readiness_samples"]
+        self.assertTrue(samples[-1]["content_signals"]["loader"])
+        self.assertFalse(samples[-1]["eligible"])
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "run"
+            self.assertEqual(write_result(graph, output)["status"], "BLOCKED")
+            self.assertFalse((output / "capture-plan.json").exists())
+
     def test_pc_and_mobile_observe_ui_navigation_and_generate_plan(self):
         from datetime import datetime, timezone
         from playwright.sync_api import sync_playwright

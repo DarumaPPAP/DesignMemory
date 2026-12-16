@@ -339,6 +339,12 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
             except Exception as exc:
                 attempt["cleanup_error"]=type(exc).__name__
 
+    def preserve_samples(attempt,exc):
+        if hasattr(exc,"samples"):
+            attempt["stability_samples"]=exc.samples
+        if hasattr(exc,"readiness_samples"):
+            attempt["readiness_samples"]=exc.readiness_samples
+
     def open_path(path,attempt):
         context=None
         inspector=None
@@ -385,8 +391,7 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
                     raise ValueError("replay state mismatch")
             return context,page,inspector,current
         except Exception as exc:
-            if hasattr(exc,"samples"):
-                attempt["stability_samples"]=exc.samples
+            preserve_samples(attempt,exc)
             preserve(attempt,inspector,context)
             raise
 
@@ -538,8 +543,7 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
                     edge["to"]=add_node(page,inspector,after,path+[(action,after["key"])])
                     edge["status"]="new_state"
             except Exception as exc:
-                if hasattr(exc,"samples"):
-                    edge["stability_samples"]=exc.samples
+                preserve_samples(edge,exc)
                 if hasattr(exc,"report"):
                     edge["interaction"]=exc.report
                     edge["interaction_failure_stage"]=exc.report["stage"]
@@ -580,7 +584,7 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
                 observation.update(data)
             except Exception as exc:
                 observation["reason"]=type(exc).__name__+": "+str(exc).split("\n",1)[0][:180]
-                if hasattr(exc,"samples"):observation["stability_samples"]=exc.samples
+                preserve_samples(observation,exc)
             finally:
                 if context is not None:
                     preserve(observation,inspector,context)

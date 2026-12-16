@@ -38,6 +38,8 @@ python tools/capture_plan.py .cache/web-workflow/job-001/capture-plan.json
 
 GraphのOBSERVEDは何らかの入口Stateを観測できたことのみ。VALID_DRAFTは計画Validator成功のみ。BLOCKEDは開始不能・計画生成不能を示す。これらはいずれもREADY_TO_ANALYZEではない。
 
+表示待ちのタイムアウトでは該当試行の `readiness_samples` を確認する。入口なら `graph.json#/initial_attempt/readiness_samples` の時系列から、ローダー、未読込画像数、フォント、遮蔽、寸法の状態を切り分ける。通信失敗件数だけから原因は断定できない。
+
 ## 適用上の制約と検証
 
 UI分類はnative disclosure、Tab、関連Panelを持つ開閉、Carousel等の構造的に確認できる操作に限定する。不透明Frame、closed Shadow、通信必須UI、一般のカスタム操作、動的変動、複雑Hover、Canvas内部状態の完全探索は未保証。Motion標本は動画の正確な時刻・演出の因果・見た目の評価を保証しない。録画はLocal Codex / Windows / OBS WGC限定のまま。
