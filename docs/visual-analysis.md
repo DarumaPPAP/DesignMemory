@@ -4,7 +4,7 @@
 
 ## 資料完了Gate（新規Web分析）
 
-[暫定資料完了Gate](../.agents/skills/designmemory-web-analyze/references/material-gate.md) を先に実行する。確定計画の全必須資料が取得・品質確認済みでない場合は分析開始禁止。現段階はAgent運用でありCLIの強制Gateは未実装。録画は独立したLocal Codex Skillの責務。既存Runの閲覧・検証互換は維持。
+[資料完了Gate](../.agents/skills/designmemory-web-analyze/references/material-gate.md) を先に実行する。確定計画の全必須資料が取得・品質確認済みでない場合は分析開始禁止。新規の `tools/analyze.py append` はdry-run・適用時ともに `--material-scope <scope.json>` が必須で、[全対象のGateと対象素材のHashを再照合する](material-collection.md)。本人承認・目視・連続再生は別途必要。録画は独立したLocal Codex Skillの責務。既存Runの閲覧・検証互換は維持。
 
 ## 責務
 
