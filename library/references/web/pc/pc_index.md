@@ -4,4 +4,3 @@
 
 | サイト | 登録ページ |
 |---|---:|
-| [ゼンレスゾーンゼロ](zenless-zone-zero/zenless-zone-zero_index.md) | 6 |
