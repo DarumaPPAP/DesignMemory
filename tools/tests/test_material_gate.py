@@ -288,7 +288,9 @@ class CollectionBrowserTests(unittest.TestCase):
     def test_real_capture_path_pending_until_review(self):
         from capture_execute import approved_job
         html = """<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
-        <style>body{background:#123456;color:white;margin:20px}</style><main>Fixture</main>"""
+        <style>body{background:#123456;color:white;margin:20px}</style><main>Fixture</main>
+        <div style="position:fixed;bottom:0">Cookie consent
+        <button onclick="this.parentElement.remove()">OK</button></div>"""
         with tempfile.TemporaryDirectory() as temp:
             job = Path(temp) / "pc"
             plan = plan_for()
@@ -309,11 +311,12 @@ class CollectionBrowserTests(unittest.TestCase):
             manifest = json.loads(manifest_path.read_bytes())
             self.assertEqual(len(manifest["assets"]), 1)
             self.assertEqual(manifest["assets"][0]["visual_review"]["state"], "pending")
+            self.assertEqual(manifest["assets"][0]["visual_review"]["cookie"], "accepted")
             scope = write(Path(temp) / "scope.json", {"schema_version": 1, "approved_by": "fixture",
                           "approved_at": STAMP, "approval_reference": "fixture scope",
                           "plans": [{"plan": "pc/capture-plan.json", "sha256": digest}]})
             self.assertEqual(check_scope(scope)["status"], "BLOCKED")
-            manifest["assets"][0]["visual_review"].update(state="normal", cookie="absent", overlay="absent",
+            manifest["assets"][0]["visual_review"].update(state="normal", overlay="absent",
                                                         note="synthetic known fixture")
             write(manifest_path, manifest)
             for task in plan["tasks"]:
