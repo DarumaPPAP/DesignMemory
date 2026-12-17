@@ -163,6 +163,17 @@ class AnalysisTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(self.root)
 
+    def test_append_preserves_crlf_registration_metadata(self):
+        from markdown_format import MARKER
+        raw = self.resource_path.read_bytes().replace(b"\n", b"\r\n")
+        self.resource_path.write_bytes(raw)
+        marker = MARKER.replace("\n", "\r\n").encode("utf-8")
+        self.run_append()
+        updated = self.resource_path.read_bytes()
+        self.assertEqual(updated.split(marker)[1], raw.split(marker)[1])
+        self.assertNotIn(b"\n", updated.replace(b"\r\n", b""))
+        validate_all(self.root)
+
     def test_registration_metadata_bytes_and_legacy(self):
         from markdown_format import md_bytes
         import uuid

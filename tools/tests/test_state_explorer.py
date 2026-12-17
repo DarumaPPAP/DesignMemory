@@ -170,7 +170,7 @@ class ScopeTests(unittest.TestCase):
             route.fetch.assert_not_called()
             self.assertEqual(blocked[reason], 1)
         route, blocked = request(URL, navigation=True, status=302)
-        route.fetch.assert_called_once_with(max_redirects=0, max_retries=0, timeout=15000)
+        route.fetch.assert_called_once_with(max_redirects=0, max_retries=1, timeout=15000)
         route.abort.assert_called_once()
         route.fulfill.assert_not_called()
         self.assertEqual(blocked["redirect"], 1)
@@ -178,9 +178,47 @@ class ScopeTests(unittest.TestCase):
         route.fulfill.assert_called_once()
         self.assertFalse(blocked)
 
+    def test_exhausted_network_retry_blocks_read(self):
+        route = Mock()
+        route.request.url = URL
+        route.request.method = "GET"
+        route.fetch.side_effect = ConnectionResetError()
+        blocked = Counter()
+        with patch("state_explorer.public_network"):
+            route_request(route, URL, {URL}, set(), blocked)
+        route.fetch.assert_called_once_with(max_redirects=0, max_retries=1, timeout=15000)
+        route.abort.assert_called_once()
+        route.fulfill.assert_not_called()
+        self.assertEqual(blocked, {"request_failed": 1})
+
 
 @unittest.skipUnless(os.environ.get("DESIGNMEMORY_BROWSER_TESTS") == "1", "browser fixture opt-in")
 class BrowserExplorerTests(unittest.TestCase):
+    def test_readiness_timeout_retains_signals_without_proposing_a_plan(self):
+        from state_explorer import explore
+        from web_graph_readiness import wait_exploration_ready
+
+        def loader(route, *args, **kwargs):
+            route.fulfill(status=200, content_type="text/html", body="<main>Loading...</main>")
+
+        def short_wait(*args, **kwargs):
+            kwargs["timeout"] = 2
+            return wait_exploration_ready(*args, **kwargs)
+
+        with patch("state_explorer.public_network"), \
+                patch("state_explorer.route_request", side_effect=loader), \
+                patch("state_explorer.wait_exploration_ready", side_effect=short_wait):
+            graph = explore(URL, [], [], "pc", 5)
+        self.assertEqual(graph["status"], "BLOCKED")
+        self.assertEqual(graph["initial_attempt"]["stage"], "root_readiness")
+        samples = graph["initial_attempt"]["readiness_samples"]
+        self.assertTrue(samples[-1]["content_signals"]["loader"])
+        self.assertFalse(samples[-1]["eligible"])
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "run"
+            self.assertEqual(write_result(graph, output)["status"], "BLOCKED")
+            self.assertFalse((output / "capture-plan.json").exists())
+
     def test_pc_and_mobile_observe_ui_navigation_and_generate_plan(self):
         from datetime import datetime, timezone
         from playwright.sync_api import sync_playwright

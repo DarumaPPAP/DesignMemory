@@ -37,6 +37,7 @@ flowchart LR
 | [8. Capture Plan v1](capture-plan.md) | 収集計画のSchema・承認・改訂・検証境界 |
 | [9. State Explorer](state-explorer.md) | 公開Web探索・Discovery Log・未承認計画生成 |
 | [10. 資料収集・Material Gate](material-collection.md) | 承認済み計画・取得・録画引継ぎ・分析開始判定 |
+| [11. Web Workflow](web-workflow.md) | 統括Skill・工程間の承認と停止・実運用検証 |
 
 ## 操作と開発
 

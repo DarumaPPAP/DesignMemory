@@ -52,7 +52,7 @@ def route_request(route, entry, documents, resources, blocked, *, locked=False):
             route.abort()
             return
         public_network(url)
-        response = route.fetch(max_redirects=0, max_retries=0, timeout=15000)
+        response = route.fetch(max_redirects=0, max_retries=1, timeout=15000)
         try:
             if 300 <= response.status < 400:
                 blocked["redirect"] += 1

@@ -4,7 +4,7 @@
 
 ## 責務
 
-State Explorerの観測と正式取得の間に、有限のユーザー確定計画を置く。探索結果・操作成功・計画承認・素材品質・正式分析を別の判定にする。SchemaとオフラインValidator、および [State Explorer](state-explorer.md) からの未承認計画候補生成を扱う。[収集・Material Gate](material-collection.md) は承認済み計画の実行・実素材照合を扱う。統括Skillと実運用検証は後続。
+State Explorerの観測と正式取得の間に、有限のユーザー確定計画を置く。探索結果・操作成功・計画承認・素材品質・正式分析を別の判定にする。SchemaとオフラインValidator、および [State Explorer](state-explorer.md) からの未承認計画候補生成を扱う。[収集・Material Gate](material-collection.md) は承認済み計画の実行・実素材照合を扱う。[統括Workflow](web-workflow.md) が全工程を接続する。実運用検証は [検証手順](web-workflow-validation.md) を参照。
 
 ```mermaid
 flowchart LR

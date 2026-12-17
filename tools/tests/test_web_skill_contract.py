@@ -15,6 +15,7 @@ class WebSkillContractTests(unittest.TestCase):
             "designmemory-web-record",
             "designmemory-web-analyze",
             "designmemory-web-distill",
+            "designmemory-web-workflow",
         }
         found = {}
         for path in SKILLS.rglob("SKILL.md"):
@@ -31,6 +32,16 @@ class WebSkillContractTests(unittest.TestCase):
             found[name] = path
         self.assertTrue(expected.issubset(found))
         self.assertFalse({"designmemory-analyze", "designmemory-distill"} & found.keys())
+
+    def test_workflow_handoff_contract(self):
+        workflow = (SKILLS / "designmemory-web-workflow" / "SKILL.md").read_text(encoding="utf-8")
+        docs = (ROOT / "docs/web-workflow.md").read_text(encoding="utf-8")
+        for specialist in ("designmemory-register-web","designmemory-web-capture",
+                           "designmemory-web-record","designmemory-web-analyze","designmemory-web-distill"):
+            self.assertIn("../"+specialist+"/SKILL.md",workflow)
+        for marker in ("WAITING_APPROVAL","READY_TO_ANALYZE","--material-scope","OBS WGC","本人承認"):
+            self.assertIn(marker,workflow)
+        self.assertIn("単独登録CLIの既存仕様は変えない",docs)
 
     def test_local_markdown_links_in_skills(self):
         for path in SKILLS.rglob("*.md"):

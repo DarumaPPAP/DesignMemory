@@ -24,6 +24,8 @@ python tools/capture_plan.py .cache/web-workflow/job-001/capture-plan.json
 - `--max-seconds` は有限の正数必須。期限後に新しい探索試行を開始しない目安であり、実行中のReplay・ブラウザ操作を強制停止するHard timeoutではない。未展開のfrontier・操作失敗を保持する。全状態・全操作の網羅は保証しない。
 - 出力はGit管理外の `.cache/` 以下、または許可されたRepository外の作業領域。既存出力を上書きしない。Graphに含まれるURLや観測値を外部へ公開しない。開発検証結果の長期保存は[Evidence規約](development-evidence-ci.md)に従う。
 
+探索と収集で共用する通信処理は、許可判定を通過したGET/HEADに限り、[PlaywrightのRoute.fetch](https://playwright.dev/python/docs/api/class-route#route-fetch)で接続リセット時に最大1回再試行する。HTTPエラー応答や操作の再試行は行わない。再試行後も通信に失敗した場合は従来どおり要求を中止し、`request_failed` に計上する。
+
 ## 出力と候補生成
 
 | ファイル | 内容 |
@@ -37,6 +39,8 @@ python tools/capture_plan.py .cache/web-workflow/job-001/capture-plan.json
 各根拠はgraph.jsonの実バイトSHA-256、存在するJSON Pointer、観測Runの記録時刻に紐付ける。計画IDはGraphバイト列から生成し、Discovery IDの安定性は同一Run内の対応付けを指す。別Runの同一性は自動認定しない。操作列のLocator・期待状態は宣言的記述で、実行可能Scriptではない。最終タスクの独立Replayを自動保証しないのでreplayはnot_checked。静止画のみの提案は保留候補をレビューし、動画不要を本人が確認するまで確定しない。
 
 GraphのOBSERVEDは何らかの入口Stateを観測できたことのみ。VALID_DRAFTは計画Validator成功のみ。BLOCKEDは開始不能・計画生成不能を示す。これらはいずれもREADY_TO_ANALYZEではない。
+
+表示待ちのタイムアウトでは該当試行の `readiness_samples` を確認する。入口なら `graph.json#/initial_attempt/readiness_samples` の時系列から、ローダー、未読込画像数、フォント、遮蔽、寸法の状態を切り分ける。通信失敗件数だけから原因は断定できない。
 
 ## 適用上の制約と検証
 

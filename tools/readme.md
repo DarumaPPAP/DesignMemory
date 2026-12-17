@@ -32,6 +32,8 @@ Playwrightは取得の補助であり、Workのブラウザで実ファイルを
 
 [計画v1の契約](../docs/capture-plan.md) に従い、オフラインで `python tools/capture_plan.py <plan.json> --approval <approval.json>` を実行する。改訂版は `--previous <直前版JSON>` を追加。承認未添付はVALID_DRAFT、記録一致はAPPROVAL_RECORD_MATCHED。いずれも素材完了・正式分析の許可ではない。
 
+全工程は [統括Workflow](../docs/web-workflow.md) を参照。個別CLIの責務・既存保存規約は維持する。
+
 ## 探索・Capture Plan候補
 
 [State Explorer](../docs/state-explorer.md) のCLIで許可範囲の探索、Discovery Log、未承認Capture Planを生成する。正式取得・承認・分析は実行しない。実行環境・URL許可・Evidence保管は規約に従う。
