@@ -4,15 +4,16 @@ from collections import Counter
 from datetime import datetime, timezone
 import json
 import math
+import time
 from pathlib import Path
-from urllib.parse import urldefrag, urlsplit
+from urllib.parse import urldefrag, urljoin, urlsplit
 
 from capture_quality import VIEWPORT, NoticeSession
 from capture_web import public_network
 from designmemory import origin, public_url
 from web_graph_discovery import write_log
 from web_graph_readiness import wait_exploration_ready
-from web_state_graph import run_graph, safe_url
+from web_state_graph import navigation_race, run_graph, safe_url
 from web_plan import draft_plan
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,39 +32,123 @@ def scope(entry, urls, resources):
     return entry, urls, resources
 
 
-def route_request(route, entry, documents, resources, blocked, *, locked=False):
-    """Allow read requests only; never follow an unreviewed HTTP redirect."""
+RENDER_RESOURCES = frozenset({"script", "stylesheet", "image", "font", "media",
+                              "xhr", "fetch", "manifest", "texttrack"})
+REDIRECT_STATUS = frozenset({301, 302, 303, 307, 308})
+MAX_REDIRECTS = 5
+
+
+def https_url(value):
+    url = public_url(value)
+    if urlsplit(url).scheme != "https" or urlsplit(url).port is not None:
+        raise ValueError("unsafe scheme or port")
+    return url
+
+
+def route_request(route, entry, documents, resources, blocked, *, locked=False,
+                  initial=None, diagnostics=None):
+    """Separate document navigation from public rendering reads.
+
+    Never hand an unchecked HTTP redirect back to the browser: Playwright
+    routing does not guarantee a fresh handler invocation for redirect hops.
+    """
     request = route.request
-    if locked or request.method not in ("GET", "HEAD"):
-        blocked["ui_locked" if locked else "non_read"] += 1
+    navigation = request.is_navigation_request()
+    kind = request.resource_type
+    url = request.url
+
+    def record(reason, value):
+        if diagnostics is not None:
+            try:
+                host = urlsplit(value).hostname or "unknown"
+            except ValueError:
+                host = "invalid"
+            diagnostics[(host, kind, reason)] += 1
+
+    def reject(reason, value):
+        blocked[reason] += 1
+        record(reason, value)
         route.abort()
+
+    if request.method not in ("GET", "HEAD"):
+        reject("non_read", url)
+        return
+    if navigation and locked:
+        reject("ui_locked", url)
         return
     try:
-        url = public_url(request.url)
-        if urlsplit(url).scheme != "https" or urlsplit(url).port is not None:
-            raise ValueError("unsafe scheme or port")
-        if request.is_navigation_request():
-            if url not in documents:
-                blocked["navigation"] += 1
-                route.abort()
+        url = https_url(url)
+        if navigation:
+            initial_main = initial is not None and request.frame.parent_frame is None
+            if initial_main:
+                if origin(url) != origin(entry) or len(initial["requests"]) >= MAX_REDIRECTS + 1:
+                    reject("navigation", url)
+                    return
+                initial["requests"].append(url)
+            elif url not in documents:
+                reject("navigation", url)
                 return
-        elif origin(url) != origin(entry) and url not in resources:
-            blocked["external_resource"] += 1
-            route.abort()
+        elif (kind not in RENDER_RESOURCES and origin(url) != origin(entry)
+              and url not in resources):
+            reject("external_resource", url)
             return
-        public_network(url)
-        response = route.fetch(max_redirects=0, max_retries=1, timeout=15000)
-        try:
-            if 300 <= response.status < 400:
-                blocked["redirect"] += 1
-                route.abort()
-            else:
-                route.fulfill(response=response)
-        finally:
-            response.dispose()
+        for hop in range(MAX_REDIRECTS + 1):
+            public_network(url)
+            options = {"max_redirects": 0, "max_retries": 1, "timeout": 15000}
+            if hop:
+                # Do not forward authorization, cookies or arbitrary custom
+                # headers from the original origin to a redirect destination.
+                options.update(url=url, headers={k: v for k, v in request.headers.items()
+                               if k.lower() in ("accept", "accept-language", "user-agent", "range", "origin")})
+            response = route.fetch(**options)
+            try:
+                if response.status not in REDIRECT_STATUS:
+                    if response.status >= 400:
+                        record("http_" + str(response.status), url)
+                    route.fulfill(response=response)
+                    return
+                location = response.headers.get("location")
+                if not location or hop == MAX_REDIRECTS:
+                    reject("redirect", url)
+                    return
+                target = https_url(urljoin(url, location))
+                if navigation:
+                    # Root navigation is resolved by an explicit new goto;
+                    # the final URL is pinned before graph discovery/replay.
+                    if (initial_main and origin(target) == origin(entry)
+                            and target not in initial["requests"]):
+                        initial["redirect"] = target
+                        route.abort()
+                    else:
+                        reject("redirect", target)
+                    return
+                if (kind not in RENDER_RESOURCES and origin(target) != origin(entry)
+                        and target not in resources):
+                    reject("external_resource", target)
+                    return
+                url = target
+            finally:
+                response.dispose()
     except Exception:
-        blocked["request_failed"] += 1
-        route.abort()
+        reject("request_failed", url)
+
+
+def diagnostic_rows(diagnostics):
+    return [{"host": host, "resource_type": kind, "reason": reason, "count": count}
+            for (host, kind, reason), count in sorted(diagnostics.items())]
+
+
+def goto_initial(page, url, initial):
+    from playwright.sync_api import Error as BrowserError
+    for _ in range(MAX_REDIRECTS + 1):
+        initial["redirect"] = None
+        try:
+            return page.goto(url, wait_until="domcontentloaded", timeout=15000)
+        except BrowserError:
+            if initial["redirect"] is None:
+                raise
+            url = initial["redirect"]
+    raise ValueError("initial redirect limit reached")
 
 
 def explore(entry, urls, resources, device, max_seconds):
@@ -75,8 +160,12 @@ def explore(entry, urls, resources, device, max_seconds):
     hosts = {urlsplit(entry).hostname}
     documents = {urldefrag(url).url for url in urls}
     viewport = dict(VIEWPORT[device])
-    blocked = Counter()
+    requested_entry = entry
+    blocked, diagnostics = Counter(), Counter()
     locked = set()
+    initial = {"requests": [], "redirect": None}
+    initial_context = None
+    initial_pending = True
     policy = {"fixture": False, "hosts": hosts, "allowed_urls": urls,
               "semantic_replay": True, "interaction_gate": True, "safe_ui": True,
               "viewport": viewport, "ui_network_guard": lambda page: locked.add(page.context),
@@ -84,9 +173,13 @@ def explore(entry, urls, resources, device, max_seconds):
               "probe_fixed_viewport": True}
 
     def configure(context):
+        nonlocal initial_context
+        if initial_context is None:
+            initial_context = context
         def route_handler(route):
             route_request(route, entry, documents, resources, blocked,
-                          locked=context in locked)
+                          locked=context in locked, diagnostics=diagnostics,
+                          initial=initial if initial_pending and context == initial_context else None)
         context.route("**/*", route_handler)
         context.route_web_socket("**/*", lambda ws: ws.close())
         context.on("close", lambda _: locked.discard(context))
@@ -97,9 +190,43 @@ def explore(entry, urls, resources, device, max_seconds):
         context.on("page", on_page)
 
     def ready(page):
+        nonlocal entry, initial_pending
+        notices = NoticeSession("reject")
+        if initial_pending and page.context == initial_context:
+            # Permit only automatic same-origin initial navigation, without
+            # any exploratory input. Freeze the actual ready URL thereafter.
+            deadline = time.monotonic() + 10
+            page.wait_for_timeout(1000)
+            while True:
+                if initial["redirect"] is not None:
+                    response = goto_initial(page, initial["redirect"], initial)
+                    if response is None or not response.ok:
+                        raise ValueError("initial redirect navigation unsuccessful")
+                actual = https_url(page.url)
+                if origin(actual) != origin(requested_entry):
+                    raise ValueError("initial URL outside approved origin")
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise ValueError("initial navigation did not settle")
+                try:
+                    wait_exploration_ready(page, viewport, actual, lambda value: value,
+                                           notices=notices, timeout=min(8, remaining))
+                except Exception as exc:
+                    if (initial["redirect"] is None and page.url == actual
+                            and not navigation_race(exc)) or time.monotonic() >= deadline:
+                        raise
+                    continue
+                if page.url != actual or initial["redirect"] is not None:
+                    continue
+                urls.discard(entry)
+                urls.add(actual)
+                documents.clear()
+                documents.update(urldefrag(url).url for url in urls)
+                entry = actual
+                initial_pending = False
+                return
         if not safe_url(page.url, hosts, urls):
             raise ValueError("URL outside approved scope")
-        notices = NoticeSession("reject")
         wait_exploration_ready(page, viewport, page.url, lambda value: value,
                                notices=notices, timeout=8)
 
@@ -108,17 +235,21 @@ def explore(entry, urls, resources, device, max_seconds):
         try:
             graph = run_graph(browser, playwright, device, entry, policy,
                               configure, ready, max_seconds=max_seconds,
-                              active_motion=True, expanded_scan=True)
+                              active_motion=True, expanded_scan=True,
+                              navigate_initial=lambda page, url: goto_initial(page, url, initial))
         finally:
             browser.close()
     graph.update(schema_version=1, entry_url=entry, allowed_urls=sorted(urls),
                  viewport=viewport, observed_at=datetime.now(timezone.utc).isoformat(),
-                 blocked_requests=dict(blocked),
+                 blocked_requests=dict(blocked), request_diagnostics=diagnostic_rows(diagnostics),
+                 requested_entry_url=requested_entry, initial_navigation=initial["requests"],
                  status="BLOCKED" if graph.get("initial_error") or not graph.get("root") else "OBSERVED",
                  limitations=[
                      "Public HTTPS exact navigation scope; outside links are proposals only.",
-                     "Third-party resources require explicit URLs; redirects and WebSockets are blocked.",
-                     "UI input locks subsequent network requests in its disposable context.",
+                     "Public rendering GET/HEAD resources are permitted; non-read requests and WebSockets are blocked.",
+                     "Initial same-origin automatic navigation is resolved and pinned; later document redirects are not silently accepted.",
+                     "UI input blocks document navigation, not rendering reads.",
+                     "Resource redirects are fetched hop by hop; redirected relative-resource base and browser redirect semantics may differ.",
                      "Exploration deadline stops new attempts; an in-flight replay may finish later.",
                      "DNS validation is not a network sandbox. Use an isolated execution environment.",
                      "Finite observations, not complete site coverage or formal visual approval."])
@@ -151,7 +282,8 @@ def main():
     parser.add_argument("url")
     parser.add_argument("--device", choices=("pc", "mobile"), required=True)
     parser.add_argument("--allow-url", action="append", default=[])
-    parser.add_argument("--allow-resource", action="append", default=[])
+    parser.add_argument("--allow-resource", action="append", default=[],
+                        help="additional public HTTPS URLs for nonstandard resource types")
     parser.add_argument("--max-seconds", type=float, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
