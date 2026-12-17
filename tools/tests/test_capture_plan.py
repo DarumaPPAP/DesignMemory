@@ -50,6 +50,24 @@ class CapturePlanTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_files(path, receipt)
 
+    def test_delegated_request_record_preserves_exact_binding(self):
+        path = self.write("plan.json", self.plan)
+        receipt = self.approval(path, self.plan)
+        data = json.loads(receipt.read_bytes())
+        data.update(approval_basis="delegated_request", approved_by="synthetic agent",
+                    approval_reference="fixture request scope")
+        self.write(receipt.name, data)
+        self.assertEqual(validate_files(path, receipt)["status"], "APPROVAL_RECORD_MATCHED")
+        data["approval_basis"] = "unknown"
+        self.write(receipt.name, data)
+        with self.assertRaises(ValueError):
+            validate_files(path, receipt)
+        data["approval_basis"] = "delegated_request"
+        data["plan_sha256"] = "0" * 64
+        self.write(receipt.name, data)
+        with self.assertRaises(ValueError):
+            validate_files(path, receipt)
+
     def test_recording_and_discovery(self):
         self.discovery()
         self.plan["tasks"][0].update(kind="recording", capture_set_id=None)

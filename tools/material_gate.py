@@ -259,6 +259,8 @@ def check_scope(scope_path):
     scope, scope_hash = _load(scope_path)
     require(scope["schema_version"] == 1 and text(scope["approved_by"])
             and text(scope["approval_reference"]), "confirmed complete scope required")
+    require(scope.get("approval_basis", "explicit_user") in ("explicit_user", "delegated_request"),
+            "invalid scope approval basis")
     _timestamp(scope["approved_at"])
     entries = scope["plans"]
     require(isinstance(entries, list) and bool(entries), "empty collection scope")

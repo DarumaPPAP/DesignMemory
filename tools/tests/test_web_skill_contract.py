@@ -39,7 +39,8 @@ class WebSkillContractTests(unittest.TestCase):
         for specialist in ("designmemory-register-web","designmemory-web-capture",
                            "designmemory-web-record","designmemory-web-analyze","designmemory-web-distill"):
             self.assertIn("../"+specialist+"/SKILL.md",workflow)
-        for marker in ("WAITING_APPROVAL","READY_TO_ANALYZE","--material-scope","OBS WGC","本人承認"):
+        for marker in ("WAITING_APPROVAL","READY_TO_ANALYZE","--material-scope","OBS WGC","本人承認",
+                       "approval_basis=delegated_request","権利者・公式窓口への問い合わせを行わない"):
             self.assertIn(marker,workflow)
         self.assertIn("単独登録CLIの既存仕様は変えない",docs)
 

@@ -145,7 +145,7 @@ def validate_plan(plan):
 
 
 def validate_files(plan_path, approval_path=None, previous_path=None):
-    """Bind approval records to exact bytes; approval authenticity is a human check."""
+    """Bind explicit or delegated decisions to exact bytes; verify authority outside the CLI."""
     plan, digest = _load(plan_path)
     validate_plan(plan)
     if plan["revision"] > 1:
