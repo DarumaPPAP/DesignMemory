@@ -4,7 +4,7 @@
 
 ## 責務
 
-公開Webの許可された入口・URL・端末から、CDPによるDOM/Animation/状態観測、Playwrightの通常入力、独立Contextからの経路再生、探索候補と未確認範囲を記録する。正式な取得・録画・登録・分析は実行しない。計画は未承認の候補。ユーザー承認前の自動実行は禁止。
+公開Webの許可された入口・URL・端末から、CDPによるDOM/Animation/状態観測、Playwrightの通常入力、独立Contextからの経路再生、探索候補と未確認範囲を記録する。正式な取得・録画・登録・分析は実行しない。計画は未承認の候補。依頼範囲に基づく計画確定記録を作成する前の正式取得は禁止。
 
 PR #64の固定HEAD `5319aafa03e54a7acf0e9d22f2254d0390b50179dba82c99d7d1b46bf6be4510` の探索本体・状態比較・UI分類・Scroll/Motion・Discovery集約を再利用する。実験用CLI、固定サイト名、比較用Oracle、巨大Matrix、Evidence実体は取り込まない。サイト固有の正規化を廃止し、未知の差分を同一状態と断定しない。従来PoCの性能・成功率は正式CLIの実測に読み替えない。
 
@@ -36,7 +36,7 @@ python tools/capture_plan.py .cache/web-workflow/job-001/capture-plan.json
 
 観測済みURLごとに代表StateのFull Page/Detail一式を提案する。検証済みUI効果は到達StateのDetail候補、持続Stateに含まれない一過性効果やAnimation・Scroll遷移・比較可能なMotion標本は連続録画候補とする。同じStateのDetail・同じ録画経路を重複作成しない。未確認の原因・描画Variant・独立Replay・再現手順が不足する候補は保留し、理由と根拠を残す。生成したadoptedは提案状態の採用であり、本人の承認や正式素材の取得成功ではない。
 
-各根拠はgraph.jsonの実バイトSHA-256、存在するJSON Pointer、観測Runの記録時刻に紐付ける。計画IDはGraphバイト列から生成し、Discovery IDの安定性は同一Run内の対応付けを指す。別Runの同一性は自動認定しない。操作列のLocator・期待状態は宣言的記述で、実行可能Scriptではない。最終タスクの独立Replayを自動保証しないのでreplayはnot_checked。静止画のみの提案は保留候補をレビューし、動画不要を本人が確認するまで確定しない。
+各根拠はgraph.jsonの実バイトSHA-256、存在するJSON Pointer、観測Runの記録時刻に紐付ける。計画IDはGraphバイト列から生成し、Discovery IDの安定性は同一Run内の対応付けを指す。別Runの同一性は自動認定しない。操作列のLocator・期待状態は宣言的記述で、実行可能Scriptではない。最終タスクの独立Replayを自動保証しないのでreplayはnot_checked。静止画のみの提案は保留候補をレビューし、動画不要の根拠をAgentが確認し、[計画の確定契約](capture-plan.md)に従って確定する。
 
 GraphのOBSERVEDは何らかの入口Stateを観測できたことのみ。VALID_DRAFTは計画Validator成功のみ。BLOCKEDは開始不能・計画生成不能を示す。これらはいずれもREADY_TO_ANALYZEではない。
 

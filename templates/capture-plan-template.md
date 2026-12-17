@@ -23,7 +23,7 @@
 | home-detail | 必須候補 | Home通常画面・個別要素 | detail | home-normal | — |
 | task-variant | 必須候補 | フッターの観測済み表示差（合成例：Variant A） | variant_image | footer-variant | discovery-001 |
 
-各実タスクに対象URL・Device・領域・状態/Variant・前提条件・Locator/操作経路・開始/終了条件・取得すべきEvidence・品質条件を記録する。同一取得一式の静的タスクには同じcapture_set_idを指定し、取得条件を一致させる。recordingとobservationはnullとする。録画はLocal Codex / OBS WGCのみ。静止画のみとする場合は動画が不要な理由と事前承認を記録する。予想したVariantが取得できない場合は未取得として扱い、実観測にないVariantを創作しない。
+各実タスクに対象URL・Device・領域・状態/Variant・前提条件・Locator/操作経路・開始/終了条件・取得すべきEvidence・品質条件を記録する。同一取得一式の静的タスクには同じcapture_set_idを指定し、取得条件を一致させる。recordingとobservationはnullとする。録画はLocal Codex / OBS WGCのみ。静止画のみとする場合は動画が不要な理由と取得前の確定記録を記録する。予想したVariantが取得できない場合は未取得として扱い、実観測にないVariantを創作しない。
 
 ## 候補のDisposition
 
@@ -31,7 +31,7 @@
 |---|---|---|---|
 | discovery-001 | 採用候補 | 再訪差を比較する価値があるという仮説 | task-variant |
 
-保留・不採用・重複・範囲外も理由と対応を記録する。新規発見時は既存確定計画への影響、改訂理由・承認・不足資料を明示する。
+保留・不採用・重複・範囲外も理由と対応を記録する。新規発見時は既存確定計画への影響、改訂理由・確定記録・不足資料を明示する。
 
 ## Material Gate（収集後）
 
