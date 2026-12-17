@@ -19,8 +19,8 @@ python tools/state_explorer.py https://example.com/ --device pc --allow-url http
 python tools/capture_plan.py .cache/web-workflow/job-001/capture-plan.json
 ```
 
-- 1回につき1端末・既存のViewport。入口と `--allow-url` の同一HTTPS origin・既定ポート・完全一致URLのみを操作対象とする。query/fragmentも保持する。未許可の同originリンクは観測候補として記録し、Agentが勝手に許可範囲を広げない。
-- `--allow-resource` は必要な第三者HTTPSリソースの明示URL（繰り返し可）。同originのGET/HEADリソースは許可し、HTTPリダイレクト・WebSocket・非読み取りRequest・未許可外部リソースを拒否する。Service Workerを無効化し、使い捨てContextで実行。非リンクUI入力以降、そのContextの通信をロックする。公開DNS確認はネットワーク隔離の代替ではない。認証・保護UIを探索しない。外部リソース不足や通信ロックの影響は結果の制約。
+- 1回につき1端末・既存のViewport。指定入口の初期自動遷移（HTTP・JavaScript、同一HTTPS origin、最大6文書要求）を操作なしで解決する。実際にReadyになった入口URLを固定し、以降はそのURLと `--allow-url` の完全一致URLだけを操作対象とする。query/fragmentも保持する。別originの文書遷移・未許可リンク巡回は認めない。初期URLの切替は通常閲覧の一部であり、個別承認を要しない。
+- 描画用の公開HTTPS GET/HEAD（script・stylesheet・image・font・media・xhr・fetch・manifest・texttrack）は通常閲覧に含め、CDNの完全一致URLによる個別承認は不要。非標準の外部リソースは従来どおり `--allow-resource` で個別指定できる。通信先は既定ポート・公開DNSを検査する。リソースのHTTPリダイレクトは最大5段を各段検査して取得し、元URLの応答として返す（相対参照やブラウザ固有のRedirect/CORS挙動が異なる場合は未対応）。初期以外の文書リダイレクトは自動受理しない。非読み取りRequest・WebSocket・非公開宛先を拒否し、Service Workerを無効化する。非リンクUI入力後も描画読み取りを継続し、文書遷移は拒否する。認証・保護UIを探索せず、使い捨てContextと隔離環境を維持する。GET/HEADもサーバ側無副作用の保証ではなく、公開DNS確認もネットワーク隔離の代替ではない。
 - `--max-seconds` は有限の正数必須。期限後に新しい探索試行を開始しない目安であり、実行中のReplay・ブラウザ操作を強制停止するHard timeoutではない。未展開のfrontier・操作失敗を保持する。全状態・全操作の網羅は保証しない。
 - 出力はGit管理外の `.cache/` 以下、または許可されたRepository外の作業領域。既存出力を上書きしない。Graphに含まれるURLや観測値を外部へ公開しない。開発検証結果の長期保存は[Evidence規約](development-evidence-ci.md)に従う。
 
@@ -40,7 +40,7 @@ python tools/capture_plan.py .cache/web-workflow/job-001/capture-plan.json
 
 GraphのOBSERVEDは何らかの入口Stateを観測できたことのみ。VALID_DRAFTは計画Validator成功のみ。BLOCKEDは開始不能・計画生成不能を示す。これらはいずれもREADY_TO_ANALYZEではない。
 
-表示待ちのタイムアウトでは該当試行の `readiness_samples` を確認する。入口なら `graph.json#/initial_attempt/readiness_samples` の時系列から、ローダー、未読込画像数、フォント、遮蔽、寸法の状態を切り分ける。通信失敗件数だけから原因は断定できない。
+表示待ちのタイムアウトでは該当試行の `readiness_samples` を確認する。入口なら `graph.json#/initial_attempt/readiness_samples` の時系列から、ローダー、未読込画像数、フォント、遮蔽、寸法の状態を切り分ける。`request_diagnostics` は拒否・通信失敗・HTTPエラーをhost・resource_type・理由単位で集約する（URLのqueryや認証情報を保存しない）。`requested_entry_url`・`initial_navigation`・`entry_url` で初期遷移と確定入口を照合する。通信失敗件数だけから原因は断定できない。
 
 ## 適用上の制約と検証
 

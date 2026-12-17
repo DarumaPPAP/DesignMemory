@@ -274,7 +274,7 @@ class CollectionBrowserTests(unittest.TestCase):
             plan = plan_for()
             plan["viewport"] = VIEWPORT["pc"]
             digest = save_plan(job, plan)
-            def transport(route, entry, documents, resources, blocked, *, locked=False):
+            def transport(route, entry, documents, resources, blocked, *, locked=False, **kwargs):
                 if route.request.url == URL and route.request.method == "GET" and not locked:
                     route.fulfill(status=200, content_type="text/html", body=html)
                 else:

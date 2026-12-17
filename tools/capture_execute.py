@@ -12,7 +12,7 @@ from capture_web import capture, CaptureStateChanged
 from material_gate import (STATIC, STATE_PREFIX, approved_job, local_path, make_reference,
                            require, json_pointer)
 from capture_plan import _load
-from state_explorer import route_request, scope
+from state_explorer import diagnostic_rows, route_request, scope
 from web_explore import attach
 from web_plan import action_step
 from web_state_graph import apply, stable, safe_url
@@ -62,7 +62,7 @@ def collect_set(job, plan, digest, tasks, resource_urls):
     require(urls == set(plan["allowed_urls"]), "plan URL normalization changed scope")
     documents = {urldefrag(url).url for url in urls}
     hosts = {urlsplit(entry).hostname}
-    blocked, locked = Counter(), set()
+    blocked, diagnostics, locked = Counter(), Counter(), set()
     policy = {"fixture": False, "hosts": hosts, "allowed_urls": urls,
               "semantic_replay": True, "interaction_gate": True, "safe_ui": True,
               "ui_network_guard": lambda page: locked.add(page.context)}
@@ -72,7 +72,7 @@ def collect_set(job, plan, digest, tasks, resource_urls):
 
     def configure(context):
         context.route("**/*", lambda route: route_request(route, entry, documents, resources, blocked,
-                                                         locked=context in locked))
+                                                         locked=context in locked, diagnostics=diagnostics))
         context.route_web_socket("**/*", lambda ws: ws.close())
         context.on("close", lambda _: locked.discard(context))
         context.on("page", lambda page: page.close() if len(context.pages) > 1 else None)
@@ -119,6 +119,7 @@ def collect_set(job, plan, digest, tasks, resource_urls):
                        **{k: a[k] for k in ("role", "viewport", "scroll", "captured_at")}}
                        for a in manifest["assets"] if "composition" not in a["visual_review"]}
     trace["blocked_requests"] = dict(blocked)
+    trace["request_diagnostics"] = diagnostic_rows(diagnostics)
     if not trace["assets"]:
         trace["status"] = "blocked"
     trace_path = output / "trace.json"

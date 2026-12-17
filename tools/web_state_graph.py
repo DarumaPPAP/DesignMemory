@@ -306,7 +306,7 @@ def apply(page, action, device, policy, inspector=None):
 
 
 def run_graph(browser, playwright, device, url, policy, configure, ready, *,
-              max_seconds=None,active_motion=False,expanded_scan=False):
+              max_seconds=None,active_motion=False,expanded_scan=False,navigate_initial=None):
     started=time.monotonic()
     graph={"device":device,"root":None,"nodes":[],"edges":[],"unexpanded":[],
            "coverage":"until frontier exhausted","limits":{"depth":None,"states":None,"edges":None,"seconds":max_seconds},
@@ -346,6 +346,7 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
             attempt["readiness_samples"]=exc.readiness_samples
 
     def open_path(path,attempt):
+        nonlocal url
         context=None
         inspector=None
         attempt["stage"]="context_creation"
@@ -361,11 +362,14 @@ def run_graph(browser, playwright, device, url, policy, configure, ready, *,
             attempt["stage"]="inspector_attach"
             inspector,_=attach(context,page)
             attempt["stage"]="root_navigation"
-            response=page.goto(url,wait_until="domcontentloaded",timeout=15000)
+            response=(navigate_initial(page,url) if graph["root"] is None and navigate_initial is not None
+                      else page.goto(url,wait_until="domcontentloaded",timeout=15000))
             if response is None or not response.ok:
                 raise ValueError("root navigation unsuccessful")
             attempt["stage"]="root_readiness"
             current=ready_state(page,inspector,ready,policy)
+            if graph["root"] is None and navigate_initial is not None:
+                url=page.url
             attempt["root_observation"]={"key":current["key"],"evidence_key":current["evidence_key"],
                                          "samples":current["stability_samples"]}
             if path and graph["root"] is not None:

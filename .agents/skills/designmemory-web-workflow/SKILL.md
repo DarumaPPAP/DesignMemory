@@ -9,8 +9,8 @@ description: Coordinate the complete DesignMemory Web workflow from an authorize
 
 ## 手順
 
-1. 最新main、対象HEAD、未Merge PR、AGENTS.md、登録規約、Evidence規約を確認する。既存作業があれば同じ作業領域とPRを継続し、Hash・結果・承認の有効性を照合する。対象URL、端末（指定なしはPC/Mobile別）、探索許可範囲、予算、実行環境、保存権利を確定する。探索の許可と正式取得・保存の承認を混同しない。既存の計画や素材が適合する場合は再利用を検討する。
-2. [State Explorer](../../../docs/state-explorer.md) で端末・originごとに許可されたURLを探索し、graph.json、design-discovery-log.md、capture-plan.jsonを生成する。外部リソース・リンクの許可を勝手に拡大しない。未観測・不安定・保留候補を残し、観測結果を根拠に全対象計画と必須資料をレビューする。動画不要は理由と本人の判断を確認する。
+1. 最新main、対象HEAD、未Merge PR、AGENTS.md、登録規約、Evidence規約を確認する。既存作業があれば同じ作業領域とPRを継続し、Hash・結果・承認の有効性を照合する。対象URL、端末（指定なしはPC/Mobile別）、探索許可範囲、予算、実行環境を確定する。保存権利の確認は正式取得・保存前の条件とし、権利が未確定でも公開ページの探索・未承認計画生成は進める。探索の許可と正式取得・保存の承認を混同しない。既存の計画や素材が適合する場合は再利用を検討する。
+2. [State Explorer](../../../docs/state-explorer.md) で端末・originごとに許可されたURLを探索し、graph.json、design-discovery-log.md、capture-plan.jsonを生成する。通常描画の公開HTTPSリソースと同一originの初期自動遷移に個別承認を求めない。許可外の文書リンク・保護操作は範囲を拡大しない。未観測・不安定・保留候補を残し、観測結果を根拠に全対象計画と必須資料をレビューする。動画不要は理由と本人の判断を確認する。
 3. 全対象計画のURL・端末・必須/任意・未探索範囲・録画要否・既存保存契約への適合を本人に示し、確定した計画の承認記録と全対象scopeを作業領域へ保存する。承認は実バイトSHA-256・revisionに紐付ける。Agentが承認者を代行・捏造しない。改訂・新規必須資料は再承認。承認待ちはWAITING_APPROVALとして終了し、未承認の正式取得に進まない。
 4. [資料収集](../../../docs/material-collection.md) に従い、`tools/capture_execute.py` を計画単位で実行し、[静的取得Skill](../designmemory-web-capture/SKILL.md) で全PNG・状態・取得一式を確認する。自動化できない許可済み状態は正規UIで手動取得し、Trace・結果契約に記録する。録画は [録画Skill](../designmemory-web-record/SKILL.md) に従い、recording-handoff.jsonをLocal Codex / Windows / OBS WGCへ渡す。現在の環境に実録画手段がなければ必要な録画IDと引継ぎを返す。Chat/Workで録画しない。ZIP受領後は安全に展開し元動画・操作ログ・Hash・品質を照合する。実際に連続再生できないなら未確認のままにする。
 5. 全対象scopeに `python tools/material_gate.py <scope.json>` を実行する。READY_TO_ANALYZE以外は正式登録・新規分析・知識化へ進まない。必須不足、権利、保存契約、画面状態、未承認変更を理由別に報告し、既存作業を保全して収集・計画改訂へ戻る。任意不足は区別する。Gateの出力は実資料確認の代替ではない。

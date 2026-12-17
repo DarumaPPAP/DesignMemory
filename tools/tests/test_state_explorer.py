@@ -150,38 +150,92 @@ class ScopeTests(unittest.TestCase):
             scope("http://fixture.example/", [], [])
 
     def test_request_policy_and_redirect(self):
-        def request(url, method="GET", navigation=False, status=200, locked=False):
+        def request(url, method="GET", navigation=False, kind="image", status=200,
+                    locked=False, initial=None, location=None, dns_failure=False):
             route = Mock()
             route.request.url = url
             route.request.method = method
+            route.request.resource_type = kind
+            route.request.frame.parent_frame = None
             route.request.is_navigation_request.return_value = navigation
             route.fetch.return_value.status = status
-            blocked = Counter()
-            with patch("state_explorer.public_network"):
-                route_request(route, URL, {URL}, {"https://cdn.example/image.png"}, blocked, locked=locked)
-            return route, blocked
+            route.fetch.return_value.headers = {"location": location} if location else {}
+            blocked, diagnostic = Counter(), Counter()
+            with patch("state_explorer.public_network", side_effect=ValueError("private") if dns_failure else None):
+                route_request(route, URL, {URL}, set(), blocked, locked=locked,
+                              initial=initial, diagnostics=diagnostic)
+            return route, blocked, diagnostic
         for kwargs, reason in [
             ({"url": URL, "method": "POST"}, "non_read"),
-            ({"url": URL, "locked": True}, "ui_locked"),
+            ({"url": URL, "locked": True, "navigation": True}, "ui_locked"),
             ({"url": URL + "other", "navigation": True}, "navigation"),
-            ({"url": "https://outside.example/image.png"}, "external_resource")]:
-            route, blocked = request(**kwargs)
+            ({"url": "https://outside.example/", "navigation": True,
+              "initial": {"requests": [], "redirect": None}}, "navigation"),
+            ({"url": "https://outside.example/other", "kind": "other"}, "external_resource"),
+            ({"url": "https://cdn.example/image.png", "dns_failure": True}, "request_failed")]:
+            route, blocked, diagnostic = request(**kwargs)
             route.abort.assert_called_once()
             route.fetch.assert_not_called()
             self.assertEqual(blocked[reason], 1)
-        route, blocked = request(URL, navigation=True, status=302)
-        route.fetch.assert_called_once_with(max_redirects=0, max_retries=1, timeout=15000)
+            self.assertEqual(sum(diagnostic.values()), 1)
+        for kind in ("script", "stylesheet", "image", "font", "media", "xhr", "fetch"):
+            route, blocked, _ = request("https://cdn.example/resource", kind=kind, locked=True)
+            route.fulfill.assert_called_once()
+            self.assertFalse(blocked)
+        route, blocked, _ = request(URL, navigation=True, status=302, location="/mobile")
         route.abort.assert_called_once()
         route.fulfill.assert_not_called()
         self.assertEqual(blocked["redirect"], 1)
-        route, blocked = request("https://cdn.example/image.png")
-        route.fulfill.assert_called_once()
+        initial = {"requests": [], "redirect": None}
+        route, blocked, _ = request(URL, navigation=True, status=302, location="/mobile", initial=initial)
+        route.fulfill.assert_called_once_with(status=200, content_type="text/html", body="")
+        route.abort.assert_not_called()
+        self.assertEqual(initial["redirect"], URL + "mobile")
+        self.assertEqual(initial["requests"], [URL])
         self.assertFalse(blocked)
+        initial = {"requests": [], "redirect": None}
+        route, blocked, _ = request(URL, navigation=True, status=302,
+                                   location="https://outside.example/", initial=initial)
+        self.assertEqual(blocked["redirect"], 1)
+        self.assertIsNone(initial["redirect"])
+
+    def test_resource_redirect_rechecks_destination_and_headers(self):
+        route = Mock()
+        route.request.url = "https://cdn.example/script"
+        route.request.method = "GET"
+        route.request.resource_type = "script"
+        route.request.is_navigation_request.return_value = False
+        route.request.headers = {"authorization": "not-forwarded", "cookie": "not-forwarded",
+                                 "accept": "*/*"}
+        first, final = Mock(), Mock()
+        first.status, first.headers = 302, {"location": "https://assets.example/script.js"}
+        final.status = 200
+        route.fetch.side_effect = [first, final]
+        with patch("state_explorer.public_network") as network:
+            route_request(route, URL, {URL}, set(), Counter())
+        self.assertEqual([c.args[0] for c in network.call_args_list],
+                         ["https://cdn.example/script", "https://assets.example/script.js"])
+        self.assertEqual(route.fetch.call_args.kwargs["headers"], {"accept": "*/*"})
+        route.fulfill.assert_called_once_with(response=final)
+        first.dispose.assert_called_once()
+        final.dispose.assert_called_once()
+
+        route.reset_mock()
+        route.fetch.side_effect = [first]
+        with patch("state_explorer.public_network", side_effect=[None, ValueError("private")]):
+            blocked = Counter()
+            route_request(route, URL, {URL}, set(), blocked)
+        route.fetch.assert_called_once()
+        route.fulfill.assert_not_called()
+        route.abort.assert_called_once()
+        self.assertEqual(blocked["request_failed"], 1)
 
     def test_exhausted_network_retry_blocks_read(self):
         route = Mock()
         route.request.url = URL
         route.request.method = "GET"
+        route.request.resource_type = "document"
+        route.request.is_navigation_request.return_value = True
         route.fetch.side_effect = ConnectionResetError()
         blocked = Counter()
         with patch("state_explorer.public_network"):
@@ -271,6 +325,54 @@ class BrowserExplorerTests(unittest.TestCase):
                 browser.close()
 
 
+    def test_initial_mobile_redirect_and_public_cdn_rendering(self):
+        from state_explorer import explore
+        from playwright.sync_api import Route
+
+        intermediate = URL + "entry"
+        mobile = URL + "mobile"
+        cdn = "https://cdn.example/render.js"
+        asset = "https://assets.example/render.js"
+        responses = {
+            URL: (302, {"location": intermediate}, ""),
+            intermediate: (200, {"content-type": "text/html"},
+                           '<script>setTimeout(()=>location.replace("/mobile"),100)</script>'),
+            mobile: (200, {"content-type": "text/html"},
+                     '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">'
+                     '<main id="content">Loading...</main><script src="'+cdn+'"></script>'),
+            cdn: (302, {"location": asset}, ""),
+            asset: (200, {"content-type": "application/javascript"},
+                    'document.getElementById("content").textContent="Rendered fixture";'),
+        }
+        visited = []
+        original_fulfill = Route.fulfill
+
+        def fetch(route, **kwargs):
+            url = kwargs.get("url", route.request.url)
+            visited.append(url)
+            status, headers, body = responses.get(url, (404, {"content-type": "text/plain"}, ""))
+            return type("FixtureResponse", (), {"status": status, "headers": headers,
+                        "body": body, "dispose": lambda self: None})()
+
+        def fulfill(route, *, response=None, **kwargs):
+            if response is None:
+                return original_fulfill(route, **kwargs)
+            return original_fulfill(route, status=response.status, headers=response.headers, body=response.body)
+
+        with patch("state_explorer.public_network"), patch.object(Route, "fetch", fetch), \
+                patch.object(Route, "fulfill", fulfill):
+            graph = explore(URL, [], [], "mobile", 25)
+        self.assertEqual(graph["status"], "OBSERVED", graph.get("initial_error"))
+        self.assertEqual(graph["requested_entry_url"], URL)
+        self.assertEqual(graph["entry_url"], mobile)
+        self.assertEqual(graph["allowed_urls"], [mobile])
+        self.assertEqual(graph["initial_navigation"], [URL, intermediate, mobile])
+        self.assertTrue({URL, intermediate, mobile, cdn, asset}.issubset(visited))
+        self.assertEqual(graph["blocked_requests"].get("external_resource", 0), 0)
+        plan = draft_plan(encoded(graph))
+        self.assertEqual(plan["entry_url"], mobile)
+        self.assertTrue(all(task["entry_url"] == mobile for task in plan["tasks"]))
+
     def test_formal_explorer_scan_motion_and_output(self):
         from state_explorer import explore
         html = """<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -284,7 +386,7 @@ class BrowserExplorerTests(unittest.TestCase):
 
         # Exercise the formal orchestration, readiness, expanded scan and motion.
         # Substitute only the external transport; never use the public network.
-        def fixture_transport(route, entry, documents, resources, blocked, *, locked=False):
+        def fixture_transport(route, entry, documents, resources, blocked, *, locked=False, **kwargs):
             self.assertEqual(entry, URL)
             self.assertEqual(documents, {URL, next_url})
             self.assertEqual(resources, set())
