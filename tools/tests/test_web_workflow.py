@@ -90,10 +90,15 @@ class WorkflowBrowserTests(WorkflowCommands):
                         # The test is the independent oracle for this synthetic static page.
                         # Never use the fixture approval/review in real operation.
                         digest = save_plan(job,plan)
+                        receipt = job / "approval.json"
+                        record = json.loads(receipt.read_bytes())
+                        record.update(approval_basis="delegated_request", approved_by="synthetic agent",
+                                      approval_reference="fixture request scope")
+                        write(receipt,record)
                         plans[device] = (job,plan,digest)
                 finally:
                     browser.close()
-            scope = write(area/"scope.json",{"schema_version":1,"approved_by":"synthetic fixture",
+            scope = write(area/"scope.json",{"schema_version":1,"approval_basis":"delegated_request","approved_by":"synthetic agent",
                           "approved_at":STAMP,"approval_reference":"fixture only",
                           "plans":[{"plan":device+"/capture-plan.json","sha256":item[2]}
                                    for device,item in plans.items()]})

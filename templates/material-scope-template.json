@@ -1,8 +1,9 @@
 {
   "schema_version": 1,
-  "approved_by": "合成例（実承認に置換）",
+  "approval_basis": "delegated_request",
+  "approved_by": "合成例（実際の確定者に置換）",
   "approved_at": "2026-12-09T00:00:00+00:00",
-  "approval_reference": "合成例",
+  "approval_reference": "合成例（元の依頼と対象範囲に置換）",
   "plans": [
     {
       "plan": "pc/capture-plan.json",

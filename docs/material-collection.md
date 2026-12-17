@@ -4,7 +4,7 @@
 
 ## 責務と開始条件
 
-本人が確定した全対象計画を実ファイル・通常画面・操作条件・権利・保存契約に照合する。本人承認の真正性は人間/Agentが確認する。Hash一致は署名ではない。計画改訂時は直前版・新承認を用意し、旧結果を黙って流用しない。既存Schema・Library・録画Backendは維持。
+[Capture Planの確定契約](capture-plan.md)に従い、依頼範囲内でAgentが確定した計画または本人承認済み計画を実ファイル・通常画面・操作条件・利用制限・保存契約に照合する。個別許諾・本人の個別計画承認を既定で求めない。委任・本人承認の参照は人間/Agentが確認し、Hash一致は署名ではない。改訂時は直前版と新しい確定記録を用意し旧結果を黙って流用しない。既存Library・録画Backendは維持。
 
 各jobはGit管理外の作業領域に置く。
 
@@ -24,7 +24,7 @@
     ...
 ```
 
-全対象jobをscopeに列挙する。単一jobでもscopeは必要。本人確認と計画の実SHA-256で対象を固定する。CLIは宣言された範囲を検査するが、本人の依頼の完全性や承認の真正性は推測しない。
+全対象jobをscopeに列挙する。単一jobでもscopeは必要。scope.jsonもapproval_basis（delegated_request / explicit_user、旧記録では省略可）、実際の確定者・日時・元依頼または承認参照と各計画の実SHA-256で全対象を固定する。CLIは宣言された範囲を検査するが、依頼の完全性・委任や承認の真正性は推測しない。
 
 ## 収集
 
@@ -54,9 +54,9 @@ Traceは実取得記録。手動収集時も実観測から以下を記録する
 | capture_set_id, assets | 静的取得一式ID、元PNGのpathごとのsha256, role, viewport, scroll, captured_at |
 | environment, time_basis | 録画のみ。platform=Windows, runner=Local Codex, method=OBS WGC, obs_version, chrome_version, encoder, gpu, display, fps, quality_note。video_ptsまたはoperation_log_unsynced |
 
-自由記述の期待状態は実観測とレビューで判定。Graph状態Hash・明示Identity・URL・操作順・経過時間は機械照合する。録画はprobe・デコード・品質診断結果をquality_noteに記録。無同期ログを精密なPTSへ変換しない。30fpsを許可する場合は計画quality_conditionsに `30fps allowed` を本人承認前に明記。
+自由記述の期待状態は実観測とレビューで判定。Graph状態Hash・明示Identity・URL・操作順・経過時間は機械照合する。録画はprobe・デコード・品質診断結果をquality_noteに記録。無同期ログを精密なPTSへ変換しない。30fpsを許可する場合は計画quality_conditionsに `30fps allowed` を計画確定前に明記。
 
-reviewは実確認後のみ作成。reviewer, reviewed_at, note, rights_reference, registration_note, state, variant, region, conditions_confirmed, registration_eligible, material_sha256, trace_sha256を保持。録画はさらにplayback_reviewed, audio_reviewed, cookie, overlayを記録。conditions_confirmedは実状態・前提・開始/終了・品質条件を確認した場合だけtrue。静止画・録画のregistration_eligibleは既存role/Run・所属・保存権利が解決した場合だけtrue。追加観測は登録素材ではないため登録適合の真偽で合否を決めない。初回Loading・横断録画・状態別素材を既存契約へ格納できない場合はfalse。Manifest更新後はmaterialとreviewのHashを再照合し、traceは変更しない。
+reviewは実確認後のみ作成。reviewer, reviewed_at, note, rights_reference, registration_note, state, variant, region, conditions_confirmed, registration_eligible, material_sha256, trace_sha256を保持。録画はさらにplayback_reviewed, audio_reviewed, cookie, overlayを記録。conditions_confirmedは実状態・前提・開始/終了・品質条件を確認した場合だけtrue。rights_referenceは[登録規約](library-structure.md)に従った用途・利用条件の参照先・確認日・判明した制限を記録する欄であり、権利者の個別許諾証明を必須としない。明示的禁止がないことを許諾取得済みと記載しない。静止画・録画のregistration_eligibleは既存role/Run・所属・適用される保存制限を確認し、登録可能と判断した場合だけtrue。追加観測は登録素材ではないため登録適合の真偽で合否を決めない。初回Loading・横断録画・状態別素材を既存契約へ格納できない場合はfalse。Manifest更新後はmaterialとreviewのHashを再照合し、traceは変更しない。
 
 [結果の合成例](../templates/material-result-template.json) / [全対象scopeの合成例](../templates/material-scope-template.json)。例のHash・確認は実承認ではない。
 
@@ -68,6 +68,6 @@ python tools/material_gate.py .cache/web-workflow/scope.json
 
 全対象計画と承認、原本Evidence、全必須タスク、実ファイル・Hash、Capture Set、実端末・URL・状態・操作、レビューを再検査する。静的取得はPNGデコード・寸法・role・連続範囲、Native Full PageのDetail整合または合成再構成ピクセルを検査。録画は既存v4のファイル/時間/フレーム/PTS予算、実Viewport、全体デコードを検査し、申告fpsと実PTSから算出した実効fpsを区別して報告する。新しい一律品質閾値は追加しない。画面の意味、音声、見た目の滑らかさ、権利・環境申告の真正性は人間が確認する。
 
-全必須PASSのみREADY_TO_ANALYZE（exit 0）。欠落・未確認・Hash不一致・既存保存契約不適合はBLOCKED（exit 1）。任意不足を区別する。追加発見が必須資料に影響するなら計画/scopeを改訂・本人承認して再Gate。古いPASSのJSONを許可証にしない。
+全必須PASSのみREADY_TO_ANALYZE（exit 0）。欠落・未確認・Hash不一致・既存保存契約不適合はBLOCKED（exit 1）。任意不足を区別する。追加発見が必須資料に影響するなら計画/scopeを改訂・確定記録を更新して再Gate。古いPASSのJSONを許可証にしない。
 
 Gate後に既存登録手順を行う。新規 `tools/analyze.py append --material-scope <scope.json>` はdry-run/apply双方で全対象Gateを再検査し、登録URL/端末と分析のPNGまたは録画Hashを照合する。音声を観測済みとする分析は録画側の試聴確認も必要。旧Run閲覧・validate・既存内部関数回帰テストは維持。任意Python実行を禁止するセキュリティ境界ではない。[統括Skill](web-workflow.md) が工程を接続する。実サイトE2Eの検証条件は [実運用検証](web-workflow-validation.md) を参照。

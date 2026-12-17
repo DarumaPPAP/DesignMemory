@@ -102,6 +102,26 @@ class GateTests(unittest.TestCase):
         self.status("READY_TO_ANALYZE")
         self.assertTrue(all(t["status"] == "PASS" for t in check_scope(self.scope)["plans"][0]["tasks"]))
 
+    def test_delegated_request_scope_still_requires_material(self):
+        receipt = self.job / "approval.json"
+        record = json.loads(receipt.read_bytes())
+        record.update(approval_basis="delegated_request", approved_by="synthetic agent",
+                      approval_reference="fixture request scope")
+        write(receipt, record)
+        scope = json.loads(self.scope.read_bytes())
+        scope.update(approval_basis="delegated_request", approved_by="synthetic agent",
+                     approval_reference="fixture request scope")
+        write(self.scope, scope)
+        self.status("READY_TO_ANALYZE")
+        scope["approval_basis"] = "unknown"
+        write(self.scope, scope)
+        with self.assertRaises(ValueError):
+            check_scope(self.scope)
+        scope["approval_basis"] = "delegated_request"
+        write(self.scope, scope)
+        (self.job / "results" / "home-full.json").unlink()
+        self.status("BLOCKED")
+
     def test_missing_review_and_tamper(self):
         path = self.job / "results" / "home-full.json"
         original = path.read_bytes()
