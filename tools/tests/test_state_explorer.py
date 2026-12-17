@@ -188,7 +188,8 @@ class ScopeTests(unittest.TestCase):
         self.assertEqual(blocked["redirect"], 1)
         initial = {"requests": [], "redirect": None}
         route, blocked, _ = request(URL, navigation=True, status=302, location="/mobile", initial=initial)
-        route.abort.assert_called_once()
+        route.fulfill.assert_called_once_with(status=200, content_type="text/html", body="")
+        route.abort.assert_not_called()
         self.assertEqual(initial["redirect"], URL + "mobile")
         self.assertEqual(initial["requests"], [URL])
         self.assertFalse(blocked)
@@ -353,7 +354,9 @@ class BrowserExplorerTests(unittest.TestCase):
             return type("FixtureResponse", (), {"status": status, "headers": headers,
                         "body": body, "dispose": lambda self: None})()
 
-        def fulfill(route, *, response):
+        def fulfill(route, *, response=None, **kwargs):
+            if response is None:
+                return original_fulfill(route, **kwargs)
             return original_fulfill(route, status=response.status, headers=response.headers, body=response.body)
 
         with patch("state_explorer.public_network"), patch.object(Route, "fetch", fetch), \

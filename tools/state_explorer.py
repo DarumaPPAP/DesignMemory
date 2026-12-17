@@ -118,7 +118,9 @@ def route_request(route, entry, documents, resources, blocked, *, locked=False,
                     if (initial_main and origin(target) == origin(entry)
                             and target not in initial["requests"]):
                         initial["redirect"] = target
-                        route.abort()
+                        # Complete only the intermediate navigation. Aborting it
+                        # races Chromium's error document against the next goto.
+                        route.fulfill(status=200, content_type="text/html", body="")
                     else:
                         reject("redirect", target)
                     return
@@ -139,15 +141,12 @@ def diagnostic_rows(diagnostics):
 
 
 def goto_initial(page, url, initial):
-    from playwright.sync_api import Error as BrowserError
     for _ in range(MAX_REDIRECTS + 1):
         initial["redirect"] = None
-        try:
-            return page.goto(url, wait_until="domcontentloaded", timeout=15000)
-        except BrowserError:
-            if initial["redirect"] is None:
-                raise
-            url = initial["redirect"]
+        response = page.goto(url, wait_until="domcontentloaded", timeout=15000)
+        if initial["redirect"] is None:
+            return response
+        url = initial["redirect"]
     raise ValueError("initial redirect limit reached")
 
 
