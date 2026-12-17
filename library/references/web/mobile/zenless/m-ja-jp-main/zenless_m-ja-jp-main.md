@@ -6,6 +6,20 @@
 
 通常画面の目視確認済み。 取得範囲：0–844 / 2848 CSS px
 
+## デザイン分析
+
+| ジャンル | 資料 |
+|---|---|
+| Layout | [分析資料](zenless_m-ja-jp-main_layout.md) |
+| UI | [分析資料](zenless_m-ja-jp-main_ui.md) |
+| Visual Design | [分析資料](zenless_m-ja-jp-main_visual-design.md) |
+
+[分析対象・根拠・履歴](zenless_m-ja-jp-main_analysis_index.md)
+
+### 録画・Motion
+
+- [元録画](assets/analysis-r01-recording.mp4) · 6767 ms · [Run 1](zenless_m-ja-jp-main_analysis_index.md#run-1)
+
 ## 取得素材
 
 ### Full Page

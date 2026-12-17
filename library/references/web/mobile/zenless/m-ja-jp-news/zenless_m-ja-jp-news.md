@@ -6,6 +6,16 @@
 
 通常画面の目視確認済み。 取得範囲：0–844 / 5088 CSS px
 
+## デザイン分析
+
+| ジャンル | 資料 |
+|---|---|
+| Layout | [分析資料](zenless_m-ja-jp-news_layout.md) |
+| UI | [分析資料](zenless_m-ja-jp-news_ui.md) |
+| Visual Design | [分析資料](zenless_m-ja-jp-news_visual-design.md) |
+
+[分析対象・根拠・履歴](zenless_m-ja-jp-news_analysis_index.md)
+
 ## 取得素材
 
 ### Full Page
