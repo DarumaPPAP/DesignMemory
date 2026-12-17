@@ -13,7 +13,7 @@
 - Web全工程の依頼は [designmemory-web-workflow](.agents/skills/designmemory-web-workflow/SKILL.md) で統括する。専門Skillと既存CLIを再利用し、全対象計画承認・資料完了Gate・実物レビュー・PR承認を維持する。単独依頼は既存Skillを使用する。
 - Web静的取得は [designmemory-web-capture](.agents/skills/designmemory-web-capture/SKILL.md) を使用し、正式保存と分離する。新規録画は [designmemory-web-record](.agents/skills/designmemory-web-record/SKILL.md) に従うLocal Codex / Windows / OBS WGC限定。Chat/Workで録画しない。
 - 新規Web分析は [資料完了Gate](.agents/skills/designmemory-web-analyze/references/material-gate.md) に従い、事前確定計画の全必須資料が実ファイル・品質確認済みとなるまで開始禁止。不足はBLOCKED。新規の正式計画は [Capture Plan v1](docs/capture-plan.md) のJSONと承認記録を使用する。計画Validatorは実素材のGateではない。[収集・Material Gate](docs/material-collection.md) のCLIで全対象計画を再検証し、analyze.py appendには--material-scopeを必須とする。旧Run閲覧・回帰検証は維持。
-- 公開Web探索・未承認計画候補の生成は [State Explorer](docs/state-explorer.md) を使用する。URL・端末・操作許可の明示範囲を守り、候補生成を取得承認・Material Gate成功と扱わない。
+- 公開Web探索・未承認計画候補の生成は [State Explorer](docs/state-explorer.md) を使用する。URL・端末・操作許可の明示範囲を守る。通常描画の公開HTTPSリソース・同一originの初期自動遷移は閲覧許可に含め、候補生成を取得承認・Material Gate成功と扱わない。
 - Web探索で予期しない状態差・操作反応を発見した場合は[デザイン発見記録](docs/design-discovery.md)を使用する。技術課題とデザイン候補は独立判定し、正規化でVariantの根拠を失わない。Discovery Logは作業領域の候補記録であり、正式分析・Libraryへの登録・第5ジャンルの追加は禁止。収集計画への対応付けと承認、Material Gateを経て既存4ジャンルへ知識化する。
 - Web登録は [.agents/skills/designmemory-register-web/SKILL.md](.agents/skills/designmemory-register-web/SKILL.md) と tools/designmemory.py を使い、validateを通す。CLIを実行できない場合は独自手順で登録済みとせず、制約を報告する。他の登録Skill、検索・活用は後続作業。
 

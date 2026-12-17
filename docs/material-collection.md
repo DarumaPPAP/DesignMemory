@@ -33,7 +33,7 @@ python tools/capture_execute.py .cache/web-workflow/pc
 python tools/capture_execute.py .cache/web-workflow/mobile
 ```
 
-- 既存Viewport、公開HTTPS・同一origin・完全一致URLのみ自動実行。必要な外部リソースはExplorerと同じ `--allow-resource` で指定し、隔離環境で実行。既存の拒否優先Cookie・通常画面・Full Page First + Detail・合成・画像予算を維持。
+- 既存Viewport、公開HTTPS・同一origin・完全一致URLのみ自動実行。通常描画の公開HTTPSリソースはExplorerと同じ通信規則で許可し、非標準リソースのみ必要に応じて `--allow-resource` で指定する。初期遷移を解決した実到達URLを計画で承認し、正式取得時は承認済みURLを変更しない。隔離環境で実行。既存の拒否優先Cookie・通常画面・Full Page First + Detail・合成・画像予算を維持。
 - 操作なしの通常画面、または計画と一致するGraphの持続State経路を再実行する。Graphは計画中のHash・Pointerを検査。通常入力・Identity・状態検証を再利用し、取得前後も状態を照合する。ステップの実経過時間が計画上限を超えれば失敗（厳密な割込みHard timeoutではない）。別Viewport、自由記述の操作経路、領域指定・明示Variant等は正規操作で手動取得し同じ契約で照合する。
 - capture_set_idごとに取得し、全所属タスクを同じManifest/Traceへ紐付ける。上書きしない。特定セットのみ取得するには `--capture-set <id>` を反復指定。失敗は保全し、新しい作業領域で再取得する。
 - recording-handoff.jsonは計画Hash・端末・Viewport・許可URL・全録画タスクを保持する。録画は [Local Codex / Windows / OBS WGC](../.agents/skills/designmemory-web-record/SKILL.md) が担当。Chat/Workは録画しない。録画・観測の結果は手動で同じresults契約に追加する。ZIP自動展開・汎用OBS制御・新録画方式は対象外。
