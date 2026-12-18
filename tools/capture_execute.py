@@ -112,7 +112,7 @@ def collect_set(job, plan, digest, tasks, resource_urls):
 
     output = job / "captures" / task["capture_set_id"]
     output.parent.mkdir(exist_ok=True)
-    manifest_path = capture(entry, output, device=plan["device"],
+    manifest_path = capture(entry, output, device=plan["device"], cookie_policy="reject-or-ok",
                             configure_context=configure, prepare=prepare)
     manifest, _ = _load(manifest_path)
     trace["assets"] = {a["path"]: {"sha256": a["visual_review"]["sha256"],
