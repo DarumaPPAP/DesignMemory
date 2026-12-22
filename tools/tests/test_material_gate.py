@@ -211,6 +211,43 @@ class GateTests(unittest.TestCase):
         self.assertTrue(execute(job, [], [])["recording_handoff"])
         self.assertEqual(json.loads((job / "recording-handoff.json").read_bytes())["tasks"], [task])
 
+    def test_recording_handoff_rejects_stale_revision_when_scroll_becomes_pending(self):
+        job = self.root / "revised-mobile"
+        plan = plan_for("mobile")
+        task = copy.deepcopy(plan["tasks"][0])
+        task.update(id="motion", required=False, kind="recording", capture_set_id=None,
+                    end_condition="Compact header and first card fully visible",
+                    steps=[{"action": "swipe", "target": "Short upward swipe over the page body",
+                            "locator": None, "identity_sha256": None, "expected_url": URL,
+                            "expected_state": "Card visible", "timeout_ms": 1000}])
+        plan["tasks"].append(task)
+        plan["static_only_reason"] = "Motion optional"
+        digest = save_plan(job, plan)
+        self.assertTrue(execute(job, [], [])["recording_handoff"])
+        handoff = job / "recording-handoff.json"
+        original = handoff.read_bytes()
+        self.assertEqual(json.loads(original)["plan_sha256"], digest)
+        self.assertTrue(execute(job, [], [])["recording_handoff"])
+        (job / "previous-plan.json").write_bytes((job / "capture-plan.json").read_bytes())
+        plan.update(revision=2, previous_plan_sha256=digest,
+                    revision_reason="Framing requires another trial",
+                    changed_tasks=[{"task_id": task["id"], "reason": "Reopen framing"}])
+        task["end_condition"] = "Pending: define the intended resting composition after a trial input."
+        revised_digest = save_plan(job, plan)
+        self.assertNotEqual(revised_digest, digest)
+        self.assertEqual(validate_files(job / "capture-plan.json", job / "approval.json",
+                                        job / "previous-plan.json")["status"], "APPROVAL_RECORD_MATCHED")
+        with self.assertRaisesRegex(ValueError, "existing recording handoff differs"):
+            execute(job, [], [])
+        self.assertEqual(handoff.read_bytes(), original)
+        # The same approved r2 in a new job has no usable recording task.
+        fresh = self.root / "fresh-mobile"
+        fresh.mkdir()
+        for name in ("capture-plan.json", "approval.json", "previous-plan.json"):
+            (fresh / name).write_bytes((job / name).read_bytes())
+        self.assertFalse(execute(fresh, [], [])["recording_handoff"])
+        self.assertFalse((fresh / "recording-handoff.json").exists())
+
     def test_scroll_review_requires_observed_input_and_matching_framing(self):
         from material_gate import verify_review, verify_trace
         task = copy.deepcopy(self.plan["tasks"][0])

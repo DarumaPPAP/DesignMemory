@@ -147,12 +147,13 @@ def execute(job, resource_urls, selected=None):
     handoff = {"schema_version": 1, "plan_id": plan["plan_id"], "revision": plan["revision"],
                "plan_sha256": digest, "device": plan["device"], "viewport": plan["viewport"],
                "allowed_urls": plan["allowed_urls"], "tasks": recording}
-    if recording:
-        destination = job / "recording-handoff.json"
-        if destination.exists():
-            require(_load(local_path(job, destination.name))[0] == handoff, "existing recording handoff differs")
-        else:
-            write_new(destination, handoff)
+    destination = job / "recording-handoff.json"
+    if destination.exists() or destination.is_symlink():
+        # Preserve the previous handoff; never silently reuse it for a revised plan.
+        require(recording and _load(local_path(job, destination.name))[0] == handoff,
+                "existing recording handoff differs; preserve or use new job")
+    elif recording:
+        write_new(destination, handoff)
     batches = []
     for key, tasks in groups.items():
         if selected is not None and key not in selected:
