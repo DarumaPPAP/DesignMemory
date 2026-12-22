@@ -11,7 +11,7 @@ from capture_quality import VIEWPORT
 from capture_web import capture, CaptureStateChanged
 from material_gate import (STATIC, STATE_PREFIX, approved_job, local_path, make_reference,
                            require, json_pointer)
-from capture_plan import _load
+from capture_plan import _load, pending_scroll
 from state_explorer import diagnostic_rows, route_request, scope
 from web_explore import attach
 from web_plan import action_step
@@ -143,7 +143,7 @@ def execute(job, resource_urls, selected=None):
     results = job / "results"
     require(not results.is_symlink() and not (job / "captures").is_symlink(), "symlink output prohibited")
     results.mkdir(exist_ok=True)
-    recording = [t for t in plan["tasks"] if t["kind"] == "recording"]
+    recording = [t for t in plan["tasks"] if t["kind"] == "recording" and not pending_scroll(t)]
     handoff = {"schema_version": 1, "plan_id": plan["plan_id"], "revision": plan["revision"],
                "plan_sha256": digest, "device": plan["device"], "viewport": plan["viewport"],
                "allowed_urls": plan["allowed_urls"], "tasks": recording}
