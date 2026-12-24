@@ -185,10 +185,18 @@ def representative_names(records,limit=8):
                   counts[n],recent[n],ordered.index(n)))[:limit]
 
 
+def page_order_key(pair):
+    """Prioritize the page's semantic Home label, independent of its URL-derived slug."""
+    path, data = pair
+    is_home = data["page_label"].strip().casefold() in ("home", "ホーム")
+    priority = 0 if is_home else 1 if path.name == "home" else 2
+    return priority, path.name
+
+
 def analysis_navigation(pages,overrides=None):
     overrides=overrides or {}
     rows=[]
-    for path,d in sorted(pages,key=lambda pair:(pair[0].name!="home",pair[0].name)):
+    for path,d in sorted(pages,key=page_order_key):
         index=path/analysis_name(path)
         if path in overrides:
             meta,names=overrides[path]
@@ -368,15 +376,9 @@ def render_source(sd, folder, pages, previous="", analysis_overrides=None):
     lines = ["# " + visible(sd["title"]), "",
              f"[{sd['device'].upper()}一覧](../{nav_name(folder.parent)}) / [公式サイト](<{sd['source_url']}>)", "",
              ]
-    for path,d in sorted(pages,key=lambda pair:(pair[0].name!="home",pair[0].name)):
-        a = representative_asset(d)
-        if a:
-            lines += [f"![代表画像]({path.name}/{a['path']})","",
-                      f"[{visible(d['page_label'])}]({path.name}/{resource_name(path)}) の取得画像。",""]
-            break
     lines += ["## 登録ページ一覧", "", "| ページ | 取得範囲 | 取得状態 |",
               "|---|:---:|---|"]
-    for path, d in sorted(pages, key=lambda pair: (pair[0].name != "home", pair[0].name)):
+    for path, d in sorted(pages, key=page_order_key):
         roles = {a.get("role") for a in d["assets"]}
         role = "desktop" if sd["device"] == "pc" else "mobile"
         state = d.get("scroll_coverage",{}).get(role,{}).get("state","旧取得" if role in roles else "—")

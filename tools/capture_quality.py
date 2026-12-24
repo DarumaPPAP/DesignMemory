@@ -18,7 +18,7 @@ NECESSARY_LABELS = ("Necessary only", "Only necessary cookies", "Essential cooki
 ACCEPT_LABELS = ("Accept all", "Accept all cookies", "Accept cookies", "I agree",
                  "同意する", "すべて同意", "すべて許可", "すべてのCookieを許可", "OK")
 DISMISS_LABELS = ("Close", "Skip", "Dismiss", "閉じる", "スキップ", "×", "✕")
-COOKIE_POLICIES = ("auto", "reject", "manual")
+COOKIE_POLICIES = ("auto", "reject", "reject-or-ok", "manual")
 ACCEPT_GRACE_SECONDS = 2
 
 # Reuse the exact same scope predicate for discovery and the actual button.
@@ -60,6 +60,11 @@ PROBE = r"""(full) => {
     return {present:notices.length>0,controls};
   };
   const cookies=noticeControls('cookie'), promotions=noticeControls('promotion');
+  // Informational links are not consent choices. Unknown controls block acknowledgement.
+  const cookieChoices=new Set(containers.filter(e=>cookies.present && classify(e)==='cookie').flatMap(e=>
+    [...e.querySelectorAll('button,input,select,a,[role="button"],[role="link"],[role="checkbox"],[role="switch"],[role="radio"]')]
+      .filter(b=>visible(b) && !(b.matches('a[href]:not([role="button"])') &&
+        /^(詳細確認|詳細を見る|プライバシーポリシー|Learn more|Privacy policy)$/i.test(textOf(b))))));
   const modal=containers.some(e=>modalLike(e)&&classify(e)!=='cookie');
   const loadingText=/^(now\s+loading[.!… ]*|loading[.!… ]*|読み込み中[.!… ]*|ロード中[.!… ]*)$/i;
   const loader=[...document.querySelectorAll('body *')].some(e=>{
@@ -74,7 +79,7 @@ PROBE = r"""(full) => {
     fonts: !document.fonts || document.fonts.status==='loaded',
     hasBody: !!document.body && document.body.getBoundingClientRect().height>0 &&
       (!!document.body.innerText.trim() || !!document.body.querySelector('img,video,canvas,svg,main')),
-    loader, modal, cookie:cookies.present, controls:cookies.controls,
+    loader, modal, cookie:cookies.present, controls:cookies.controls, cookieChoices:cookieChoices.size,
     promotion:promotions.present, promotionControls:promotions.controls,
     pendingImages: images.filter(e=>!e.complete||e.naturalWidth===0).length,
     geometry:{y:Math.round(root.scrollTop),document_height:Math.max(root.scrollHeight,innerHeight),
@@ -159,9 +164,12 @@ def cookie_action(page, policy, *, allow_accept=False):
     # Do not fall through to acceptance if a privacy-preserving control was found
     # but is ambiguous, disabled, or cannot be safely scoped.
     controls=state["controls"]
+    accept_labels=ACCEPT_LABELS if policy=="auto" else ("OK",)
     for labels,result in ((REJECT_LABELS,"rejected"),(NECESSARY_LABELS,"necessary-only"),
-                          (ACCEPT_LABELS,"accepted")):
-        if result=="accepted" and (policy!="auto" or not allow_accept):
+                          (accept_labels,"accepted")):
+        if result=="accepted" and (not allow_accept or policy not in ("auto","reject-or-ok")):
+            break
+        if result=="accepted" and policy=="reject-or-ok" and state["cookieChoices"]!=1:
             break
         if not any(label in controls for label in labels):
             continue

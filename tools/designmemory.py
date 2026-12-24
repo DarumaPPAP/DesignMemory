@@ -15,7 +15,7 @@ from PIL import Image
 from markdown_format import (read_md, md_bytes, nav_name, resource_name, analysis_name,
                              render_page, render_source, render_web, SLUG,
                              legacy_analysis_name, analysis_file, page_genre_name, GENRES,
-                             analysis_navigation, custom_sections)
+                             analysis_navigation, custom_sections, page_order_key, visible)
 from visual_elements import derived_paths
 from analysis_projection import validate_projection
 from design_knowledge import knowledge_names, validate_source
@@ -256,6 +256,16 @@ def validate(root):
                 nav_sections = [s for s in custom_sections(index_body, set()) if s.startswith("## ページ別分析\n")]
                 expected_nav = analysis_navigation(page_records)
                 require(nav_sections == ([expected_nav] if expected_nav else []), "page analysis index mismatch")
+                require(not re.search(r"!\[|<img\b", index_body, re.IGNORECASE),
+                        "site index must not embed images")
+                page_sections = [section for section in custom_sections(index_body, set())
+                                 if section.startswith("## 登録ページ一覧\n")]
+                require(len(page_sections) == 1, "site index page list missing or duplicated")
+                page_links = [row.split(" | ", 1)[0] for row in page_sections[0].splitlines()
+                              if row.startswith("| [")]
+                expected_links = [f"| [{visible(data['page_label'])}]({page.name}/{resource_name(page)})"
+                                  for page, data in sorted(page_records, key=page_order_key)]
+                require(page_links == expected_links, "site index page link order mismatch")
 
     web = refs / "web"
     children(web, ("web_index.md", *DEVICE_ROLES))

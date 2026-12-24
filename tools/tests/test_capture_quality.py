@@ -166,6 +166,21 @@ class BrowserCaptureQualityTest(unittest.TestCase):
         self.assertEqual(cookie_action(self.page,"auto",allow_accept=True),"rejected")
         self.assertTrue(probe(self.page)["cookie"])
 
+    def test_reject_or_ok_only_acknowledges_a_single_cookie_choice(self):
+        for controls,expected in (
+            ('<button>Accept all</button>',None),
+            ('<button>Settings</button><button>OK</button>',None),
+            ('<a href="#settings">Manage cookies</a><button>OK</button>',None),
+            ('<input type="checkbox"><button>OK</button>',None),
+            ('<button disabled>Reject all</button><button>OK</button>',None),
+            ('<button>Necessary only</button><button>OK</button>',"necessary-only"),
+            ('<button>Reject all</button><button>OK</button>',"rejected"),
+            ('<a href="/privacy">詳細確認</a><button>OK</button>',"accepted"),
+        ):
+            with self.subTest(controls=controls):
+                self.content('<div style="position:fixed;bottom:0">Cookie consent '+controls+'</div>')
+                self.assertEqual(cookie_action(self.page,"reject-or-ok",allow_accept=True),expected)
+
     def test_auto_cookie_does_not_click_protected_or_ambiguous_controls(self):
         for notice in (
             '<div role="dialog" style="position:fixed;bottom:0">Cookie consent and terms of service <button onclick="this.parentElement.remove()">OK</button></div>',

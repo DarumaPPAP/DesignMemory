@@ -190,7 +190,7 @@ def explore(entry, urls, resources, device, max_seconds):
 
     def ready(page):
         nonlocal entry, initial_pending
-        notices = NoticeSession("reject")
+        notices = NoticeSession("reject-or-ok")
         if initial_pending and page.context == initial_context:
             # Permit only automatic same-origin initial navigation, without
             # any exploratory input. Freeze the actual ready URL thereafter.

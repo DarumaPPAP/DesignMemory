@@ -379,7 +379,9 @@ class BrowserExplorerTests(unittest.TestCase):
         <style>body{margin:24px} #hover{display:block;width:160px;height:80px;
         background-color:rgb(30,60,90)} #hover:hover{background-color:rgb(200,80,40)}
         main{min-height:1800px}</style>
-        <a id="hover" href="/next">Next</a><main>Scrollable document</main>"""
+        <a id="hover" href="/next">Next</a><main>Scrollable document</main>
+        <div style="position:fixed;bottom:0">Cookie consent
+        <button onclick="this.parentElement.remove()">OK</button></div>"""
         next_url = URL + "next"
         next_html = """<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
         <h1>Next observed page</h1>"""
