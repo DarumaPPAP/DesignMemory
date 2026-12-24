@@ -1,4 +1,4 @@
-# UI — ゼンレスゾーンゼロ — Ja Jp Video：デザイン分析
+# UI — ゼンレスゾーンゼロ — 映像資料：デザイン分析
 
 [ページ概要](zenless_ja-jp-video.md) / [分析Index](zenless_ja-jp-video_analysis_index.md)
 
@@ -95,7 +95,7 @@
 | kind | `"page-analysis"` |
 | resource_id | `"485bef03-229e-40bf-8462-a0924ff97928"` |
 | genre | `"ui"` |
-| title | `"UI — ゼンレスゾーンゼロ — Ja Jp Video：デザイン分析"` |
+| title | `"UI — ゼンレスゾーンゼロ — 映像資料：デザイン分析"` |
 | run_ids | `["c7d9bfba-a593-4495-bb05-7dcec6460c2f"]` |
 
 </details>

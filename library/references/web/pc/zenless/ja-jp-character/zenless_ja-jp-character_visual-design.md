@@ -1,4 +1,4 @@
-# Visual Design — ゼンレスゾーンゼロ — Ja Jp Character：デザイン分析
+# Visual Design — ゼンレスゾーンゼロ — ニコ・デマラ：デザイン分析
 
 [ページ概要](zenless_ja-jp-character.md) / [分析Index](zenless_ja-jp-character_analysis_index.md)
 
@@ -63,7 +63,7 @@
 | kind | `"page-analysis"` |
 | resource_id | `"cfa02c53-4d36-4059-808f-fa4fc0469b95"` |
 | genre | `"visual-design"` |
-| title | `"Visual Design — ゼンレスゾーンゼロ — Ja Jp Character：デザイン分析"` |
+| title | `"Visual Design — ゼンレスゾーンゼロ — ニコ・デマラ：デザイン分析"` |
 | run_ids | `["38b314a4-a132-46c7-9590-e62f06ac00e7"]` |
 
 </details>

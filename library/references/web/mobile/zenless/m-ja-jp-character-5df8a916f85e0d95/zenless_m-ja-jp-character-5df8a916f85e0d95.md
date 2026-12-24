@@ -1,4 +1,4 @@
-# ゼンレスゾーンゼロ — M Ja Jp Character 5Df8A916F85E0D95
+# ゼンレスゾーンゼロ — スターライト・ビリー
 
 [サイト一覧](../zenless_index.md) / [公式ページ](<https://zenless.hoyoverse.com/m/ja-jp/character?id=163293>) · Web / MOBILE
 
@@ -40,7 +40,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| ページ | M Ja Jp Character 5Df8A916F85E0D95 |
+| ページ | スターライト・ビリー |
 | 種別 | Webリファレンス（mobile） |
 | 取得状態 | CAPTURED |
 | Mobile 縦方向 | complete · 3枚 · 0–2016 / 2016 CSS px |
@@ -57,12 +57,12 @@
 | schema_version | `2` |
 | kind | `"reference"` |
 | id | `"93f39dd7-0bf0-4c27-b053-72eb6216fa3a"` |
-| title | `"ゼンレスゾーンゼロ — M Ja Jp Character 5Df8A916F85E0D95"` |
+| title | `"ゼンレスゾーンゼロ — スターライト・ビリー"` |
 | source_id | `"90ac7ef7-ec7f-48f9-9cf2-c1a305e2d427"` |
 | source_url | `"https://zenless.hoyoverse.com/m/ja-jp/character?id=163293"` |
 | device | `"mobile"` |
 | registered_at | `"2026-12-17T16:55:53.521984+00:00"` |
-| page_label | `"M Ja Jp Character 5Df8A916F85E0D95"` |
+| page_label | `"スターライト・ビリー"` |
 | original_title | `"スターライト・ビリー"` |
 | categories | `["web"]` |
 | tags | `[]` |

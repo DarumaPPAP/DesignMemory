@@ -1,4 +1,4 @@
-# ゼンレスゾーンゼロ — Ja Jp Main
+# ゼンレスゾーンゼロ — ホーム
 
 [サイト一覧](../zenless_index.md) / [公式ページ](<https://zenless.hoyoverse.com/ja-jp/main>) · Web / PC
 
@@ -61,7 +61,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| ページ | Ja Jp Main |
+| ページ | ホーム |
 | 種別 | Webリファレンス（pc） |
 | 取得状態 | CAPTURED |
 | Desktop 縦方向 | complete · 7枚 · 0–5039 / 5039 CSS px |
@@ -82,12 +82,12 @@
 | schema_version | `2` |
 | kind | `"reference"` |
 | id | `"b8c5bc96-d413-424e-8b61-70eb919dd9d6"` |
-| title | `"ゼンレスゾーンゼロ — Ja Jp Main"` |
+| title | `"ゼンレスゾーンゼロ — ホーム"` |
 | source_id | `"4e943526-36b5-442c-b55a-947846400bd7"` |
 | source_url | `"https://zenless.hoyoverse.com/ja-jp/main"` |
 | device | `"pc"` |
 | registered_at | `"2026-12-17T16:55:55.375789+00:00"` |
-| page_label | `"Ja Jp Main"` |
+| page_label | `"ホーム"` |
 | original_title | `"ホーム"` |
 | categories | `["web"]` |
 | tags | `[]` |

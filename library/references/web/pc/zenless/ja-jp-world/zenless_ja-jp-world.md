@@ -1,4 +1,4 @@
-# ゼンレスゾーンゼロ — Ja Jp World
+# ゼンレスゾーンゼロ — 設定ファイル
 
 [サイト一覧](../zenless_index.md) / [公式ページ](<https://zenless.hoyoverse.com/ja-jp/world>) · Web / PC
 
@@ -41,7 +41,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| ページ | Ja Jp World |
+| ページ | 設定ファイル |
 | 種別 | Webリファレンス（pc） |
 | 取得状態 | CAPTURED |
 | Desktop 縦方向 | complete · 2枚 · 0–1528 / 1528 CSS px |
@@ -58,12 +58,12 @@
 | schema_version | `2` |
 | kind | `"reference"` |
 | id | `"47bc1563-0848-4a79-b5e7-aff16e6ab8d7"` |
-| title | `"ゼンレスゾーンゼロ — Ja Jp World"` |
+| title | `"ゼンレスゾーンゼロ — 設定ファイル"` |
 | source_id | `"4e943526-36b5-442c-b55a-947846400bd7"` |
 | source_url | `"https://zenless.hoyoverse.com/ja-jp/world"` |
 | device | `"pc"` |
 | registered_at | `"2026-12-17T16:55:57.508993+00:00"` |
-| page_label | `"Ja Jp World"` |
+| page_label | `"設定ファイル"` |
 | original_title | `"設定ファイル"` |
 | categories | `["web"]` |
 | tags | `[]` |

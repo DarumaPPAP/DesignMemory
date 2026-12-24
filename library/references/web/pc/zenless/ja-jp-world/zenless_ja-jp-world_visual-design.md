@@ -1,4 +1,4 @@
-# Visual Design — ゼンレスゾーンゼロ — Ja Jp World：デザイン分析
+# Visual Design — ゼンレスゾーンゼロ — 設定ファイル：デザイン分析
 
 [ページ概要](zenless_ja-jp-world.md) / [分析Index](zenless_ja-jp-world_analysis_index.md)
 
@@ -63,7 +63,7 @@
 | kind | `"page-analysis"` |
 | resource_id | `"47bc1563-0848-4a79-b5e7-aff16e6ab8d7"` |
 | genre | `"visual-design"` |
-| title | `"Visual Design — ゼンレスゾーンゼロ — Ja Jp World：デザイン分析"` |
+| title | `"Visual Design — ゼンレスゾーンゼロ — 設定ファイル：デザイン分析"` |
 | run_ids | `["cfb3a0fa-0eee-4039-8736-a83f43a601ec"]` |
 
 </details>

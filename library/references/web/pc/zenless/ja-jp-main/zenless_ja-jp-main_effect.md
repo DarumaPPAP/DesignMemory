@@ -1,4 +1,4 @@
-# Effect — ゼンレスゾーンゼロ — Ja Jp Main：デザイン分析
+# Effect — ゼンレスゾーンゼロ — ホーム：デザイン分析
 
 [ページ概要](zenless_ja-jp-main.md) / [分析Index](zenless_ja-jp-main_analysis_index.md)
 
@@ -92,7 +92,7 @@
 | kind | `"page-analysis"` |
 | resource_id | `"b8c5bc96-d413-424e-8b61-70eb919dd9d6"` |
 | genre | `"effect"` |
-| title | `"Effect — ゼンレスゾーンゼロ — Ja Jp Main：デザイン分析"` |
+| title | `"Effect — ゼンレスゾーンゼロ — ホーム：デザイン分析"` |
 | run_ids | `["0c58ecff-3e94-4000-a5c6-a56be0baf18c"]` |
 
 </details>

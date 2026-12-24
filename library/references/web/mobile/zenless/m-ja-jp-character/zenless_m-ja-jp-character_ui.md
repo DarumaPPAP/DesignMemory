@@ -1,4 +1,4 @@
-# UI — ゼンレスゾーンゼロ — M Ja Jp Character：デザイン分析
+# UI — ゼンレスゾーンゼロ — ニコ・デマラ：デザイン分析
 
 [ページ概要](zenless_m-ja-jp-character.md) / [分析Index](zenless_m-ja-jp-character_analysis_index.md)
 
@@ -95,7 +95,7 @@ OSの端ジェスチャーとの干渉は実機で確かめる。
 | kind | `"page-analysis"` |
 | resource_id | `"f92c8ff1-661c-47a7-971b-d70e0c6a73ae"` |
 | genre | `"ui"` |
-| title | `"UI — ゼンレスゾーンゼロ — M Ja Jp Character：デザイン分析"` |
+| title | `"UI — ゼンレスゾーンゼロ — ニコ・デマラ：デザイン分析"` |
 | run_ids | `["99e7214b-d6c6-40aa-a349-2a6850b5ccd4"]` |
 
 </details>

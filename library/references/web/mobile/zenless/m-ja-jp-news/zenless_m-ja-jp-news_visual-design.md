@@ -1,4 +1,4 @@
-# Visual Design — ゼンレスゾーンゼロ — M Ja Jp News：デザイン分析
+# Visual Design — ゼンレスゾーンゼロ — ニュース情報：デザイン分析
 
 [ページ概要](zenless_m-ja-jp-news.md) / [分析Index](zenless_m-ja-jp-news_analysis_index.md)
 
@@ -75,7 +75,7 @@
 | kind | `"page-analysis"` |
 | resource_id | `"0d85e130-a581-417e-87a1-0b49aeb41b7d"` |
 | genre | `"visual-design"` |
-| title | `"Visual Design — ゼンレスゾーンゼロ — M Ja Jp News：デザイン分析"` |
+| title | `"Visual Design — ゼンレスゾーンゼロ — ニュース情報：デザイン分析"` |
 | run_ids | `["869ab923-a127-4220-9b30-d990ea540aae","a87fdc67-0521-44c8-b555-b2ca7768669a"]` |
 
 </details>

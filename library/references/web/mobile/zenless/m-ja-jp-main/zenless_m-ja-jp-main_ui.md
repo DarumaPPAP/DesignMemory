@@ -1,4 +1,4 @@
-# UI — ゼンレスゾーンゼロ — M Ja Jp Main：デザイン分析
+# UI — ゼンレスゾーンゼロ — ホーム：デザイン分析
 
 [ページ概要](zenless_m-ja-jp-main.md) / [分析Index](zenless_m-ja-jp-main_analysis_index.md)
 
@@ -171,7 +171,7 @@
 | kind | `"page-analysis"` |
 | resource_id | `"0e9f269f-0bc2-4811-9e24-3b5306f98874"` |
 | genre | `"ui"` |
-| title | `"UI — ゼンレスゾーンゼロ — M Ja Jp Main：デザイン分析"` |
+| title | `"UI — ゼンレスゾーンゼロ — ホーム：デザイン分析"` |
 | run_ids | `["e6c5e3f9-25ca-4af6-aa2a-91009a1787d6","1db0751e-6dd1-47fb-b2f7-5dd067917c9a"]` |
 
 </details>

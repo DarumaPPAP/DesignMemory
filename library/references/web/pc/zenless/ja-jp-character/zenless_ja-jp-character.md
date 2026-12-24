@@ -1,4 +1,4 @@
-# ゼンレスゾーンゼロ — Ja Jp Character
+# ゼンレスゾーンゼロ — ニコ・デマラ
 
 [サイト一覧](../zenless_index.md) / [公式ページ](<https://zenless.hoyoverse.com/ja-jp/character?id=102183>) · Web / PC
 
@@ -40,7 +40,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| ページ | Ja Jp Character |
+| ページ | ニコ・デマラ |
 | 種別 | Webリファレンス（pc） |
 | 取得状態 | CAPTURED |
 | Desktop 縦方向 | complete · 2枚 · 0–1414 / 1414 CSS px |
@@ -57,12 +57,12 @@
 | schema_version | `2` |
 | kind | `"reference"` |
 | id | `"cfa02c53-4d36-4059-808f-fa4fc0469b95"` |
-| title | `"ゼンレスゾーンゼロ — Ja Jp Character"` |
+| title | `"ゼンレスゾーンゼロ — ニコ・デマラ"` |
 | source_id | `"4e943526-36b5-442c-b55a-947846400bd7"` |
 | source_url | `"https://zenless.hoyoverse.com/ja-jp/character?id=102183"` |
 | device | `"pc"` |
 | registered_at | `"2026-12-17T16:55:54.822844+00:00"` |
-| page_label | `"Ja Jp Character"` |
+| page_label | `"ニコ・デマラ"` |
 | original_title | `"ニコ・デマラ"` |
 | categories | `["web"]` |
 | tags | `[]` |

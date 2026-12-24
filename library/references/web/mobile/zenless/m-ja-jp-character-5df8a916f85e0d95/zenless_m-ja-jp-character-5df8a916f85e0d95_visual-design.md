@@ -1,4 +1,4 @@
-# Visual Design — ゼンレスゾーンゼロ — M Ja Jp Character 5Df8A916F85E0D95：デザイン分析
+# Visual Design — ゼンレスゾーンゼロ — スターライト・ビリー：デザイン分析
 
 [ページ概要](zenless_m-ja-jp-character-5df8a916f85e0d95.md) / [分析Index](zenless_m-ja-jp-character-5df8a916f85e0d95_analysis_index.md)
 
@@ -63,7 +63,7 @@
 | kind | `"page-analysis"` |
 | resource_id | `"93f39dd7-0bf0-4c27-b053-72eb6216fa3a"` |
 | genre | `"visual-design"` |
-| title | `"Visual Design — ゼンレスゾーンゼロ — M Ja Jp Character 5Df8A916F85E0D95：デザイン分析"` |
+| title | `"Visual Design — ゼンレスゾーンゼロ — スターライト・ビリー：デザイン分析"` |
 | run_ids | `["1fe09659-9e8e-41aa-88bc-77ec49cf63cf"]` |
 
 </details>

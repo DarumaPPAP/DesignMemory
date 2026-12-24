@@ -1,4 +1,4 @@
-# ゼンレスゾーンゼロ — Ja Jp Video
+# ゼンレスゾーンゼロ — 映像資料
 
 [サイト一覧](../zenless_index.md) / [公式ページ](<https://zenless.hoyoverse.com/ja-jp/video>) · Web / PC
 
@@ -40,7 +40,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| ページ | Ja Jp Video |
+| ページ | 映像資料 |
 | 種別 | Webリファレンス（pc） |
 | 取得状態 | CAPTURED |
 | Desktop 縦方向 | complete · 3枚 · 0–2236 / 2236 CSS px |
@@ -57,12 +57,12 @@
 | schema_version | `2` |
 | kind | `"reference"` |
 | id | `"485bef03-229e-40bf-8462-a0924ff97928"` |
-| title | `"ゼンレスゾーンゼロ — Ja Jp Video"` |
+| title | `"ゼンレスゾーンゼロ — 映像資料"` |
 | source_id | `"4e943526-36b5-442c-b55a-947846400bd7"` |
 | source_url | `"https://zenless.hoyoverse.com/ja-jp/video"` |
 | device | `"pc"` |
 | registered_at | `"2026-12-17T16:55:56.840218+00:00"` |
-| page_label | `"Ja Jp Video"` |
+| page_label | `"映像資料"` |
 | original_title | `"映像資料"` |
 | categories | `["web"]` |
 | tags | `[]` |

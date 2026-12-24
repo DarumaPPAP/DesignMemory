@@ -1,4 +1,4 @@
-# ゼンレスゾーンゼロ — M Ja Jp News
+# ゼンレスゾーンゼロ — ニュース情報
 
 [サイト一覧](../zenless_index.md) / [公式ページ](<https://zenless.hoyoverse.com/m/ja-jp/news>) · Web / MOBILE
 
@@ -60,7 +60,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| ページ | M Ja Jp News |
+| ページ | ニュース情報 |
 | 種別 | Webリファレンス（mobile） |
 | 取得状態 | CAPTURED |
 | Mobile 縦方向 | complete · 8枚 · 0–5088 / 5088 CSS px |
@@ -77,12 +77,12 @@
 | schema_version | `2` |
 | kind | `"reference"` |
 | id | `"0d85e130-a581-417e-87a1-0b49aeb41b7d"` |
-| title | `"ゼンレスゾーンゼロ — M Ja Jp News"` |
+| title | `"ゼンレスゾーンゼロ — ニュース情報"` |
 | source_id | `"90ac7ef7-ec7f-48f9-9cf2-c1a305e2d427"` |
 | source_url | `"https://zenless.hoyoverse.com/m/ja-jp/news"` |
 | device | `"mobile"` |
 | registered_at | `"2026-12-17T16:55:53.994590+00:00"` |
-| page_label | `"M Ja Jp News"` |
+| page_label | `"ニュース情報"` |
 | original_title | `"ニュース情報"` |
 | categories | `["web"]` |
 | tags | `[]` |

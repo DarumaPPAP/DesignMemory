@@ -1,4 +1,4 @@
-# ゼンレスゾーンゼロ — Ja Jp News
+# ゼンレスゾーンゼロ — ニュース情報
 
 [サイト一覧](../zenless_index.md) / [公式ページ](<https://zenless.hoyoverse.com/ja-jp/news>) · Web / PC
 
@@ -44,7 +44,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| ページ | Ja Jp News |
+| ページ | ニュース情報 |
 | 種別 | Webリファレンス（pc） |
 | 取得状態 | CAPTURED |
 | Desktop 縦方向 | complete · 3枚 · 0–2294 / 2294 CSS px |
@@ -61,12 +61,12 @@
 | schema_version | `2` |
 | kind | `"reference"` |
 | id | `"ba9c2f75-be89-4a07-983d-15c9075c3045"` |
-| title | `"ゼンレスゾーンゼロ — Ja Jp News"` |
+| title | `"ゼンレスゾーンゼロ — ニュース情報"` |
 | source_id | `"4e943526-36b5-442c-b55a-947846400bd7"` |
 | source_url | `"https://zenless.hoyoverse.com/ja-jp/news"` |
 | device | `"pc"` |
 | registered_at | `"2026-12-17T16:55:56.200179+00:00"` |
-| page_label | `"Ja Jp News"` |
+| page_label | `"ニュース情報"` |
 | original_title | `"ニュース情報"` |
 | categories | `["web"]` |
 | tags | `[]` |

@@ -1,4 +1,4 @@
-# ゼンレスゾーンゼロ — Ja Jp Character B80D86903413D303
+# ゼンレスゾーンゼロ — スターライト・ビリー
 
 [サイト一覧](../zenless_index.md) / [公式ページ](<https://zenless.hoyoverse.com/ja-jp/character?id=163293>) · Web / PC
 
@@ -40,7 +40,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| ページ | Ja Jp Character B80D86903413D303 |
+| ページ | スターライト・ビリー |
 | 種別 | Webリファレンス（pc） |
 | 取得状態 | CAPTURED |
 | Desktop 縦方向 | complete · 2枚 · 0–1414 / 1414 CSS px |
@@ -57,12 +57,12 @@
 | schema_version | `2` |
 | kind | `"reference"` |
 | id | `"4c3cb172-c307-4a29-a146-129ea33b92ab"` |
-| title | `"ゼンレスゾーンゼロ — Ja Jp Character B80D86903413D303"` |
+| title | `"ゼンレスゾーンゼロ — スターライト・ビリー"` |
 | source_id | `"4e943526-36b5-442c-b55a-947846400bd7"` |
 | source_url | `"https://zenless.hoyoverse.com/ja-jp/character?id=163293"` |
 | device | `"pc"` |
 | registered_at | `"2026-12-17T16:55:55.099594+00:00"` |
-| page_label | `"Ja Jp Character B80D86903413D303"` |
+| page_label | `"スターライト・ビリー"` |
 | original_title | `"スターライト・ビリー"` |
 | categories | `["web"]` |
 | tags | `[]` |

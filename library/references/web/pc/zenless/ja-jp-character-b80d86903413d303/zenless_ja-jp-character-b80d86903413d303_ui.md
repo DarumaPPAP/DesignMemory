@@ -1,4 +1,4 @@
-# UI — ゼンレスゾーンゼロ — Ja Jp Character B80D86903413D303：デザイン分析
+# UI — ゼンレスゾーンゼロ — スターライト・ビリー：デザイン分析
 
 [ページ概要](zenless_ja-jp-character-b80d86903413d303.md) / [分析Index](zenless_ja-jp-character-b80d86903413d303_analysis_index.md)
 
@@ -157,7 +157,7 @@
 | kind | `"page-analysis"` |
 | resource_id | `"4c3cb172-c307-4a29-a146-129ea33b92ab"` |
 | genre | `"ui"` |
-| title | `"UI — ゼンレスゾーンゼロ — Ja Jp Character B80D86903413D303：デザイン分析"` |
+| title | `"UI — ゼンレスゾーンゼロ — スターライト・ビリー：デザイン分析"` |
 | run_ids | `["ec78f5c3-751f-4f96-ace4-db8564630ddf","e4de7230-faaf-4174-9cf5-101481e367dc"]` |
 
 </details>

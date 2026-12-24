@@ -1,4 +1,4 @@
-# Layout — ゼンレスゾーンゼロ — M Ja Jp Main：デザイン分析
+# Layout — ゼンレスゾーンゼロ — ホーム：デザイン分析
 
 [ページ概要](zenless_m-ja-jp-main.md) / [分析Index](zenless_m-ja-jp-main_analysis_index.md)
 
@@ -313,7 +313,7 @@
 | kind | `"page-analysis"` |
 | resource_id | `"0e9f269f-0bc2-4811-9e24-3b5306f98874"` |
 | genre | `"layout"` |
-| title | `"Layout — ゼンレスゾーンゼロ — M Ja Jp Main：デザイン分析"` |
+| title | `"Layout — ゼンレスゾーンゼロ — ホーム：デザイン分析"` |
 | run_ids | `["e6c5e3f9-25ca-4af6-aa2a-91009a1787d6"]` |
 
 </details>

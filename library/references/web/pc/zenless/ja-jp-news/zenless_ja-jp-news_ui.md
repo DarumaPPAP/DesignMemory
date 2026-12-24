@@ -1,4 +1,4 @@
-# UI — ゼンレスゾーンゼロ — Ja Jp News：デザイン分析
+# UI — ゼンレスゾーンゼロ — ニュース情報：デザイン分析
 
 [ページ概要](zenless_ja-jp-news.md) / [分析Index](zenless_ja-jp-news_analysis_index.md)
 
@@ -167,7 +167,7 @@
 | kind | `"page-analysis"` |
 | resource_id | `"ba9c2f75-be89-4a07-983d-15c9075c3045"` |
 | genre | `"ui"` |
-| title | `"UI — ゼンレスゾーンゼロ — Ja Jp News：デザイン分析"` |
+| title | `"UI — ゼンレスゾーンゼロ — ニュース情報：デザイン分析"` |
 | run_ids | `["b1be4b6a-9091-490d-a264-abd485631939","2fae7fd2-3f89-4f32-b19d-95220b7681e4"]` |
 
 </details>

@@ -1,4 +1,4 @@
-# ゼンレスゾーンゼロ — M Ja Jp World
+# ゼンレスゾーンゼロ — 設定ファイル
 
 [サイト一覧](../zenless_index.md) / [公式ページ](<https://zenless.hoyoverse.com/m/ja-jp/world>) · Web / MOBILE
 
@@ -40,7 +40,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| ページ | M Ja Jp World |
+| ページ | 設定ファイル |
 | 種別 | Webリファレンス（mobile） |
 | 取得状態 | CAPTURED |
 | Mobile 縦方向 | complete · 3枚 · 0–1980 / 1980 CSS px |
@@ -57,12 +57,12 @@
 | schema_version | `2` |
 | kind | `"reference"` |
 | id | `"4029e82b-189d-4b07-84b0-6e2e40468df1"` |
-| title | `"ゼンレスゾーンゼロ — M Ja Jp World"` |
+| title | `"ゼンレスゾーンゼロ — 設定ファイル"` |
 | source_id | `"90ac7ef7-ec7f-48f9-9cf2-c1a305e2d427"` |
 | source_url | `"https://zenless.hoyoverse.com/m/ja-jp/world"` |
 | device | `"mobile"` |
 | registered_at | `"2026-12-17T16:55:54.551172+00:00"` |
-| page_label | `"M Ja Jp World"` |
+| page_label | `"設定ファイル"` |
 | original_title | `"設定ファイル"` |
 | categories | `["web"]` |
 | tags | `[]` |

@@ -1,4 +1,4 @@
-# ゼンレスゾーンゼロ — M Ja Jp Character
+# ゼンレスゾーンゼロ — ニコ・デマラ
 
 [サイト一覧](../zenless_index.md) / [公式ページ](<https://zenless.hoyoverse.com/m/ja-jp/character?id=102183>) · Web / MOBILE
 
@@ -40,7 +40,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| ページ | M Ja Jp Character |
+| ページ | ニコ・デマラ |
 | 種別 | Webリファレンス（mobile） |
 | 取得状態 | CAPTURED |
 | Mobile 縦方向 | complete · 3枚 · 0–2016 / 2016 CSS px |
@@ -57,12 +57,12 @@
 | schema_version | `2` |
 | kind | `"reference"` |
 | id | `"f92c8ff1-661c-47a7-971b-d70e0c6a73ae"` |
-| title | `"ゼンレスゾーンゼロ — M Ja Jp Character"` |
+| title | `"ゼンレスゾーンゼロ — ニコ・デマラ"` |
 | source_id | `"90ac7ef7-ec7f-48f9-9cf2-c1a305e2d427"` |
 | source_url | `"https://zenless.hoyoverse.com/m/ja-jp/character?id=102183"` |
 | device | `"mobile"` |
 | registered_at | `"2026-12-17T16:55:53.284223+00:00"` |
-| page_label | `"M Ja Jp Character"` |
+| page_label | `"ニコ・デマラ"` |
 | original_title | `"ニコ・デマラ"` |
 | categories | `["web"]` |
 | tags | `[]` |
