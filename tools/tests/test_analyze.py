@@ -401,6 +401,49 @@ class AnalysisTest(unittest.TestCase):
         doc.write_bytes(before)
         self.assertEqual(validate_all(self.root)["runs"],1)
 
+    def test_site_index_is_image_free_and_home_first(self):
+        from markdown_format import md_bytes
+        capture_manifest = self.capture / "site-index.json"
+        for slug, label in (("ja-jp-character", "キャラクター"), ("ja-jp-main", "ホーム")):
+            url = "https://second.example.com/" + slug.replace("ja-jp-", "ja-jp/")
+            capture_manifest.write_text(json.dumps(approve_fixture({
+                "device": "pc", "requested_url": url, "url": url,
+                "site_title": "Second", "page_slug": slug, "page_label": label,
+                "assets": [{"path": "desktop.png", "role": "desktop"}], "errors": []
+            }, self.capture)), encoding="utf-8")
+            result = register(self.root, capture_manifest, True)
+            folder = self.root / result["path"]
+            resource, body = read_md(folder / resource_name(folder))
+            self.assertIn("![Desktop]", body)
+            data = json.loads(json.dumps(self.data))
+            data["resource_id"] = resource["id"]
+            asset = resource["assets"][0]
+            data["evidence"] = [{"id": "e1", "path": asset["path"], "sha256": asset["sha256"]}]
+            self.manifest.write_text(json.dumps(data), encoding="utf-8")
+            append(self.root, self.manifest, True)
+        index = folder.parent / nav_name(folder.parent)
+        meta, body = read_md(index)
+        pages, analyses = body.split("## ページ別分析", 1)
+        for section in (pages, analyses):
+            with self.subTest(section=section.splitlines()[0:2]):
+                self.assertLess(section.index("| [ホーム]"), section.index("| [キャラクター]"))
+        self.assertNotIn("![", body)
+        self.assertNotIn("<img", body.lower())
+        self.assertEqual(validate_all(self.root)["runs"], 2)
+        original = index.read_bytes()
+        index.write_bytes(md_bytes(meta, body.replace("## 登録ページ一覧",
+            "![不正な代表画像](ja-jp-main/assets/desktop.png)\n\n## 登録ページ一覧", 1)))
+        with self.assertRaisesRegex(ValueError, "site index"):
+            validate(self.root)
+        index.write_bytes(original)
+        rows = [line for line in pages.splitlines() if line.startswith("| [")]
+        self.assertEqual(len(rows), 2)
+        swapped = pages.replace(rows[0], "TEMP", 1).replace(rows[1], rows[0], 1).replace("TEMP", rows[1], 1)
+        index.write_bytes(md_bytes(meta, swapped + "## ページ別分析" + analyses))
+        with self.assertRaisesRegex(ValueError, "site index"):
+            validate(self.root)
+        index.write_bytes(original)
+
     def test_genre_projection_and_source_index_integrity(self):
         self.data["elements"][0]["genre"] = "effect"
         self.run_append()

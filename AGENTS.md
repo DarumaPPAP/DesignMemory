@@ -22,7 +22,7 @@
 - AGENTS.md と SKILL.md 以外のファイル名、全フォルダ名は小文字。フォルダは意味のある英数字・ハイフン。サイト・プロジェクト・分類一覧は `<folder>_index.md`、個別資料は `<source>_<page>.md`（knowledge は `<document>.md`）、Web分析は `_analysis_index.md` と `_layout.md` / `_ui.md` / `_effect.md` / `_visual-design.md`。ルートの `index.md` は全体ナビゲーション専用。
 - Hashは末尾Metadataで管理し、名前には原則含めない。実際に名前が衝突する場合だけ安定した接尾辞を許可する。画像の更新時は旧素材を維持する。
 - Markdownは人間が読む資料。プレビューを先に置き、空見出し・テンプレートの指示コメント・捏造した評価を生成しない。Metadataは文末の初期状態が閉じた `<details>` 内の表を正本とし、先頭YAML Front Matterは禁止。
-- サイトIndexはページ一覧、個別資料は実物・取得状態・制約・任意の評価を担う。URLのみの場合も理由を残す。全リンクと画像の存在、ID・SHA-256を検証する。
+- サイトIndexは画像を埋め込まず、ページ一覧・分析資料への導線に専念する。Home（ホーム）が存在する場合は登録ページ一覧とページ別分析の先頭に置く。個別資料は実物・取得状態・制約・任意の評価を担う。URLのみの場合も理由を残す。全リンクと画像の存在、ID・SHA-256を検証する。
 
 - 登録済みWebの視覚分析は [.agents/skills/designmemory-web-analyze/SKILL.md](.agents/skills/designmemory-web-analyze/SKILL.md) と tools/analyze.py を使う。実画像を確認できない場合は分析しない。観測・解釈・技法を分離し、本人評価と登録Metadataは変更しない。Runは対象の *_analysis_index.md に集約し、CLIがジャンル別分析を生成する。
 - 新規静的Web分析は全体Layout・領域間の関係・個別要素の3層方式（analysis_version:3）を使用。元画像を変更せず、CLIによるLayout Map・Wireframe・番号付き要素マップ・Cropのみ assets/ 直下に追加できる。派生画像は分析Metadataのrunsで管理し、登録Assets・本人評価と混同しない。詳細は[分析規約](docs/visual-analysis.md)。
