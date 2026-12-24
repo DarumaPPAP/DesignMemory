@@ -24,6 +24,14 @@ flowchart LR
 - evidenceは観測原本のsource参照、SHA-256、JSON Pointer、観測日時を保持する。GraphのRun ID・固定HEAD・相対パス等はsourceに記録する。discoveryは安定ID、根拠参照、採用・保留・範囲外・重複・不採用の判定理由、task対応を持つ。採用時の対応は双方向で整合させる。重複は別の非重複候補を参照する。Variantや未探索範囲を捨てない。
 - 未探索範囲はunexplored、個別の制約・再現失敗はlimitationsとreplayで保持する。探索候補の全件転記・原本SHA・JSON Pointerの実在・証拠の内容はこのValidatorが保証しない。人間/Agentが原本に照合する。GraphのState ID、Edge、Motionなどは根拠参照およびtaskの条件として引き継ぐ。ExplorerのPoCコードには依存しない。
 
+## スクロールを含む録画の確定
+
+recording の steps に scroll / swipe がある場合、Graph の入力は探索の根拠として保持する。確定前に同じ端末・Viewport の別コンテキストで短い通常入力を試し、慣性・スナップ・固定UIを含む停止後の構図を確認する。観察対象に合わせて次を具体化する。
+
+- start_condition に操作前の構図、各 target に入力対象・方向・試行で選んだ距離や速度、expected_state に操作後の目印を書く。Graph の状態Hashを照合する場合はその値を維持し、目印は quality_conditions に記載する。
+- end_condition に停止後も見えるべき対象と位置、quality_conditions に途中で通過しては困る対象や必要な静止状態を書く。例として「固定ヘッダーが縮み、最初のカード全体がその下に残る」。探索時の距離を自動採用せず、共通の距離上限を設けない。
+- 生成直後の target の未調整表記（探索操作を含む）、end_condition の未調整文、または旧版の共通終了文のいずれかのままでは、必須録画は確定記録との照合に失敗する。任意録画は未調整の間は引継ぎ対象外。自由記述の妥当性は確定者が予備観測と照合する。確定済み計画の変更は改訂手順に従う。
+
 ## 承認・改訂
 
 実計画の正本は作業領域 `.cache/web-workflow/<job-id>/` のJSONファイル。登録MetadataやLibraryには保存しない。計画IDは資産UUIDと別物。初版はrevision=1、previous_plan_sha256=null。改訂は同じplan_id・device・viewport・origin、revisionを1増加し、直前版の実バイト列SHA-256を設定する。直前版を保存し、revision_reasonとchanged_tasksに全追加・削除・変更タスクのIDと理由を記録する。Validatorは直前版との差分とID集合を照合し、黙示的な削除や必須フラグ変更を拒否する。変更の影響と妥当性は確定者が確認する。初版はrevision_reason=null、changed_tasks=[]。以前のDiscovery IDと根拠参照は維持しDispositionを更新する。既存Evidence IDの内容は変更・削除せず、追加観測は新IDで保持する。別端末・別Viewport・別originの計画は新IDとする。tasks配列の順序は実行順ではなく、steps配列のみ順序付きとする。

@@ -5,7 +5,7 @@ import json
 from pathlib import Path, PurePosixPath
 import re
 
-from capture_plan import _load, _timestamp, validate_files
+from capture_plan import _load, _timestamp, pending_scroll, scroll_recording, validate_files
 from capture_composition import decode, full_page_state, verify_composition
 from capture_quality import full_page_conflicts
 from designmemory import validate_capture_review
@@ -100,6 +100,9 @@ def verify_trace(trace, plan, task, digest):
                 and text(actual["state"]), "actual step/action/URL mismatch")
         require(type(actual["elapsed_ms"]) is int and 0 <= actual["elapsed_ms"] <= expected["timeout_ms"],
                 "operation exceeded approved timeout")
+        if task["kind"] == "recording" and expected["action"] in ("scroll", "swipe"):
+            require(text(actual.get("input")) and text(actual.get("settled_view")),
+                    "actual scroll input and settled view required")
         if expected["identity_sha256"] is not None:
             require(actual["identity_sha256"] == expected["identity_sha256"], "operation identity mismatch")
         if expected["expected_state"].startswith(STATE_PREFIX):
@@ -117,6 +120,11 @@ def verify_review(review, result, task):
     require(review["state"] == task["state"] and review["variant"] == task["variant"]
             and review["region"] == task["region"], "reviewed state/variant/region mismatch")
     require(review["conditions_confirmed"] is True, "quality or conditions unresolved")
+    if scroll_recording(task):
+        require(not pending_scroll(task) and review.get("reviewed_end_condition") == task["end_condition"],
+                "scroll review must reference the planned end condition")
+        require(review.get("framing_confirmed") is True and text(review.get("framing_note")),
+                "scroll framing or overshoot unresolved")
     if task["kind"] != "observation":
         require(review["registration_eligible"] is True,
                 "existing registration contract unresolved")
