@@ -14,6 +14,8 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from capture_execute import execute, observed_path
+from capture_plan import validate_files
+from web_plan import draft_plan
 from material_gate import check_scope, make_reference, require_analysis_material
 from capture_quality import VIEWPORT
 
@@ -179,6 +181,96 @@ class GateTests(unittest.TestCase):
         analysis["evidence"][0]["sha256"] = "0" * 64
         with self.assertRaises(ValueError):
             require_analysis_material(self.scope, resource, analysis)
+
+    def test_scroll_draft_requires_framing_before_handoff(self):
+        graph = {"schema_version": 1, "status": "OBSERVED", "device": "mobile", "root": "s0",
+                 "viewport": VIEWPORT["mobile"], "entry_url": URL, "allowed_urls": [URL], "observed_at": STAMP,
+                 "nodes": [{"id": "s0", "key": "a" * 64, "url": URL, "path": []}],
+                 "motion_probes": [{"from": "s0", "status": "observed", "scroll_delta": 525,
+                                    "action": {"action": "scroll", "target": "@page"}}],
+                 "discoveries": [{"id": "motion", "phenomenon": "sampled_scroll",
+                                  "evidence": [{"ref": "graph.json#/motion_probes/0"}]}]}
+        job = self.root / "mobile"
+        plan = draft_plan(write(job / "graph.json", graph).read_bytes())
+        task = next(t for t in plan["tasks"] if t["kind"] == "recording")
+        self.assertEqual(task["steps"][0]["action"], "swipe")
+        save_plan(job, plan)
+        self.assertEqual(validate_files(job / "capture-plan.json")["status"], "VALID_DRAFT")
+        with self.assertRaisesRegex(ValueError, "scroll input or end condition"):
+            execute(job, [], [])
+        self.assertFalse((job / "recording-handoff.json").exists())
+        task["required"] = False
+        plan["static_only_reason"] = "Motion optional"
+        save_plan(job, plan)
+        self.assertFalse(execute(job, [], [])["recording_handoff"])
+        task["end_condition"] = "Compact header visible with the first card fully in view"
+        save_plan(job, plan)
+        self.assertFalse(execute(job, [], [])["recording_handoff"])
+        task["steps"][0]["target"] = "Short upward swipe over the page body"
+        save_plan(job, plan)
+        self.assertTrue(execute(job, [], [])["recording_handoff"])
+        self.assertEqual(json.loads((job / "recording-handoff.json").read_bytes())["tasks"], [task])
+
+    def test_recording_handoff_rejects_stale_revision_when_scroll_becomes_pending(self):
+        job = self.root / "revised-mobile"
+        plan = plan_for("mobile")
+        task = copy.deepcopy(plan["tasks"][0])
+        task.update(id="motion", required=False, kind="recording", capture_set_id=None,
+                    end_condition="Compact header and first card fully visible",
+                    steps=[{"action": "swipe", "target": "Short upward swipe over the page body",
+                            "locator": None, "identity_sha256": None, "expected_url": URL,
+                            "expected_state": "Card visible", "timeout_ms": 1000}])
+        plan["tasks"].append(task)
+        plan["static_only_reason"] = "Motion optional"
+        digest = save_plan(job, plan)
+        self.assertTrue(execute(job, [], [])["recording_handoff"])
+        handoff = job / "recording-handoff.json"
+        original = handoff.read_bytes()
+        self.assertEqual(json.loads(original)["plan_sha256"], digest)
+        self.assertTrue(execute(job, [], [])["recording_handoff"])
+        (job / "previous-plan.json").write_bytes((job / "capture-plan.json").read_bytes())
+        plan.update(revision=2, previous_plan_sha256=digest,
+                    revision_reason="Framing requires another trial",
+                    changed_tasks=[{"task_id": task["id"], "reason": "Reopen framing"}])
+        task["end_condition"] = "Pending: define the intended resting composition after a trial input."
+        revised_digest = save_plan(job, plan)
+        self.assertNotEqual(revised_digest, digest)
+        self.assertEqual(validate_files(job / "capture-plan.json", job / "approval.json",
+                                        job / "previous-plan.json")["status"], "APPROVAL_RECORD_MATCHED")
+        with self.assertRaisesRegex(ValueError, "existing recording handoff differs"):
+            execute(job, [], [])
+        self.assertEqual(handoff.read_bytes(), original)
+        # The same approved r2 in a new job has no usable recording task.
+        fresh = self.root / "fresh-mobile"
+        fresh.mkdir()
+        for name in ("capture-plan.json", "approval.json", "previous-plan.json"):
+            (fresh / name).write_bytes((job / name).read_bytes())
+        self.assertFalse(execute(fresh, [], [])["recording_handoff"])
+        self.assertFalse((fresh / "recording-handoff.json").exists())
+
+    def test_scroll_review_requires_observed_input_and_matching_framing(self):
+        from material_gate import verify_review, verify_trace
+        task = copy.deepcopy(self.plan["tasks"][0])
+        task.update(kind="recording", capture_set_id=None, end_condition="First card fully visible",
+                    steps=[{"action": "scroll", "target": "Wheel over body", "expected_url": URL, "expected_state": "Card visible",
+                            "identity_sha256": None, "timeout_ms": 1000}])
+        step = {"action": "scroll", "url": URL, "state": "Card visible", "elapsed_ms": 250}
+        self.trace_data["steps"] = [step]
+        with self.assertRaisesRegex(ValueError, "actual scroll input"):
+            verify_trace(self.trace_data, self.plan, task, self.digest)
+        step.update(input="Wheel down 120 CSS px", settled_view="First card visible")
+        verify_trace(self.trace_data, self.plan, task, self.digest)
+        result = json.loads((self.job / "results" / (task["id"] + ".json")).read_bytes())
+        review = result["review"]
+        review.update(framing_confirmed=True, reviewed_end_condition="Different target", framing_note="Checked")
+        with self.assertRaisesRegex(ValueError, "planned end condition"):
+            verify_review(review, result, task)
+        review.update(reviewed_end_condition=task["end_condition"], framing_confirmed=False,
+                      framing_note="Passed card and bounced back")
+        with self.assertRaisesRegex(ValueError, "overshoot"):
+            verify_review(review, result, task)
+        review.update(framing_confirmed=True, framing_note="Card remained visible through settling")
+        verify_review(review, result, task)
 
     def test_recording_handoff_and_gate(self):
         task = copy.deepcopy(self.plan["tasks"][0])

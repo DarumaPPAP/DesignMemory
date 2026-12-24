@@ -12,6 +12,22 @@ from jsonschema import Draft202012Validator
 ROOT = Path(__file__).resolve().parents[1]
 
 
+DEFAULT_RECORDING_END = "After the observed transition settles; retain continuous recording."
+PENDING_INPUT = "Pending recording input; exploration only: "
+PENDING_SCROLL_END = "Pending: define the intended resting composition after a trial input."
+
+
+def scroll_recording(task):
+    return task["kind"] == "recording" and any(
+        step["action"] in ("scroll", "swipe") for step in task["steps"])
+
+
+def pending_scroll(task):
+    return scroll_recording(task) and (
+        task["end_condition"].strip() in (PENDING_SCROLL_END, DEFAULT_RECORDING_END)
+        or any(step["target"].lstrip().startswith(PENDING_INPUT) for step in task["steps"]))
+
+
 def _unique_object(pairs):
     result = {}
     for key, value in pairs:
@@ -180,6 +196,9 @@ def validate_files(plan_path, approval_path=None, previous_path=None):
         raise ValueError("revision 1 cannot have a previous plan")
     if approval_path is None:
         return {"status": "VALID_DRAFT", "plan_sha256": digest}
+    for task in plan["tasks"]:
+        if task["required"] and pending_scroll(task):
+            raise ValueError(f"{task['id']}: recording scroll input or end condition unresolved")
     approval, _ = _load(approval_path)
     _validate_schema(approval, "capture-plan-approval.schema.json")
     _timestamp(approval["approved_at"])

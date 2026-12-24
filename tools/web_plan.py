@@ -2,7 +2,8 @@
 import hashlib
 import json
 
-from capture_plan import validate_plan
+from capture_plan import (DEFAULT_RECORDING_END, PENDING_INPUT, PENDING_SCROLL_END,
+                          scroll_recording, validate_plan)
 
 
 def digest(value):
@@ -98,7 +99,7 @@ def draft_plan(raw):
                 "replay": "not_checked",
                 "start_condition": "Before initial navigation or the relevant input." if kind == "recording"
                                    else "Reach and visually verify the intended state.",
-                "end_condition": "After the observed transition settles; retain continuous recording."
+                "end_condition": DEFAULT_RECORDING_END
                                  if kind == "recording" else "Obtain the planned material in the intended state.",
                 "quality_conditions": ["Local Codex / Windows / OBS WGC", "Continuous playback and operation log"]
                                       if kind == "recording" else
@@ -106,6 +107,11 @@ def draft_plan(raw):
                 "discovery_ids": [discovery_id] if discovery_id else [],
                 "evidence_ids": list(dict.fromkeys(evidence_ids)), "limitations": list(limitations),
                 "capture_set_id": "set-" + node["id"] if static else None}
+        if scroll_recording(item):
+            item["end_condition"] = PENDING_SCROLL_END
+            item["steps"] = [{**step, "target": PENDING_INPUT + step["target"]}
+                             if step["action"] in ("scroll", "swipe") else step for step in item["steps"]]
+            item["quality_conditions"].append("Verify the intended framing after settling and no overshoot during playback.")
         tasks.append(item)
         return item
 
