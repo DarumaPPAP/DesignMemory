@@ -8,9 +8,87 @@
 
 | 分析対象 | 根拠 |
 |---|---|
+| [下端の配信ボタンが閉じてから右上に現れる章ナビ](#run-3-item-1) | [Run 3](zenless_m-ja-jp-main_analysis_index.md#run-3) |
 | [下端に並ぶ二つの配信ボタン](#run-2-item-1) | [Run 2](zenless_m-ja-jp-main_analysis_index.md#run-2) |
 | [本文に重なる三本線の小窓](#run-2-item-2) | [Run 2](zenless_m-ja-jp-main_analysis_index.md#run-2) |
 | [縦移動に合わせて配信導線を章ナビに譲る](#run-1-item-1) | [Run 1](zenless_m-ja-jp-main_analysis_index.md#run-1) |
+
+<a name="run-3"></a>
+<a name="run-3-item-1"></a>
+
+## 下端の配信ボタンが閉じてから右上に現れる章ナビ
+
+[Run 3・根拠と観測範囲](zenless_m-ja-jp-main_analysis_index.md#run-3)
+
+[元動画](assets/analysis-r03-recording.mp4) · mobile · 6367 ms
+
+連続再生確認済み。
+
+遷移元URL：https://zenless.hoyoverse.com/m/ja-jp/main
+
+録画終了時URL：https://zenless.hoyoverse.com/m/ja-jp/main
+
+### 発火条件・操作記録
+
+未記録。因果関係は断定しない。
+
+### 時系列観測（動画先頭フレーム基準）
+
+観測区間：1667–5333 ms（差 3666 ms。実装Durationではない）
+
+#### 1667 ms / frame 100
+
+![下端の配信ボタンが閉じてから右上に現れる章ナビ](assets/analysis-r03-frame-0100.png)
+
+車の下に02の人物紹介。下端の黒い帯にクラウド版とダウンロードの黄緑ボタンが並ぶ。
+
+#### 2333 ms / frame 140
+
+![下端の配信ボタンが閉じてから右上に現れる章ナビ](assets/analysis-r03-frame-0140.png)
+
+車が上へ移り、左上の大きなロゴと横組みの表記が重なる。下端の帯が映像資料に重なり、ボタンの文字は見えない。
+
+#### 2517 ms / frame 151
+
+![下端の配信ボタンが閉じてから右上に現れる章ナビ](assets/analysis-r03-frame-0151.png)
+
+左上には小型ロゴ、下端には細い帯と上向きの矢印。右上の三本線はまだ見えない。
+
+#### 2667 ms / frame 160
+
+![下端の配信ボタンが閉じてから右上に現れる章ナビ](assets/analysis-r03-frame-0160.png)
+
+03のフィルム状の下辺と04の見出しが画面に入り、右上は斜めのフィルム帯が見える。
+
+#### 2833 ms / frame 170
+
+![下端の配信ボタンが閉じてから右上に現れる章ナビ](assets/analysis-r03-frame-0170.png)
+
+固定ヘッダーの下、右端に白い三本線の黒いボタンが現れる。上部の「今すぐダウンロード」は残る。
+
+#### 3083 ms / frame 185
+
+![下端の配信ボタンが閉じてから右上に現れる章ナビ](assets/analysis-r03-frame-0185.png)
+
+三本線の下に人物名が収まり、02の選択列、03の映像資料、04のカード下端が同時に見える。
+
+#### 5333 ms / frame 320
+
+![下端の配信ボタンが閉じてから右上に現れる章ナビ](assets/analysis-r03-frame-0320.png)
+
+章番号と三本線の位置は変わらず、04のカード下端と画面下の矢印の間に黒い余白がある。
+
+### 解釈（仮説）
+
+二つの配信ボタンが退いた直後は、映像資料の下辺まで目を移せる。章ナビが少し遅れて別の角に現れるため、画面の上下で大きな操作部が同時に入れ替わる瞬間がない。
+
+### 応用方法
+
+縦長の作品一覧で下端の配信帯を畳む際は、入手先をヘッダーにも残す。次の章が見えてから章ナビを出し、停止時に人物名とカード下端の両方が読めるか確認する。
+
+### 適用上の注意
+
+同じ画面幅でも停止位置が深いと章ナビが人物名に重なる。文字の長さやスワイプ量を変えて検証する。
 
 <a name="run-2"></a>
 <a name="run-2-item-1"></a>
@@ -172,6 +250,6 @@
 | resource_id | `"0e9f269f-0bc2-4811-9e24-3b5306f98874"` |
 | genre | `"ui"` |
 | title | `"UI — ゼンレスゾーンゼロ — ホーム：デザイン分析"` |
-| run_ids | `["e6c5e3f9-25ca-4af6-aa2a-91009a1787d6","1db0751e-6dd1-47fb-b2f7-5dd067917c9a"]` |
+| run_ids | `["b090aa9a-a1d6-4f46-a26d-fe1e13f3d2b8","e6c5e3f9-25ca-4af6-aa2a-91009a1787d6","1db0751e-6dd1-47fb-b2f7-5dd067917c9a"]` |
 
 </details>
