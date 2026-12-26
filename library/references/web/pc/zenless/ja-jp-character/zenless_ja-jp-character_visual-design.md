@@ -8,8 +8,51 @@
 
 | 分析対象 | 根拠 |
 |---|---|
+| [全体的な視覚特徴](#run-3-item-1) | [Run 3](zenless_ja-jp-character_analysis_index.md#run-3) |
+| [章札と右下の三角形に同じ桃色](#run-3-item-2) | [Run 3](zenless_ja-jp-character_analysis_index.md#run-3) |
 | [全体的な視覚特徴](#run-2-item-1) | [Run 2](zenless_ja-jp-character_analysis_index.md#run-2) |
 | [黒い斜面から抜けるピンクの髪](#run-2-item-2) | [Run 2](zenless_ja-jp-character_analysis_index.md#run-2) |
+
+<a name="run-3"></a>
+<a name="run-3-item-1"></a>
+
+## 全体的な視覚特徴
+
+[Run 3・根拠と観測範囲](zenless_ja-jp-character_analysis_index.md#run-3)
+
+![観測画像](assets/desktop-full-19bfb13f9b7f6440.png)
+
+大判の人物と二方向の選択軸。左半分に縦長の人物、右半分に名前と紹介文。右端の紋章列が本文下の顔列と直交する。
+
+<a name="run-3-item-2"></a>
+
+## 章札と右下の三角形に同じ桃色
+
+[Run 3・根拠と観測範囲](zenless_ja-jp-character_analysis_index.md#run-3)
+
+要素番号 03 · Web UI
+
+![章札と右下の三角形に同じ桃色](assets/analysis-r03-03-motif-e2.png)
+
+[元画像](assets/desktop-6e26d951ae875eeb.png) の切り抜き / [Element Map 03](assets/analysis-r03-e2-map.png)
+
+### 造形・配色・質感の観測
+
+#### 構図
+
+- 左上の02と右下の隅は薄桃色で、人物の髪も同系色。黒い斜面が札を囲う。
+
+### 解釈（仮説）
+
+離れた二隅が人物色を共有し、白い紹介欄を同じ人物の面として読める。
+
+### 応用方法
+
+選択色を絵から抽出し、小面積の対角二点に返す。淡色には黒文字を残す。
+
+### 適用上の注意
+
+長い説明が候補列に届くと二つの探索方向が分離しない。
 
 <a name="run-2"></a>
 <a name="run-2-item-1"></a>
@@ -64,6 +107,6 @@
 | resource_id | `"cfa02c53-4d36-4059-808f-fa4fc0469b95"` |
 | genre | `"visual-design"` |
 | title | `"Visual Design — ゼンレスゾーンゼロ — ニコ・デマラ：デザイン分析"` |
-| run_ids | `["38b314a4-a132-46c7-9590-e62f06ac00e7"]` |
+| run_ids | `["4c56a6ea-0b65-4f5a-a86f-4f5b2b679a47","38b314a4-a132-46c7-9590-e62f06ac00e7"]` |
 
 </details>

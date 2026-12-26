@@ -8,8 +8,51 @@
 
 | 分析対象 | 根拠 |
 |---|---|
+| [全体的な視覚特徴](#run-2-item-1) | [Run 2](zenless_ja-jp-video_analysis_index.md#run-2) |
+| [同じ角を落とした大小の映像窓](#run-2-item-2) | [Run 2](zenless_ja-jp-video_analysis_index.md#run-2) |
 | [全体的な視覚特徴](#run-1-item-1) | [Run 1](zenless_ja-jp-video_analysis_index.md#run-1) |
 | [黒点列を従えた大判サムネイル](#run-1-item-2) | [Run 1](zenless_ja-jp-video_analysis_index.md#run-1) |
+
+<a name="run-2"></a>
+<a name="run-2-item-1"></a>
+
+## 全体的な視覚特徴
+
+[Run 2・根拠と観測範囲](zenless_ja-jp-video_analysis_index.md#run-2)
+
+![観測画像](assets/desktop-full-590d7c71d4f32e40.png)
+
+二つの縮尺で映像を探す。横長の大判を二枚強、その下に小さな三列三段を置く。各列の画像下に日付と題名が続く。
+
+<a name="run-2-item-2"></a>
+
+## 同じ角を落とした大小の映像窓
+
+[Run 2・根拠と観測範囲](zenless_ja-jp-video_analysis_index.md#run-2)
+
+要素番号 03 · Web UI
+
+![同じ角を落とした大小の映像窓](assets/analysis-r02-03-motif-e2.png)
+
+[元画像](assets/desktop-37d0b556bd89a562.png) の切り抜き / [Element Map 03](assets/analysis-r02-e2-map.png)
+
+### 造形・配色・質感の観測
+
+#### 構図
+
+- 大判と小型のどちらも右上と左下が丸い。左上と右下は角が残る。
+
+### 解釈（仮説）
+
+絵の色が変わっても窓の輪郭から同種の候補と分かる。
+
+### 応用方法
+
+一覧の縮小時にも丸める角の組を揃え、顔と字幕を隅から離す。
+
+### 適用上の注意
+
+切り抜き位置が変わりすぎると同じ作品と照合しにくい。
 
 <a name="run-1"></a>
 <a name="run-1-item-1"></a>
@@ -64,6 +107,6 @@
 | resource_id | `"485bef03-229e-40bf-8462-a0924ff97928"` |
 | genre | `"visual-design"` |
 | title | `"Visual Design — ゼンレスゾーンゼロ — 映像資料：デザイン分析"` |
-| run_ids | `["c7d9bfba-a593-4495-bb05-7dcec6460c2f"]` |
+| run_ids | `["030d3bf7-307d-42d3-8a72-9799029ed296","c7d9bfba-a593-4495-bb05-7dcec6460c2f"]` |
 
 </details>

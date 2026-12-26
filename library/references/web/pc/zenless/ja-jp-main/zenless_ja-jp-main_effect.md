@@ -8,7 +8,79 @@
 
 | 分析対象 | 根拠 |
 |---|---|
+| [一度のスクロールで章の帯、人物、氏名を順に迎える](#run-4-item-1) | [Run 4](zenless_ja-jp-main_analysis_index.md#run-4) |
 | [章番号を先に見せてから人物と名前を入れる](#run-1-item-1) | [Run 1](zenless_ja-jp-main_analysis_index.md#run-1) |
+
+<a name="run-4"></a>
+<a name="run-4-item-1"></a>
+
+## 一度のスクロールで章の帯、人物、氏名を順に迎える
+
+[Run 4・根拠と観測範囲](zenless_ja-jp-main_analysis_index.md#run-4)
+
+[元動画](assets/analysis-r04-recording.mp4) · desktop · 6583 ms
+
+連続再生確認済み。
+
+遷移元URL：https://zenless.hoyoverse.com/ja-jp/main
+
+録画終了時URL：https://zenless.hoyoverse.com/ja-jp/main
+
+### 発火条件・操作記録
+
+2407 ms · scroll / 710,515 · recorded-log
+
+### 時系列観測（動画先頭フレーム基準）
+
+観測区間：0–6567 ms（差 6567 ms。実装Durationではない）
+
+#### 0 ms / frame 0
+
+![一度のスクロールで章の帯、人物、氏名を順に迎える](assets/analysis-r04-frame-0000.png)
+
+車と配信ボタンが中央を占め、右の印は01。
+
+#### 2917 ms / frame 175
+
+![一度のスクロールで章の帯、人物、氏名を順に迎える](assets/analysis-r04-frame-0175.png)
+
+黄緑の帯と小さな肖像列が横切る。人物の大判はまだ見えない。
+
+#### 3267 ms / frame 196
+
+![一度のスクロールで章の帯、人物、氏名を順に迎える](assets/analysis-r04-frame-0196.png)
+
+02が読め、人物は右寄り。氏名はまだない。
+
+#### 3600 ms / frame 216
+
+![一度のスクロールで章の帯、人物、氏名を順に迎える](assets/analysis-r04-frame-0216.png)
+
+人物の頭が中央に寄り、右に白場が残る。
+
+#### 3833 ms / frame 230
+
+![一度のスクロールで章の帯、人物、氏名を順に迎える](assets/analysis-r04-frame-0230.png)
+
+二段の氏名が右縁で途中まで見える。
+
+#### 6567 ms / frame 394
+
+![一度のスクロールで章の帯、人物、氏名を順に迎える](assets/analysis-r04-frame-0394.png)
+
+氏名の末尾まで入り、頭部と候補列も固定帯の下に残る。
+
+### 解釈（仮説）
+
+入力が止まった後にも文字が動く。先に読める章番号が移動先の手掛かりになり、続いて顔から右の名前へ視線を渡せる。
+
+### 応用方法
+
+長い特集では章札と候補列を先に見せ、移動した絵の空き側に見出しを収める。停止時に最長の名前で検査する。
+
+### 適用上の注意
+
+855pxはこの構図での一例。280pxの予備操作では顔の一部しか入らない。ヘッダー高や人物の姿勢が変われば再観測する。
 
 <a name="run-1"></a>
 <a name="run-1-item-1"></a>
@@ -93,6 +165,6 @@
 | resource_id | `"b8c5bc96-d413-424e-8b61-70eb919dd9d6"` |
 | genre | `"effect"` |
 | title | `"Effect — ゼンレスゾーンゼロ — ホーム：デザイン分析"` |
-| run_ids | `["0c58ecff-3e94-4000-a5c6-a56be0baf18c"]` |
+| run_ids | `["8c5f9cdc-5a93-4ad0-8a89-35652b233919","0c58ecff-3e94-4000-a5c6-a56be0baf18c"]` |
 
 </details>

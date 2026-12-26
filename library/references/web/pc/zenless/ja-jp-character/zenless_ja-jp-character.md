@@ -19,6 +19,7 @@
 ### 録画・Motion
 
 - [元録画](assets/analysis-r01-recording.mp4) · 8000 ms · [Run 1](zenless_ja-jp-character_analysis_index.md#run-1)
+- [元録画](assets/analysis-r04-recording.mp4) · 7283 ms · [Run 4](zenless_ja-jp-character_analysis_index.md#run-4)
 
 ## 取得素材
 

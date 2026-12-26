@@ -8,6 +8,13 @@
 
 | 分析対象 | 根拠 |
 |---|---|
+| [全体構成 — desktop-full-590d7c71d4f32e40.png](#run-2-item-1) | [Run 2](zenless_ja-jp-video_analysis_index.md#run-2) |
+| [全体構成 — desktop-37d0b556bd89a562.png](#run-2-item-2) | [Run 2](zenless_ja-jp-video_analysis_index.md#run-2) |
+| [全体構成 — desktop-scroll-001-77fa1148e3e31cad.png](#run-2-item-3) | [Run 2](zenless_ja-jp-video_analysis_index.md#run-2) |
+| [全体構成 — desktop-scroll-002-a257e36aab2e760b.png](#run-2-item-4) | [Run 2](zenless_ja-jp-video_analysis_index.md#run-2) |
+| [二つの縮尺で映像を探す](#run-2-item-5) | [Run 2](zenless_ja-jp-video_analysis_index.md#run-2) |
+| [長い分類名を受ける五分割の帯と同じ角を落とした大小の映像窓](#run-2-item-6) | [Run 2](zenless_ja-jp-video_analysis_index.md#run-2) |
+| [二つの縮尺で映像を探す](#run-2-item-7) | [Run 2](zenless_ja-jp-video_analysis_index.md#run-2) |
 | [全体構成 — desktop-full.png](#run-1-item-1) | [Run 1](zenless_ja-jp-video_analysis_index.md#run-1) |
 | [全体構成 — desktop.png](#run-1-item-2) | [Run 1](zenless_ja-jp-video_analysis_index.md#run-1) |
 | [全体構成 — desktop-scroll-001.png](#run-1-item-3) | [Run 1](zenless_ja-jp-video_analysis_index.md#run-1) |
@@ -15,6 +22,244 @@
 | [横に続く映像と三列の索引を分ける](#run-1-item-5) | [Run 1](zenless_ja-jp-video_analysis_index.md#run-1) |
 | [三列分の幅に収めた分類帯と黒点列を従えた大判サムネイル](#run-1-item-6) | [Run 1](zenless_ja-jp-video_analysis_index.md#run-1) |
 | [横に続く映像と三列の索引を分ける](#run-1-item-7) | [Run 1](zenless_ja-jp-video_analysis_index.md#run-1) |
+
+<a name="run-2"></a>
+<a name="run-2-item-1"></a>
+
+## 全体構成 — desktop-full-590d7c71d4f32e40.png
+
+[Run 2・根拠と観測範囲](zenless_ja-jp-video_analysis_index.md#run-2)
+
+[元画像](assets/desktop-full-590d7c71d4f32e40.png)
+
+### Layout Map
+
+![実画像の領域](assets/analysis-r02-e1-layout-map.png)
+
+### Wireframe
+
+![領域の抽象化](assets/analysis-r02-e1-wireframe.png)
+
+### 領域一覧
+
+| 番号 | 領域 | 役割 |
+|---:|---|---|
+| 01 | 大判映像 | コンテンツ |
+| 02 | 五分類と映像九件 | コンテンツ |
+| 03 | ページ移動 | コンテンツ |
+| 04 | SNSと配信登録 | 操作・案内 |
+| 05 | 運営ロゴ・権利表記 | コンテンツ |
+| 06 | 上端の共通バー | ナビゲーション |
+
+### 配置・整列・余白の観測
+
+- **領域分割・構成：** 全体の上端に共通バー。本文の順は大判映像、五分類と映像九件、ページ移動、SNSと配信登録、運営ロゴ・権利表記。（01. 大判映像 / 02. 五分類と映像九件 / 03. ページ移動 / 04. SNSと配信登録 / 05. 運営ロゴ・権利表記 / 06. 上端の共通バー）
+- **グリッド・整列：** 横長の大判を二枚強、その下に小さな三列三段を置く。各列の画像下に日付と題名が続く。（01. 大判映像 / 02. 五分類と映像九件 / 03. ページ移動 / 04. SNSと配信登録 / 05. 運営ロゴ・権利表記 / 06. 上端の共通バー）
+- **占有率・比率：** 上端から約1606pxまでが章と本文。残る約630pxは黒い共通の末尾で、登録案内の下に運営ロゴがある。（01. 大判映像 / 02. 五分類と映像九件 / 03. ページ移動 / 04. SNSと配信登録 / 05. 運営ロゴ・権利表記 / 06. 上端の共通バー）
+
+### 解釈（仮説）
+
+最初の大判で見つけた絵を、同じ左端から始まる小型の列で探し直せる。
+
+### 応用方法
+
+映像の一覧には同じ場面を異なる大きさで示し、左右の起点を共通にする。
+
+### 適用上の注意
+
+切り抜き位置が変わりすぎると同じ作品と照合しにくい。
+
+### 未観測事項
+
+- 縦方向の境界は見える絵柄を基準にした概算。
+
+<a name="run-2-item-2"></a>
+
+## 全体構成 — desktop-37d0b556bd89a562.png
+
+[Run 2・根拠と観測範囲](zenless_ja-jp-video_analysis_index.md#run-2)
+
+[元画像](assets/desktop-37d0b556bd89a562.png)
+
+[Layout Map](assets/analysis-r02-e2-layout-map.png) / [Wireframe](assets/analysis-r02-e2-wireframe.png)
+
+### 領域一覧
+
+| 番号 | 領域 | 役割 |
+|---:|---|---|
+| 01 | 大判映像 | コンテンツ |
+| 02 | 五分類と映像九件 | コンテンツ |
+| 03 | 上端の共通バー | ナビゲーション |
+
+### 配置・整列・余白の観測
+
+- **領域分割・構成：** 文書先頭から0pxの表示。上端のバーの下に見えるのは大判映像、五分類と映像九件。（01. 大判映像 / 02. 五分類と映像九件 / 03. 上端の共通バー）
+- **グリッド・整列：** 最新からスペシャルまで黒い一帯に五つ。短い最新の左右にも白い余地がある。 大判と小型のどちらも右上と左下が丸い。左上と右下は角が残る。（01. 大判映像 / 02. 五分類と映像九件 / 03. 上端の共通バー）
+
+### 解釈（仮説）
+
+短いラベルにも幅を配ると長いラベルの位置を見失いにくい。
+
+### 応用方法
+
+最長表記が収まる幅で区画を設計し、短い語も同じ中心軸に揃える。
+
+### 適用上の注意
+
+翻訳で文字が隣の斜辺に触れる場合は列数を減らす。
+
+### 未観測事項
+
+- 画面外の情報と動作はこの画像では判断できない。
+
+<a name="run-2-item-3"></a>
+
+## 全体構成 — desktop-scroll-001-77fa1148e3e31cad.png
+
+[Run 2・根拠と観測範囲](zenless_ja-jp-video_analysis_index.md#run-2)
+
+[元画像](assets/desktop-scroll-001-77fa1148e3e31cad.png)
+
+[Layout Map](assets/analysis-r02-e3-layout-map.png) / [Wireframe](assets/analysis-r02-e3-wireframe.png)
+
+### 領域一覧
+
+| 番号 | 領域 | 役割 |
+|---:|---|---|
+| 01 | 五分類と映像九件 | コンテンツ |
+| 02 | ページ移動 | コンテンツ |
+| 03 | SNSと配信登録 | 操作・案内 |
+| 04 | 上端の共通バー | ナビゲーション |
+
+### 配置・整列・余白の観測
+
+- **領域分割・構成：** 文書先頭から720pxの表示。上端のバーの下に見えるのは五分類と映像九件、ページ移動、SNSと配信登録。（01. 五分類と映像九件 / 02. ページ移動 / 03. SNSと配信登録 / 04. 上端の共通バー）
+- **レイヤー・重なり：** 本文の上に黒帯があり、白い選択札と黄緑の配信先が同じ行に収まる。（01. 五分類と映像九件 / 02. ページ移動 / 03. SNSと配信登録 / 04. 上端の共通バー）
+
+### 解釈（仮説）
+
+異なる内容が上端に来ても、同じ位置の操作部から章移動の入口を探せる。
+
+### 応用方法
+
+本文を送った位置でも上端に現在地か移動手段を残す。
+
+### 適用上の注意
+
+固定帯に見出しが隠れないだけの上余白を確保する。
+
+### 未観測事項
+
+- 画面外の情報と動作はこの画像では判断できない。
+
+<a name="run-2-item-4"></a>
+
+## 全体構成 — desktop-scroll-002-a257e36aab2e760b.png
+
+[Run 2・根拠と観測範囲](zenless_ja-jp-video_analysis_index.md#run-2)
+
+[元画像](assets/desktop-scroll-002-a257e36aab2e760b.png)
+
+[Layout Map](assets/analysis-r02-e4-layout-map.png) / [Wireframe](assets/analysis-r02-e4-wireframe.png)
+
+### 領域一覧
+
+| 番号 | 領域 | 役割 |
+|---:|---|---|
+| 01 | 五分類と映像九件 | コンテンツ |
+| 02 | ページ移動 | コンテンツ |
+| 03 | SNSと配信登録 | 操作・案内 |
+| 04 | 運営ロゴ・権利表記 | コンテンツ |
+| 05 | 上端の共通バー | ナビゲーション |
+
+### 配置・整列・余白の観測
+
+- **領域分割・構成：** 文書先頭から1336pxの表示。上端のバーの下に見えるのは五分類と映像九件、ページ移動、SNSと配信登録、運営ロゴ・権利表記。（01. 五分類と映像九件 / 02. ページ移動 / 03. SNSと配信登録 / 04. 運営ロゴ・権利表記 / 05. 上端の共通バー）
+- **レイヤー・重なり：** 本文の上に黒帯があり、白い選択札と黄緑の配信先が同じ行に収まる。（01. 五分類と映像九件 / 02. ページ移動 / 03. SNSと配信登録 / 04. 運営ロゴ・権利表記 / 05. 上端の共通バー）
+
+### 解釈（仮説）
+
+配信登録の明るい面と運営表記の暗い背景が、本文から共通領域へ入った目印になる。
+
+### 応用方法
+
+共通領域は背景を切り替え、入力を伴う部分と法務リンクを別の段にする。
+
+### 適用上の注意
+
+固定帯に見出しが隠れないだけの上余白を確保する。
+
+### 未観測事項
+
+- 画面外の情報と動作はこの画像では判断できない。
+
+<a name="run-2-item-5"></a>
+
+## 二つの縮尺で映像を探す
+
+[Run 2・根拠と観測範囲](zenless_ja-jp-video_analysis_index.md#run-2)
+
+[01. 大判映像](assets/desktop-full-590d7c71d4f32e40.png) / [02. 五分類と映像九件](assets/desktop-full-590d7c71d4f32e40.png) / [03. ページ移動](assets/desktop-full-590d7c71d4f32e40.png) / [04. SNSと配信登録](assets/desktop-full-590d7c71d4f32e40.png) / [05. 運営ロゴ・権利表記](assets/desktop-full-590d7c71d4f32e40.png)
+
+観測・解釈・応用・制約は「全体構成 — desktop-full-590d7c71d4f32e40.png」の同一記述を参照。
+
+関連する個別要素：二つの縮尺で映像を探す
+
+<a name="run-2-item-6"></a>
+
+## 長い分類名を受ける五分割の帯と同じ角を落とした大小の映像窓
+
+[Run 2・根拠と観測範囲](zenless_ja-jp-video_analysis_index.md#run-2)
+
+[01. 大判映像](assets/desktop-37d0b556bd89a562.png) / [02. 五分類と映像九件](assets/desktop-37d0b556bd89a562.png) / [03. 上端の共通バー](assets/desktop-37d0b556bd89a562.png)
+
+### 領域間の関係
+
+最新からスペシャルまで黒い一帯に五つ。短い最新の左右にも白い余地がある。大判と小型のどちらも右上と左下が丸い。左上と右下は角が残る。
+
+### 解釈（仮説）
+
+短いラベルにも幅を配ると長いラベルの位置を見失いにくい。
+
+### 応用方法
+
+最長表記が収まる幅で区画を設計し、短い語も同じ中心軸に揃える。
+
+### 適用上の注意
+
+翻訳で文字が隣の斜辺に触れる場合は列数を減らす。
+
+関連する個別要素：長い分類名を受ける五分割の帯 / 同じ角を落とした大小の映像窓
+
+<a name="run-2-item-7"></a>
+
+## 二つの縮尺で映像を探す
+
+[Run 2・根拠と観測範囲](zenless_ja-jp-video_analysis_index.md#run-2)
+
+要素番号 01 · 全体構成
+
+![二つの縮尺で映像を探す](assets/analysis-r02-01-section-e1.png)
+
+[元画像](assets/desktop-full-590d7c71d4f32e40.png) の切り抜き / [Element Map 01](assets/analysis-r02-e1-map.png)
+
+### 配置の観測
+
+#### 構図
+
+- 横長の大判を二枚強、その下に小さな三列三段を置く。各列の画像下に日付と題名が続く。
+
+### 解釈（仮説）
+
+最初の大判で見つけた絵を、同じ左端から始まる小型の列で探し直せる。
+
+### 応用方法
+
+映像の一覧には同じ場面を異なる大きさで示し、左右の起点を共通にする。
+
+### 適用上の注意
+
+切り抜き位置が変わりすぎると同じ作品と照合しにくい。
 
 <a name="run-1"></a>
 <a name="run-1-item-1"></a>
@@ -265,6 +510,6 @@
 | resource_id | `"485bef03-229e-40bf-8462-a0924ff97928"` |
 | genre | `"layout"` |
 | title | `"Layout — ゼンレスゾーンゼロ — 映像資料：デザイン分析"` |
-| run_ids | `["c7d9bfba-a593-4495-bb05-7dcec6460c2f"]` |
+| run_ids | `["030d3bf7-307d-42d3-8a72-9799029ed296","c7d9bfba-a593-4495-bb05-7dcec6460c2f"]` |
 
 </details>

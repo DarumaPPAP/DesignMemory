@@ -8,7 +8,91 @@
 
 | 分析対象 | 根拠 |
 |---|---|
+| [明るさが中央位置に先行する表紙送り](#run-4-item-1) | [Run 4](zenless_ja-jp-world_analysis_index.md#run-4) |
 | [カセットの開示と中央カードの交代を分ける](#run-1-item-1) | [Run 1](zenless_ja-jp-world_analysis_index.md#run-1) |
+
+<a name="run-4"></a>
+<a name="run-4-item-1"></a>
+
+## 明るさが中央位置に先行する表紙送り
+
+[Run 4・根拠と観測範囲](zenless_ja-jp-world_analysis_index.md#run-4)
+
+[元動画](assets/analysis-r04-recording.mp4) · desktop · 8233 ms
+
+連続再生確認済み。
+
+遷移元URL：https://zenless.hoyoverse.com/ja-jp/world
+
+録画終了時URL：https://zenless.hoyoverse.com/ja-jp/world
+
+### 発火条件・操作記録
+
+2422 ms · hover / .world\_\_slide.swiper-slide-active · recorded-log
+
+### 時系列観測（動画先頭フレーム基準）
+
+観測区間：0–8217 ms（差 8217 ms。実装Durationではない）
+
+#### 0 ms / frame 0
+
+![明るさが中央位置に先行する表紙送り](assets/analysis-r04-frame-0000.png)
+
+中央にBANGBOO。右は暗い。
+
+#### 2917 ms / frame 175
+
+![明るさが中央位置に先行する表紙送り](assets/analysis-r04-frame-0175.png)
+
+表紙の右に黄色い背の一部。
+
+#### 3333 ms / frame 200
+
+![明るさが中央位置に先行する表紙送り](assets/analysis-r04-frame-0200.png)
+
+表紙とカセットが横に広がる。
+
+#### 4550 ms / frame 273
+
+![明るさが中央位置に先行する表紙送り](assets/analysis-r04-frame-0273.png)
+
+背の大半が表紙に隠れる。
+
+#### 5333 ms / frame 320
+
+![明るさが中央位置に先行する表紙送り](assets/analysis-r04-frame-0320.png)
+
+中央が一枚の表紙に戻る。
+
+#### 6100 ms / frame 366
+
+![明るさが中央位置に先行する表紙送り](assets/analysis-r04-frame-0366.png)
+
+大きい旧表紙は暗く、右の小さいTHE CITY LIFEがすでに明るい。
+
+#### 6500 ms / frame 390
+
+![明るさが中央位置に先行する表紙送り](assets/analysis-r04-frame-0390.png)
+
+次の表紙が中央付近で広がる。
+
+#### 8217 ms / frame 493
+
+![明るさが中央位置に先行する表紙送り](assets/analysis-r04-frame-0493.png)
+
+新しい表紙が中央で最大。旧表紙は左側に小さく残る。
+
+### 解釈（仮説）
+
+右の候補はまだ小さい段階で主役の明度を得る。視線は中央到着を待たずに次の題名へ移れる。
+
+### 応用方法
+
+開示を閉じてから横送りし、次の項目の文字を移動の早い段階で明るくする。前の項目が大きい時点を点検する。
+
+### 適用上の注意
+
+カセットが表紙に重なる環境では題名を隠す。今回の採用映像はChromeのGPU描画を無効化しOBSのNVENCを維持した。
 
 <a name="run-1"></a>
 <a name="run-1-item-1"></a>
@@ -105,6 +189,6 @@
 | resource_id | `"47bc1563-0848-4a79-b5e7-aff16e6ab8d7"` |
 | genre | `"effect"` |
 | title | `"Effect — ゼンレスゾーンゼロ — 設定ファイル：デザイン分析"` |
-| run_ids | `["3ea16d63-cfa4-4a9e-9a36-81ebd367f946"]` |
+| run_ids | `["0af85230-68e4-4ab0-88ba-2cca0b5c152f","3ea16d63-cfa4-4a9e-9a36-81ebd367f946"]` |
 
 </details>

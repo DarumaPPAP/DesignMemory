@@ -12,9 +12,14 @@
 |---|---|
 | Layout | [分析資料](zenless_ja-jp-video_layout.md) |
 | UI | [分析資料](zenless_ja-jp-video_ui.md) |
+| Effect | [分析資料](zenless_ja-jp-video_effect.md) |
 | Visual Design | [分析資料](zenless_ja-jp-video_visual-design.md) |
 
 [分析対象・根拠・履歴](zenless_ja-jp-video_analysis_index.md)
+
+### 録画・Motion
+
+- [元録画](assets/analysis-r03-recording.mp4) · 6633 ms · [Run 3](zenless_ja-jp-video_analysis_index.md#run-3)
 
 ## 取得素材
 
