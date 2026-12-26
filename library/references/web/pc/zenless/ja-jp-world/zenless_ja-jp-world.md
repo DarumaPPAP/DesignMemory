@@ -2,7 +2,7 @@
 
 [サイト一覧](../zenless_index.md) / [公式ページ](<https://zenless.hoyoverse.com/ja-jp/world>) · Web / PC
 
-![Desktop](assets/desktop.png)
+![Desktop](assets/desktop-f46acd37d8f34c3b.png)
 
 通常画面の目視確認済み。 取得範囲：0–900 / 1528 CSS px
 
@@ -25,17 +25,34 @@
 
 ### Full Page
 
-![Desktop Full Page](assets/desktop-full.png)
+![Desktop Full Page](assets/desktop-full-f07d5e18780ea32e.png)
 
 通常画面の目視確認済み。 取得範囲：0–1528 / 1528 CSS px
 
 ### Detail
 
-[冒頭の代表画像](assets/desktop.png)
+[冒頭の代表画像](assets/desktop-f46acd37d8f34c3b.png)
+
+![Desktop — Scroll 001](assets/desktop-scroll-001-0ce42b4534d142ae.png)
+
+通常画面の目視確認済み。 取得範囲：628–1528 / 1528 CSS px
+
+<details>
+<summary>過去の取得画像（証拠保持）</summary>
+
+![Desktop](assets/desktop.png)
+
+通常画面の目視確認済み。 取得範囲：0–900 / 1528 CSS px
 
 ![Desktop — Scroll 001](assets/desktop-scroll-001.png)
 
 通常画面の目視確認済み。 取得範囲：628–1528 / 1528 CSS px
+
+![Desktop Full Page](assets/desktop-full.png)
+
+通常画面の目視確認済み。 取得範囲：0–1528 / 1528 CSS px
+
+</details>
 
 ## 取得情報
 
@@ -71,9 +88,9 @@
 | related_ids | `[]` |
 | capture_notes | `[]` |
 | requested_urls | `["https://zenless.hoyoverse.com/ja-jp/world"]` |
-| capture_reviews | `{"assets/desktop.png":{"state":"normal","sha256":"d1eacf422393a1f6ece1c82215f2761b46eaabc413d77df004efbb50e26fc07d","url":"https://zenless.hoyoverse.com/ja-jp/world","cookie":"accepted","overlay":"absent","note":"設定05の中央BANGBOOと暗い左右カード、矢印、背景からフッターまで確認。desktop y=0。通常表示、Cookie案内・初期モーダルなし。"},"assets/desktop-scroll-001.png":{"state":"normal","sha256":"10f17c7b04f93dbdf9472c8c1914e5bf906aa4e9dcbd71b43d8d6110c2b29d61","url":"https://zenless.hoyoverse.com/ja-jp/world","cookie":"accepted","overlay":"absent","note":"設定05の中央BANGBOOと暗い左右カード、矢印、背景からフッターまで確認。desktop-scroll-001 y=628。通常表示、Cookie案内・初期モーダルなし。"},"assets/desktop-full.png":{"state":"normal","sha256":"f9c95df887c0a4a33218179ff2d28f26f6a8512eda0d3980b57c35b901bd214e","url":"https://zenless.hoyoverse.com/ja-jp/world","cookie":"accepted","overlay":"absent","note":"設定05の中央BANGBOOと暗い左右カード、矢印、背景からフッターまで確認。desktop-full y=0。通常表示、Cookie案内・初期モーダルなし。"}}` |
-| capture_geometry | `{"assets/desktop.png":{"y":0,"document_height":1528},"assets/desktop-scroll-001.png":{"y":628,"document_height":1528},"assets/desktop-full.png":{"y":0,"document_height":1528}}` |
-| latest_capture | `["assets/desktop.png","assets/desktop-scroll-001.png","assets/desktop-full.png"]` |
+| capture_reviews | `{"assets/desktop.png":{"state":"normal","sha256":"d1eacf422393a1f6ece1c82215f2761b46eaabc413d77df004efbb50e26fc07d","url":"https://zenless.hoyoverse.com/ja-jp/world","cookie":"accepted","overlay":"absent","note":"設定05の中央BANGBOOと暗い左右カード、矢印、背景からフッターまで確認。desktop y=0。通常表示、Cookie案内・初期モーダルなし。"},"assets/desktop-scroll-001.png":{"state":"normal","sha256":"10f17c7b04f93dbdf9472c8c1914e5bf906aa4e9dcbd71b43d8d6110c2b29d61","url":"https://zenless.hoyoverse.com/ja-jp/world","cookie":"accepted","overlay":"absent","note":"設定05の中央BANGBOOと暗い左右カード、矢印、背景からフッターまで確認。desktop-scroll-001 y=628。通常表示、Cookie案内・初期モーダルなし。"},"assets/desktop-full.png":{"state":"normal","sha256":"f9c95df887c0a4a33218179ff2d28f26f6a8512eda0d3980b57c35b901bd214e","url":"https://zenless.hoyoverse.com/ja-jp/world","cookie":"accepted","overlay":"absent","note":"設定05の中央BANGBOOと暗い左右カード、矢印、背景からフッターまで確認。desktop-full y=0。通常表示、Cookie案内・初期モーダルなし。"},"assets/desktop-f46acd37d8f34c3b.png":{"state":"normal","sha256":"f46acd37d8f34c3b90d0b1bcd2fa4f1b44e3a44feef36c7fa322464b044e24b3","url":"https://zenless.hoyoverse.com/ja-jp/world","cookie":"accepted","overlay":"absent","note":"PC全長と連続Detailの画像を目視。固定帯・下端・主要領域の描画と案内の消失を確認。"},"assets/desktop-scroll-001-0ce42b4534d142ae.png":{"state":"normal","sha256":"0ce42b4534d142aeb345080f9a42dc25505ca503546278a24497e873f4e0049a","url":"https://zenless.hoyoverse.com/ja-jp/world","cookie":"accepted","overlay":"absent","note":"PC全長と連続Detailの画像を目視。固定帯・下端・主要領域の描画と案内の消失を確認。"},"assets/desktop-full-f07d5e18780ea32e.png":{"state":"normal","sha256":"f07d5e18780ea32e2e4d7a0c267ab3c7122023b19856f5a9e692402f206812b6","url":"https://zenless.hoyoverse.com/ja-jp/world","cookie":"accepted","overlay":"absent","note":"PC全長と連続Detailの画像を目視。固定帯・下端・主要領域の描画と案内の消失を確認。"}}` |
+| capture_geometry | `{"assets/desktop.png":{"y":0,"document_height":1528},"assets/desktop-scroll-001.png":{"y":628,"document_height":1528},"assets/desktop-full.png":{"y":0,"document_height":1528},"assets/desktop-f46acd37d8f34c3b.png":{"y":0,"document_height":1528},"assets/desktop-scroll-001-0ce42b4534d142ae.png":{"y":628,"document_height":1528},"assets/desktop-full-f07d5e18780ea32e.png":{"y":0,"document_height":1528}}` |
+| latest_capture | `["assets/desktop-f46acd37d8f34c3b.png","assets/desktop-scroll-001-0ce42b4534d142ae.png","assets/desktop-full-f07d5e18780ea32e.png"]` |
 | scroll_coverage | `{"desktop":{"state":"complete","frames":2,"document_height":1528,"ranges":[[0,1528]]}}` |
 | capture_status | `"CAPTURED"` |
 
@@ -84,5 +101,8 @@
 | `"assets/desktop.png"` | `"desktop"` | `"d1eacf422393a1f6ece1c82215f2761b46eaabc413d77df004efbb50e26fc07d"` | `"2026-12-17T16:32:54.205278+00:00"` | `{"width":1440,"height":900}` |
 | `"assets/desktop-scroll-001.png"` | `"desktop-scroll-001"` | `"10f17c7b04f93dbdf9472c8c1914e5bf906aa4e9dcbd71b43d8d6110c2b29d61"` | `"2026-12-17T16:32:55.819921+00:00"` | `{"width":1440,"height":900}` |
 | `"assets/desktop-full.png"` | `"desktop-full"` | `"f9c95df887c0a4a33218179ff2d28f26f6a8512eda0d3980b57c35b901bd214e"` | `"2026-12-17T16:32:58.784861+00:00"` | `{"width":1440,"height":900}` |
+| `"assets/desktop-f46acd37d8f34c3b.png"` | `"desktop"` | `"f46acd37d8f34c3b90d0b1bcd2fa4f1b44e3a44feef36c7fa322464b044e24b3"` | `"2026-12-26T17:59:17.774044+00:00"` | `{"width":1440,"height":900}` |
+| `"assets/desktop-scroll-001-0ce42b4534d142ae.png"` | `"desktop-scroll-001"` | `"0ce42b4534d142aeb345080f9a42dc25505ca503546278a24497e873f4e0049a"` | `"2026-12-26T17:59:19.337255+00:00"` | `{"width":1440,"height":900}` |
+| `"assets/desktop-full-f07d5e18780ea32e.png"` | `"desktop-full"` | `"f07d5e18780ea32e2e4d7a0c267ab3c7122023b19856f5a9e692402f206812b6"` | `"2026-12-26T17:59:22.086829+00:00"` | `{"width":1440,"height":900}` |
 
 </details>
