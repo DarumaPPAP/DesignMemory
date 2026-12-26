@@ -26,8 +26,8 @@
 
 ### 根拠
 
-- [ニュース Run 2](ja-jp-news/zenless_ja-jp-news_analysis_index.md#run-2)
-- [映像資料 Run 1](ja-jp-video/zenless_ja-jp-video_analysis_index.md#run-1)
+- [ニュースの静止画（2026-12-17）](ja-jp-news/zenless_ja-jp-news_analysis_index.md#run-2)
+- [映像資料の静止画（2026-12-17）](ja-jp-video/zenless_ja-jp-video_analysis_index.md#run-1)
 
 ## 人物と所属の候補を直交する二辺に置く
 
@@ -53,8 +53,8 @@
 
 ### 根拠
 
-- [ニコ Run 2](ja-jp-character/zenless_ja-jp-character_analysis_index.md#run-2)
-- [ビリー Run 2](ja-jp-character-b80d86903413d303/zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2)
+- [ニコの静止画（2026-12-17）](ja-jp-character/zenless_ja-jp-character_analysis_index.md#run-2)
+- [ビリーの静止画（2026-12-17）](ja-jp-character-b80d86903413d303/zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2)
 
 ---
 

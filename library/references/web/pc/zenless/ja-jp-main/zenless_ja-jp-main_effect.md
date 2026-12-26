@@ -1,21 +1,23 @@
 # Effect — ゼンレスゾーンゼロ — ホーム：デザイン分析
 
-[ページ概要](zenless_ja-jp-main.md) / [分析Index](zenless_ja-jp-main_analysis_index.md)
+[ページ概要](zenless_ja-jp-main.md) / [デザイン分析一覧](zenless_ja-jp-main_analysis_index.md)
 
 ## 概要
 
-静止画または録画の観測に基づく。録画の時間は先頭動画フレーム基準。
+![章番号を先に見せてから人物と名前を入れる](assets/analysis-r01-frame-0315.png)
 
-| 分析対象 | 根拠 |
+右の名前が二行で収まり、人物と候補列がともに見える。
+
+| 分析対象 | 観測資料 |
 |---|---|
-| [章番号を先に見せてから人物と名前を入れる](#run-1-item-1) | [Run 1](zenless_ja-jp-main_analysis_index.md#run-1) |
+| [章番号を先に見せてから人物と名前を入れる](#run-1-item-1) | [操作動画（2026-12-17）](zenless_ja-jp-main_analysis_index.md#run-1) |
 
 <a name="run-1"></a>
 <a name="run-1-item-1"></a>
 
 ## 章番号を先に見せてから人物と名前を入れる
 
-[Run 1・根拠と観測範囲](zenless_ja-jp-main_analysis_index.md#run-1)
+[分析の根拠と確認範囲](zenless_ja-jp-main_analysis_index.md#run-1)
 
 [元動画](assets/analysis-r01-recording.mp4) · desktop · 5733 ms
 

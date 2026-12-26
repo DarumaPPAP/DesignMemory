@@ -1,33 +1,27 @@
 # ゼンレスゾーンゼロ — ホーム：デザイン分析
 
-[登録資料](zenless_ja-jp-main.md)
+[ページ概要](zenless_ja-jp-main.md) / [サイト一覧](../zenless_index.md)
 
-ジャンルと分析対象から参照できます。素材は既存assets/を使用します。
+## ジャンルと分析対象
 
-## ジャンル別分析
-
-| ジャンル | 分析対象 |
-|---|---|
-| [Layout](zenless_ja-jp-main_layout.md) | 11件 · 1 Run |
-| [UI](zenless_ja-jp-main_ui.md) | 2件 · 1 Run |
-| [Effect](zenless_ja-jp-main_effect.md) | 1件 · 1 Run |
-| [Visual Design](zenless_ja-jp-main_visual-design.md) | 2件 · 1 Run |
-
-## Run一覧
-
-| Run | 分析ジャンル | 観測素材 |
+| ジャンル | 主な分析対象 | 参照素材 |
 |---|---|---|
-| [2](#run-2) | [Layout](zenless_ja-jp-main_layout.md#run-2) / [UI](zenless_ja-jp-main_ui.md#run-2) / [Visual Design](zenless_ja-jp-main_visual-design.md#run-2) | [desktop-full.png](assets/desktop-full.png) / [desktop.png](assets/desktop.png) / [desktop-scroll-001.png](assets/desktop-scroll-001.png) / [desktop-scroll-002.png](assets/desktop-scroll-002.png) / [desktop-scroll-003.png](assets/desktop-scroll-003.png) / [desktop-scroll-004.png](assets/desktop-scroll-004.png) / [desktop-scroll-005.png](assets/desktop-scroll-005.png) / [desktop-scroll-006.png](assets/desktop-scroll-006.png) |
-| [1](#run-1) | [Effect](zenless_ja-jp-main_effect.md#run-1) | [元動画](assets/analysis-r01-recording.mp4) · 5733 ms |
+| [Layout](zenless_ja-jp-main_layout.md) | [全体構成 — ページ全体（図1）](zenless_ja-jp-main_layout.md#run-2-item-1) / [全体構成 — 車と配信先・上端の共通バー（図2）](zenless_ja-jp-main_layout.md#run-2-item-2) / [全体構成 — 車と配信先・人物紹介（図3）](zenless_ja-jp-main_layout.md#run-2-item-3) | [静止画](assets/desktop-full.png) |
+| [UI](zenless_ja-jp-main_ui.md) | [配信先を束ねる黄緑の入口](zenless_ja-jp-main_ui.md#run-2-item-1) / [黒い細帯の中の現在地と配信先](zenless_ja-jp-main_ui.md#run-2-item-2) | [静止画](assets/desktop-full.png) |
+| [Effect](zenless_ja-jp-main_effect.md) | [章番号を先に見せてから人物と名前を入れる](zenless_ja-jp-main_effect.md#run-1-item-1) | [元動画](assets/analysis-r01-recording.mp4) |
+| [Visual Design](zenless_ja-jp-main_visual-design.md) | [全体的な視覚特徴](zenless_ja-jp-main_visual-design.md#run-2-item-1) / [車体と写真枠の段差](zenless_ja-jp-main_visual-design.md#run-2-item-2) | [静止画](assets/desktop-full.png) |
 
-## 分析マップ・観測範囲
+## 分析履歴と確認範囲
 
 <a name="run-2"></a>
 
-<details>
-<summary>Run 2 — 根拠・制約</summary>
+### 静止画（2026-12-17）
 
-[e1 — Element Map](assets/analysis-r02-e1-map.png) / [e2 — Element Map](assets/analysis-r02-e2-map.png) / [e3 — Element Map](assets/analysis-r02-e3-map.png) / [e4 — Element Map](assets/analysis-r02-e4-map.png) / [e5 — Element Map](assets/analysis-r02-e5-map.png) / [e6 — Element Map](assets/analysis-r02-e6-map.png) / [e7 — Element Map](assets/analysis-r02-e7-map.png) / [e8 — Element Map](assets/analysis-r02-e8-map.png)
+[Layout](zenless_ja-jp-main_layout.md#run-2) / [UI](zenless_ja-jp-main_ui.md#run-2) / [Visual Design](zenless_ja-jp-main_visual-design.md#run-2)
+
+[画像 1](assets/desktop-full.png) / [画像 2](assets/desktop.png) / [画像 3](assets/desktop-scroll-001.png) / [画像 4](assets/desktop-scroll-002.png) / [画像 5](assets/desktop-scroll-003.png) / [画像 6](assets/desktop-scroll-004.png) / [画像 7](assets/desktop-scroll-005.png) / [画像 8](assets/desktop-scroll-006.png)
+
+[e1 — 要素配置図](assets/analysis-r02-e1-map.png) / [e2 — 要素配置図](assets/analysis-r02-e2-map.png) / [e3 — 要素配置図](assets/analysis-r02-e3-map.png) / [e4 — 要素配置図](assets/analysis-r02-e4-map.png) / [e5 — 要素配置図](assets/analysis-r02-e5-map.png) / [e6 — 要素配置図](assets/analysis-r02-e6-map.png) / [e7 — 要素配置図](assets/analysis-r02-e7-map.png) / [e8 — 要素配置図](assets/analysis-r02-e8-map.png)
 
 #### 検索語
 
@@ -39,19 +33,18 @@
 - 静止画では操作の結果や時間変化を確定できない。
 - 合成画像右端の章表示は固定部品の反復。章数は本文見出しで数える。
 
-</details>
-
 <a name="run-1"></a>
 
-<details>
-<summary>Run 1 — 根拠・制約</summary>
+### 操作動画（2026-12-17）
+
+[Effect](zenless_ja-jp-main_effect.md#run-1)
+
+[元動画](assets/analysis-r01-recording.mp4)（5.73秒）
 
 #### 未観測・限界
 
 - 操作ログ基準で2422ms click。映像PTSとは未同期。正確な入力時刻・イージングは特定しない。
 - 実フレーム間の比較。Chromeで等速連続再生を検査。音声は未試聴。
-
-</details>
 
 ---
 

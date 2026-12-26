@@ -1,22 +1,24 @@
 # UI — ゼンレスゾーンゼロ — 設定ファイル：デザイン分析
 
-[ページ概要](zenless_ja-jp-world.md) / [分析Index](zenless_ja-jp-world_analysis_index.md)
+[ページ概要](zenless_ja-jp-world.md) / [デザイン分析一覧](zenless_ja-jp-world_analysis_index.md)
 
 ## 概要
 
-静止画像のみ。時間変化・操作・内部実装は未観測。
+![背景から独立した左右の送り](assets/analysis-r02-02-control-e2.png)
 
-| 分析対象 | 根拠 |
+左右の端に黒い丸端の面と白い矢印がある。中央には表紙がある。
+
+| 分析対象 | 観測資料 |
 |---|---|
-| [背景から独立した左右の送り](#run-2-item-1) | [Run 2](zenless_ja-jp-world_analysis_index.md#run-2) |
-| [黒い細帯の中の現在地と配信先](#run-2-item-2) | [Run 2](zenless_ja-jp-world_analysis_index.md#run-2) |
+| [背景から独立した左右の送り](#run-2-item-1) | [静止画（2026-12-17）](zenless_ja-jp-world_analysis_index.md#run-2) |
+| [黒い細帯の中の現在地と配信先](#run-2-item-2) | [静止画（2026-12-17）](zenless_ja-jp-world_analysis_index.md#run-2) |
 
 <a name="run-2"></a>
 <a name="run-2-item-1"></a>
 
 ## 背景から独立した左右の送り
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-world_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-world_analysis_index.md#run-2)
 
 要素番号 02 · Web UI
 
@@ -50,7 +52,7 @@
 
 ## 黒い細帯の中の現在地と配信先
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-world_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-world_analysis_index.md#run-2)
 
 要素番号 04 · Web UI
 

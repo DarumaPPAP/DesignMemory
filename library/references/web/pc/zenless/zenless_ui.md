@@ -34,8 +34,8 @@
 
 ### 根拠
 
-- [ビリー Run 1](ja-jp-character-b80d86903413d303/zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-1) / [時系列](ja-jp-character-b80d86903413d303/zenless_ja-jp-character-b80d86903413d303_ui.md#run-1-item-1) / [元動画](ja-jp-character-b80d86903413d303/assets/analysis-r01-recording.mp4)
-- [ニコ Run 1](ja-jp-character/zenless_ja-jp-character_analysis_index.md#run-1) / [時系列](ja-jp-character/zenless_ja-jp-character_ui.md#run-1-item-1) / [元動画](ja-jp-character/assets/analysis-r01-recording.mp4)
+- [ビリーの操作動画（2026-12-17）](ja-jp-character-b80d86903413d303/zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-1) / [時系列](ja-jp-character-b80d86903413d303/zenless_ja-jp-character-b80d86903413d303_ui.md#run-1-item-1) / [元動画](ja-jp-character-b80d86903413d303/assets/analysis-r01-recording.mp4)
+- [ニコの操作動画（2026-12-17）](ja-jp-character/zenless_ja-jp-character_analysis_index.md#run-1) / [時系列](ja-jp-character/zenless_ja-jp-character_ui.md#run-1-item-1) / [元動画](ja-jp-character/assets/analysis-r01-recording.mp4)
 
 ## 分類の現在地を残して隣の候補を一時的に強調する
 
@@ -63,7 +63,7 @@
 
 ### 根拠
 
-- [ニュース Run 1](ja-jp-news/zenless_ja-jp-news_analysis_index.md#run-1) / [時系列](ja-jp-news/zenless_ja-jp-news_ui.md#run-1-item-1) / [元動画](ja-jp-news/assets/analysis-r01-recording.mp4)
+- [ニュースの操作動画（2026-12-17）](ja-jp-news/zenless_ja-jp-news_analysis_index.md#run-1) / [時系列](ja-jp-news/zenless_ja-jp-news_ui.md#run-1-item-1) / [元動画](ja-jp-news/assets/analysis-r01-recording.mp4)
 
 ---
 

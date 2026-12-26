@@ -1,4 +1,5 @@
 """C-format views of canonical observations, not a second evidence store."""
+import re
 from markdown_format import GENRES, GENRE_LABELS, visible, analysis_name, resource_name, page_genre_name, md_bytes
 from visual_elements import ASPECT_LABELS, SCOPE_LABELS, STATIC_LIMIT, LEGACY
 from visual_layout import LABELS, ASPECTS
@@ -160,22 +161,134 @@ def item_anchor(n,i):
     return f"run-{n}-item-{i}"
 
 
-def render_sections(sections, n, index_name, selected=None):
+def render_sections(sections, n, index_name, selected=None, *, original=False):
     items=[]
     for i,(name,aliases,content) in enumerate(sections,1):
         if selected is not None and i not in selected:
             continue
         anchors = (f'<a name="run-{n}"></a>\n' if i == 1 else "") + f'<a name="{item_anchor(n,i)}"></a>'
         items.append(block(anchors,"## "+visible(name),
-                           link(f"Run {n}・根拠と観測範囲",index_name+f"#run-{n}"),content))
+                           link(f"Run {n}・根拠と観測範囲" if original else "分析の根拠と確認範囲",index_name+f"#run-{n}"),content))
     return block(*items)
 
 
-def project_visual_documents(folder, meta, legacy, primary_genre):
+def analysis_label(run):
+    kind = "操作動画" if run["analysis_version"] == 4 else "静止画"
+    return kind + "（" + run["analyzed_at"][:10] + "）"
+
+
+def preview(run, genre, overrides, primary_genre):
+    if run["analysis_version"] == 4:
+        element = next(e for e in run["temporal_manifest"]["elements"] if e["genre"] == genre)
+        state = element["states"][-1]
+        path = record(run, "frame", frame=state["frame"])["path"]
+        return block(image(element["name"], path), visible(state["observation"]))
+
+    manifest = run["element_manifest"]
+    element = next((e for e in manifest["elements"] if primary_genre(e, overrides) == genre), None)
+    if genre == "layout" and manifest.get("layout"):
+        views = manifest["layout"]["views"]
+        full = {e["id"] for e in manifest["evidence"] if "-full" in e["path"]}
+        view = next((v for v in views if v["evidence_id"] in full), views[0])
+        path = record(run, "layout-map", evidence_id=view["evidence_id"])["path"]
+        return block(image("領域の配置", path), visible(view["observations"][0]["statement"]))
+    if element and genre != "visual-design":
+        crop = record(run, "crop", element_id=element["id"], evidence_id=element["regions"][0]["evidence_id"])
+        return block(image(element["name"], crop["path"]), visible(element["features"][0]["statement"]))
+    return block(image("代表画像", manifest["evidence"][0]["path"]), visible(manifest["overview"]))
+
+
+def project_visual_documents(folder, meta, legacy, primary_genre, *, original=False):
     runs = meta["runs"]
     idx,page = analysis_name(folder),resource_name(folder)
     projected = {n:sections_for_run(run,meta["genre_overrides"].get(run["run_id"],{}),primary_genre)
                  for n,run in enumerate(runs,1) if run.get("analysis_version") in (2,3,4)}
+    if original:
+        return original_documents(folder, meta, legacy, projected)
+    for n, sections in projected.items():
+        layout = runs[n-1].get("element_manifest", {}).get("layout")
+        if layout:
+            paths = {e["id"]:e["path"] for e in runs[n-1]["evidence"]}
+            names = {}
+            for i, view in enumerate(layout["views"], 1):
+                path = paths[view["evidence_id"]]
+                label = "ページ全体" if "-full" in path else "・".join(r["name"] for r in view["regions"][:2])
+                names[visible("全体構成 — "+path.split("/")[-1])] = f"全体構成 — {label}（図{i}）"
+            for i, (name, aliases, content) in enumerate(sections["layout"]):
+                for old, new in names.items():
+                    content = content.replace("「"+old+"」", "「"+visible(new)+"」")
+                sections["layout"][i] = (names.get(visible(name),name),aliases,content)
+    docs, genres = {},{}
+    index_rows = ["| ジャンル | 主な分析対象 | 参照素材 |", "|---|---|---|"]
+    for genre in GENRES:
+        numbers = [n for n in reversed(projected) if projected[n][genre]]
+        if not numbers:
+            continue
+        genres[genre]=numbers
+        title=GENRE_LABELS[genre]+" — "+meta["title"]
+        latest = runs[numbers[0]-1]
+        overview = preview(latest, genre, meta["genre_overrides"].get(latest["run_id"], {}), primary_genre)
+        rows = ["| 分析対象 | 観測資料 |", "|---|---|"]
+        contents, history = [], []
+        name = page_genre_name(folder, genre)
+        seen = set()
+        for n in numbers:
+            run = runs[n-1]
+            sections = projected[n][genre]
+            label = analysis_label(run)
+            rendered = render_sections(sections, n, idx)
+            # A separate recording or a different slice of a long page can complement the same genre.
+            if run["analysis_version"] == 4:
+                keys = {("video", subject) for subject, _, _ in sections}
+            else:
+                keys = {("image", re.sub(r"-[0-9a-f]{16}(?=\.png$)", "", e["path"])) for e in run["evidence"]}
+            archived = keys <= seen
+            seen.update(keys)
+            if archived:
+                history.append(block(f"<details>\n<summary>{visible(label)} — {visible(sections[0][0])}</summary>",
+                                     rendered, "</details>"))
+                continue
+            for i, (subject, _, _) in enumerate(sections, 1):
+                rows.append(f"| {link(subject, '#'+item_anchor(n,i))} | {link(label, idx+f'#run-{n}')} |")
+            contents.append(rendered)
+            targets = " / ".join(link(subject, name+"#"+item_anchor(n,i))
+                                 for i, (subject, _, _) in enumerate(sections[:3], 1))
+            sample = (link("元動画", run["media"]["path"]) if run["analysis_version"] == 4
+                      else link("静止画", run["evidence"][0]["path"]))
+            index_rows.append(f"| {link(GENRE_LABELS[genre],name)} | {targets} | {sample} |")
+        body = block("# "+visible(title), link("ページ概要",page)+" / "+link("デザイン分析一覧",idx),
+                     h("概要",overview,2), "\n".join(rows), *contents,
+                     h("過去の分析",block(*history),2) if history else "")+"\n"
+        gm={"schema_version":2,"kind":"page-analysis","resource_id":meta["resource_id"],"genre":genre,
+            "title":title,"run_ids":[runs[n-1]["run_id"] for n in numbers]}
+        docs[page_genre_name(folder,genre)]=md_bytes(gm,body)
+    parts = ["# "+visible(meta["title"]), link("ページ概要",page)+" / "+link("サイト一覧","../"+folder.parent.name+"_index.md")]
+    if genres:
+        parts.append(h("ジャンルと分析対象", "\n".join(index_rows), 2))
+        notes = []
+        for n in reversed(projected):
+            run = runs[n-1]
+            temporal = run["analysis_version"] == 4
+            m = run["temporal_manifest"] if temporal else run["element_manifest"]
+            links = " / ".join(link(GENRE_LABELS[g],page_genre_name(folder,g)+f"#run-{n}") for g,ns in genres.items() if n in ns)
+            evidence = (link("元動画",run["media"]["path"])+f"（{run['media']['duration_ms']/1000:.2f}秒）"
+                        if temporal else " / ".join(link(f"画像 {i}",e["path"]) for i,e in enumerate(run["evidence"],1)))
+            maps = " / ".join(link(d["evidence_id"]+" — 要素配置図",d["path"]) for d in run["derived"] if d["kind"]=="map")
+            limits = run_limits(run)
+            notes.append(block(f'<a name="run-{n}"></a>', "### "+analysis_label(run),
+                               links, evidence, maps,
+                               h("検索語",", ".join(visible(k) for k in m.get("keywords",[])),4) if m.get("keywords") else "",
+                               h("未観測・限界","\n".join("- "+v for v in limits),4) if limits else ""))
+        parts.append(h("分析履歴と確認範囲",block(*notes),2))
+    if legacy:
+        parts.append(LEGACY+legacy.strip()+"\n\n</details>")
+    return block(*parts)+"\n",docs
+
+
+def original_documents(folder, meta, legacy, projected):
+    """Reconstruct the initial genre-v2 presentation for exact validation of unmigrated documents."""
+    runs = meta["runs"]
+    idx, page = analysis_name(folder), resource_name(folder)
     docs, genres = {},{}
     for genre in GENRES:
         numbers = [n for n in reversed(projected) if projected[n][genre]]
@@ -191,7 +304,7 @@ def project_visual_documents(folder, meta, legacy, primary_genre):
             sections=projected[n][genre]
             for i,(name,_,__) in enumerate(sections,1):
                 rows.append(f"| {link(name,'#'+item_anchor(n,i))} | {link('Run '+str(n),idx+'#run-'+str(n))} |")
-            contents.append(render_sections(sections,n,idx))
+            contents.append(render_sections(sections,n,idx,original=True))
         body=block("# "+visible(title),link("ページ概要",page)+" / "+link("分析Index",idx),
                    h("概要",overview,2),"\n".join(rows),*contents)+"\n"
         gm={"schema_version":2,"kind":"page-analysis","resource_id":meta["resource_id"],"genre":genre,

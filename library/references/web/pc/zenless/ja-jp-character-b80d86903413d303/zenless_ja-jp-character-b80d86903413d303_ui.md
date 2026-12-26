@@ -1,23 +1,25 @@
 # UI — ゼンレスゾーンゼロ — スターライト・ビリー：デザイン分析
 
-[ページ概要](zenless_ja-jp-character-b80d86903413d303.md) / [分析Index](zenless_ja-jp-character-b80d86903413d303_analysis_index.md)
+[ページ概要](zenless_ja-jp-character-b80d86903413d303.md) / [デザイン分析一覧](zenless_ja-jp-character-b80d86903413d303_analysis_index.md)
 
 ## 概要
 
-静止画または録画の観測に基づく。録画の時間は先頭動画フレーム基準。
+![列の端を知らせる右矢印](assets/analysis-r02-02-control-e2.png)
 
-| 分析対象 | 根拠 |
+三枚の候補の左端に赤い選択縁があり、右外側に山形が一つある。
+
+| 分析対象 | 観測資料 |
 |---|---|
-| [列の端を知らせる右矢印](#run-2-item-1) | [Run 2](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2) |
-| [黒い細帯の中の現在地と配信先](#run-2-item-2) | [Run 2](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2) |
-| [人物を動かさず候補だけを送る片側矢印](#run-1-item-1) | [Run 1](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-1) |
+| [列の端を知らせる右矢印](#run-2-item-1) | [静止画（2026-12-17）](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2) |
+| [黒い細帯の中の現在地と配信先](#run-2-item-2) | [静止画（2026-12-17）](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2) |
+| [人物を動かさず候補だけを送る片側矢印](#run-1-item-1) | [操作動画（2026-12-17）](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-1) |
 
 <a name="run-2"></a>
 <a name="run-2-item-1"></a>
 
 ## 列の端を知らせる右矢印
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2)
 
 要素番号 02 · Web UI
 
@@ -51,7 +53,7 @@
 
 ## 黒い細帯の中の現在地と配信先
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2)
 
 要素番号 04 · Web UI
 
@@ -86,7 +88,7 @@
 
 ## 人物を動かさず候補だけを送る片側矢印
 
-[Run 1・根拠と観測範囲](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-1)
+[分析の根拠と確認範囲](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-1)
 
 [元動画](assets/analysis-r01-recording.mp4) · desktop · 5833 ms
 

@@ -8,28 +8,30 @@
 
 ## デザイン分析
 
-| ジャンル | 資料 |
+車の斜線を次章のフィルム帯につなぐ。初章の車は写真の下辺を越え、右下のフィルム帯と同じ右上がりの軸を作る。02・04・06の見出しは左、03・05は右に寄る。
+
+| ジャンル | 主な分析対象 |
 |---|---|
-| Layout | [分析資料](zenless_ja-jp-main_layout.md) |
-| UI | [分析資料](zenless_ja-jp-main_ui.md) |
-| Effect | [分析資料](zenless_ja-jp-main_effect.md) |
-| Visual Design | [分析資料](zenless_ja-jp-main_visual-design.md) |
+| [Layout](zenless_ja-jp-main_layout.md) | ページ全体 / 車の斜線を次章のフィルム帯につなぐ / 配信先を束ねる黄緑の入口と車体と写真枠の段差 |
+| [UI](zenless_ja-jp-main_ui.md) | 配信先を束ねる黄緑の入口 / 黒い細帯の中の現在地と配信先 |
+| [Effect](zenless_ja-jp-main_effect.md) | 章番号を先に見せてから人物と名前を入れる |
+| [Visual Design](zenless_ja-jp-main_visual-design.md) | 全体的な視覚特徴 / 車体と写真枠の段差 |
 
-[分析対象・根拠・履歴](zenless_ja-jp-main_analysis_index.md)
+[デザイン分析一覧と履歴](zenless_ja-jp-main_analysis_index.md)
 
-### 録画・Motion
+### 操作動画・アニメーション
 
-- [元録画](assets/analysis-r01-recording.mp4) · 5733 ms · [Run 1](zenless_ja-jp-main_analysis_index.md#run-1)
+- [章番号を先に見せてから人物と名前を入れる](assets/analysis-r01-recording.mp4)（5.73秒） · [分析の根拠](zenless_ja-jp-main_analysis_index.md#run-1)
 
 ## 取得素材
 
-### Full Page
+### ページ全体
 
 ![Desktop Full Page](assets/desktop-full.png)
 
-通常画面の目視確認済み。 実スクロール画像の合成（単一時刻の撮影ではない）。全体Layout用。固定UI・細部はDetail参照。 取得範囲：0–5039 / 5039 CSS px
+通常画面の目視確認済み。 実スクロール画像の合成（単一時刻の撮影ではない）。全体Layout用。固定UI・細部は部分画像を参照。 取得範囲：0–5039 / 5039 CSS px
 
-### Detail
+### 部分画像
 
 [冒頭の代表画像](assets/desktop.png)
 
@@ -63,9 +65,9 @@
 |---|---|
 | ページ | ホーム |
 | 種別 | Webリファレンス（pc） |
-| 取得状態 | CAPTURED |
-| Desktop 縦方向 | complete · 7枚 · 0–5039 / 5039 CSS px |
-| Full Page | Stitched（実スクロール合成） |
+| 取得状態 | 取得済み |
+| Desktop 縦方向 | 全体取得 · 7枚 · 0–5039 / 5039 CSS px |
+| ページ全体 | Stitched（実スクロール合成） |
 | カテゴリ | web |
 
 ### 取得時の注意点

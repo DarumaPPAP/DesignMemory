@@ -8,27 +8,29 @@
 
 ## デザイン分析
 
-| ジャンル | 資料 |
+大きな予告と三列の記事を左端で揃える。左に04の斜めの章札、右に大判画像が二枚と次の一部。分類帯と下の三列が同じ左端から始まる。
+
+| ジャンル | 主な分析対象 |
 |---|---|
-| Layout | [分析資料](zenless_ja-jp-news_layout.md) |
-| UI | [分析資料](zenless_ja-jp-news_ui.md) |
-| Visual Design | [分析資料](zenless_ja-jp-news_visual-design.md) |
+| [Layout](zenless_ja-jp-news_layout.md) | ページ全体 / 大きな予告と三列の記事を左端で揃える / 黒帯に浮く最新の白い札と特集写真に残る対角の角 |
+| [UI](zenless_ja-jp-news_ui.md) | 黒帯に浮く最新の白い札 / 黒い細帯の中の現在地と配信先 |
+| [Visual Design](zenless_ja-jp-news_visual-design.md) | 全体的な視覚特徴 / 特集写真に残る対角の角 |
 
-[分析対象・根拠・履歴](zenless_ja-jp-news_analysis_index.md)
+[デザイン分析一覧と履歴](zenless_ja-jp-news_analysis_index.md)
 
-### 録画・Motion
+### 操作動画・アニメーション
 
-- [元録画](assets/analysis-r01-recording.mp4) · 7283 ms · [Run 1](zenless_ja-jp-news_analysis_index.md#run-1)
+- [現在の分類を残したまま隣のタブに白い面を出す](assets/analysis-r01-recording.mp4)（7.28秒） · [分析の根拠](zenless_ja-jp-news_analysis_index.md#run-1)
 
 ## 取得素材
 
-### Full Page
+### ページ全体
 
 ![Desktop Full Page](assets/desktop-full.png)
 
 通常画面の目視確認済み。 取得範囲：0–2294 / 2294 CSS px
 
-### Detail
+### 部分画像
 
 [冒頭の代表画像](assets/desktop.png)
 
@@ -46,9 +48,9 @@
 |---|---|
 | ページ | ニュース情報 |
 | 種別 | Webリファレンス（pc） |
-| 取得状態 | CAPTURED |
-| Desktop 縦方向 | complete · 3枚 · 0–2294 / 2294 CSS px |
-| Full Page | Native |
+| 取得状態 | 取得済み |
+| Desktop 縦方向 | 全体取得 · 3枚 · 0–2294 / 2294 CSS px |
+| ページ全体 | Native |
 | カテゴリ | web |
 
 ---

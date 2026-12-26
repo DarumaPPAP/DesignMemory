@@ -8,27 +8,29 @@
 
 ## デザイン分析
 
-| ジャンル | 資料 |
+ビリーの縦長の像と横長の名前の釣り合い。左は上端に届く武器と両足までの像、右は長い名前と本文。下に三つの小窓、右端に陣営マークが並ぶ。
+
+| ジャンル | 主な分析対象 |
 |---|---|
-| Layout | [分析資料](zenless_ja-jp-character-b80d86903413d303_layout.md) |
-| UI | [分析資料](zenless_ja-jp-character-b80d86903413d303_ui.md) |
-| Visual Design | [分析資料](zenless_ja-jp-character-b80d86903413d303_visual-design.md) |
+| [Layout](zenless_ja-jp-character-b80d86903413d303_layout.md) | ページ全体 / ビリーの縦長の像と横長の名前の釣り合い / 列の端を知らせる右矢印と名前の下に置く細い声優欄 |
+| [UI](zenless_ja-jp-character-b80d86903413d303_ui.md) | 列の端を知らせる右矢印 / 黒い細帯の中の現在地と配信先 |
+| [Visual Design](zenless_ja-jp-character-b80d86903413d303_visual-design.md) | 全体的な視覚特徴 / 名前の下に置く細い声優欄 |
 
-[分析対象・根拠・履歴](zenless_ja-jp-character-b80d86903413d303_analysis_index.md)
+[デザイン分析一覧と履歴](zenless_ja-jp-character-b80d86903413d303_analysis_index.md)
 
-### 録画・Motion
+### 操作動画・アニメーション
 
-- [元録画](assets/analysis-r01-recording.mp4) · 5833 ms · [Run 1](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-1)
+- [人物を動かさず候補だけを送る片側矢印](assets/analysis-r01-recording.mp4)（5.83秒） · [分析の根拠](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-1)
 
 ## 取得素材
 
-### Full Page
+### ページ全体
 
 ![Desktop Full Page](assets/desktop-full.png)
 
 通常画面の目視確認済み。 取得範囲：0–1414 / 1414 CSS px
 
-### Detail
+### 部分画像
 
 [冒頭の代表画像](assets/desktop.png)
 
@@ -42,9 +44,9 @@
 |---|---|
 | ページ | スターライト・ビリー |
 | 種別 | Webリファレンス（pc） |
-| 取得状態 | CAPTURED |
-| Desktop 縦方向 | complete · 2枚 · 0–1414 / 1414 CSS px |
-| Full Page | Native |
+| 取得状態 | 取得済み |
+| Desktop 縦方向 | 全体取得 · 2枚 · 0–1414 / 1414 CSS px |
+| ページ全体 | Native |
 | カテゴリ | web |
 
 ---

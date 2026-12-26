@@ -1,31 +1,33 @@
 # Layout — ゼンレスゾーンゼロ — ホーム：デザイン分析
 
-[ページ概要](zenless_ja-jp-main.md) / [分析Index](zenless_ja-jp-main_analysis_index.md)
+[ページ概要](zenless_ja-jp-main.md) / [デザイン分析一覧](zenless_ja-jp-main_analysis_index.md)
 
 ## 概要
 
-静止画像のみ。時間変化・操作・内部実装は未観測。
+![領域の配置](assets/analysis-r02-e1-layout-map.png)
 
-| 分析対象 | 根拠 |
+全体の上端に共通バー。本文の順は車と配信先、人物紹介、映像資料、ニュース、設定ファイル、ゲームの特徴、SNSと配信登録、運営ロゴ・権利表記。
+
+| 分析対象 | 観測資料 |
 |---|---|
-| [全体構成 — desktop-full.png](#run-2-item-1) | [Run 2](zenless_ja-jp-main_analysis_index.md#run-2) |
-| [全体構成 — desktop.png](#run-2-item-2) | [Run 2](zenless_ja-jp-main_analysis_index.md#run-2) |
-| [全体構成 — desktop-scroll-001.png](#run-2-item-3) | [Run 2](zenless_ja-jp-main_analysis_index.md#run-2) |
-| [全体構成 — desktop-scroll-002.png](#run-2-item-4) | [Run 2](zenless_ja-jp-main_analysis_index.md#run-2) |
-| [全体構成 — desktop-scroll-003.png](#run-2-item-5) | [Run 2](zenless_ja-jp-main_analysis_index.md#run-2) |
-| [全体構成 — desktop-scroll-004.png](#run-2-item-6) | [Run 2](zenless_ja-jp-main_analysis_index.md#run-2) |
-| [全体構成 — desktop-scroll-005.png](#run-2-item-7) | [Run 2](zenless_ja-jp-main_analysis_index.md#run-2) |
-| [全体構成 — desktop-scroll-006.png](#run-2-item-8) | [Run 2](zenless_ja-jp-main_analysis_index.md#run-2) |
-| [車の斜線を次章のフィルム帯につなぐ](#run-2-item-9) | [Run 2](zenless_ja-jp-main_analysis_index.md#run-2) |
-| [配信先を束ねる黄緑の入口と車体と写真枠の段差](#run-2-item-10) | [Run 2](zenless_ja-jp-main_analysis_index.md#run-2) |
-| [車の斜線を次章のフィルム帯につなぐ](#run-2-item-11) | [Run 2](zenless_ja-jp-main_analysis_index.md#run-2) |
+| [全体構成 — ページ全体（図1）](#run-2-item-1) | [静止画（2026-12-17）](zenless_ja-jp-main_analysis_index.md#run-2) |
+| [全体構成 — 車と配信先・上端の共通バー（図2）](#run-2-item-2) | [静止画（2026-12-17）](zenless_ja-jp-main_analysis_index.md#run-2) |
+| [全体構成 — 車と配信先・人物紹介（図3）](#run-2-item-3) | [静止画（2026-12-17）](zenless_ja-jp-main_analysis_index.md#run-2) |
+| [全体構成 — 人物紹介・映像資料（図4）](#run-2-item-4) | [静止画（2026-12-17）](zenless_ja-jp-main_analysis_index.md#run-2) |
+| [全体構成 — 映像資料・ニュース（図5）](#run-2-item-5) | [静止画（2026-12-17）](zenless_ja-jp-main_analysis_index.md#run-2) |
+| [全体構成 — ニュース・設定ファイル（図6）](#run-2-item-6) | [静止画（2026-12-17）](zenless_ja-jp-main_analysis_index.md#run-2) |
+| [全体構成 — 設定ファイル・ゲームの特徴（図7）](#run-2-item-7) | [静止画（2026-12-17）](zenless_ja-jp-main_analysis_index.md#run-2) |
+| [全体構成 — ゲームの特徴・SNSと配信登録（図8）](#run-2-item-8) | [静止画（2026-12-17）](zenless_ja-jp-main_analysis_index.md#run-2) |
+| [車の斜線を次章のフィルム帯につなぐ](#run-2-item-9) | [静止画（2026-12-17）](zenless_ja-jp-main_analysis_index.md#run-2) |
+| [配信先を束ねる黄緑の入口と車体と写真枠の段差](#run-2-item-10) | [静止画（2026-12-17）](zenless_ja-jp-main_analysis_index.md#run-2) |
+| [車の斜線を次章のフィルム帯につなぐ](#run-2-item-11) | [静止画（2026-12-17）](zenless_ja-jp-main_analysis_index.md#run-2) |
 
 <a name="run-2"></a>
 <a name="run-2-item-1"></a>
 
-## 全体構成 — desktop-full.png
+## 全体構成 — ページ全体（図1）
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-main_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-main_analysis_index.md#run-2)
 
 [元画像](assets/desktop-full.png)
 
@@ -75,9 +77,9 @@
 
 <a name="run-2-item-2"></a>
 
-## 全体構成 — desktop.png
+## 全体構成 — 車と配信先・上端の共通バー（図2）
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-main_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-main_analysis_index.md#run-2)
 
 [元画像](assets/desktop.png)
 
@@ -114,9 +116,9 @@
 
 <a name="run-2-item-3"></a>
 
-## 全体構成 — desktop-scroll-001.png
+## 全体構成 — 車と配信先・人物紹介（図3）
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-main_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-main_analysis_index.md#run-2)
 
 [元画像](assets/desktop-scroll-001.png)
 
@@ -154,9 +156,9 @@
 
 <a name="run-2-item-4"></a>
 
-## 全体構成 — desktop-scroll-002.png
+## 全体構成 — 人物紹介・映像資料（図4）
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-main_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-main_analysis_index.md#run-2)
 
 [元画像](assets/desktop-scroll-002.png)
 
@@ -195,9 +197,9 @@
 
 <a name="run-2-item-5"></a>
 
-## 全体構成 — desktop-scroll-003.png
+## 全体構成 — 映像資料・ニュース（図5）
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-main_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-main_analysis_index.md#run-2)
 
 [元画像](assets/desktop-scroll-003.png)
 
@@ -236,9 +238,9 @@
 
 <a name="run-2-item-6"></a>
 
-## 全体構成 — desktop-scroll-004.png
+## 全体構成 — ニュース・設定ファイル（図6）
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-main_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-main_analysis_index.md#run-2)
 
 [元画像](assets/desktop-scroll-004.png)
 
@@ -277,9 +279,9 @@
 
 <a name="run-2-item-7"></a>
 
-## 全体構成 — desktop-scroll-005.png
+## 全体構成 — 設定ファイル・ゲームの特徴（図7）
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-main_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-main_analysis_index.md#run-2)
 
 [元画像](assets/desktop-scroll-005.png)
 
@@ -318,9 +320,9 @@
 
 <a name="run-2-item-8"></a>
 
-## 全体構成 — desktop-scroll-006.png
+## 全体構成 — ゲームの特徴・SNSと配信登録（図8）
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-main_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-main_analysis_index.md#run-2)
 
 [元画像](assets/desktop-scroll-006.png)
 
@@ -361,11 +363,11 @@
 
 ## 車の斜線を次章のフィルム帯につなぐ
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-main_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-main_analysis_index.md#run-2)
 
 [01. 車と配信先](assets/desktop-full.png) / [02. 人物紹介](assets/desktop-full.png) / [03. 映像資料](assets/desktop-full.png) / [04. ニュース](assets/desktop-full.png) / [05. 設定ファイル](assets/desktop-full.png) / [06. ゲームの特徴](assets/desktop-full.png) / [07. SNSと配信登録](assets/desktop-full.png) / [08. 運営ロゴ・権利表記](assets/desktop-full.png)
 
-観測・解釈・応用・制約は「全体構成 — desktop-full.png」の同一記述を参照。
+観測・解釈・応用・制約は「全体構成 — ページ全体（図1）」の同一記述を参照。
 
 関連する個別要素：車の斜線を次章のフィルム帯につなぐ
 
@@ -373,7 +375,7 @@
 
 ## 配信先を束ねる黄緑の入口と車体と写真枠の段差
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-main_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-main_analysis_index.md#run-2)
 
 [01. 車と配信先](assets/desktop.png) / [02. 上端の共通バー](assets/desktop.png) / [03. 右端の章送り](assets/desktop.png)
 
@@ -399,7 +401,7 @@
 
 ## 車の斜線を次章のフィルム帯につなぐ
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-main_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-main_analysis_index.md#run-2)
 
 要素番号 01 · 全体構成
 

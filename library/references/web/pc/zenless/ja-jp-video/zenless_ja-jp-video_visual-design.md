@@ -1,22 +1,24 @@
 # Visual Design — ゼンレスゾーンゼロ — 映像資料：デザイン分析
 
-[ページ概要](zenless_ja-jp-video.md) / [分析Index](zenless_ja-jp-video_analysis_index.md)
+[ページ概要](zenless_ja-jp-video.md) / [デザイン分析一覧](zenless_ja-jp-video_analysis_index.md)
 
 ## 概要
 
-静止画像のみ。時間変化・操作・内部実装は未観測。
+![代表画像](assets/desktop-full.png)
 
-| 分析対象 | 根拠 |
+横に続く映像と三列の索引を分ける。上段の大きな横長画面は右で切れ、黒い分類帯の下に三列三段の縮小画像が完結する。
+
+| 分析対象 | 観測資料 |
 |---|---|
-| [全体的な視覚特徴](#run-1-item-1) | [Run 1](zenless_ja-jp-video_analysis_index.md#run-1) |
-| [黒点列を従えた大判サムネイル](#run-1-item-2) | [Run 1](zenless_ja-jp-video_analysis_index.md#run-1) |
+| [全体的な視覚特徴](#run-1-item-1) | [静止画（2026-12-17）](zenless_ja-jp-video_analysis_index.md#run-1) |
+| [黒点列を従えた大判サムネイル](#run-1-item-2) | [静止画（2026-12-17）](zenless_ja-jp-video_analysis_index.md#run-1) |
 
 <a name="run-1"></a>
 <a name="run-1-item-1"></a>
 
 ## 全体的な視覚特徴
 
-[Run 1・根拠と観測範囲](zenless_ja-jp-video_analysis_index.md#run-1)
+[分析の根拠と確認範囲](zenless_ja-jp-video_analysis_index.md#run-1)
 
 ![観測画像](assets/desktop-full.png)
 
@@ -26,7 +28,7 @@
 
 ## 黒点列を従えた大判サムネイル
 
-[Run 1・根拠と観測範囲](zenless_ja-jp-video_analysis_index.md#run-1)
+[分析の根拠と確認範囲](zenless_ja-jp-video_analysis_index.md#run-1)
 
 要素番号 03 · Web UI
 

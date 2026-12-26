@@ -1,22 +1,24 @@
 # Visual Design — ゼンレスゾーンゼロ — 設定ファイル：デザイン分析
 
-[ページ概要](zenless_ja-jp-world.md) / [分析Index](zenless_ja-jp-world_analysis_index.md)
+[ページ概要](zenless_ja-jp-world.md) / [デザイン分析一覧](zenless_ja-jp-world_analysis_index.md)
 
 ## 概要
 
-静止画像のみ。時間変化・操作・内部実装は未観測。
+![代表画像](assets/desktop-full.png)
 
-| 分析対象 | 根拠 |
+中央と左右の表紙に大きさと明暗の差を付ける。中央は大きく明るいBANGBOO、左右は小さく暗い表紙。外側に白い矢印があり、下のぼけた背景を挟んでフッターに切り替わる。
+
+| 分析対象 | 観測資料 |
 |---|---|
-| [全体的な視覚特徴](#run-2-item-1) | [Run 2](zenless_ja-jp-world_analysis_index.md#run-2) |
-| [表紙を斜めに抜く細い窓](#run-2-item-2) | [Run 2](zenless_ja-jp-world_analysis_index.md#run-2) |
+| [全体的な視覚特徴](#run-2-item-1) | [静止画（2026-12-17）](zenless_ja-jp-world_analysis_index.md#run-2) |
+| [表紙を斜めに抜く細い窓](#run-2-item-2) | [静止画（2026-12-17）](zenless_ja-jp-world_analysis_index.md#run-2) |
 
 <a name="run-2"></a>
 <a name="run-2-item-1"></a>
 
 ## 全体的な視覚特徴
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-world_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-world_analysis_index.md#run-2)
 
 ![観測画像](assets/desktop-full.png)
 
@@ -26,7 +28,7 @@
 
 ## 表紙を斜めに抜く細い窓
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-world_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-world_analysis_index.md#run-2)
 
 要素番号 03 · Web UI
 

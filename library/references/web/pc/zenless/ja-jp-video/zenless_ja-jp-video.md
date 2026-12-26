@@ -8,23 +8,25 @@
 
 ## デザイン分析
 
-| ジャンル | 資料 |
-|---|---|
-| Layout | [分析資料](zenless_ja-jp-video_layout.md) |
-| UI | [分析資料](zenless_ja-jp-video_ui.md) |
-| Visual Design | [分析資料](zenless_ja-jp-video_visual-design.md) |
+横に続く映像と三列の索引を分ける。上段の大きな横長画面は右で切れ、黒い分類帯の下に三列三段の縮小画像が完結する。
 
-[分析対象・根拠・履歴](zenless_ja-jp-video_analysis_index.md)
+| ジャンル | 主な分析対象 |
+|---|---|
+| [Layout](zenless_ja-jp-video_layout.md) | ページ全体 / 横に続く映像と三列の索引を分ける / 三列分の幅に収めた分類帯と黒点列を従えた大判サムネイル |
+| [UI](zenless_ja-jp-video_ui.md) | 三列分の幅に収めた分類帯 / 黒い細帯の中の現在地と配信先 |
+| [Visual Design](zenless_ja-jp-video_visual-design.md) | 全体的な視覚特徴 / 黒点列を従えた大判サムネイル |
+
+[デザイン分析一覧と履歴](zenless_ja-jp-video_analysis_index.md)
 
 ## 取得素材
 
-### Full Page
+### ページ全体
 
 ![Desktop Full Page](assets/desktop-full.png)
 
 通常画面の目視確認済み。 取得範囲：0–2236 / 2236 CSS px
 
-### Detail
+### 部分画像
 
 [冒頭の代表画像](assets/desktop.png)
 
@@ -42,9 +44,9 @@
 |---|---|
 | ページ | 映像資料 |
 | 種別 | Webリファレンス（pc） |
-| 取得状態 | CAPTURED |
-| Desktop 縦方向 | complete · 3枚 · 0–2236 / 2236 CSS px |
-| Full Page | Native |
+| 取得状態 | 取得済み |
+| Desktop 縦方向 | 全体取得 · 3枚 · 0–2236 / 2236 CSS px |
+| ページ全体 | Native |
 | カテゴリ | web |
 
 ---

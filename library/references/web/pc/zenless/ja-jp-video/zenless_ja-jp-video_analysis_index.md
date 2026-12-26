@@ -1,31 +1,26 @@
 # ゼンレスゾーンゼロ — 映像資料：デザイン分析
 
-[登録資料](zenless_ja-jp-video.md)
+[ページ概要](zenless_ja-jp-video.md) / [サイト一覧](../zenless_index.md)
 
-ジャンルと分析対象から参照できます。素材は既存assets/を使用します。
+## ジャンルと分析対象
 
-## ジャンル別分析
-
-| ジャンル | 分析対象 |
-|---|---|
-| [Layout](zenless_ja-jp-video_layout.md) | 7件 · 1 Run |
-| [UI](zenless_ja-jp-video_ui.md) | 2件 · 1 Run |
-| [Visual Design](zenless_ja-jp-video_visual-design.md) | 2件 · 1 Run |
-
-## Run一覧
-
-| Run | 分析ジャンル | 観測素材 |
+| ジャンル | 主な分析対象 | 参照素材 |
 |---|---|---|
-| [1](#run-1) | [Layout](zenless_ja-jp-video_layout.md#run-1) / [UI](zenless_ja-jp-video_ui.md#run-1) / [Visual Design](zenless_ja-jp-video_visual-design.md#run-1) | [desktop-full.png](assets/desktop-full.png) / [desktop.png](assets/desktop.png) / [desktop-scroll-001.png](assets/desktop-scroll-001.png) / [desktop-scroll-002.png](assets/desktop-scroll-002.png) |
+| [Layout](zenless_ja-jp-video_layout.md) | [全体構成 — ページ全体（図1）](zenless_ja-jp-video_layout.md#run-1-item-1) / [全体構成 — 章見出しと特集・映像の分類（図2）](zenless_ja-jp-video_layout.md#run-1-item-2) / [全体構成 — 映像九件とページ番号・SNSと配信登録（図3）](zenless_ja-jp-video_layout.md#run-1-item-3) | [静止画](assets/desktop-full.png) |
+| [UI](zenless_ja-jp-video_ui.md) | [三列分の幅に収めた分類帯](zenless_ja-jp-video_ui.md#run-1-item-1) / [黒い細帯の中の現在地と配信先](zenless_ja-jp-video_ui.md#run-1-item-2) | [静止画](assets/desktop-full.png) |
+| [Visual Design](zenless_ja-jp-video_visual-design.md) | [全体的な視覚特徴](zenless_ja-jp-video_visual-design.md#run-1-item-1) / [黒点列を従えた大判サムネイル](zenless_ja-jp-video_visual-design.md#run-1-item-2) | [静止画](assets/desktop-full.png) |
 
-## 分析マップ・観測範囲
+## 分析履歴と確認範囲
 
 <a name="run-1"></a>
 
-<details>
-<summary>Run 1 — 根拠・制約</summary>
+### 静止画（2026-12-17）
 
-[e1 — Element Map](assets/analysis-r01-e1-map.png) / [e2 — Element Map](assets/analysis-r01-e2-map.png) / [e3 — Element Map](assets/analysis-r01-e3-map.png) / [e4 — Element Map](assets/analysis-r01-e4-map.png)
+[Layout](zenless_ja-jp-video_layout.md#run-1) / [UI](zenless_ja-jp-video_ui.md#run-1) / [Visual Design](zenless_ja-jp-video_visual-design.md#run-1)
+
+[画像 1](assets/desktop-full.png) / [画像 2](assets/desktop.png) / [画像 3](assets/desktop-scroll-001.png) / [画像 4](assets/desktop-scroll-002.png)
+
+[e1 — 要素配置図](assets/analysis-r01-e1-map.png) / [e2 — 要素配置図](assets/analysis-r01-e2-map.png) / [e3 — 要素配置図](assets/analysis-r01-e3-map.png) / [e4 — 要素配置図](assets/analysis-r01-e4-map.png)
 
 #### 検索語
 
@@ -36,8 +31,6 @@
 - 静止画像のみ。時間変化・操作・内部実装は未観測。
 - 静止画では操作の結果や時間変化を確定できない。
 - 同じ絵の反復が選択件数の誤読につながる場合は特集の見出しを追加する。
-
-</details>
 
 ---
 
