@@ -36,7 +36,7 @@ def interpretation(observed, meaning, application, constraints, limitations=()):
                  h("未観測事項", bullets(limitations)) if limitations else "")
 
 
-def static_sections(run, overrides, primary_genre, *, expand_groups=False):
+def static_sections(run, overrides, primary_genre, *, expand_groups=False, original=False):
     m = run["element_manifest"]
     out = {g: [] for g in GENRES}
     paths = {e["id"]: e["path"] for e in m["evidence"]}
@@ -48,7 +48,8 @@ def static_sections(run, overrides, primary_genre, *, expand_groups=False):
         # from the same document, without loading every map in the reading flow.
         primary=next((v["evidence_id"] for v in views if "-full" in paths[v["evidence_id"]]),views[0]["evidence_id"])
         by_id={v["evidence_id"]:v for v in views}
-        for view in views:
+        view_titles = {}
+        for number, view in enumerate(views, 1):
             eid = view["evidence_id"]
             path = paths[eid]
             rows = ["| 番号 | 領域 | 役割 |", "|---:|---|---|"]
@@ -68,7 +69,9 @@ def static_sections(run, overrides, primary_genre, *, expand_groups=False):
                 h("領域一覧", "\n".join(rows)), h("配置・整列・余白の観測", "\n".join(obs))),
                 view["interpretation"], view["application"], view["constraints"], view["limitations"])
             aliases = [r["name"] for r in view["regions"]] + (["Full Page"] if "-full" in path else [])
-            out["layout"].append(("全体構成 — "+path.split("/")[-1], aliases, content))
+            label = "ページ全体" if "-full" in path else "・".join(aliases[:2])
+            view_titles[eid] = path.split("/")[-1] if original else f"{label}（図{number}）"
+            out["layout"].append(("全体構成 — "+view_titles[eid], aliases, content))
         elements = {e["id"]: e["name"] for e in m["elements"]}
         for group in m["layout"]["groups"]:
             links = " / ".join(link(refs[(member["evidence_id"], member["region_id"])],
@@ -82,7 +85,7 @@ def static_sections(run, overrides, primary_genre, *, expand_groups=False):
                        and all(group[k]==view[k] for k in ("interpretation","application","constraints")))
             if duplicate:
                 content=block(links,"観測・解釈・応用・制約は「全体構成 — "+
-                              visible(paths[view["evidence_id"]].split("/")[-1])+"」の同一記述を参照。")
+                              visible(view_titles[view["evidence_id"]])+"」の同一記述を参照。")
             else:
                 content = interpretation(block(links, h("領域間の関係", visible(group["observation"]))),
                                          group["interpretation"], group["application"], group["constraints"])
@@ -143,11 +146,11 @@ def temporal_sections(run):
     return out
 
 
-def sections_for_run(run, overrides, primary_genre, *, expand_groups=False):
+def sections_for_run(run, overrides, primary_genre, *, expand_groups=False, original=False):
     if run.get("analysis_version") == 4:
         return temporal_sections(run)
     if run.get("analysis_version") in (2,3):
-        return static_sections(run,overrides,primary_genre,expand_groups=expand_groups)
+        return static_sections(run,overrides,primary_genre,expand_groups=expand_groups,original=original)
     return {g:[] for g in GENRES}
 
 
@@ -201,23 +204,10 @@ def preview(run, genre, overrides, primary_genre):
 def project_visual_documents(folder, meta, legacy, primary_genre, *, original=False):
     runs = meta["runs"]
     idx,page = analysis_name(folder),resource_name(folder)
-    projected = {n:sections_for_run(run,meta["genre_overrides"].get(run["run_id"],{}),primary_genre)
+    projected = {n:sections_for_run(run,meta["genre_overrides"].get(run["run_id"],{}),primary_genre,original=original)
                  for n,run in enumerate(runs,1) if run.get("analysis_version") in (2,3,4)}
     if original:
         return original_documents(folder, meta, legacy, projected)
-    for n, sections in projected.items():
-        layout = runs[n-1].get("element_manifest", {}).get("layout")
-        if layout:
-            paths = {e["id"]:e["path"] for e in runs[n-1]["evidence"]}
-            names = {}
-            for i, view in enumerate(layout["views"], 1):
-                path = paths[view["evidence_id"]]
-                label = "ページ全体" if "-full" in path else "・".join(r["name"] for r in view["regions"][:2])
-                names[visible("全体構成 — "+path.split("/")[-1])] = f"全体構成 — {label}（図{i}）"
-            for i, (name, aliases, content) in enumerate(sections["layout"]):
-                for old, new in names.items():
-                    content = content.replace("「"+old+"」", "「"+visible(new)+"」")
-                sections["layout"][i] = (names.get(visible(name),name),aliases,content)
     docs, genres = {},{}
     index_rows = ["| ジャンル | 主な分析対象 | 参照素材 |", "|---|---|---|"]
     for genre in GENRES:

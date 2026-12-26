@@ -674,6 +674,8 @@ class AnalysisTest(unittest.TestCase):
         self.assertEqual(current[1]["media"],current[2]["media"])
         _, portal=read_md(self.resource_path)
         self.assertIn("### 操作動画・アニメーション",portal)
+        self.assertNotIn("[Run ",portal)
+        self.assertIn("Fixture transition",portal)
         self.assertEqual(portal.count("]("+current[1]["media"]["path"]+")"),1)
         self.assertEqual(len(list((self.folder/"assets").glob("*.mp4"))),1)
         self.data["model"]="static after dynamic"

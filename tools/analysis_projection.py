@@ -1,7 +1,7 @@
 """Genre views of one page's analysis runs. No extra evidence store."""
 import re
 from markdown_format import (GENRES, GENRE_LABELS, analysis_name, analysis_file, resource_name,
-                             page_genre_name, read_md, md_bytes, visible, page_analysis_section, custom_sections)
+                             page_genre_name, read_md, md_bytes, visible, page_analysis_section, custom_sections, original_visual_index)
 from visual_elements import render_element_run, header, LEGACY, legacy_body
 from dynamic_analysis import render_run
 
@@ -166,7 +166,7 @@ def validate_projection(folder, resource):
     require(meta.get("kind") == "analysis" and meta.get("resource_id") == resource["id"]
             and meta.get("document_format") in FORMATS, "invalid analysis index ownership/format")
     legacy = legacy_text(meta, body, folder)
-    original = "\n## Run一覧\n" in body
+    original = original_visual_index(meta, body)
     expected_body, docs = project_documents(folder, meta, legacy, original=original)
     require(body == expected_body and existing == set(docs), "analysis genre index/content mismatch")
     if meta["document_format"] == FORMAT:

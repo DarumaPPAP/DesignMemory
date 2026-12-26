@@ -261,6 +261,10 @@ def recording_links(meta):
     return recordings
 
 
+def original_visual_index(meta, body):
+    return meta.get("document_format") == "genre-v2" and "\n## Run一覧\n" in body
+
+
 def page_analysis_section(folder, names, index_name=None, meta=None, *, original=False):
     index_name = index_name or analysis_name(folder)
     rows = ["| ジャンル | 資料 |" if original else "| ジャンル | 主な分析対象 |", "|---|---|"]
@@ -357,7 +361,7 @@ def render_page(d, folder, previous=""):
         names = {page_genre_name(folder,g) for g in GENRES if (folder/page_genre_name(folder,g)).is_file()}
         analysis_meta,analysis_body = read_md(analysis_file(folder))
         lines += [page_analysis_section(folder,names,analysis_file(folder).name,analysis_meta,
-                                        original="\n## Run一覧\n" in analysis_body),""]
+                                        original=original_visual_index(analysis_meta, analysis_body)),""]
     if d["assets"]:
         lines += ["## 取得素材",""]
         latest = set(d.get("latest_capture",[a["path"] for a in d["assets"]]))
