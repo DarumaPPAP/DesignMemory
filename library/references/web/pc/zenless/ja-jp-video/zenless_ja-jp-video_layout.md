@@ -1,33 +1,37 @@
 # Layout — ゼンレスゾーンゼロ — 映像資料：デザイン分析
 
-[ページ概要](zenless_ja-jp-video.md) / [分析Index](zenless_ja-jp-video_analysis_index.md)
+[ページ概要](zenless_ja-jp-video.md) / [デザイン分析一覧](zenless_ja-jp-video_analysis_index.md)
+
+<a name="overview"></a>
 
 ## 概要
 
-静止画像のみ。時間変化・操作・内部実装は未観測。
+![領域の配置](assets/analysis-r01-e1-layout-map.png)
 
-| 分析対象 | 根拠 |
+全体の上端に共通バー。本文の順は章見出しと特集、映像の分類、映像九件とページ番号、SNSと配信登録、運営ロゴ・権利表記。
+
+| 分析対象 | 観測資料 |
 |---|---|
-| [全体構成 — desktop-full.png](#run-1-item-1) | [Run 1](zenless_ja-jp-video_analysis_index.md#run-1) |
-| [全体構成 — desktop.png](#run-1-item-2) | [Run 1](zenless_ja-jp-video_analysis_index.md#run-1) |
-| [全体構成 — desktop-scroll-001.png](#run-1-item-3) | [Run 1](zenless_ja-jp-video_analysis_index.md#run-1) |
-| [全体構成 — desktop-scroll-002.png](#run-1-item-4) | [Run 1](zenless_ja-jp-video_analysis_index.md#run-1) |
-| [横に続く映像と三列の索引を分ける](#run-1-item-5) | [Run 1](zenless_ja-jp-video_analysis_index.md#run-1) |
-| [三列分の幅に収めた分類帯と黒点列を従えた大判サムネイル](#run-1-item-6) | [Run 1](zenless_ja-jp-video_analysis_index.md#run-1) |
-| [横に続く映像と三列の索引を分ける](#run-1-item-7) | [Run 1](zenless_ja-jp-video_analysis_index.md#run-1) |
+| [全体構成 — ページ全体（図1）](#run-1-item-1) | [静止画（2026-12-17）](zenless_ja-jp-video_analysis_index.md#run-1) |
+| [全体構成 — 章見出しと特集・映像の分類（図2）](#run-1-item-2) | [静止画（2026-12-17）](zenless_ja-jp-video_analysis_index.md#run-1) |
+| [全体構成 — 映像九件とページ番号・SNSと配信登録（図3）](#run-1-item-3) | [静止画（2026-12-17）](zenless_ja-jp-video_analysis_index.md#run-1) |
+| [全体構成 — 映像九件とページ番号・SNSと配信登録（図4）](#run-1-item-4) | [静止画（2026-12-17）](zenless_ja-jp-video_analysis_index.md#run-1) |
+| [領域間の関係 — 横に続く映像と三列の索引を分ける](#run-1-item-5) | [静止画（2026-12-17）](zenless_ja-jp-video_analysis_index.md#run-1) |
+| [三列分の幅に収めた分類帯と黒点列を従えた大判サムネイル](#run-1-item-6) | [静止画（2026-12-17）](zenless_ja-jp-video_analysis_index.md#run-1) |
+| [横に続く映像と三列の索引を分ける](#run-1-item-7) | [静止画（2026-12-17）](zenless_ja-jp-video_analysis_index.md#run-1) |
 
 <a name="run-1"></a>
 <a name="run-1-item-1"></a>
 
-## 全体構成 — desktop-full.png
+## 全体構成 — ページ全体（図1）
 
-[Run 1・根拠と観測範囲](zenless_ja-jp-video_analysis_index.md#run-1)
+[分析の根拠と確認範囲](zenless_ja-jp-video_analysis_index.md#run-1)
 
 [元画像](assets/desktop-full.png)
 
 ### Layout Map
 
-![実画像の領域](assets/analysis-r01-e1-layout-map.png)
+[概要の領域図](#overview)
 
 ### Wireframe
 
@@ -46,7 +50,7 @@
 
 ### 配置・整列・余白の観測
 
-- **領域分割・構成：** 全体の上端に共通バー。本文の順は章見出しと特集、映像の分類、映像九件とページ番号、SNSと配信登録、運営ロゴ・権利表記。（01. 章見出しと特集 / 02. 映像の分類 / 03. 映像九件とページ番号 / 04. SNSと配信登録 / 05. 運営ロゴ・権利表記 / 06. 上端の共通バー）
+- **領域分割・構成：** [概要の観測](#overview)（01. 章見出しと特集 / 02. 映像の分類 / 03. 映像九件とページ番号 / 04. SNSと配信登録 / 05. 運営ロゴ・権利表記 / 06. 上端の共通バー）
 - **グリッド・整列：** 上段の大きな横長画面は右で切れ、黒い分類帯の下に三列三段の縮小画像が完結する。（01. 章見出しと特集 / 02. 映像の分類 / 03. 映像九件とページ番号 / 04. SNSと配信登録 / 05. 運営ロゴ・権利表記 / 06. 上端の共通バー）
 - **占有率・比率：** 上端から約1608pxまでが章と本文。残る約628pxは黒い共通の末尾で、登録案内の下に運営ロゴがある。（01. 章見出しと特集 / 02. 映像の分類 / 03. 映像九件とページ番号 / 04. SNSと配信登録 / 05. 運営ロゴ・権利表記 / 06. 上端の共通バー）
 
@@ -68,9 +72,9 @@
 
 <a name="run-1-item-2"></a>
 
-## 全体構成 — desktop.png
+## 全体構成 — 章見出しと特集・映像の分類（図2）
 
-[Run 1・根拠と観測範囲](zenless_ja-jp-video_analysis_index.md#run-1)
+[分析の根拠と確認範囲](zenless_ja-jp-video_analysis_index.md#run-1)
 
 [元画像](assets/desktop.png)
 
@@ -108,9 +112,9 @@
 
 <a name="run-1-item-3"></a>
 
-## 全体構成 — desktop-scroll-001.png
+## 全体構成 — 映像九件とページ番号・SNSと配信登録（図3）
 
-[Run 1・根拠と観測範囲](zenless_ja-jp-video_analysis_index.md#run-1)
+[分析の根拠と確認範囲](zenless_ja-jp-video_analysis_index.md#run-1)
 
 [元画像](assets/desktop-scroll-001.png)
 
@@ -147,9 +151,9 @@
 
 <a name="run-1-item-4"></a>
 
-## 全体構成 — desktop-scroll-002.png
+## 全体構成 — 映像九件とページ番号・SNSと配信登録（図4）
 
-[Run 1・根拠と観測範囲](zenless_ja-jp-video_analysis_index.md#run-1)
+[分析の根拠と確認範囲](zenless_ja-jp-video_analysis_index.md#run-1)
 
 [元画像](assets/desktop-scroll-002.png)
 
@@ -187,13 +191,13 @@
 
 <a name="run-1-item-5"></a>
 
-## 横に続く映像と三列の索引を分ける
+## 領域間の関係 — 横に続く映像と三列の索引を分ける
 
-[Run 1・根拠と観測範囲](zenless_ja-jp-video_analysis_index.md#run-1)
+[分析の根拠と確認範囲](zenless_ja-jp-video_analysis_index.md#run-1)
 
 [01. 章見出しと特集](assets/desktop-full.png) / [02. 映像の分類](assets/desktop-full.png) / [03. 映像九件とページ番号](assets/desktop-full.png) / [04. SNSと配信登録](assets/desktop-full.png) / [05. 運営ロゴ・権利表記](assets/desktop-full.png)
 
-観測・解釈・応用・制約は「全体構成 — desktop-full.png」の同一記述を参照。
+観測・解釈・応用・制約は「全体構成 — ページ全体（図1）」の同一記述を参照。
 
 関連する個別要素：横に続く映像と三列の索引を分ける
 
@@ -201,7 +205,7 @@
 
 ## 三列分の幅に収めた分類帯と黒点列を従えた大判サムネイル
 
-[Run 1・根拠と観測範囲](zenless_ja-jp-video_analysis_index.md#run-1)
+[分析の根拠と確認範囲](zenless_ja-jp-video_analysis_index.md#run-1)
 
 [01. 章見出しと特集](assets/desktop.png) / [02. 映像の分類](assets/desktop.png) / [03. 映像九件とページ番号](assets/desktop.png) / [04. 上端の共通バー](assets/desktop.png)
 
@@ -227,7 +231,7 @@
 
 ## 横に続く映像と三列の索引を分ける
 
-[Run 1・根拠と観測範囲](zenless_ja-jp-video_analysis_index.md#run-1)
+[分析の根拠と確認範囲](zenless_ja-jp-video_analysis_index.md#run-1)
 
 要素番号 01 · 全体構成
 

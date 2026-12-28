@@ -30,7 +30,7 @@
 
 ### 根拠
 
-- [Home Run 1](ja-jp-main/zenless_ja-jp-main_analysis_index.md#run-1) / [時系列](ja-jp-main/zenless_ja-jp-main_effect.md#run-1-item-1) / [元動画](ja-jp-main/assets/analysis-r01-recording.mp4)
+- [Homeの操作動画（2026-12-17）](ja-jp-main/zenless_ja-jp-main_analysis_index.md#run-1) / [時系列](ja-jp-main/zenless_ja-jp-main_effect.md#run-1-item-1) / [元動画](ja-jp-main/assets/analysis-r01-recording.mp4)
 
 ## 表紙の開示を閉じてから明度で次の主役を渡す
 
@@ -60,7 +60,7 @@
 
 ### 根拠
 
-- [設定ファイル Run 1](ja-jp-world/zenless_ja-jp-world_analysis_index.md#run-1) / [時系列](ja-jp-world/zenless_ja-jp-world_effect.md#run-1-item-1) / [元動画](ja-jp-world/assets/analysis-r01-recording.mp4)
+- [設定ファイルの操作動画（2026-12-17）](ja-jp-world/zenless_ja-jp-world_analysis_index.md#run-1) / [時系列](ja-jp-world/zenless_ja-jp-world_effect.md#run-1-item-1) / [元動画](ja-jp-world/assets/analysis-r01-recording.mp4)
 
 ---
 

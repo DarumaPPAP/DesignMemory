@@ -8,27 +8,29 @@
 
 ## デザイン分析
 
-| ジャンル | 資料 |
+ニコの肖像と陣営列に挟まれた紹介欄。左の立ち絵、中央右の紹介、右端の暗い陣営列の三つに分かれる。立ち絵の足先は候補列と同じ高さまで下がる。
+
+| ジャンル | 主な分析対象 |
 |---|---|
-| Layout | [分析資料](zenless_ja-jp-character_layout.md) |
-| UI | [分析資料](zenless_ja-jp-character_ui.md) |
-| Visual Design | [分析資料](zenless_ja-jp-character_visual-design.md) |
+| [Layout](zenless_ja-jp-character_layout.md) | ページ全体 / 領域間の関係 — ニコの肖像と陣営列に挟まれた紹介欄 / ニコを示す中央の斜め窓と黒い斜面から抜けるピンクの髪 |
+| [UI](zenless_ja-jp-character_ui.md) | ニコを示す中央の斜め窓 / 黒い細帯の中の現在地と配信先 |
+| [Visual Design](zenless_ja-jp-character_visual-design.md) | 全体的な視覚特徴 / 黒い斜面から抜けるピンクの髪 |
 
-[分析対象・根拠・履歴](zenless_ja-jp-character_analysis_index.md)
+[デザイン分析一覧と履歴](zenless_ja-jp-character_analysis_index.md)
 
-### 録画・Motion
+### 操作動画・アニメーション
 
-- [元録画](assets/analysis-r01-recording.mp4) · 8000 ms · [Run 1](zenless_ja-jp-character_analysis_index.md#run-1)
+- [陣営の縦列を一覧に広げ、ニコへ戻す](assets/analysis-r01-recording.mp4)（8.00秒） · [分析の根拠](zenless_ja-jp-character_analysis_index.md#run-1)
 
 ## 取得素材
 
-### Full Page
+### ページ全体
 
 ![Desktop Full Page](assets/desktop-full.png)
 
 通常画面の目視確認済み。 取得範囲：0–1414 / 1414 CSS px
 
-### Detail
+### 部分画像
 
 [冒頭の代表画像](assets/desktop.png)
 
@@ -42,9 +44,9 @@
 |---|---|
 | ページ | ニコ・デマラ |
 | 種別 | Webリファレンス（pc） |
-| 取得状態 | CAPTURED |
-| Desktop 縦方向 | complete · 2枚 · 0–1414 / 1414 CSS px |
-| Full Page | Native |
+| 取得状態 | 取得済み |
+| Desktop 縦方向 | 全体取得 · 2枚 · 0–1414 / 1414 CSS px |
+| ページ全体 | Native |
 | カテゴリ | web |
 
 ---

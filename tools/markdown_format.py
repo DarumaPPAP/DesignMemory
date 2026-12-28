@@ -2,6 +2,7 @@
 import html
 import json
 import re
+from collections import Counter
 from scroll_capture import resource_status, base_role
 from capture_composition import full_page_state
 
@@ -125,6 +126,8 @@ DEFAULT_GENRE = {"web-ui":"ui","embedded-game-ui":"ui","overlay":"ui","layout":"
                  "illustration":"visual-design","background":"visual-design"}
 CAPTURE_STATE_LABEL = {"current":"最新取得","mixed":"新旧混在",
                        "historical":"過去取得","unknown":"取得世代不明","recorded":"別録画"}
+CAPTURE_LINK_LABEL = {"current":"最新の静止画","mixed":"新旧の静止画",
+                      "historical":"過去の静止画","unknown":"取得時期不明の静止画","recorded":"操作動画"}
 CAPTURE_RANK = {"current":0,"recorded":1,"mixed":2,"unknown":3,"historical":4}
 
 
@@ -139,7 +142,19 @@ def run_capture_state(run, resource):
     return "mixed" if paths & latest else "historical"
 
 
-def genre_run_catalog(meta, resource):
+def layout_view_title(view, path, number):
+    label = "ページ全体" if "-full" in path else "・".join(r["name"] for r in view["regions"][:2])
+    return f"全体構成 — {label}（図{number}）"
+
+
+def layout_group_title(group, elements):
+    name = group["name"]
+    if any(e["name"] == name for e in elements):
+        return "領域間の関係 — " + name
+    return name
+
+
+def genre_run_catalog(meta, resource, *, original=False):
     catalog = {g:[] for g in GENRES}
     for n,run in reversed(list(enumerate(meta["runs"],1))):
         if run.get("analysis_version")==4:
@@ -154,11 +169,18 @@ def genre_run_catalog(meta, resource):
         names = {g:[] for g in GENRES}
         overrides = meta.get("genre_overrides",{}).get(run["run_id"],{})
         if m.get("layout"):
-            names["layout"].extend(g["name"] for g in m["layout"]["groups"])
+            for group in m["layout"]["groups"]:
+                title = (layout_group_title(group,m["elements"])
+                         if not original and meta.get("document_format") == "genre-v2" else group["name"])
+                names["layout"].append(title)
             names["layout"].extend(r["name"] for v in m["layout"]["views"] for r in v["regions"])
             if meta.get("document_format") == "genre-v2":
                 paths = {e["id"]:e["path"] for e in run["evidence"]}
-                names["layout"].extend("全体構成 — "+paths[v["evidence_id"]].split("/")[-1] for v in m["layout"]["views"])
+                for number, view in enumerate(m["layout"]["views"], 1):
+                    path = paths[view["evidence_id"]]
+                    if not original:
+                        names["layout"].append(layout_view_title(view, path, number))
+                    names["layout"].append("全体構成 — "+path.split("/")[-1])
             if any("-full" in e["path"] for e in run["evidence"]):
                 names["layout"].insert(0,"Full Page")
         if meta.get("document_format") == "genre-v2" and m.get("responsive"):
@@ -185,6 +207,11 @@ def representative_names(records,limit=8):
                   counts[n],recent[n],ordered.index(n)))[:limit]
 
 
+def topic_summary(record):
+    names = [n for n in record["names"] if not n.startswith("全体構成 — ")]
+    return visible(" / ".join("ページ全体" if n == "Full Page" else n for n in names[:3]))
+
+
 def page_order_key(pair):
     """Prioritize the page's semantic Home label, independent of its URL-derived slug."""
     path, data = pair
@@ -193,7 +220,7 @@ def page_order_key(pair):
     return priority, path.name
 
 
-def analysis_navigation(pages,overrides=None):
+def analysis_navigation(pages,overrides=None, *, original=False):
     overrides=overrides or {}
     rows=[]
     for path,d in sorted(pages,key=page_order_key):
@@ -207,27 +234,44 @@ def analysis_navigation(pages,overrides=None):
             names={page_genre_name(path,g) for g in GENRES if (path/page_genre_name(path,g)).is_file()}
         if meta.get("document_format") not in ("genre-v1", "genre-v2"):
             continue
-        catalog=genre_run_catalog(meta,d)
+        catalog=genre_run_catalog(meta,d,original=original)
         for genre in GENRES:
             name=page_genre_name(path,genre)
             records=catalog[genre]
             if name not in names or not records:
                 continue
             link=f"{path.name}/{name}"
-            run_links=[]
-            for state,label in CAPTURE_STATE_LABEL.items():
-                selected=[r["number"] for r in records if r["state"]==state]
-                if selected:
-                    run_links.append(label+" "+" ".join(f"[{n}]({link}#run-{n})" for n in selected))
-            summary=visible(" / ".join(representative_names(records)))
+            if original:
+                run_links=[]
+                for state,label in CAPTURE_STATE_LABEL.items():
+                    selected=[r["number"] for r in records if r["state"]==state]
+                    if selected:
+                        run_links.append(label+" "+" ".join(f"[{n}]({link}#run-{n})" for n in selected))
+                summary=visible(" / ".join(representative_names(records)))
+                rows.append(f"| [{visible(d['page_label'])}]({path.name}/{index.name}) | "
+                            f"[{GENRE_LABELS[genre]}]({link}) | {' / '.join(run_links)} | {summary} |")
+                continue
+            summary = topic_summary(records[0])
+            links = []
+            counts = Counter(r["state"] for r in records)
+            for record in records:
+                n = record["number"]
+                label = CAPTURE_LINK_LABEL[record["state"]]
+                if counts[record["state"]] > 1:
+                    label += "（" + meta["runs"][n-1]["analyzed_at"][:10] + "）"
+                links.append(f"[{label}]({link}#run-{n})")
             rows.append(f"| [{visible(d['page_label'])}]({path.name}/{index.name}) | "
-                        f"[{GENRE_LABELS[genre]}]({link}) | {' / '.join(run_links)} | {summary} |")
+                        f"[{GENRE_LABELS[genre]}]({link}) | {summary} | {' / '.join(links)} |")
     if not rows:
         return ""
-    return "\n".join(["## ページ別分析","",
-                      "Runの取得世代は登録済み最新取得セットとの照合結果であり、現在のライブ画面の保証ではありません。",
-                      "代表要素は取得世代を優先し、同じ世代では出現頻度の低い名称を優先します。全要素はジャンル資料を参照してください。","",
-                      "| ページ / 分析Index | ジャンル | Run（取得世代） | 代表要素 |","|---|---|---|---|",*rows])
+    if original:
+        return "\n".join(["## ページ別分析","",
+                          "Runの取得世代は登録済み最新取得セットとの照合結果であり、現在のライブ画面の保証ではありません。",
+                          "代表要素は取得世代を優先し、同じ世代では出現頻度の低い名称を優先します。全要素はジャンル資料を参照してください。","",
+                          "| ページ / 分析Index | ジャンル | Run（取得世代） | 代表要素 |","|---|---|---|---|",*rows])
+    return "\n".join(["## ページ別分析", "",
+                      "「最新」は登録済みの静止画が基準です。操作動画は別録画です。日付は分析日を示します。", "",
+                      "| デザイン分析一覧 | ジャンル | 主な対象 | 参照資料 |", "|---|---|---|---|", *rows])
 
 
 def custom_sections(body, generated):
@@ -246,18 +290,40 @@ def recording_links(meta):
     return recordings
 
 
-def page_analysis_section(folder, names, index_name=None, meta=None):
+def original_visual_index(meta, body):
+    return meta.get("document_format") == "genre-v2" and "\n## Run一覧\n" in body
+
+
+def page_analysis_section(folder, names, index_name=None, meta=None, *, resource, original=False):
     index_name = index_name or analysis_name(folder)
-    rows = ["| ジャンル | 資料 |", "|---|---|"]
+    rows = ["| ジャンル | 資料 |" if original else "| ジャンル | 主な分析対象 |", "|---|---|"]
+    catalog = genre_run_catalog(meta, resource) if not original and meta and meta.get("document_format") == "genre-v2" else {}
     for genre in GENRES:
         name = page_genre_name(folder, genre)
         if name in names:
-            rows.append(f"| {GENRE_LABELS[genre]} | [分析資料]({name}) |")
+            records = catalog.get(genre)
+            if records:
+                first = records[0]
+                if first["state"] == "current":
+                    topics = topic_summary(first)
+                else:
+                    label = CAPTURE_LINK_LABEL[first["state"]]
+                    topics = f"[{label}]({name}#run-{first['number']})"
+                    if first["state"] == "recorded":
+                        topics += " — " + topic_summary(first)
+                rows.append(f"| [{GENRE_LABELS[genre]}]({name}) | {topics} |")
+            else:
+                rows.append(f"| {GENRE_LABELS[genre]} | [分析資料]({name}) |")
     body = ["## デザイン分析", "", *rows, ""] if len(rows)>2 else ["## デザイン分析", ""]
-    body += [f"[分析対象・根拠・履歴]({index_name})"]
+    if catalog:
+        current = next((r for r in catalog["visual-design"] if r["state"] == "current"), None)
+        if current:
+            summary = meta["runs"][current["number"]-1]["element_manifest"]["overview"]
+            body[2:2] = [visible(summary), ""]
+    body += [f"[分析対象・根拠・履歴]({index_name})" if original else f"[デザイン分析一覧と履歴]({index_name})"]
     recordings = recording_links(meta or {})
     if recordings:
-        body += ["","### 録画・Motion",""]
+        body += ["", "### 録画・Motion" if original else "### 操作動画・アニメーション", ""]
         for path,(n,duration) in recordings.items():
             # genre-v1 has Run headings in the genre files, not the analysis Index.
             # Preserve its old Index without advertising a nonexistent fragment.
@@ -266,16 +332,21 @@ def page_analysis_section(folder, names, index_name=None, meta=None):
                 genres = {e["genre"] for e in meta["runs"][n-1]["temporal_manifest"]["elements"]}
                 genre = next(g for g in GENRES if g in genres)
                 target = page_genre_name(folder,genre)
-            body.append(f"- [元録画]({path}) · {duration} ms · [Run {n}]({target}#run-{n})")
+            if original:
+                body.append(f"- [元録画]({path}) · {duration} ms · [Run {n}]({target}#run-{n})")
+                continue
+            elements = meta["runs"][n-1]["temporal_manifest"]["elements"]
+            title = visible(" / ".join(dict.fromkeys(e["name"] for e in elements)))
+            body.append(f"- [{title}]({path})（{duration/1000:.2f}秒） · [分析の根拠]({target}#run-{n})")
     return "\n".join(body)
 
 
-def update_page_analysis(body, folder, names, meta=None):
+def update_page_analysis(body, folder, names, meta=None, *, resource):
     """Replace generated navigation only, retaining all other registration text."""
     parts = re.split(r"(?m)(?=^## )", body)
     parts = [part for i,part in enumerate(parts)
              if not i or part.splitlines()[0] not in ("## 分析","## デザイン分析")]
-    nav = page_analysis_section(folder,names,meta=meta)
+    nav = page_analysis_section(folder,names,meta=meta,resource=resource)
     at = next((i for i,part in enumerate(parts) if part.startswith("## 取得素材\n")), len(parts))
     parts.insert(at, nav)
     return "\n\n".join(part.rstrip() for part in parts if part.strip()) + "\n"
@@ -293,6 +364,14 @@ def representative_asset(d):
         d.get("capture_geometry",{}).get(a["path"],{}).get("y",0),a["role"]))
 
 
+def status_label(d):
+    return {"CAPTURED":"取得済み", "PARTIAL":"一部取得", "URL_ONLY":"URLのみ"}[resource_status(d)]
+
+
+def coverage_label(state):
+    return {"complete":"全体取得", "partial":"部分取得"}.get(state, state)
+
+
 def render_page(d, folder, previous=""):
     lines = ["# " + visible(d["title"]), "",
              f"[サイト一覧](../{nav_name(folder.parent)}) / [公式ページ](<{d['source_url']}>) · Web / {d['device'].upper()}", ""]
@@ -305,7 +384,7 @@ def render_page(d, folder, previous=""):
     def caption(a):
         status = "通常画面の目視確認済み。" if a["path"] in reviews else "旧取得画像（通常画面の確認記録なし）。"
         if "composition" in reviews.get(a["path"],{}):
-            status += " 実スクロール画像の合成（単一時刻の撮影ではない）。全体Layout用。固定UI・細部はDetail参照。"
+            status += " 実スクロール画像の合成（単一時刻の撮影ではない）。全体Layout用。固定UI・細部は部分画像を参照。"
         if a["path"] in geometry:
             g = geometry[a["path"]]
             end = g["document_height"] if a["role"].endswith("-full") else g["y"]+a["viewport"]["height"]
@@ -315,8 +394,9 @@ def render_page(d, folder, previous=""):
         lines += [f"![{visible(label_for(representative))}]({representative['path']})", "",caption(representative),""]
     if analysis_file(folder).is_file():
         names = {page_genre_name(folder,g) for g in GENRES if (folder/page_genre_name(folder,g)).is_file()}
-        analysis_meta,_ = read_md(analysis_file(folder))
-        lines += [page_analysis_section(folder,names,analysis_file(folder).name,analysis_meta),""]
+        analysis_meta,analysis_body = read_md(analysis_file(folder))
+        lines += [page_analysis_section(folder,names,analysis_file(folder).name,analysis_meta,resource=d,
+                                        original=original_visual_index(analysis_meta, analysis_body)),""]
     if d["assets"]:
         lines += ["## 取得素材",""]
         latest = set(d.get("latest_capture",[a["path"] for a in d["assets"]]))
@@ -325,14 +405,14 @@ def render_page(d, folder, previous=""):
         detail = sorted([a for a in current if a not in full],
                         key=lambda a:(geometry.get(a["path"],{}).get("y",0),a["role"]))
         if full:
-            lines += ["### Full Page",""]
+            lines += ["### ページ全体",""]
             for a in full:
                 if a==representative:
                     lines += [f"[冒頭の全体画像]({a['path']})",""]
                 else:
                     lines += [f"![{visible(label_for(a))}]({a['path']})","",caption(a),""]
         if detail:
-            lines += ["### Detail",""]
+            lines += ["### 部分画像",""]
             for a in detail:
                 if a==representative:
                     lines += [f"[冒頭の代表画像]({a['path']})",""]
@@ -347,12 +427,12 @@ def render_page(d, folder, previous=""):
     lines += ["## 取得情報", "", "| 項目 | 内容 |", "|---|---|",
               f"| ページ | {visible(d['page_label'])} |",
               f"| 種別 | Webリファレンス（{d['device']}） |",
-              f"| 取得状態 | {resource_status(d)} |"]
+              f"| 取得状態 | {status_label(d)} |"]
     if "scroll_coverage" in d:
         for role,item in d["scroll_coverage"].items():
             ranges = ", ".join(f"{a}–{b}" for a,b in item["ranges"]) or "—"
             height = item["document_height"] or "—"
-            lines.append(f"| {role.title()} 縦方向 | {item['state']} · {item['frames']}枚 · {ranges} / {height} CSS px |")
+            lines.append(f"| {role.title()} 縦方向 | {coverage_label(item['state'])} · {item['frames']}枚 · {ranges} / {height} CSS px |")
     else:
         lines.append("| 通常画面・縦方向 | 旧取得（範囲確認記録なし） |")
     if "latest_capture" in d:
@@ -360,7 +440,7 @@ def render_page(d, folder, previous=""):
         state=full_page_state(batch,geometry,reviews)
         label={"native":"Native","stitched":"Stitched（実スクロール合成）",
                "viewport-equivalent":"Viewport兼用","missing":"未取得（全体Layout品質Gate未達）"}[state]
-        lines.append(f"| Full Page | {label} |")
+        lines.append(f"| ページ全体 | {label} |")
     if d.get("categories"):
         lines.append("| カテゴリ | " + visible(", ".join(d["categories"])) + " |")
     if d.get("tags"):
@@ -383,7 +463,7 @@ def render_source(sd, folder, pages, previous="", analysis_overrides=None):
         role = "desktop" if sd["device"] == "pc" else "mobile"
         state = d.get("scroll_coverage",{}).get(role,{}).get("state","旧取得" if role in roles else "—")
         lines.append(f"| [{visible(d['page_label'])}]({path.name}/{resource_name(path)}) | "
-                     f"{state} | {resource_status(d)} |")
+                     f"{coverage_label(state)} | {status_label(d)} |")
     navigation = analysis_navigation(pages, analysis_overrides)
     if navigation:
         lines += ["", navigation]

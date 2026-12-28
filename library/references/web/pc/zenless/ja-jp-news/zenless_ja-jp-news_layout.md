@@ -1,33 +1,37 @@
 # Layout — ゼンレスゾーンゼロ — ニュース情報：デザイン分析
 
-[ページ概要](zenless_ja-jp-news.md) / [分析Index](zenless_ja-jp-news_analysis_index.md)
+[ページ概要](zenless_ja-jp-news.md) / [デザイン分析一覧](zenless_ja-jp-news_analysis_index.md)
+
+<a name="overview"></a>
 
 ## 概要
 
-静止画像のみ。時間変化・操作・内部実装は未観測。
+![領域の配置](assets/analysis-r02-e1-layout-map.png)
 
-| 分析対象 | 根拠 |
+全体の上端に共通バー。本文の順は章見出しと特集、分類帯、記事カードとページ番号、SNSと配信登録、運営ロゴ・権利表記。
+
+| 分析対象 | 観測資料 |
 |---|---|
-| [全体構成 — desktop-full.png](#run-2-item-1) | [Run 2](zenless_ja-jp-news_analysis_index.md#run-2) |
-| [全体構成 — desktop.png](#run-2-item-2) | [Run 2](zenless_ja-jp-news_analysis_index.md#run-2) |
-| [全体構成 — desktop-scroll-001.png](#run-2-item-3) | [Run 2](zenless_ja-jp-news_analysis_index.md#run-2) |
-| [全体構成 — desktop-scroll-002.png](#run-2-item-4) | [Run 2](zenless_ja-jp-news_analysis_index.md#run-2) |
-| [大きな予告と三列の記事を左端で揃える](#run-2-item-5) | [Run 2](zenless_ja-jp-news_analysis_index.md#run-2) |
-| [黒帯に浮く最新の白い札と特集写真に残る対角の角](#run-2-item-6) | [Run 2](zenless_ja-jp-news_analysis_index.md#run-2) |
-| [大きな予告と三列の記事を左端で揃える](#run-2-item-7) | [Run 2](zenless_ja-jp-news_analysis_index.md#run-2) |
+| [全体構成 — ページ全体（図1）](#run-2-item-1) | [静止画（2026-12-17）](zenless_ja-jp-news_analysis_index.md#run-2) |
+| [全体構成 — 章見出しと特集・分類帯（図2）](#run-2-item-2) | [静止画（2026-12-17）](zenless_ja-jp-news_analysis_index.md#run-2) |
+| [全体構成 — 記事カードとページ番号・上端の共通バー（図3）](#run-2-item-3) | [静止画（2026-12-17）](zenless_ja-jp-news_analysis_index.md#run-2) |
+| [全体構成 — 記事カードとページ番号・SNSと配信登録（図4）](#run-2-item-4) | [静止画（2026-12-17）](zenless_ja-jp-news_analysis_index.md#run-2) |
+| [領域間の関係 — 大きな予告と三列の記事を左端で揃える](#run-2-item-5) | [静止画（2026-12-17）](zenless_ja-jp-news_analysis_index.md#run-2) |
+| [黒帯に浮く最新の白い札と特集写真に残る対角の角](#run-2-item-6) | [静止画（2026-12-17）](zenless_ja-jp-news_analysis_index.md#run-2) |
+| [大きな予告と三列の記事を左端で揃える](#run-2-item-7) | [静止画（2026-12-17）](zenless_ja-jp-news_analysis_index.md#run-2) |
 
 <a name="run-2"></a>
 <a name="run-2-item-1"></a>
 
-## 全体構成 — desktop-full.png
+## 全体構成 — ページ全体（図1）
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-news_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-news_analysis_index.md#run-2)
 
 [元画像](assets/desktop-full.png)
 
 ### Layout Map
 
-![実画像の領域](assets/analysis-r02-e1-layout-map.png)
+[概要の領域図](#overview)
 
 ### Wireframe
 
@@ -46,7 +50,7 @@
 
 ### 配置・整列・余白の観測
 
-- **領域分割・構成：** 全体の上端に共通バー。本文の順は章見出しと特集、分類帯、記事カードとページ番号、SNSと配信登録、運営ロゴ・権利表記。（01. 章見出しと特集 / 02. 分類帯 / 03. 記事カードとページ番号 / 04. SNSと配信登録 / 05. 運営ロゴ・権利表記 / 06. 上端の共通バー）
+- **領域分割・構成：** [概要の観測](#overview)（01. 章見出しと特集 / 02. 分類帯 / 03. 記事カードとページ番号 / 04. SNSと配信登録 / 05. 運営ロゴ・権利表記 / 06. 上端の共通バー）
 - **グリッド・整列：** 左に04の斜めの章札、右に大判画像が二枚と次の一部。分類帯と下の三列が同じ左端から始まる。（01. 章見出しと特集 / 02. 分類帯 / 03. 記事カードとページ番号 / 04. SNSと配信登録 / 05. 運営ロゴ・権利表記 / 06. 上端の共通バー）
 - **占有率・比率：** 上端から約1666pxまでが章と本文。残る約628pxは黒い共通の末尾で、登録案内の下に運営ロゴがある。（01. 章見出しと特集 / 02. 分類帯 / 03. 記事カードとページ番号 / 04. SNSと配信登録 / 05. 運営ロゴ・権利表記 / 06. 上端の共通バー）
 
@@ -68,9 +72,9 @@
 
 <a name="run-2-item-2"></a>
 
-## 全体構成 — desktop.png
+## 全体構成 — 章見出しと特集・分類帯（図2）
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-news_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-news_analysis_index.md#run-2)
 
 [元画像](assets/desktop.png)
 
@@ -108,9 +112,9 @@
 
 <a name="run-2-item-3"></a>
 
-## 全体構成 — desktop-scroll-001.png
+## 全体構成 — 記事カードとページ番号・上端の共通バー（図3）
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-news_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-news_analysis_index.md#run-2)
 
 [元画像](assets/desktop-scroll-001.png)
 
@@ -146,9 +150,9 @@
 
 <a name="run-2-item-4"></a>
 
-## 全体構成 — desktop-scroll-002.png
+## 全体構成 — 記事カードとページ番号・SNSと配信登録（図4）
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-news_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-news_analysis_index.md#run-2)
 
 [元画像](assets/desktop-scroll-002.png)
 
@@ -186,13 +190,13 @@
 
 <a name="run-2-item-5"></a>
 
-## 大きな予告と三列の記事を左端で揃える
+## 領域間の関係 — 大きな予告と三列の記事を左端で揃える
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-news_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-news_analysis_index.md#run-2)
 
 [01. 章見出しと特集](assets/desktop-full.png) / [02. 分類帯](assets/desktop-full.png) / [03. 記事カードとページ番号](assets/desktop-full.png) / [04. SNSと配信登録](assets/desktop-full.png) / [05. 運営ロゴ・権利表記](assets/desktop-full.png)
 
-観測・解釈・応用・制約は「全体構成 — desktop-full.png」の同一記述を参照。
+観測・解釈・応用・制約は「全体構成 — ページ全体（図1）」の同一記述を参照。
 
 関連する個別要素：大きな予告と三列の記事を左端で揃える
 
@@ -200,7 +204,7 @@
 
 ## 黒帯に浮く最新の白い札と特集写真に残る対角の角
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-news_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-news_analysis_index.md#run-2)
 
 [01. 章見出しと特集](assets/desktop.png) / [02. 分類帯](assets/desktop.png) / [03. 記事カードとページ番号](assets/desktop.png) / [04. 上端の共通バー](assets/desktop.png)
 
@@ -226,7 +230,7 @@
 
 ## 大きな予告と三列の記事を左端で揃える
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-news_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-news_analysis_index.md#run-2)
 
 要素番号 01 · 全体構成
 

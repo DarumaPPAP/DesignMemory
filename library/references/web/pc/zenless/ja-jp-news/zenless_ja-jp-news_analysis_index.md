@@ -1,32 +1,31 @@
 # ゼンレスゾーンゼロ — ニュース情報：デザイン分析
 
-[登録資料](zenless_ja-jp-news.md)
+[ページ概要](zenless_ja-jp-news.md) / [サイト一覧](../zenless_index.md)
 
-ジャンルと分析対象から参照できます。素材は既存assets/を使用します。
+## ジャンルと分析対象
 
-## ジャンル別分析
-
-| ジャンル | 分析対象 |
-|---|---|
-| [Layout](zenless_ja-jp-news_layout.md) | 7件 · 1 Run |
-| [UI](zenless_ja-jp-news_ui.md) | 3件 · 2 Run |
-| [Visual Design](zenless_ja-jp-news_visual-design.md) | 2件 · 1 Run |
-
-## Run一覧
-
-| Run | 分析ジャンル | 観測素材 |
+| ジャンル | 主な分析対象 | 参照素材 |
 |---|---|---|
-| [2](#run-2) | [Layout](zenless_ja-jp-news_layout.md#run-2) / [UI](zenless_ja-jp-news_ui.md#run-2) / [Visual Design](zenless_ja-jp-news_visual-design.md#run-2) | [desktop-full.png](assets/desktop-full.png) / [desktop.png](assets/desktop.png) / [desktop-scroll-001.png](assets/desktop-scroll-001.png) / [desktop-scroll-002.png](assets/desktop-scroll-002.png) |
-| [1](#run-1) | [UI](zenless_ja-jp-news_ui.md#run-1) | [元動画](assets/analysis-r01-recording.mp4) · 7283 ms |
+| [Layout](zenless_ja-jp-news_layout.md) | [全体構成 — ページ全体（図1）](zenless_ja-jp-news_layout.md#run-2-item-1) | [領域図](assets/analysis-r02-e1-layout-map.png) |
+| [Layout](zenless_ja-jp-news_layout.md) | [全体構成 — 章見出しと特集・分類帯（図2）](zenless_ja-jp-news_layout.md#run-2-item-2) | [領域図](assets/analysis-r02-e2-layout-map.png) |
+| [Layout](zenless_ja-jp-news_layout.md) | [全体構成 — 記事カードとページ番号・上端の共通バー（図3）](zenless_ja-jp-news_layout.md#run-2-item-3) | [領域図](assets/analysis-r02-e3-layout-map.png) |
+| [UI](zenless_ja-jp-news_ui.md) | [黒帯に浮く最新の白い札](zenless_ja-jp-news_ui.md#run-2-item-1) | [切り抜き](assets/analysis-r02-02-control-e2.png) / [元画像](assets/desktop.png) |
+| [UI](zenless_ja-jp-news_ui.md) | [黒い細帯の中の現在地と配信先](zenless_ja-jp-news_ui.md#run-2-item-2) | [切り抜き](assets/analysis-r02-04-persistent-e3.png) / [元画像](assets/desktop-scroll-001.png) |
+| [UI](zenless_ja-jp-news_ui.md) | [現在の分類を残したまま隣のタブに白い面を出す](zenless_ja-jp-news_ui.md#run-1-item-1) | [元動画](assets/analysis-r01-recording.mp4) |
+| [Visual Design](zenless_ja-jp-news_visual-design.md) | [全体的な視覚特徴](zenless_ja-jp-news_visual-design.md#run-2-item-1) | [代表画像](assets/desktop.png) |
+| [Visual Design](zenless_ja-jp-news_visual-design.md) | [特集写真に残る対角の角](zenless_ja-jp-news_visual-design.md#run-2-item-2) | [切り抜き](assets/analysis-r02-03-motif-e2.png) / [元画像](assets/desktop.png) |
 
-## 分析マップ・観測範囲
+## 分析履歴と確認範囲
 
 <a name="run-2"></a>
 
-<details>
-<summary>Run 2 — 根拠・制約</summary>
+### 静止画（2026-12-17）
 
-[e1 — Element Map](assets/analysis-r02-e1-map.png) / [e2 — Element Map](assets/analysis-r02-e2-map.png) / [e3 — Element Map](assets/analysis-r02-e3-map.png) / [e4 — Element Map](assets/analysis-r02-e4-map.png)
+[Layout](zenless_ja-jp-news_layout.md#run-2) / [UI](zenless_ja-jp-news_ui.md#run-2) / [Visual Design](zenless_ja-jp-news_visual-design.md#run-2)
+
+[画像 1](assets/desktop-full.png) / [画像 2](assets/desktop.png) / [画像 3](assets/desktop-scroll-001.png) / [画像 4](assets/desktop-scroll-002.png)
+
+[e1 — 要素配置図](assets/analysis-r02-e1-map.png) / [e2 — 要素配置図](assets/analysis-r02-e2-map.png) / [e3 — 要素配置図](assets/analysis-r02-e3-map.png) / [e4 — 要素配置図](assets/analysis-r02-e4-map.png)
 
 #### 検索語
 
@@ -38,19 +37,18 @@
 - 静止画では操作の結果や時間変化を確定できない。
 - 特集の右端は画面外に続く。見えていない件数は推定しない。
 
-</details>
-
 <a name="run-1"></a>
 
-<details>
-<summary>Run 1 — 根拠・制約</summary>
+### 操作動画（2026-12-17）
+
+[UI](zenless_ja-jp-news_ui.md#run-1)
+
+[元動画](assets/analysis-r01-recording.mp4)（7.28秒）
 
 #### 未観測・限界
 
 - 操作ログ基準で2422ms hover、4282ms 退出。映像PTSとは未同期。正確な入力時刻・イージングは特定しない。
 - 実フレーム間の比較。Chromeで等速連続再生を検査。音声は未試聴。
-
-</details>
 
 ---
 

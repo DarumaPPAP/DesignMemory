@@ -8,28 +8,30 @@
 
 ## デザイン分析
 
-| ジャンル | 資料 |
+中央と左右の表紙に大きさと明暗の差を付ける。中央は大きく明るいBANGBOO、左右は小さく暗い表紙。外側に白い矢印があり、下のぼけた背景を挟んでフッターに切り替わる。
+
+| ジャンル | 主な分析対象 |
 |---|---|
-| Layout | [分析資料](zenless_ja-jp-world_layout.md) |
-| UI | [分析資料](zenless_ja-jp-world_ui.md) |
-| Effect | [分析資料](zenless_ja-jp-world_effect.md) |
-| Visual Design | [分析資料](zenless_ja-jp-world_visual-design.md) |
+| [Layout](zenless_ja-jp-world_layout.md) | ページ全体 / 領域間の関係 — 中央と左右の表紙に大きさと明暗の差を付ける / 背景から独立した左右の送りと表紙を斜めに抜く細い窓 |
+| [UI](zenless_ja-jp-world_ui.md) | 背景から独立した左右の送り / 黒い細帯の中の現在地と配信先 |
+| [Effect](zenless_ja-jp-world_effect.md) | [操作動画](zenless_ja-jp-world_effect.md#run-1) — カセットの開示と中央カードの交代を分ける |
+| [Visual Design](zenless_ja-jp-world_visual-design.md) | 全体的な視覚特徴 / 表紙を斜めに抜く細い窓 |
 
-[分析対象・根拠・履歴](zenless_ja-jp-world_analysis_index.md)
+[デザイン分析一覧と履歴](zenless_ja-jp-world_analysis_index.md)
 
-### 録画・Motion
+### 操作動画・アニメーション
 
-- [元録画](assets/analysis-r01-recording.mp4) · 9400 ms · [Run 1](zenless_ja-jp-world_analysis_index.md#run-1)
+- [カセットの開示と中央カードの交代を分ける](assets/analysis-r01-recording.mp4)（9.40秒） · [分析の根拠](zenless_ja-jp-world_analysis_index.md#run-1)
 
 ## 取得素材
 
-### Full Page
+### ページ全体
 
 ![Desktop Full Page](assets/desktop-full.png)
 
 通常画面の目視確認済み。 取得範囲：0–1528 / 1528 CSS px
 
-### Detail
+### 部分画像
 
 [冒頭の代表画像](assets/desktop.png)
 
@@ -43,9 +45,9 @@
 |---|---|
 | ページ | 設定ファイル |
 | 種別 | Webリファレンス（pc） |
-| 取得状態 | CAPTURED |
-| Desktop 縦方向 | complete · 2枚 · 0–1528 / 1528 CSS px |
-| Full Page | Native |
+| 取得状態 | 取得済み |
+| Desktop 縦方向 | 全体取得 · 2枚 · 0–1528 / 1528 CSS px |
+| ページ全体 | Native |
 | カテゴリ | web |
 
 ---

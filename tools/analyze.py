@@ -202,7 +202,7 @@ def append(root, manifest, apply=False, clip=None, *, material_scope=None):
     marker = separator.replace("\n", newline).encode("utf-8")
     require(raw.count(marker) == 1, "invalid registration metadata")
     _, suffix = raw.split(marker, 1)
-    body = update_page_analysis(resource_body,folder,set(genres),d).rstrip() + "\n"
+    body = update_page_analysis(resource_body,folder,set(genres),d,resource=resource).rstrip() + "\n"
     registration = body.replace("\n", newline).encode("utf-8") + marker + suffix
     if registration != raw:
         writes[path] = registration

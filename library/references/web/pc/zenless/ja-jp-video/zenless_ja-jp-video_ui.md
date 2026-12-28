@@ -1,22 +1,26 @@
 # UI — ゼンレスゾーンゼロ — 映像資料：デザイン分析
 
-[ページ概要](zenless_ja-jp-video.md) / [分析Index](zenless_ja-jp-video_analysis_index.md)
+[ページ概要](zenless_ja-jp-video.md) / [デザイン分析一覧](zenless_ja-jp-video_analysis_index.md)
+
+<a name="overview"></a>
 
 ## 概要
 
-静止画像のみ。時間変化・操作・内部実装は未観測。
+![三列分の幅に収めた分類帯](assets/analysis-r01-e2-map.png)
 
-| 分析対象 | 根拠 |
+**02 · 三列分の幅に収めた分類帯**　中央の横長の黒帯に最新からエキシビションまで五項目が並ぶ。
+
+| 分析対象 | 観測資料 |
 |---|---|
-| [三列分の幅に収めた分類帯](#run-1-item-1) | [Run 1](zenless_ja-jp-video_analysis_index.md#run-1) |
-| [黒い細帯の中の現在地と配信先](#run-1-item-2) | [Run 1](zenless_ja-jp-video_analysis_index.md#run-1) |
+| [三列分の幅に収めた分類帯](#run-1-item-1) | [静止画（2026-12-17）](zenless_ja-jp-video_analysis_index.md#run-1) |
+| [黒い細帯の中の現在地と配信先](#run-1-item-2) | [静止画（2026-12-17）](zenless_ja-jp-video_analysis_index.md#run-1) |
 
 <a name="run-1"></a>
 <a name="run-1-item-1"></a>
 
 ## 三列分の幅に収めた分類帯
 
-[Run 1・根拠と観測範囲](zenless_ja-jp-video_analysis_index.md#run-1)
+[分析の根拠と確認範囲](zenless_ja-jp-video_analysis_index.md#run-1)
 
 要素番号 02 · Web UI
 
@@ -26,9 +30,7 @@
 
 ### Anatomy / 観測した表現
 
-#### 形状
-
-- 中央の横長の黒帯に最新からエキシビションまで五項目が並ぶ。
+[形状の観測と位置を確認](#overview)
 
 #### 表面処理
 
@@ -50,7 +52,7 @@
 
 ## 黒い細帯の中の現在地と配信先
 
-[Run 1・根拠と観測範囲](zenless_ja-jp-video_analysis_index.md#run-1)
+[分析の根拠と確認範囲](zenless_ja-jp-video_analysis_index.md#run-1)
 
 要素番号 04 · Web UI
 

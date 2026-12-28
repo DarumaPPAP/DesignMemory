@@ -1,23 +1,27 @@
 # UI — ゼンレスゾーンゼロ — ニコ・デマラ：デザイン分析
 
-[ページ概要](zenless_ja-jp-character.md) / [分析Index](zenless_ja-jp-character_analysis_index.md)
+[ページ概要](zenless_ja-jp-character.md) / [デザイン分析一覧](zenless_ja-jp-character_analysis_index.md)
+
+<a name="overview"></a>
 
 ## 概要
 
-静止画または録画の観測に基づく。録画の時間は先頭動画フレーム基準。
+![ニコを示す中央の斜め窓](assets/analysis-r02-e2-map.png)
 
-| 分析対象 | 根拠 |
+**02 · ニコを示す中央の斜め窓**　平行四辺形の小窓が三枚。中央だけ顔が明るくピンクの縁がある。
+
+| 分析対象 | 観測資料 |
 |---|---|
-| [ニコを示す中央の斜め窓](#run-2-item-1) | [Run 2](zenless_ja-jp-character_analysis_index.md#run-2) |
-| [黒い細帯の中の現在地と配信先](#run-2-item-2) | [Run 2](zenless_ja-jp-character_analysis_index.md#run-2) |
-| [陣営の縦列を一覧に広げ、ニコへ戻す](#run-1-item-1) | [Run 1](zenless_ja-jp-character_analysis_index.md#run-1) |
+| [ニコを示す中央の斜め窓](#run-2-item-1) | [静止画（2026-12-17）](zenless_ja-jp-character_analysis_index.md#run-2) |
+| [黒い細帯の中の現在地と配信先](#run-2-item-2) | [静止画（2026-12-17）](zenless_ja-jp-character_analysis_index.md#run-2) |
+| [陣営の縦列を一覧に広げ、ニコへ戻す](#run-1-item-1) | [操作動画（2026-12-17）](zenless_ja-jp-character_analysis_index.md#run-1) |
 
 <a name="run-2"></a>
 <a name="run-2-item-1"></a>
 
 ## ニコを示す中央の斜め窓
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-character_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-character_analysis_index.md#run-2)
 
 要素番号 02 · Web UI
 
@@ -27,9 +31,7 @@
 
 ### Anatomy / 観測した表現
 
-#### 形状
-
-- 平行四辺形の小窓が三枚。中央だけ顔が明るくピンクの縁がある。
+[形状の観測と位置を確認](#overview)
 
 #### 表面処理
 
@@ -51,7 +53,7 @@
 
 ## 黒い細帯の中の現在地と配信先
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-character_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-character_analysis_index.md#run-2)
 
 要素番号 04 · Web UI
 
@@ -86,7 +88,7 @@
 
 ## 陣営の縦列を一覧に広げ、ニコへ戻す
 
-[Run 1・根拠と観測範囲](zenless_ja-jp-character_analysis_index.md#run-1)
+[分析の根拠と確認範囲](zenless_ja-jp-character_analysis_index.md#run-1)
 
 [元動画](assets/analysis-r01-recording.mp4) · desktop · 8000 ms
 

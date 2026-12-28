@@ -1,21 +1,25 @@
 # Effect — ゼンレスゾーンゼロ — 設定ファイル：デザイン分析
 
-[ページ概要](zenless_ja-jp-world.md) / [分析Index](zenless_ja-jp-world_analysis_index.md)
+[ページ概要](zenless_ja-jp-world.md) / [デザイン分析一覧](zenless_ja-jp-world_analysis_index.md)
+
+<a name="overview"></a>
 
 ## 概要
 
-静止画または録画の観測に基づく。録画の時間は先頭動画フレーム基準。
+![カセットの開示と中央カードの交代を分ける](assets/analysis-r01-frame-0520.png)
 
-| 分析対象 | 根拠 |
+新しい表紙が中央で最大、左右は小さく暗い。
+
+| 分析対象 | 観測資料 |
 |---|---|
-| [カセットの開示と中央カードの交代を分ける](#run-1-item-1) | [Run 1](zenless_ja-jp-world_analysis_index.md#run-1) |
+| [カセットの開示と中央カードの交代を分ける](#run-1-item-1) | [操作動画（2026-12-17）](zenless_ja-jp-world_analysis_index.md#run-1) |
 
 <a name="run-1"></a>
 <a name="run-1-item-1"></a>
 
 ## カセットの開示と中央カードの交代を分ける
 
-[Run 1・根拠と観測範囲](zenless_ja-jp-world_analysis_index.md#run-1)
+[分析の根拠と確認範囲](zenless_ja-jp-world_analysis_index.md#run-1)
 
 [元動画](assets/analysis-r01-recording.mp4) · desktop · 9400 ms
 
@@ -77,9 +81,7 @@
 
 #### 8667 ms / frame 520
 
-![カセットの開示と中央カードの交代を分ける](assets/analysis-r01-frame-0520.png)
-
-新しい表紙が中央で最大、左右は小さく暗い。
+[終了時の画面と観測（概要）](#overview)
 
 ### 解釈（仮説）
 

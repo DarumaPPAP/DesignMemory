@@ -254,7 +254,7 @@ def validate(root):
                 validate_source(source, s)
                 _, index_body = read_md(source/nav_name(source))
                 nav_sections = [s for s in custom_sections(index_body, set()) if s.startswith("## ページ別分析\n")]
-                expected_nav = analysis_navigation(page_records)
+                expected_nav = analysis_navigation(page_records, original="| Run（取得世代） |" in index_body)
                 require(nav_sections == ([expected_nav] if expected_nav else []), "page analysis index mismatch")
                 require(not re.search(r"!\[|<img\b", index_body, re.IGNORECASE),
                         "site index must not embed images")

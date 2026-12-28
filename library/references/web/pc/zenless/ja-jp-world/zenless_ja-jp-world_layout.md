@@ -1,32 +1,36 @@
 # Layout — ゼンレスゾーンゼロ — 設定ファイル：デザイン分析
 
-[ページ概要](zenless_ja-jp-world.md) / [分析Index](zenless_ja-jp-world_analysis_index.md)
+[ページ概要](zenless_ja-jp-world.md) / [デザイン分析一覧](zenless_ja-jp-world_analysis_index.md)
+
+<a name="overview"></a>
 
 ## 概要
 
-静止画像のみ。時間変化・操作・内部実装は未観測。
+![領域の配置](assets/analysis-r02-e1-layout-map.png)
 
-| 分析対象 | 根拠 |
+全体の上端に共通バー。本文の順は三枚の表紙と左右送り、背景の余白、SNSと配信登録、運営ロゴ・権利表記。
+
+| 分析対象 | 観測資料 |
 |---|---|
-| [全体構成 — desktop-full.png](#run-2-item-1) | [Run 2](zenless_ja-jp-world_analysis_index.md#run-2) |
-| [全体構成 — desktop.png](#run-2-item-2) | [Run 2](zenless_ja-jp-world_analysis_index.md#run-2) |
-| [全体構成 — desktop-scroll-001.png](#run-2-item-3) | [Run 2](zenless_ja-jp-world_analysis_index.md#run-2) |
-| [中央と左右の表紙に大きさと明暗の差を付ける](#run-2-item-4) | [Run 2](zenless_ja-jp-world_analysis_index.md#run-2) |
-| [背景から独立した左右の送りと表紙を斜めに抜く細い窓](#run-2-item-5) | [Run 2](zenless_ja-jp-world_analysis_index.md#run-2) |
-| [中央と左右の表紙に大きさと明暗の差を付ける](#run-2-item-6) | [Run 2](zenless_ja-jp-world_analysis_index.md#run-2) |
+| [全体構成 — ページ全体（図1）](#run-2-item-1) | [静止画（2026-12-17）](zenless_ja-jp-world_analysis_index.md#run-2) |
+| [全体構成 — 三枚の表紙と左右送り・背景の余白（図2）](#run-2-item-2) | [静止画（2026-12-17）](zenless_ja-jp-world_analysis_index.md#run-2) |
+| [全体構成 — 三枚の表紙と左右送り・背景の余白（図3）](#run-2-item-3) | [静止画（2026-12-17）](zenless_ja-jp-world_analysis_index.md#run-2) |
+| [領域間の関係 — 中央と左右の表紙に大きさと明暗の差を付ける](#run-2-item-4) | [静止画（2026-12-17）](zenless_ja-jp-world_analysis_index.md#run-2) |
+| [背景から独立した左右の送りと表紙を斜めに抜く細い窓](#run-2-item-5) | [静止画（2026-12-17）](zenless_ja-jp-world_analysis_index.md#run-2) |
+| [中央と左右の表紙に大きさと明暗の差を付ける](#run-2-item-6) | [静止画（2026-12-17）](zenless_ja-jp-world_analysis_index.md#run-2) |
 
 <a name="run-2"></a>
 <a name="run-2-item-1"></a>
 
-## 全体構成 — desktop-full.png
+## 全体構成 — ページ全体（図1）
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-world_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-world_analysis_index.md#run-2)
 
 [元画像](assets/desktop-full.png)
 
 ### Layout Map
 
-![実画像の領域](assets/analysis-r02-e1-layout-map.png)
+[概要の領域図](#overview)
 
 ### Wireframe
 
@@ -44,7 +48,7 @@
 
 ### 配置・整列・余白の観測
 
-- **領域分割・構成：** 全体の上端に共通バー。本文の順は三枚の表紙と左右送り、背景の余白、SNSと配信登録、運営ロゴ・権利表記。（01. 三枚の表紙と左右送り / 02. 背景の余白 / 03. SNSと配信登録 / 04. 運営ロゴ・権利表記 / 05. 上端の共通バー）
+- **領域分割・構成：** [概要の観測](#overview)（01. 三枚の表紙と左右送り / 02. 背景の余白 / 03. SNSと配信登録 / 04. 運営ロゴ・権利表記 / 05. 上端の共通バー）
 - **グリッド・整列：** 中央は大きく明るいBANGBOO、左右は小さく暗い表紙。外側に白い矢印があり、下のぼけた背景を挟んでフッターに切り替わる。（01. 三枚の表紙と左右送り / 02. 背景の余白 / 03. SNSと配信登録 / 04. 運営ロゴ・権利表記 / 05. 上端の共通バー）
 - **占有率・比率：** 上端から約900pxまでが章と本文。残る約628pxは黒い共通の末尾で、登録案内の下に運営ロゴがある。（01. 三枚の表紙と左右送り / 02. 背景の余白 / 03. SNSと配信登録 / 04. 運営ロゴ・権利表記 / 05. 上端の共通バー）
 
@@ -66,9 +70,9 @@
 
 <a name="run-2-item-2"></a>
 
-## 全体構成 — desktop.png
+## 全体構成 — 三枚の表紙と左右送り・背景の余白（図2）
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-world_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-world_analysis_index.md#run-2)
 
 [元画像](assets/desktop.png)
 
@@ -105,9 +109,9 @@
 
 <a name="run-2-item-3"></a>
 
-## 全体構成 — desktop-scroll-001.png
+## 全体構成 — 三枚の表紙と左右送り・背景の余白（図3）
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-world_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-world_analysis_index.md#run-2)
 
 [元画像](assets/desktop-scroll-001.png)
 
@@ -146,13 +150,13 @@
 
 <a name="run-2-item-4"></a>
 
-## 中央と左右の表紙に大きさと明暗の差を付ける
+## 領域間の関係 — 中央と左右の表紙に大きさと明暗の差を付ける
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-world_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-world_analysis_index.md#run-2)
 
 [01. 三枚の表紙と左右送り](assets/desktop-full.png) / [02. 背景の余白](assets/desktop-full.png) / [03. SNSと配信登録](assets/desktop-full.png) / [04. 運営ロゴ・権利表記](assets/desktop-full.png)
 
-観測・解釈・応用・制約は「全体構成 — desktop-full.png」の同一記述を参照。
+観測・解釈・応用・制約は「全体構成 — ページ全体（図1）」の同一記述を参照。
 
 関連する個別要素：中央と左右の表紙に大きさと明暗の差を付ける
 
@@ -160,7 +164,7 @@
 
 ## 背景から独立した左右の送りと表紙を斜めに抜く細い窓
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-world_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-world_analysis_index.md#run-2)
 
 [01. 三枚の表紙と左右送り](assets/desktop.png) / [02. 背景の余白](assets/desktop.png) / [03. 上端の共通バー](assets/desktop.png)
 
@@ -186,7 +190,7 @@
 
 ## 中央と左右の表紙に大きさと明暗の差を付ける
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-world_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-world_analysis_index.md#run-2)
 
 要素番号 01 · 全体構成
 

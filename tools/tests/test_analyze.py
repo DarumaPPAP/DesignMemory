@@ -87,7 +87,7 @@ class AnalysisTest(unittest.TestCase):
         self.run_append()
         d, body = read_md(self.analysis_path)
         self.assertEqual(len(d["runs"]), 2)
-        self.assertIn("## Run一覧", body)
+        self.assertIn("## 分析履歴と確認範囲", body)
         self.assertNotIn(a["run_id"], body)
         self.assertEqual(d["runs"][0]["run_id"], a["run_id"])
         self.assertTrue(all((self.folder / x["path"]).exists() for x in a["derived"]))
@@ -103,11 +103,99 @@ class AnalysisTest(unittest.TestCase):
         self.assertIn("## Row", layout)
         self.assertIn("### 領域間の関係", layout)
         self.assertIn("## Panel", ui)
+        self.assertIn("[Panel]("+page_genre_name(self.folder,"ui")+"#run-2-item-1)", body)
+        self.assertIn("![Panel]", ui.split("| 分析対象 |")[0])
+        self.assertIn("flat blue", ui.split("| 分析対象 |")[0])
+        self.assertNotIn("[Run ", ui + body)
+        self.assertIn('name="run-1-item-1"', ui.split("## 過去の分析")[1])
+        self.assertNotIn("#run-1-item-1", ui.split("## 過去の分析")[0])
         self.assertIn("### Anatomy / 観測した表現", ui)
         self.assertNotIn("## Run ",ui)
         self.assertNotIn("### Anatomy / 観測した表現", layout)
         self.assertIn("#run-2", body)
         self.assertFalse((self.folder/page_genre_name(self.folder,"effect")).exists())
+
+    def test_recapture_keeps_previous_observations_out_of_current_page(self):
+        self.run_append()
+        self.assertIn("blue fixture", read_md(self.resource_path)[1])
+        manifest = self.capture/"manifest.json"
+        capture = json.loads(manifest.read_text(encoding="utf-8"))
+        Image.new("RGB", (20, 10), "red").save(self.capture/"desktop.png")
+        manifest.write_text(json.dumps(approve_fixture(capture, self.capture)), encoding="utf-8")
+        register(self.root, manifest, True)
+        resource, page = read_md(self.resource_path)
+        self.assertNotIn("blue fixture", page)
+        self.assertNotIn("Panel", page)
+        self.assertIn("過去の静止画", page)
+        self.assertEqual(validate_all(self.root)["runs"], 1)
+
+        asset = next(a for a in resource["assets"] if a["path"] in resource["latest_capture"])
+        self.data["evidence"][0].update(path=asset["path"], sha256=asset["sha256"])
+        self.data["overview"] = "red fixture"
+        self.data["elements"][0]["features"][0]["statement"] = "flat red"
+        self.run_append()
+        self.assertIn("red fixture", read_md(self.resource_path)[1])
+        index = read_md(self.folder.parent/nav_name(self.folder.parent))[1]
+        ui = self.folder.name+"/"+page_genre_name(self.folder,"ui")
+        self.assertIn(f"[最新の静止画]({ui}#run-2)", index)
+        self.assertIn(f"[過去の静止画]({ui}#run-1)", index)
+        visual = read_md(self.folder/page_genre_name(self.folder,"visual-design"))[1]
+        self.assertIn("blue fixture", visual.split('name="run-1-item-1"')[1])
+        self.assertEqual(validate_all(self.root)["runs"], 2)
+
+    def test_layout_search_uses_display_title_and_original_filename(self):
+        self.run_append()
+        _, layout = read_md(self.folder/page_genre_name(self.folder, "layout"))
+        title = next(line[3:] for line in layout.splitlines() if line.startswith("## 全体構成 — "))
+        for query in (title, "desktop.png", "全体構成 — desktop.png"):
+            with self.subTest(query=query):
+                result = select(self.root, self.folder.parent.name, self.folder.name, "layout",
+                                query=query, detail=True, device="pc")
+                self.assertEqual(result["status"], "OK")
+                match = result["matches"][0]
+                self.assertEqual(match["selection"], "matched-items")
+                self.assertEqual(match["items"], [{"name":title, "anchor":"#run-1-item-1"}])
+
+    def test_overview_is_unique_and_index_follows_each_crop(self):
+        import copy
+        second = copy.deepcopy(self.data["elements"][0])
+        second.update(id="second", name="Other")
+        second["regions"][0]["box"] = [15,1,20,8]
+        second["features"][0]["statement"] = "another detail"
+        self.data["elements"].append(second)
+        self.run_append()
+        meta, index = read_md(self.analysis_path)
+        for genre in ("ui", "layout", "visual-design"):
+            _, body = read_md(self.folder/page_genre_name(self.folder,genre))
+            preview = next(line for line in body.splitlines() if line.startswith("!["))
+            image_path = preview.split("](")[1]
+            self.assertEqual(sum(line.startswith("![") and line.endswith(image_path)
+                                 for line in body.splitlines()), 1)
+        _, ui = read_md(self.folder/page_genre_name(self.folder,"ui"))
+        self.assertEqual(ui.count("flat blue"), 1)
+        _, visual = read_md(self.folder/page_genre_name(self.folder,"visual-design"))
+        self.assertEqual(visual.count("blue fixture"), 1)
+        section = visual.split('name="run-1-item-1"')[1].split('<a name=')[0]
+        self.assertIn("blue fixture", section)
+        self.assertIn("[元画像 1]", section)
+        for crop in meta["runs"][0]["derived"]:
+            if crop["kind"] != "crop":
+                continue
+            name = next(e["name"] for e in self.data["elements"] if e["id"] == crop["element_id"])
+            row = next(line for line in index.splitlines() if f"| [{name}](" in line)
+            self.assertIn("[切り抜き]("+crop["path"]+")", row)
+            self.assertIn("[元画像]("+crop["source_path"]+")", row)
+
+    def test_same_evidence_different_observation_remains_visible(self):
+        self.run_append()
+        self.data["elements"][0]["features"][0]["statement"] = "another observation"
+        self.run_append()
+        _, body = read_md(self.folder/page_genre_name(self.folder,"ui"))
+        current = body.split("## 過去の分析")[0]
+        self.assertIn("flat blue", current)
+        self.assertIn("another observation", current)
+        self.assertIn("#run-1-item-1", current)
+        self.assertIn("#run-2-item-1", current)
 
     def test_selective_run_retrieval(self):
         self.run_append()
@@ -202,7 +290,7 @@ class AnalysisTest(unittest.TestCase):
         self.assertEqual(new["runs"][0],data["runs"][0])
         self.assertIn("旧形式の分析記録（比較用）",body)
         self.assertIn("旧分析本文。",body)
-        self.assertLess(body.index("Run一覧"),body.index("旧形式の分析記録"))
+        self.assertLess(body.index("分析履歴と確認範囲"),body.index("旧形式の分析記録"))
         self.assertEqual(validate_all(self.root)["runs"],2)
 
     def test_layout_required_and_bounds(self):
@@ -329,7 +417,7 @@ class AnalysisTest(unittest.TestCase):
         self.run_append()
         d,body=read_md(self.analysis_path)
         self.assertEqual(d["runs"][0],run)
-        self.assertIn("Run一覧",body)
+        self.assertIn("分析履歴と確認範囲",body)
         self.assertFalse(legacy_path.exists())
         self.assertTrue(all((self.folder/k).read_bytes()==v for k,v in data.items()))
         self.assertEqual(validate_all(self.root)["runs"],2)
@@ -546,8 +634,8 @@ class AnalysisTest(unittest.TestCase):
         validate_all(self.root)
         register(self.root,self.capture/"manifest.json",True)
         _,portal=read_md(self.resource_path)
-        self.assertIn("### 録画・Motion",portal)
-        self.assertIn("[Run 1]("+page_genre_name(self.folder,"ui")+"#run-1)",portal)
+        self.assertIn("### 操作動画・アニメーション",portal)
+        self.assertIn("[分析の根拠]("+page_genre_name(self.folder,"ui")+"#run-1)",portal)
         self.assertNotIn(self.analysis_path.name+"#run-1",portal)
         self.assertEqual(validate_all(self.root)["runs"],1)
 
@@ -652,6 +740,11 @@ class AnalysisTest(unittest.TestCase):
         self.assertIn(page_genre_name(self.folder,"effect"),read_md(self.resource_path)[1])
         run=meta["runs"][1]
         self.assertEqual(run["coverage"],"recorded-sequence")
+        index = read_md(self.folder.parent/nav_name(self.folder.parent))[1]
+        ui = self.folder.name+"/"+page_genre_name(self.folder,"ui")
+        row = next(line for line in index.splitlines() if f"[UI]({ui})" in line)
+        self.assertIn(f"[最新の静止画]({ui}#run-1)", row)
+        self.assertIn(f"[操作動画]({ui}#run-2)", row)
         self.assertEqual((self.folder/run["media"]["path"]).read_bytes(),clip.read_bytes())
         self.assertEqual([d["ms"] for d in run["derived"]],[0,300,900])
         self.assertIn("元動画",body)
@@ -667,12 +760,26 @@ class AnalysisTest(unittest.TestCase):
         current=read_md(self.analysis_path)[0]["runs"]
         self.assertEqual(current[1]["media"],current[2]["media"])
         _, portal=read_md(self.resource_path)
-        self.assertIn("### 録画・Motion",portal)
+        self.assertIn("### 操作動画・アニメーション",portal)
+        self.assertNotIn("[Run ",portal)
+        self.assertIn("Fixture transition",portal)
         self.assertEqual(portal.count("]("+current[1]["media"]["path"]+")"),1)
         self.assertEqual(len(list((self.folder/"assets").glob("*.mp4"))),1)
         self.data["model"]="static after dynamic"
         self.run_append()
         self.assertEqual(validate_all(self.root)["runs"],4)
+
+    def test_same_recording_name_does_not_hide_different_states(self):
+        clip, manifest = self.temporal_fixture(audio=False)
+        self.append_temporal(clip, manifest)
+        _, body = read_md(self.folder/page_genre_name(self.folder,"ui"))
+        self.assertEqual(body.count("last synthetic frame"), 1)
+        manifest["elements"][0]["states"][-1]["observation"] = "revised state"
+        self.append_temporal(clip, manifest)
+        _, body = read_md(self.folder/page_genre_name(self.folder,"ui"))
+        current = body.split("## 過去の分析")[0]
+        self.assertIn("last synthetic frame", current)
+        self.assertIn("revised state", current)
 
     def test_dynamic_rejects_invalid_timing_review_audio_and_hash(self):
         clip,m=self.temporal_fixture(audio=False)

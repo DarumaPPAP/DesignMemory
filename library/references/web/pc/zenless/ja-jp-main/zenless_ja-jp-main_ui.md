@@ -1,22 +1,26 @@
 # UI — ゼンレスゾーンゼロ — ホーム：デザイン分析
 
-[ページ概要](zenless_ja-jp-main.md) / [分析Index](zenless_ja-jp-main_analysis_index.md)
+[ページ概要](zenless_ja-jp-main.md) / [デザイン分析一覧](zenless_ja-jp-main_analysis_index.md)
+
+<a name="overview"></a>
 
 ## 概要
 
-静止画像のみ。時間変化・操作・内部実装は未観測。
+![配信先を束ねる黄緑の入口](assets/analysis-r02-e2-map.png)
 
-| 分析対象 | 根拠 |
+**02 · 配信先を束ねる黄緑の入口**　左の縦長の黄緑枠と右の黒い横長バッジ群が一つの塊を作る。
+
+| 分析対象 | 観測資料 |
 |---|---|
-| [配信先を束ねる黄緑の入口](#run-2-item-1) | [Run 2](zenless_ja-jp-main_analysis_index.md#run-2) |
-| [黒い細帯の中の現在地と配信先](#run-2-item-2) | [Run 2](zenless_ja-jp-main_analysis_index.md#run-2) |
+| [配信先を束ねる黄緑の入口](#run-2-item-1) | [静止画（2026-12-17）](zenless_ja-jp-main_analysis_index.md#run-2) |
+| [黒い細帯の中の現在地と配信先](#run-2-item-2) | [静止画（2026-12-17）](zenless_ja-jp-main_analysis_index.md#run-2) |
 
 <a name="run-2"></a>
 <a name="run-2-item-1"></a>
 
 ## 配信先を束ねる黄緑の入口
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-main_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-main_analysis_index.md#run-2)
 
 要素番号 02 · Web UI
 
@@ -26,9 +30,7 @@
 
 ### Anatomy / 観測した表現
 
-#### 形状
-
-- 左の縦長の黄緑枠と右の黒い横長バッジ群が一つの塊を作る。
+[形状の観測と位置を確認](#overview)
 
 #### 表面処理
 
@@ -50,7 +52,7 @@
 
 ## 黒い細帯の中の現在地と配信先
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-main_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-main_analysis_index.md#run-2)
 
 要素番号 04 · Web UI
 

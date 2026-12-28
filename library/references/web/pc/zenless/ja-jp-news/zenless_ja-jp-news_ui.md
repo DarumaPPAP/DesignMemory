@@ -1,23 +1,27 @@
 # UI — ゼンレスゾーンゼロ — ニュース情報：デザイン分析
 
-[ページ概要](zenless_ja-jp-news.md) / [分析Index](zenless_ja-jp-news_analysis_index.md)
+[ページ概要](zenless_ja-jp-news.md) / [デザイン分析一覧](zenless_ja-jp-news_analysis_index.md)
+
+<a name="overview"></a>
 
 ## 概要
 
-静止画または録画の観測に基づく。録画の時間は先頭動画フレーム基準。
+![黒帯に浮く最新の白い札](assets/analysis-r02-e2-map.png)
 
-| 分析対象 | 根拠 |
+**02 · 黒帯に浮く最新の白い札**　黒い丸端の帯に四項目があり、最新の下だけ白い斜端面がある。
+
+| 分析対象 | 観測資料 |
 |---|---|
-| [黒帯に浮く最新の白い札](#run-2-item-1) | [Run 2](zenless_ja-jp-news_analysis_index.md#run-2) |
-| [黒い細帯の中の現在地と配信先](#run-2-item-2) | [Run 2](zenless_ja-jp-news_analysis_index.md#run-2) |
-| [現在の分類を残したまま隣のタブに白い面を出す](#run-1-item-1) | [Run 1](zenless_ja-jp-news_analysis_index.md#run-1) |
+| [黒帯に浮く最新の白い札](#run-2-item-1) | [静止画（2026-12-17）](zenless_ja-jp-news_analysis_index.md#run-2) |
+| [黒い細帯の中の現在地と配信先](#run-2-item-2) | [静止画（2026-12-17）](zenless_ja-jp-news_analysis_index.md#run-2) |
+| [現在の分類を残したまま隣のタブに白い面を出す](#run-1-item-1) | [操作動画（2026-12-17）](zenless_ja-jp-news_analysis_index.md#run-1) |
 
 <a name="run-2"></a>
 <a name="run-2-item-1"></a>
 
 ## 黒帯に浮く最新の白い札
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-news_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-news_analysis_index.md#run-2)
 
 要素番号 02 · Web UI
 
@@ -27,9 +31,7 @@
 
 ### Anatomy / 観測した表現
 
-#### 形状
-
-- 黒い丸端の帯に四項目があり、最新の下だけ白い斜端面がある。
+[形状の観測と位置を確認](#overview)
 
 #### 表面処理
 
@@ -51,7 +53,7 @@
 
 ## 黒い細帯の中の現在地と配信先
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-news_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-news_analysis_index.md#run-2)
 
 要素番号 04 · Web UI
 
@@ -90,7 +92,7 @@
 
 ## 現在の分類を残したまま隣のタブに白い面を出す
 
-[Run 1・根拠と観測範囲](zenless_ja-jp-news_analysis_index.md#run-1)
+[分析の根拠と確認範囲](zenless_ja-jp-news_analysis_index.md#run-1)
 
 [元動画](assets/analysis-r01-recording.mp4) · desktop · 7283 ms
 

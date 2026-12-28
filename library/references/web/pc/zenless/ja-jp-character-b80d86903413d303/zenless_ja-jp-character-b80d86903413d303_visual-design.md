@@ -1,32 +1,34 @@
 # Visual Design — ゼンレスゾーンゼロ — スターライト・ビリー：デザイン分析
 
-[ページ概要](zenless_ja-jp-character-b80d86903413d303.md) / [分析Index](zenless_ja-jp-character-b80d86903413d303_analysis_index.md)
+[ページ概要](zenless_ja-jp-character-b80d86903413d303.md) / [デザイン分析一覧](zenless_ja-jp-character-b80d86903413d303_analysis_index.md)
+
+<a name="overview"></a>
 
 ## 概要
 
-静止画像のみ。時間変化・操作・内部実装は未観測。
-
-| 分析対象 | 根拠 |
-|---|---|
-| [全体的な視覚特徴](#run-2-item-1) | [Run 2](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2) |
-| [名前の下に置く細い声優欄](#run-2-item-2) | [Run 2](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2) |
+![画面と要素の配置](assets/analysis-r02-e2-map.png)
 
 <a name="run-2"></a>
 <a name="run-2-item-1"></a>
 
 ## 全体的な視覚特徴
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2)
-
-![観測画像](assets/desktop-full.png)
+[分析の根拠と確認範囲](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2)
 
 ビリーの縦長の像と横長の名前の釣り合い。左は上端に届く武器と両足までの像、右は長い名前と本文。下に三つの小窓、右端に陣営マークが並ぶ。
+
+[元画像 1](assets/desktop-full.png) / [元画像 2](assets/desktop.png) / [元画像 3](assets/desktop-scroll-001.png)
+
+| 分析対象 | 観測資料 |
+|---|---|
+| [全体的な視覚特徴](#run-2-item-1) | [静止画（2026-12-17）](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2) |
+| [名前の下に置く細い声優欄](#run-2-item-2) | [静止画（2026-12-17）](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2) |
 
 <a name="run-2-item-2"></a>
 
 ## 名前の下に置く細い声優欄
 
-[Run 2・根拠と観測範囲](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2)
+[分析の根拠と確認範囲](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2)
 
 要素番号 03 · Web UI
 

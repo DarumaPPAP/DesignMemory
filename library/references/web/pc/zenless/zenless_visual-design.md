@@ -26,8 +26,8 @@ Homeでは車輪や車体が角丸の写真から白地へ続く。ニコでは�
 
 ### 根拠
 
-- [Home Run 2](ja-jp-main/zenless_ja-jp-main_analysis_index.md#run-2)
-- [ニコ Run 2](ja-jp-character/zenless_ja-jp-character_analysis_index.md#run-2)
+- [Homeの静止画（2026-12-17）](ja-jp-main/zenless_ja-jp-main_analysis_index.md#run-2)
+- [ニコの静止画（2026-12-17）](ja-jp-character/zenless_ja-jp-character_analysis_index.md#run-2)
 
 ---
 
