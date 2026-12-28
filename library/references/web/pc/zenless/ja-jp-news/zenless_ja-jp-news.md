@@ -12,7 +12,7 @@
 
 | ジャンル | 主な分析対象 |
 |---|---|
-| [Layout](zenless_ja-jp-news_layout.md) | ページ全体 / 大きな予告と三列の記事を左端で揃える / 黒帯に浮く最新の白い札と特集写真に残る対角の角 |
+| [Layout](zenless_ja-jp-news_layout.md) | ページ全体 / 領域間の関係 — 大きな予告と三列の記事を左端で揃える / 黒帯に浮く最新の白い札と特集写真に残る対角の角 |
 | [UI](zenless_ja-jp-news_ui.md) | 黒帯に浮く最新の白い札 / 黒い細帯の中の現在地と配信先 |
 | [Visual Design](zenless_ja-jp-news_visual-design.md) | 全体的な視覚特徴 / 特集写真に残る対角の角 |
 

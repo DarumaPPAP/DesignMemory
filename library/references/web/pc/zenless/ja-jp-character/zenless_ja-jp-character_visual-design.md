@@ -2,9 +2,11 @@
 
 [ページ概要](zenless_ja-jp-character.md) / [デザイン分析一覧](zenless_ja-jp-character_analysis_index.md)
 
+<a name="overview"></a>
+
 ## 概要
 
-![代表画像](assets/desktop-full.png)
+![画面と要素の配置](assets/analysis-r02-e2-map.png)
 
 ニコの肖像と陣営列に挟まれた紹介欄。左の立ち絵、中央右の紹介、右端の暗い陣営列の三つに分かれる。立ち絵の足先は候補列と同じ高さまで下がる。
 
@@ -20,9 +22,7 @@
 
 [分析の根拠と確認範囲](zenless_ja-jp-character_analysis_index.md#run-2)
 
-![観測画像](assets/desktop-full.png)
-
-ニコの肖像と陣営列に挟まれた紹介欄。左の立ち絵、中央右の紹介、右端の暗い陣営列の三つに分かれる。立ち絵の足先は候補列と同じ高さまで下がる。
+[元画像 1](assets/desktop-full.png) / [元画像 2](assets/desktop.png) / [元画像 3](assets/desktop-scroll-001.png)
 
 <a name="run-2-item-2"></a>
 

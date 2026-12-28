@@ -2,6 +2,8 @@
 
 [ページ概要](zenless_ja-jp-character-b80d86903413d303.md) / [デザイン分析一覧](zenless_ja-jp-character-b80d86903413d303_analysis_index.md)
 
+<a name="overview"></a>
+
 ## 概要
 
 ![領域の配置](assets/analysis-r02-e1-layout-map.png)
@@ -13,7 +15,7 @@
 | [全体構成 — ページ全体（図1）](#run-2-item-1) | [静止画（2026-12-17）](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2) |
 | [全体構成 — ビリーの紹介と所属・候補列（図2）](#run-2-item-2) | [静止画（2026-12-17）](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2) |
 | [全体構成 — ビリーの紹介と所属・候補列（図3）](#run-2-item-3) | [静止画（2026-12-17）](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2) |
-| [ビリーの縦長の像と横長の名前の釣り合い](#run-2-item-4) | [静止画（2026-12-17）](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2) |
+| [領域間の関係 — ビリーの縦長の像と横長の名前の釣り合い](#run-2-item-4) | [静止画（2026-12-17）](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2) |
 | [列の端を知らせる右矢印と名前の下に置く細い声優欄](#run-2-item-5) | [静止画（2026-12-17）](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2) |
 | [ビリーの縦長の像と横長の名前の釣り合い](#run-2-item-6) | [静止画（2026-12-17）](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2) |
 
@@ -28,7 +30,7 @@
 
 ### Layout Map
 
-![実画像の領域](assets/analysis-r02-e1-layout-map.png)
+[概要の領域図](#overview)
 
 ### Wireframe
 
@@ -46,7 +48,7 @@
 
 ### 配置・整列・余白の観測
 
-- **領域分割・構成：** 全体の上端に共通バー。本文の順はビリーの紹介と所属、候補列、SNSと配信登録、運営ロゴ・権利表記。（01. ビリーの紹介と所属 / 02. 候補列 / 03. SNSと配信登録 / 04. 運営ロゴ・権利表記 / 05. 上端の共通バー）
+- **領域分割・構成：** [概要の観測](#overview)（01. ビリーの紹介と所属 / 02. 候補列 / 03. SNSと配信登録 / 04. 運営ロゴ・権利表記 / 05. 上端の共通バー）
 - **グリッド・整列：** 左は上端に届く武器と両足までの像、右は長い名前と本文。下に三つの小窓、右端に陣営マークが並ぶ。（01. ビリーの紹介と所属 / 02. 候補列 / 03. SNSと配信登録 / 04. 運営ロゴ・権利表記 / 05. 上端の共通バー）
 - **占有率・比率：** 上端から約786pxまでが章と本文。残る約628pxは黒い共通の末尾で、登録案内の下に運営ロゴがある。（01. ビリーの紹介と所属 / 02. 候補列 / 03. SNSと配信登録 / 04. 運営ロゴ・権利表記 / 05. 上端の共通バー）
 
@@ -149,7 +151,7 @@
 
 <a name="run-2-item-4"></a>
 
-## ビリーの縦長の像と横長の名前の釣り合い
+## 領域間の関係 — ビリーの縦長の像と横長の名前の釣り合い
 
 [分析の根拠と確認範囲](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2)
 

@@ -139,7 +139,19 @@ def run_capture_state(run, resource):
     return "mixed" if paths & latest else "historical"
 
 
-def genre_run_catalog(meta, resource):
+def layout_view_title(view, path, number):
+    label = "ページ全体" if "-full" in path else "・".join(r["name"] for r in view["regions"][:2])
+    return f"全体構成 — {label}（図{number}）"
+
+
+def layout_group_title(group, elements):
+    name = group["name"]
+    if any(e["name"] == name for e in elements):
+        return "領域間の関係 — " + name
+    return name
+
+
+def genre_run_catalog(meta, resource, *, original=False):
     catalog = {g:[] for g in GENRES}
     for n,run in reversed(list(enumerate(meta["runs"],1))):
         if run.get("analysis_version")==4:
@@ -154,11 +166,18 @@ def genre_run_catalog(meta, resource):
         names = {g:[] for g in GENRES}
         overrides = meta.get("genre_overrides",{}).get(run["run_id"],{})
         if m.get("layout"):
-            names["layout"].extend(g["name"] for g in m["layout"]["groups"])
+            for group in m["layout"]["groups"]:
+                title = (layout_group_title(group,m["elements"])
+                         if not original and meta.get("document_format") == "genre-v2" else group["name"])
+                names["layout"].append(title)
             names["layout"].extend(r["name"] for v in m["layout"]["views"] for r in v["regions"])
             if meta.get("document_format") == "genre-v2":
                 paths = {e["id"]:e["path"] for e in run["evidence"]}
-                names["layout"].extend("全体構成 — "+paths[v["evidence_id"]].split("/")[-1] for v in m["layout"]["views"])
+                for number, view in enumerate(m["layout"]["views"], 1):
+                    path = paths[view["evidence_id"]]
+                    if not original:
+                        names["layout"].append(layout_view_title(view, path, number))
+                    names["layout"].append("全体構成 — "+path.split("/")[-1])
             if any("-full" in e["path"] for e in run["evidence"]):
                 names["layout"].insert(0,"Full Page")
         if meta.get("document_format") == "genre-v2" and m.get("responsive"):
@@ -212,7 +231,7 @@ def analysis_navigation(pages,overrides=None, *, original=False):
             names={page_genre_name(path,g) for g in GENRES if (path/page_genre_name(path,g)).is_file()}
         if meta.get("document_format") not in ("genre-v1", "genre-v2"):
             continue
-        catalog=genre_run_catalog(meta,d)
+        catalog=genre_run_catalog(meta,d,original=original)
         for genre in GENRES:
             name=page_genre_name(path,genre)
             records=catalog[genre]

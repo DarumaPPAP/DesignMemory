@@ -6,10 +6,14 @@
 
 | ジャンル | 主な分析対象 | 参照素材 |
 |---|---|---|
-| [Layout](zenless_ja-jp-world_layout.md) | [全体構成 — ページ全体（図1）](zenless_ja-jp-world_layout.md#run-2-item-1) / [全体構成 — 三枚の表紙と左右送り・背景の余白（図2）](zenless_ja-jp-world_layout.md#run-2-item-2) / [全体構成 — 三枚の表紙と左右送り・背景の余白（図3）](zenless_ja-jp-world_layout.md#run-2-item-3) | [静止画](assets/desktop-full.png) |
-| [UI](zenless_ja-jp-world_ui.md) | [背景から独立した左右の送り](zenless_ja-jp-world_ui.md#run-2-item-1) / [黒い細帯の中の現在地と配信先](zenless_ja-jp-world_ui.md#run-2-item-2) | [静止画](assets/desktop-full.png) |
+| [Layout](zenless_ja-jp-world_layout.md) | [全体構成 — ページ全体（図1）](zenless_ja-jp-world_layout.md#run-2-item-1) | [領域図](assets/analysis-r02-e1-layout-map.png) |
+| [Layout](zenless_ja-jp-world_layout.md) | [全体構成 — 三枚の表紙と左右送り・背景の余白（図2）](zenless_ja-jp-world_layout.md#run-2-item-2) | [領域図](assets/analysis-r02-e2-layout-map.png) |
+| [Layout](zenless_ja-jp-world_layout.md) | [全体構成 — 三枚の表紙と左右送り・背景の余白（図3）](zenless_ja-jp-world_layout.md#run-2-item-3) | [領域図](assets/analysis-r02-e3-layout-map.png) |
+| [UI](zenless_ja-jp-world_ui.md) | [背景から独立した左右の送り](zenless_ja-jp-world_ui.md#run-2-item-1) | [切り抜き](assets/analysis-r02-02-control-e2.png) / [元画像](assets/desktop.png) |
+| [UI](zenless_ja-jp-world_ui.md) | [黒い細帯の中の現在地と配信先](zenless_ja-jp-world_ui.md#run-2-item-2) | [切り抜き](assets/analysis-r02-04-persistent-e3.png) / [元画像](assets/desktop-scroll-001.png) |
 | [Effect](zenless_ja-jp-world_effect.md) | [カセットの開示と中央カードの交代を分ける](zenless_ja-jp-world_effect.md#run-1-item-1) | [元動画](assets/analysis-r01-recording.mp4) |
-| [Visual Design](zenless_ja-jp-world_visual-design.md) | [全体的な視覚特徴](zenless_ja-jp-world_visual-design.md#run-2-item-1) / [表紙を斜めに抜く細い窓](zenless_ja-jp-world_visual-design.md#run-2-item-2) | [静止画](assets/desktop-full.png) |
+| [Visual Design](zenless_ja-jp-world_visual-design.md) | [全体的な視覚特徴](zenless_ja-jp-world_visual-design.md#run-2-item-1) | [代表画像](assets/desktop.png) |
+| [Visual Design](zenless_ja-jp-world_visual-design.md) | [表紙を斜めに抜く細い窓](zenless_ja-jp-world_visual-design.md#run-2-item-2) | [切り抜き](assets/analysis-r02-03-motif-e2.png) / [元画像](assets/desktop.png) |
 
 ## 分析履歴と確認範囲
 

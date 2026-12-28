@@ -6,10 +6,14 @@
 
 | ジャンル | 主な分析対象 | 参照素材 |
 |---|---|---|
-| [Layout](zenless_ja-jp-character_layout.md) | [全体構成 — ページ全体（図1）](zenless_ja-jp-character_layout.md#run-2-item-1) / [全体構成 — ニコの紹介と所属・候補列（図2）](zenless_ja-jp-character_layout.md#run-2-item-2) / [全体構成 — ニコの紹介と所属・候補列（図3）](zenless_ja-jp-character_layout.md#run-2-item-3) | [静止画](assets/desktop-full.png) |
-| [UI](zenless_ja-jp-character_ui.md) | [ニコを示す中央の斜め窓](zenless_ja-jp-character_ui.md#run-2-item-1) / [黒い細帯の中の現在地と配信先](zenless_ja-jp-character_ui.md#run-2-item-2) | [静止画](assets/desktop-full.png) |
+| [Layout](zenless_ja-jp-character_layout.md) | [全体構成 — ページ全体（図1）](zenless_ja-jp-character_layout.md#run-2-item-1) | [領域図](assets/analysis-r02-e1-layout-map.png) |
+| [Layout](zenless_ja-jp-character_layout.md) | [全体構成 — ニコの紹介と所属・候補列（図2）](zenless_ja-jp-character_layout.md#run-2-item-2) | [領域図](assets/analysis-r02-e2-layout-map.png) |
+| [Layout](zenless_ja-jp-character_layout.md) | [全体構成 — ニコの紹介と所属・候補列（図3）](zenless_ja-jp-character_layout.md#run-2-item-3) | [領域図](assets/analysis-r02-e3-layout-map.png) |
+| [UI](zenless_ja-jp-character_ui.md) | [ニコを示す中央の斜め窓](zenless_ja-jp-character_ui.md#run-2-item-1) | [切り抜き](assets/analysis-r02-02-control-e2.png) / [元画像](assets/desktop.png) |
+| [UI](zenless_ja-jp-character_ui.md) | [黒い細帯の中の現在地と配信先](zenless_ja-jp-character_ui.md#run-2-item-2) | [切り抜き](assets/analysis-r02-04-persistent-e3.png) / [元画像](assets/desktop-scroll-001.png) |
 | [UI](zenless_ja-jp-character_ui.md) | [陣営の縦列を一覧に広げ、ニコへ戻す](zenless_ja-jp-character_ui.md#run-1-item-1) | [元動画](assets/analysis-r01-recording.mp4) |
-| [Visual Design](zenless_ja-jp-character_visual-design.md) | [全体的な視覚特徴](zenless_ja-jp-character_visual-design.md#run-2-item-1) / [黒い斜面から抜けるピンクの髪](zenless_ja-jp-character_visual-design.md#run-2-item-2) | [静止画](assets/desktop-full.png) |
+| [Visual Design](zenless_ja-jp-character_visual-design.md) | [全体的な視覚特徴](zenless_ja-jp-character_visual-design.md#run-2-item-1) | [代表画像](assets/desktop.png) |
+| [Visual Design](zenless_ja-jp-character_visual-design.md) | [黒い斜面から抜けるピンクの髪](zenless_ja-jp-character_visual-design.md#run-2-item-2) | [切り抜き](assets/analysis-r02-03-motif-e2.png) / [元画像](assets/desktop.png) |
 
 ## 分析履歴と確認範囲
 

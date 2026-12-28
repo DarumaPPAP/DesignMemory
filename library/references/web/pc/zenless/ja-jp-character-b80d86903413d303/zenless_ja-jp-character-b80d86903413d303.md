@@ -12,7 +12,7 @@
 
 | ジャンル | 主な分析対象 |
 |---|---|
-| [Layout](zenless_ja-jp-character-b80d86903413d303_layout.md) | ページ全体 / ビリーの縦長の像と横長の名前の釣り合い / 列の端を知らせる右矢印と名前の下に置く細い声優欄 |
+| [Layout](zenless_ja-jp-character-b80d86903413d303_layout.md) | ページ全体 / 領域間の関係 — ビリーの縦長の像と横長の名前の釣り合い / 列の端を知らせる右矢印と名前の下に置く細い声優欄 |
 | [UI](zenless_ja-jp-character-b80d86903413d303_ui.md) | 列の端を知らせる右矢印 / 黒い細帯の中の現在地と配信先 |
 | [Visual Design](zenless_ja-jp-character-b80d86903413d303_visual-design.md) | 全体的な視覚特徴 / 名前の下に置く細い声優欄 |
 

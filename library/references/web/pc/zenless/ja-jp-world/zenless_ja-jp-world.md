@@ -12,7 +12,7 @@
 
 | ジャンル | 主な分析対象 |
 |---|---|
-| [Layout](zenless_ja-jp-world_layout.md) | ページ全体 / 中央と左右の表紙に大きさと明暗の差を付ける / 背景から独立した左右の送りと表紙を斜めに抜く細い窓 |
+| [Layout](zenless_ja-jp-world_layout.md) | ページ全体 / 領域間の関係 — 中央と左右の表紙に大きさと明暗の差を付ける / 背景から独立した左右の送りと表紙を斜めに抜く細い窓 |
 | [UI](zenless_ja-jp-world_ui.md) | 背景から独立した左右の送り / 黒い細帯の中の現在地と配信先 |
 | [Effect](zenless_ja-jp-world_effect.md) | カセットの開示と中央カードの交代を分ける |
 | [Visual Design](zenless_ja-jp-world_visual-design.md) | 全体的な視覚特徴 / 表紙を斜めに抜く細い窓 |

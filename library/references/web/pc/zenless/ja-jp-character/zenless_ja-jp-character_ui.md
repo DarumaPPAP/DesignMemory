@@ -2,11 +2,13 @@
 
 [ページ概要](zenless_ja-jp-character.md) / [デザイン分析一覧](zenless_ja-jp-character_analysis_index.md)
 
+<a name="overview"></a>
+
 ## 概要
 
-![ニコを示す中央の斜め窓](assets/analysis-r02-02-control-e2.png)
+![ニコを示す中央の斜め窓](assets/analysis-r02-e2-map.png)
 
-平行四辺形の小窓が三枚。中央だけ顔が明るくピンクの縁がある。
+**02 · ニコを示す中央の斜め窓**　平行四辺形の小窓が三枚。中央だけ顔が明るくピンクの縁がある。
 
 | 分析対象 | 観測資料 |
 |---|---|
@@ -29,9 +31,7 @@
 
 ### Anatomy / 観測した表現
 
-#### 形状
-
-- 平行四辺形の小窓が三枚。中央だけ顔が明るくピンクの縁がある。
+[形状の観測と位置を確認](#overview)
 
 #### 表面処理
 

@@ -2,9 +2,11 @@
 
 [ページ概要](zenless_ja-jp-main.md) / [デザイン分析一覧](zenless_ja-jp-main_analysis_index.md)
 
+<a name="overview"></a>
+
 ## 概要
 
-![代表画像](assets/desktop-full.png)
+![画面と要素の配置](assets/analysis-r02-e2-map.png)
 
 車の斜線を次章のフィルム帯につなぐ。初章の車は写真の下辺を越え、右下のフィルム帯と同じ右上がりの軸を作る。02・04・06の見出しは左、03・05は右に寄る。
 
@@ -20,9 +22,7 @@
 
 [分析の根拠と確認範囲](zenless_ja-jp-main_analysis_index.md#run-2)
 
-![観測画像](assets/desktop-full.png)
-
-車の斜線を次章のフィルム帯につなぐ。初章の車は写真の下辺を越え、右下のフィルム帯と同じ右上がりの軸を作る。02・04・06の見出しは左、03・05は右に寄る。
+[元画像 1](assets/desktop-full.png) / [元画像 2](assets/desktop.png) / [元画像 3](assets/desktop-scroll-001.png) / [元画像 4](assets/desktop-scroll-002.png) / [元画像 5](assets/desktop-scroll-003.png) / [元画像 6](assets/desktop-scroll-004.png) / [元画像 7](assets/desktop-scroll-005.png) / [元画像 8](assets/desktop-scroll-006.png)
 
 <a name="run-2-item-2"></a>
 

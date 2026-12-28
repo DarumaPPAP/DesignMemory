@@ -2,6 +2,8 @@
 
 [ページ概要](zenless_ja-jp-world.md) / [デザイン分析一覧](zenless_ja-jp-world_analysis_index.md)
 
+<a name="overview"></a>
+
 ## 概要
 
 ![カセットの開示と中央カードの交代を分ける](assets/analysis-r01-frame-0520.png)
@@ -79,9 +81,7 @@
 
 #### 8667 ms / frame 520
 
-![カセットの開示と中央カードの交代を分ける](assets/analysis-r01-frame-0520.png)
-
-新しい表紙が中央で最大、左右は小さく暗い。
+[終了時の画面と観測（概要）](#overview)
 
 ### 解釈（仮説）
 

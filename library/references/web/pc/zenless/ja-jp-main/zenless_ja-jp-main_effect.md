@@ -2,6 +2,8 @@
 
 [ページ概要](zenless_ja-jp-main.md) / [デザイン分析一覧](zenless_ja-jp-main_analysis_index.md)
 
+<a name="overview"></a>
+
 ## 概要
 
 ![章番号を先に見せてから人物と名前を入れる](assets/analysis-r01-frame-0315.png)
@@ -67,9 +69,7 @@
 
 #### 5250 ms / frame 315
 
-![章番号を先に見せてから人物と名前を入れる](assets/analysis-r01-frame-0315.png)
-
-右の名前が二行で収まり、人物と候補列がともに見える。
+[終了時の画面と観測（概要）](#overview)
 
 ### 解釈（仮説）
 

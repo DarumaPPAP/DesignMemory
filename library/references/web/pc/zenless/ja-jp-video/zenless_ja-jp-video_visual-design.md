@@ -2,9 +2,11 @@
 
 [ページ概要](zenless_ja-jp-video.md) / [デザイン分析一覧](zenless_ja-jp-video_analysis_index.md)
 
+<a name="overview"></a>
+
 ## 概要
 
-![代表画像](assets/desktop-full.png)
+![画面と要素の配置](assets/analysis-r01-e2-map.png)
 
 横に続く映像と三列の索引を分ける。上段の大きな横長画面は右で切れ、黒い分類帯の下に三列三段の縮小画像が完結する。
 
@@ -20,9 +22,7 @@
 
 [分析の根拠と確認範囲](zenless_ja-jp-video_analysis_index.md#run-1)
 
-![観測画像](assets/desktop-full.png)
-
-横に続く映像と三列の索引を分ける。上段の大きな横長画面は右で切れ、黒い分類帯の下に三列三段の縮小画像が完結する。
+[元画像 1](assets/desktop-full.png) / [元画像 2](assets/desktop.png) / [元画像 3](assets/desktop-scroll-001.png) / [元画像 4](assets/desktop-scroll-002.png)
 
 <a name="run-1-item-2"></a>
 

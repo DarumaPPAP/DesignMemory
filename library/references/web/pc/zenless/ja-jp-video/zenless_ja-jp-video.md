@@ -12,7 +12,7 @@
 
 | ジャンル | 主な分析対象 |
 |---|---|
-| [Layout](zenless_ja-jp-video_layout.md) | ページ全体 / 横に続く映像と三列の索引を分ける / 三列分の幅に収めた分類帯と黒点列を従えた大判サムネイル |
+| [Layout](zenless_ja-jp-video_layout.md) | ページ全体 / 領域間の関係 — 横に続く映像と三列の索引を分ける / 三列分の幅に収めた分類帯と黒点列を従えた大判サムネイル |
 | [UI](zenless_ja-jp-video_ui.md) | 三列分の幅に収めた分類帯 / 黒い細帯の中の現在地と配信先 |
 | [Visual Design](zenless_ja-jp-video_visual-design.md) | 全体的な視覚特徴 / 黒点列を従えた大判サムネイル |
 

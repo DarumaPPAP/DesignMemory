@@ -2,9 +2,11 @@
 
 [ページ概要](zenless_ja-jp-character-b80d86903413d303.md) / [デザイン分析一覧](zenless_ja-jp-character-b80d86903413d303_analysis_index.md)
 
+<a name="overview"></a>
+
 ## 概要
 
-![代表画像](assets/desktop-full.png)
+![画面と要素の配置](assets/analysis-r02-e2-map.png)
 
 ビリーの縦長の像と横長の名前の釣り合い。左は上端に届く武器と両足までの像、右は長い名前と本文。下に三つの小窓、右端に陣営マークが並ぶ。
 
@@ -20,9 +22,7 @@
 
 [分析の根拠と確認範囲](zenless_ja-jp-character-b80d86903413d303_analysis_index.md#run-2)
 
-![観測画像](assets/desktop-full.png)
-
-ビリーの縦長の像と横長の名前の釣り合い。左は上端に届く武器と両足までの像、右は長い名前と本文。下に三つの小窓、右端に陣営マークが並ぶ。
+[元画像 1](assets/desktop-full.png) / [元画像 2](assets/desktop.png) / [元画像 3](assets/desktop-scroll-001.png)
 
 <a name="run-2-item-2"></a>
 

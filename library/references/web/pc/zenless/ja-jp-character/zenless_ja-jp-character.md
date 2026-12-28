@@ -12,7 +12,7 @@
 
 | ジャンル | 主な分析対象 |
 |---|---|
-| [Layout](zenless_ja-jp-character_layout.md) | ページ全体 / ニコの肖像と陣営列に挟まれた紹介欄 / ニコを示す中央の斜め窓と黒い斜面から抜けるピンクの髪 |
+| [Layout](zenless_ja-jp-character_layout.md) | ページ全体 / 領域間の関係 — ニコの肖像と陣営列に挟まれた紹介欄 / ニコを示す中央の斜め窓と黒い斜面から抜けるピンクの髪 |
 | [UI](zenless_ja-jp-character_ui.md) | ニコを示す中央の斜め窓 / 黒い細帯の中の現在地と配信先 |
 | [Visual Design](zenless_ja-jp-character_visual-design.md) | 全体的な視覚特徴 / 黒い斜面から抜けるピンクの髪 |
 

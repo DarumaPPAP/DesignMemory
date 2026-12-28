@@ -2,6 +2,8 @@
 
 [ページ概要](zenless_ja-jp-character.md) / [デザイン分析一覧](zenless_ja-jp-character_analysis_index.md)
 
+<a name="overview"></a>
+
 ## 概要
 
 ![領域の配置](assets/analysis-r02-e1-layout-map.png)
@@ -13,7 +15,7 @@
 | [全体構成 — ページ全体（図1）](#run-2-item-1) | [静止画（2026-12-17）](zenless_ja-jp-character_analysis_index.md#run-2) |
 | [全体構成 — ニコの紹介と所属・候補列（図2）](#run-2-item-2) | [静止画（2026-12-17）](zenless_ja-jp-character_analysis_index.md#run-2) |
 | [全体構成 — ニコの紹介と所属・候補列（図3）](#run-2-item-3) | [静止画（2026-12-17）](zenless_ja-jp-character_analysis_index.md#run-2) |
-| [ニコの肖像と陣営列に挟まれた紹介欄](#run-2-item-4) | [静止画（2026-12-17）](zenless_ja-jp-character_analysis_index.md#run-2) |
+| [領域間の関係 — ニコの肖像と陣営列に挟まれた紹介欄](#run-2-item-4) | [静止画（2026-12-17）](zenless_ja-jp-character_analysis_index.md#run-2) |
 | [ニコを示す中央の斜め窓と黒い斜面から抜けるピンクの髪](#run-2-item-5) | [静止画（2026-12-17）](zenless_ja-jp-character_analysis_index.md#run-2) |
 | [ニコの肖像と陣営列に挟まれた紹介欄](#run-2-item-6) | [静止画（2026-12-17）](zenless_ja-jp-character_analysis_index.md#run-2) |
 
@@ -28,7 +30,7 @@
 
 ### Layout Map
 
-![実画像の領域](assets/analysis-r02-e1-layout-map.png)
+[概要の領域図](#overview)
 
 ### Wireframe
 
@@ -46,7 +48,7 @@
 
 ### 配置・整列・余白の観測
 
-- **領域分割・構成：** 全体の上端に共通バー。本文の順はニコの紹介と所属、候補列、SNSと配信登録、運営ロゴ・権利表記。（01. ニコの紹介と所属 / 02. 候補列 / 03. SNSと配信登録 / 04. 運営ロゴ・権利表記 / 05. 上端の共通バー）
+- **領域分割・構成：** [概要の観測](#overview)（01. ニコの紹介と所属 / 02. 候補列 / 03. SNSと配信登録 / 04. 運営ロゴ・権利表記 / 05. 上端の共通バー）
 - **グリッド・整列：** 左の立ち絵、中央右の紹介、右端の暗い陣営列の三つに分かれる。立ち絵の足先は候補列と同じ高さまで下がる。（01. ニコの紹介と所属 / 02. 候補列 / 03. SNSと配信登録 / 04. 運営ロゴ・権利表記 / 05. 上端の共通バー）
 - **占有率・比率：** 上端から約786pxまでが章と本文。残る約628pxは黒い共通の末尾で、登録案内の下に運営ロゴがある。（01. ニコの紹介と所属 / 02. 候補列 / 03. SNSと配信登録 / 04. 運営ロゴ・権利表記 / 05. 上端の共通バー）
 
@@ -149,7 +151,7 @@
 
 <a name="run-2-item-4"></a>
 
-## ニコの肖像と陣営列に挟まれた紹介欄
+## 領域間の関係 — ニコの肖像と陣営列に挟まれた紹介欄
 
 [分析の根拠と確認範囲](zenless_ja-jp-character_analysis_index.md#run-2)
 

@@ -115,6 +115,55 @@ class AnalysisTest(unittest.TestCase):
         self.assertIn("#run-2", body)
         self.assertFalse((self.folder/page_genre_name(self.folder,"effect")).exists())
 
+    def test_layout_search_uses_display_title_and_original_filename(self):
+        self.run_append()
+        _, layout = read_md(self.folder/page_genre_name(self.folder, "layout"))
+        title = next(line[3:] for line in layout.splitlines() if line.startswith("## 全体構成 — "))
+        for query in (title, "desktop.png", "全体構成 — desktop.png"):
+            with self.subTest(query=query):
+                result = select(self.root, self.folder.parent.name, self.folder.name, "layout",
+                                query=query, detail=True, device="pc")
+                self.assertEqual(result["status"], "OK")
+                match = result["matches"][0]
+                self.assertEqual(match["selection"], "matched-items")
+                self.assertEqual(match["items"], [{"name":title, "anchor":"#run-1-item-1"}])
+
+    def test_overview_is_unique_and_index_follows_each_crop(self):
+        import copy
+        second = copy.deepcopy(self.data["elements"][0])
+        second.update(id="second", name="Other")
+        second["regions"][0]["box"] = [15,1,20,8]
+        second["features"][0]["statement"] = "another detail"
+        self.data["elements"].append(second)
+        self.run_append()
+        meta, index = read_md(self.analysis_path)
+        for genre in ("ui", "layout", "visual-design"):
+            _, body = read_md(self.folder/page_genre_name(self.folder,genre))
+            preview = next(line for line in body.splitlines() if line.startswith("!["))
+            image_path = preview.split("](")[1]
+            self.assertEqual(sum(line.startswith("![") and line.endswith(image_path)
+                                 for line in body.splitlines()), 1)
+        _, ui = read_md(self.folder/page_genre_name(self.folder,"ui"))
+        self.assertEqual(ui.count("flat blue"), 1)
+        for crop in meta["runs"][0]["derived"]:
+            if crop["kind"] != "crop":
+                continue
+            name = next(e["name"] for e in self.data["elements"] if e["id"] == crop["element_id"])
+            row = next(line for line in index.splitlines() if f"| [{name}](" in line)
+            self.assertIn("[切り抜き]("+crop["path"]+")", row)
+            self.assertIn("[元画像]("+crop["source_path"]+")", row)
+
+    def test_same_evidence_different_observation_remains_visible(self):
+        self.run_append()
+        self.data["elements"][0]["features"][0]["statement"] = "another observation"
+        self.run_append()
+        _, body = read_md(self.folder/page_genre_name(self.folder,"ui"))
+        current = body.split("## 過去の分析")[0]
+        self.assertIn("flat blue", current)
+        self.assertIn("another observation", current)
+        self.assertIn("#run-1-item-1", current)
+        self.assertIn("#run-2-item-1", current)
+
     def test_selective_run_retrieval(self):
         self.run_append()
         result=select(self.root,self.folder.parent.name,self.folder.name,"ui",device="pc",query="Panel",run=1,detail=True)
@@ -681,6 +730,18 @@ class AnalysisTest(unittest.TestCase):
         self.data["model"]="static after dynamic"
         self.run_append()
         self.assertEqual(validate_all(self.root)["runs"],4)
+
+    def test_same_recording_name_does_not_hide_different_states(self):
+        clip, manifest = self.temporal_fixture(audio=False)
+        self.append_temporal(clip, manifest)
+        _, body = read_md(self.folder/page_genre_name(self.folder,"ui"))
+        self.assertEqual(body.count("last synthetic frame"), 1)
+        manifest["elements"][0]["states"][-1]["observation"] = "revised state"
+        self.append_temporal(clip, manifest)
+        _, body = read_md(self.folder/page_genre_name(self.folder,"ui"))
+        current = body.split("## 過去の分析")[0]
+        self.assertIn("last synthetic frame", current)
+        self.assertIn("revised state", current)
 
     def test_dynamic_rejects_invalid_timing_review_audio_and_hash(self):
         clip,m=self.temporal_fixture(audio=False)
