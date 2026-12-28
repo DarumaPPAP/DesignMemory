@@ -104,8 +104,9 @@ def static_sections(run, overrides, primary_genre, *, expand_groups=False, origi
     if overviews is not None and "visual-design" not in overviews:
         eid = next((i for i,path in paths.items() if "-full" not in path), next(iter(paths)))
         context = record(run,"map",evidence_id=eid)["path"]
-        overviews["visual-design"] = block(image("画面と要素の配置",context), visible(m["overview"]))
-        overall = " / ".join(link(f"元画像 {i}",path) for i,path in enumerate(paths.values(),1))
+        overviews["visual-design"] = image("画面と要素の配置",context)
+        sources = " / ".join(link(f"元画像 {i}",path) for i,path in enumerate(paths.values(),1))
+        overall = block(visible(m["overview"]), sources)
     else:
         overall = block(image("観測画像",m["evidence"][0]["path"]), visible(m["overview"]))
     out["visual-design"].append(("全体的な視覚特徴", [], overall))
@@ -283,7 +284,12 @@ def project_visual_documents(folder, meta, legacy, primary_genre, *, original=Fa
                 elements = [e for e in run["temporal_manifest"]["elements"] if e["genre"] == genre]
             else:
                 elements = [e for e in run["element_manifest"]["elements"] if primary_genre(e,overrides) == genre]
-            rendered = render_sections(sections, n, idx)
+            if genre == "visual-design" and n == numbers[0] and run["analysis_version"] != 4:
+                # Keep the first observation and its stable anchors together above the table.
+                overviews[genre] = block(overviews[genre], render_sections(sections, n, idx, {1}))
+                rendered = render_sections(sections, n, idx, range(2,len(sections)+1))
+            else:
+                rendered = render_sections(sections, n, idx)
             key = observation_key(run, genre, elements)
             if key in seen:
                 history.append(block(f"<details>\n<summary>{visible(label)} — {visible(sections[0][0])}</summary>",

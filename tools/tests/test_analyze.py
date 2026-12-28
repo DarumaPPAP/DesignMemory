@@ -115,6 +115,34 @@ class AnalysisTest(unittest.TestCase):
         self.assertIn("#run-2", body)
         self.assertFalse((self.folder/page_genre_name(self.folder,"effect")).exists())
 
+    def test_recapture_keeps_previous_observations_out_of_current_page(self):
+        self.run_append()
+        self.assertIn("blue fixture", read_md(self.resource_path)[1])
+        manifest = self.capture/"manifest.json"
+        capture = json.loads(manifest.read_text(encoding="utf-8"))
+        Image.new("RGB", (20, 10), "red").save(self.capture/"desktop.png")
+        manifest.write_text(json.dumps(approve_fixture(capture, self.capture)), encoding="utf-8")
+        register(self.root, manifest, True)
+        resource, page = read_md(self.resource_path)
+        self.assertNotIn("blue fixture", page)
+        self.assertNotIn("Panel", page)
+        self.assertIn("過去の静止画", page)
+        self.assertEqual(validate_all(self.root)["runs"], 1)
+
+        asset = next(a for a in resource["assets"] if a["path"] in resource["latest_capture"])
+        self.data["evidence"][0].update(path=asset["path"], sha256=asset["sha256"])
+        self.data["overview"] = "red fixture"
+        self.data["elements"][0]["features"][0]["statement"] = "flat red"
+        self.run_append()
+        self.assertIn("red fixture", read_md(self.resource_path)[1])
+        index = read_md(self.folder.parent/nav_name(self.folder.parent))[1]
+        ui = self.folder.name+"/"+page_genre_name(self.folder,"ui")
+        self.assertIn(f"[最新の静止画]({ui}#run-2)", index)
+        self.assertIn(f"[過去の静止画]({ui}#run-1)", index)
+        visual = read_md(self.folder/page_genre_name(self.folder,"visual-design"))[1]
+        self.assertIn("blue fixture", visual.split('name="run-1-item-1"')[1])
+        self.assertEqual(validate_all(self.root)["runs"], 2)
+
     def test_layout_search_uses_display_title_and_original_filename(self):
         self.run_append()
         _, layout = read_md(self.folder/page_genre_name(self.folder, "layout"))
@@ -145,6 +173,11 @@ class AnalysisTest(unittest.TestCase):
                                  for line in body.splitlines()), 1)
         _, ui = read_md(self.folder/page_genre_name(self.folder,"ui"))
         self.assertEqual(ui.count("flat blue"), 1)
+        _, visual = read_md(self.folder/page_genre_name(self.folder,"visual-design"))
+        self.assertEqual(visual.count("blue fixture"), 1)
+        section = visual.split('name="run-1-item-1"')[1].split('<a name=')[0]
+        self.assertIn("blue fixture", section)
+        self.assertIn("[元画像 1]", section)
         for crop in meta["runs"][0]["derived"]:
             if crop["kind"] != "crop":
                 continue
@@ -707,6 +740,11 @@ class AnalysisTest(unittest.TestCase):
         self.assertIn(page_genre_name(self.folder,"effect"),read_md(self.resource_path)[1])
         run=meta["runs"][1]
         self.assertEqual(run["coverage"],"recorded-sequence")
+        index = read_md(self.folder.parent/nav_name(self.folder.parent))[1]
+        ui = self.folder.name+"/"+page_genre_name(self.folder,"ui")
+        row = next(line for line in index.splitlines() if f"[UI]({ui})" in line)
+        self.assertIn(f"[最新の静止画]({ui}#run-1)", row)
+        self.assertIn(f"[操作動画]({ui}#run-2)", row)
         self.assertEqual((self.folder/run["media"]["path"]).read_bytes(),clip.read_bytes())
         self.assertEqual([d["ms"] for d in run["derived"]],[0,300,900])
         self.assertIn("元動画",body)
