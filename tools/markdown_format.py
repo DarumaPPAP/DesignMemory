@@ -2,6 +2,7 @@
 import html
 import json
 import re
+from collections import Counter
 from scroll_capture import resource_status, base_role
 from capture_composition import full_page_state
 
@@ -125,6 +126,8 @@ DEFAULT_GENRE = {"web-ui":"ui","embedded-game-ui":"ui","overlay":"ui","layout":"
                  "illustration":"visual-design","background":"visual-design"}
 CAPTURE_STATE_LABEL = {"current":"最新取得","mixed":"新旧混在",
                        "historical":"過去取得","unknown":"取得世代不明","recorded":"別録画"}
+CAPTURE_LINK_LABEL = {"current":"最新の静止画","mixed":"新旧の静止画",
+                      "historical":"過去の静止画","unknown":"取得時期不明の静止画","recorded":"操作動画"}
 CAPTURE_RANK = {"current":0,"recorded":1,"mixed":2,"unknown":3,"historical":4}
 
 
@@ -248,11 +251,17 @@ def analysis_navigation(pages,overrides=None, *, original=False):
                 rows.append(f"| [{visible(d['page_label'])}]({path.name}/{index.name}) | "
                             f"[{GENRE_LABELS[genre]}]({link}) | {' / '.join(run_links)} | {summary} |")
                 continue
-            first = records[0]
-            summary = topic_summary(first)
-            state = "操作動画" if first["state"] == "recorded" else CAPTURE_STATE_LABEL[first["state"]]
+            summary = topic_summary(records[0])
+            links = []
+            counts = Counter(r["state"] for r in records)
+            for record in records:
+                n = record["number"]
+                label = CAPTURE_LINK_LABEL[record["state"]]
+                if counts[record["state"]] > 1:
+                    label += "（" + meta["runs"][n-1]["analyzed_at"][:10] + "）"
+                links.append(f"[{label}]({link}#run-{n})")
             rows.append(f"| [{visible(d['page_label'])}]({path.name}/{index.name}) | "
-                        f"[{GENRE_LABELS[genre]}]({link}) | {summary} | {state} |")
+                        f"[{GENRE_LABELS[genre]}]({link}) | {summary} | {' / '.join(links)} |")
     if not rows:
         return ""
     if original:
@@ -261,6 +270,7 @@ def analysis_navigation(pages,overrides=None, *, original=False):
                           "代表要素は取得世代を優先し、同じ世代では出現頻度の低い名称を優先します。全要素はジャンル資料を参照してください。","",
                           "| ページ / 分析Index | ジャンル | Run（取得世代） | 代表要素 |","|---|---|---|---|",*rows])
     return "\n".join(["## ページ別分析", "",
+                      "「最新」は登録済みの静止画が基準です。操作動画は別録画です。日付は分析日を示します。", "",
                       "| デザイン分析一覧 | ジャンル | 主な対象 | 参照資料 |", "|---|---|---|---|", *rows])
 
 
@@ -284,25 +294,31 @@ def original_visual_index(meta, body):
     return meta.get("document_format") == "genre-v2" and "\n## Run一覧\n" in body
 
 
-def page_analysis_section(folder, names, index_name=None, meta=None, *, original=False):
+def page_analysis_section(folder, names, index_name=None, meta=None, *, resource, original=False):
     index_name = index_name or analysis_name(folder)
     rows = ["| ジャンル | 資料 |" if original else "| ジャンル | 主な分析対象 |", "|---|---|"]
-    catalog = genre_run_catalog(meta, {}) if not original and meta and meta.get("document_format") == "genre-v2" else {}
+    catalog = genre_run_catalog(meta, resource) if not original and meta and meta.get("document_format") == "genre-v2" else {}
     for genre in GENRES:
         name = page_genre_name(folder, genre)
         if name in names:
             records = catalog.get(genre)
             if records:
-                latest = max(records, key=lambda r: r["number"])
-                topics = topic_summary(latest)
+                first = records[0]
+                if first["state"] == "current":
+                    topics = topic_summary(first)
+                else:
+                    label = CAPTURE_LINK_LABEL[first["state"]]
+                    topics = f"[{label}]({name}#run-{first['number']})"
+                    if first["state"] == "recorded":
+                        topics += " — " + topic_summary(first)
                 rows.append(f"| [{GENRE_LABELS[genre]}]({name}) | {topics} |")
             else:
                 rows.append(f"| {GENRE_LABELS[genre]} | [分析資料]({name}) |")
     body = ["## デザイン分析", "", *rows, ""] if len(rows)>2 else ["## デザイン分析", ""]
     if catalog:
-        summary = next((r["element_manifest"]["overview"] for r in reversed(meta["runs"])
-                        if r.get("analysis_version") in (2,3)), None)
-        if summary:
+        current = next((r for r in catalog["visual-design"] if r["state"] == "current"), None)
+        if current:
+            summary = meta["runs"][current["number"]-1]["element_manifest"]["overview"]
             body[2:2] = [visible(summary), ""]
     body += [f"[分析対象・根拠・履歴]({index_name})" if original else f"[デザイン分析一覧と履歴]({index_name})"]
     recordings = recording_links(meta or {})
@@ -325,12 +341,12 @@ def page_analysis_section(folder, names, index_name=None, meta=None, *, original
     return "\n".join(body)
 
 
-def update_page_analysis(body, folder, names, meta=None):
+def update_page_analysis(body, folder, names, meta=None, *, resource):
     """Replace generated navigation only, retaining all other registration text."""
     parts = re.split(r"(?m)(?=^## )", body)
     parts = [part for i,part in enumerate(parts)
              if not i or part.splitlines()[0] not in ("## 分析","## デザイン分析")]
-    nav = page_analysis_section(folder,names,meta=meta)
+    nav = page_analysis_section(folder,names,meta=meta,resource=resource)
     at = next((i for i,part in enumerate(parts) if part.startswith("## 取得素材\n")), len(parts))
     parts.insert(at, nav)
     return "\n\n".join(part.rstrip() for part in parts if part.strip()) + "\n"
@@ -379,7 +395,7 @@ def render_page(d, folder, previous=""):
     if analysis_file(folder).is_file():
         names = {page_genre_name(folder,g) for g in GENRES if (folder/page_genre_name(folder,g)).is_file()}
         analysis_meta,analysis_body = read_md(analysis_file(folder))
-        lines += [page_analysis_section(folder,names,analysis_file(folder).name,analysis_meta,
+        lines += [page_analysis_section(folder,names,analysis_file(folder).name,analysis_meta,resource=d,
                                         original=original_visual_index(analysis_meta, analysis_body)),""]
     if d["assets"]:
         lines += ["## 取得素材",""]

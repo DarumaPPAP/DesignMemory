@@ -8,13 +8,6 @@
 
 ![画面と要素の配置](assets/analysis-r02-e2-map.png)
 
-中央と左右の表紙に大きさと明暗の差を付ける。中央は大きく明るいBANGBOO、左右は小さく暗い表紙。外側に白い矢印があり、下のぼけた背景を挟んでフッターに切り替わる。
-
-| 分析対象 | 観測資料 |
-|---|---|
-| [全体的な視覚特徴](#run-2-item-1) | [静止画（2026-12-17）](zenless_ja-jp-world_analysis_index.md#run-2) |
-| [表紙を斜めに抜く細い窓](#run-2-item-2) | [静止画（2026-12-17）](zenless_ja-jp-world_analysis_index.md#run-2) |
-
 <a name="run-2"></a>
 <a name="run-2-item-1"></a>
 
@@ -22,7 +15,14 @@
 
 [分析の根拠と確認範囲](zenless_ja-jp-world_analysis_index.md#run-2)
 
+中央と左右の表紙に大きさと明暗の差を付ける。中央は大きく明るいBANGBOO、左右は小さく暗い表紙。外側に白い矢印があり、下のぼけた背景を挟んでフッターに切り替わる。
+
 [元画像 1](assets/desktop-full.png) / [元画像 2](assets/desktop.png) / [元画像 3](assets/desktop-scroll-001.png)
+
+| 分析対象 | 観測資料 |
+|---|---|
+| [全体的な視覚特徴](#run-2-item-1) | [静止画（2026-12-17）](zenless_ja-jp-world_analysis_index.md#run-2) |
+| [表紙を斜めに抜く細い窓](#run-2-item-2) | [静止画（2026-12-17）](zenless_ja-jp-world_analysis_index.md#run-2) |
 
 <a name="run-2-item-2"></a>
 

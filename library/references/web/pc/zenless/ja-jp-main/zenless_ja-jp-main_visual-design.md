@@ -8,13 +8,6 @@
 
 ![画面と要素の配置](assets/analysis-r02-e2-map.png)
 
-車の斜線を次章のフィルム帯につなぐ。初章の車は写真の下辺を越え、右下のフィルム帯と同じ右上がりの軸を作る。02・04・06の見出しは左、03・05は右に寄る。
-
-| 分析対象 | 観測資料 |
-|---|---|
-| [全体的な視覚特徴](#run-2-item-1) | [静止画（2026-12-17）](zenless_ja-jp-main_analysis_index.md#run-2) |
-| [車体と写真枠の段差](#run-2-item-2) | [静止画（2026-12-17）](zenless_ja-jp-main_analysis_index.md#run-2) |
-
 <a name="run-2"></a>
 <a name="run-2-item-1"></a>
 
@@ -22,7 +15,14 @@
 
 [分析の根拠と確認範囲](zenless_ja-jp-main_analysis_index.md#run-2)
 
+車の斜線を次章のフィルム帯につなぐ。初章の車は写真の下辺を越え、右下のフィルム帯と同じ右上がりの軸を作る。02・04・06の見出しは左、03・05は右に寄る。
+
 [元画像 1](assets/desktop-full.png) / [元画像 2](assets/desktop.png) / [元画像 3](assets/desktop-scroll-001.png) / [元画像 4](assets/desktop-scroll-002.png) / [元画像 5](assets/desktop-scroll-003.png) / [元画像 6](assets/desktop-scroll-004.png) / [元画像 7](assets/desktop-scroll-005.png) / [元画像 8](assets/desktop-scroll-006.png)
+
+| 分析対象 | 観測資料 |
+|---|---|
+| [全体的な視覚特徴](#run-2-item-1) | [静止画（2026-12-17）](zenless_ja-jp-main_analysis_index.md#run-2) |
+| [車体と写真枠の段差](#run-2-item-2) | [静止画（2026-12-17）](zenless_ja-jp-main_analysis_index.md#run-2) |
 
 <a name="run-2-item-2"></a>
 

@@ -14,7 +14,7 @@
 |---|---|
 | [Layout](zenless_ja-jp-main_layout.md) | ページ全体 / 領域間の関係 — 車の斜線を次章のフィルム帯につなぐ / 配信先を束ねる黄緑の入口と車体と写真枠の段差 |
 | [UI](zenless_ja-jp-main_ui.md) | 配信先を束ねる黄緑の入口 / 黒い細帯の中の現在地と配信先 |
-| [Effect](zenless_ja-jp-main_effect.md) | 章番号を先に見せてから人物と名前を入れる |
+| [Effect](zenless_ja-jp-main_effect.md) | [操作動画](zenless_ja-jp-main_effect.md#run-1) — 章番号を先に見せてから人物と名前を入れる |
 | [Visual Design](zenless_ja-jp-main_visual-design.md) | 全体的な視覚特徴 / 車体と写真枠の段差 |
 
 [デザイン分析一覧と履歴](zenless_ja-jp-main_analysis_index.md)

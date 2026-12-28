@@ -8,13 +8,6 @@
 
 ![画面と要素の配置](assets/analysis-r02-e2-map.png)
 
-大きな予告と三列の記事を左端で揃える。左に04の斜めの章札、右に大判画像が二枚と次の一部。分類帯と下の三列が同じ左端から始まる。
-
-| 分析対象 | 観測資料 |
-|---|---|
-| [全体的な視覚特徴](#run-2-item-1) | [静止画（2026-12-17）](zenless_ja-jp-news_analysis_index.md#run-2) |
-| [特集写真に残る対角の角](#run-2-item-2) | [静止画（2026-12-17）](zenless_ja-jp-news_analysis_index.md#run-2) |
-
 <a name="run-2"></a>
 <a name="run-2-item-1"></a>
 
@@ -22,7 +15,14 @@
 
 [分析の根拠と確認範囲](zenless_ja-jp-news_analysis_index.md#run-2)
 
+大きな予告と三列の記事を左端で揃える。左に04の斜めの章札、右に大判画像が二枚と次の一部。分類帯と下の三列が同じ左端から始まる。
+
 [元画像 1](assets/desktop-full.png) / [元画像 2](assets/desktop.png) / [元画像 3](assets/desktop-scroll-001.png) / [元画像 4](assets/desktop-scroll-002.png)
+
+| 分析対象 | 観測資料 |
+|---|---|
+| [全体的な視覚特徴](#run-2-item-1) | [静止画（2026-12-17）](zenless_ja-jp-news_analysis_index.md#run-2) |
+| [特集写真に残る対角の角](#run-2-item-2) | [静止画（2026-12-17）](zenless_ja-jp-news_analysis_index.md#run-2) |
 
 <a name="run-2-item-2"></a>
 
